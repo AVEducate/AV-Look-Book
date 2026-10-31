@@ -2470,8 +2470,7 @@
   },
   {
    "name": "Wire 16ld-fix (A3) (attacker 2026-09-30: a tool's name typed without Enter, then its picture's x or its picture box clicked: a router kept showing ROUTER I/O, a converter / a switch threw NotFoundError): the name being typed is committed first: a router, a converter and a network switch renamed and their x clicked show the new name in the bar and in the picture box at once, with no page error, two undo steps (the name, the picture); a router renamed and its picture box clicked (an image picked) shows its new name too",
-   "ok": true,
-   "detail": "renamed then its x clicked [the bar shows, the picture box shows, stored, the picture gone, undo steps, page errors] (router / converter / switch) / renamed then its picture box clicked [the file window, the bar shows, stored, the picture, undo steps]: expected {\"router\":[\"Main Router\",\"MAIN ROUTER\",\"Main Router\",true,2,0],\"converter\":[\"Decimator 7\",\"DECIMATOR 7\",\"Decimator 7\",true,2,0],\"switch\":[\"Netgear A\",\"NETGEAR A\",\"Netgear A\",true,2,0],\"upload\":[true,\"Edit Rack\",\"Edit Rack\",true,2]}, got {\"router\":[\"Main Router\",\"MAIN ROUTER\",\"Main Router\",true,2,0],\"converter\":[\"Decimator 7\",\"DECIMATO…\",\"Decimator 7\",true,2,0],\"switch\":[\"Netgear A\",\"NETGEAR A\",\"Netgear A\",true,2,0],\"upload\":[true,\"Edit Rack\",\"Edit Rack\",true,2]}"
+   "ok": true
   },
   {
    "name": "Wire 16ld-fix (X2) (16ld-fix2: REPLACED by Omar 2026-09-30 21:45, \"Longer tool names let make this half the logo size then to save on space\", the TOOL'S picture box; 16ld-fix made it 176 x 99): (16lc-picsize, Omar 2026-10-02: \"they should match the image size of the tiles, the converters being this current smaller size it fine\") measured on screen at 100 % zoom, the picture box of Simple's Generic Router and on Advanced of page 1's router, a 10 x 10 router, an 8 x 2 switcher, an I/O Patch page tile and a network switch is the source tile's picture box on the same drawing (110 x 62) within 1 px, a converter's HALF of it (55 x 31); the cards' pictures (Wire, I/O Patch) stay 110 x 62; it looks like a tile's picture: corner radius 6, 13 in from the right end, 13 down in its 88 bar, the upload icon 18 x 18 4 in from its top-left (a converter's halved: corner 3, centred in its 44 bar, the icon 9 x 9 2 in); a name in the box (no image) stays inside the box and clear of the upload icon in both sizes (A5: a long name ran under the icon); the Advanced sheet prints 110 x 62 and 55 x 31",
@@ -3307,6 +3306,22 @@
   },
   {
    "name": "Wire 16lv-names NR9 (the 12-character rule on tool title bars with the names that tested the old fits: NETGEAR M4250-26G4F, CORE_SW_01_STAGE_LEFT_RACK_A, MICROCONVERTER BIDIRECTIONAL, emoji, Arabic, letters with accents written as two characters, ß, a no-break space, an ideographic space, a 40,000-letter word): on a 10 x 10 router, a network switch and a converter each bar shows exactly _lbuRows(name, 2) (no letter split, no no-break space broken), every row fits its bar, the tooltip is the whole name; a rename in place keeps the rows; the light Wire sheet prints the same rows; the 40,000-letter name draws in well under half a second",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16lw-cardcol LW1 (a user's report 2026-10-22: \"All Layers will be grey when I choose a selfmade input\"; Omar 2026-10-30: \"Yes, follow the card\"): a source made with + Add source on the I/O Patch and picked for a layer in the layer panel is drawn in its card's colour, not grey: the panel list's dot, the canvas chip, the table cell; a library source (CAM 1) and a built-in type (LOGO) keep their own colours",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16lw-cardcol LW2 (Omar: \"Yes, follow the card\"): the card's random-colour button on the I/O Patch gives it another colour and, back on Video Presets, the layer is that colour at once; Undo puts the card and the layer back; after a save and reopen the layer is still the card's colour; on the Advanced page the left panel card's random button recolours the layer on the canvas",
+   "ok": true
+  },
+  {
+   "name": "Look Book 16lw-cardcol LW3 (Omar: \"Yes, follow the card\"): the printed Look Book draws a + Add source layer in its card's colour",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16lw-typedlib LW4 (Omar 2026-10-30: \"Yes, like Custom Name\"): a name typed into an empty layer cell of the table that is nobody's becomes a grey library item (#6b7280) in the typing's own undo step; the layer panel lists it with its colour swatch and ×; a colour picked with that swatch colours the layer; two Undos take the colour, the name and the item back; typing a library item's name (CAM 1) adds no item",
    "ok": true
   }
  ],

@@ -16651,6 +16651,119 @@ await check('Send: attaches the Look Book the window builds (wire sheet included
     finally { try { _wireSetZoom(1); } catch (e) {} await restore(); }
     return is(out, want, 'bars that are not the rule [tool, name, rows, every row fits, the tooltip] / a rename in place / the light sheet\'s router');
   });
+  // ── 16lw (2026-10-30): a user's report "All Layers will be grey when I choose a selfmade input" / "Even when i did choose the
+  //    color, it still was grey", and Omar's answers "Yes, follow the card" (16lw-cardcol) and "Yes, like Custom Name" (16lw-typedlib)
+  const _lwHex = c => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || ''); return m ? '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('') : String(c || '').toLowerCase(); };
+  const _lwMake = async () => {   /* + Add source on the I/O Patch, clicked as a user does; then back on Video Presets */
+    await restore(); await ioOpenSimple(); await wait(300);
+    const before = sources.map(s => s.name);
+    const add = $$('.iog-add[data-iog-add="src"]').find(e => e.getBoundingClientRect().width > 0); if (!add) throw new Error('no + Add source card');
+    add.click(); await wait(500); okDialogs();
+    const nu = sources.find(s => before.indexOf(s.name) < 0); if (!nu) throw new Error('+ Add source made no source');
+    $('#topbar-nav-vp').click(); await wait(500);
+    return nu;
+  };
+  const _lwPick = async (nm, pid, sid, n) => {   /* the layer panel's list row, clicked; returns the row's dot colour */
+    openLayerPanel(fakeEv, pid, sid, n); await wait(400);
+    const row = $$('#layer-panel .lp-others-list [data-label]').find(e => e.dataset.label === nm && !e.classList.contains('lp-color-swatch') && !e.classList.contains('lp-del'));
+    if (!row) throw new Error(nm + ' is not listed in the layer panel');
+    const dot = _lwHex(getComputedStyle(row.firstElementChild).backgroundColor);
+    row.click(); await wait(500);
+    return dot;
+  };
+  const _lwChip = (pid, sid, n, adv) => { const c = $((adv ? '#fs-canvas' : '#canvas-area') + ' .layer-chip[data-pid="' + pid + '"][data-sid="' + sid + '"][data-lid="' + n + '"] .chip-inner'); return c ? _lwHex(getComputedStyle(c).backgroundColor) : 'no chip'; };
+  const _lwCell = nm => { const i = $$('#tbody input').find(x => x.value === nm); return i ? ((((i.parentElement.innerHTML.match(/background:\s*(#[0-9a-fA-F]{6})/) || [])[1]) || 'no colour').toLowerCase()) : 'no cell'; };
+  const _lwCard = nm => String((sources.find(x => x && x.name === nm) || {}).wireColor || '').toLowerCase();
+  const _lwShuffle = async (root, nm, was) => {   /* the card's random-colour button until the colour is another one (at most 4 presses) */
+    let k = 0; while (k < 4) { const card = $$(root + ' .iog-card').find(c => ($('.sys-name-input', c) || {}).value === nm); if (!card) throw new Error('no card for ' + nm + ' in ' + root); $('.wire-color-shuffle', card).click(); k++; await wait(400); if (_lwCard(nm) !== was) break; }
+    return k;
+  };
+
+  // 16lw-cardcol LW1: NEW
+  await check('Video Presets 16lw-cardcol LW1 (a user\'s report 2026-10-22: "All Layers will be grey when I choose a selfmade input"; Omar 2026-10-30: "Yes, follow the card"): a source made with + Add source on the I/O Patch and picked for a layer in the layer panel is drawn in its card\'s colour, not grey: the panel list\'s dot, the canvas chip, the table cell; a library source (CAM 1) and a built-in type (LOGO) keep their own colours', async () => {
+    const out = {}, want = {};
+    try {
+      const nu = await _lwMake(), pid = presets[0].id, sid = screens[0].id, col = _lwCard(nu.name);
+      if (!col) return 'the new card has no colour';
+      const dot = await _lwPick(nu.name, pid, sid, 1);
+      out.made = [!!nu.ioOnly, getL(pid, sid, 1) === nu.name]; want.made = [true, true];
+      out.drawn = [dot, _lwChip(pid, sid, 1), _lwCell(nu.name), String(findContent(nu.name).c).toLowerCase()]; want.drawn = [col, col, col, col];
+      const cam = customLibrary.find(c => c && c.l === 'CAM 1'), logo = (contentColors && contentColors.LOGO) || (_LP_COMMON_CONTENT.find(c => c.label === 'LOGO') || {}).color;
+      out.own = [!!cam && findContent('CAM 1').c === cam.c, findContent('LOGO').c === logo]; want.own = [true, true];
+    } catch (e) { return 'threw: ' + e.message; }
+    finally { try { closeLayerPanel(); } catch (e) {} await restore(); }
+    return is(out, want, '[made I/O-only, on the layer] / [list dot, canvas chip, table cell, findContent] = the card\'s colour / [CAM 1 = its library colour, LOGO = its own]');
+  });
+
+  // 16lw-cardcol LW2: NEW
+  await check('Video Presets 16lw-cardcol LW2 (Omar: "Yes, follow the card"): the card\'s random-colour button on the I/O Patch gives it another colour and, back on Video Presets, the layer is that colour at once; Undo puts the card and the layer back; after a save and reopen the layer is still the card\'s colour; on the Advanced page the left panel card\'s random button recolours the layer on the canvas', async () => {
+    const out = {}, want = {};
+    try {
+      const nu = await _lwMake(), NM = nu.name, pid = presets[0].id, sid = screens[0].id;
+      await _lwPick(NM, pid, sid, 1);
+      const c0 = _lwCard(NM);
+      await ioOpenSimple(); await wait(300);
+      const k = await _lwShuffle('#io-grid', NM, c0), c1 = _lwCard(NM);
+      $('#topbar-nav-vp').click(); await wait(500);
+      out.follow = [c1 !== c0, _lwChip(pid, sid, 1)]; want.follow = [true, c1];
+      for (let i = 0; i < k + 1 && _lwCard(NM) !== c0; i++) { doUndo(); await wait(400); }
+      out.undo = [_lwCard(NM), _lwChip(pid, sid, 1)]; want.undo = [c0, c0];
+      _applyProjectText(JSON.stringify(getProjectState())); await wait(800); okDialogs(); await wait(150);
+      out.reopen = [getL(pid, sid, 1), _lwChip(pid, sid, 1)]; want.reopen = [NM, c0];
+      openFullscreen(pid); await wait(900); okDialogs();
+      await _lwShuffle('#fs-left-panel', NM, c0); await wait(300);
+      const c3 = _lwCard(NM);
+      out.advanced = [c3 !== c0, _lwChip(pid, sid, 1, true)]; want.advanced = [true, c3];
+    } catch (e) { return 'threw: ' + e.message; }
+    finally { try { if (eval('fsPresetId')) closeFullscreen(); } catch (e) {} await restore(); }
+    return is(out, want, '[another colour, the Simple chip] / after Undo [card, chip] / reopened [layer, chip] / Advanced [another colour, the canvas chip]');
+  });
+
+  // 16lw-cardcol LW3: NEW
+  await check('Look Book 16lw-cardcol LW3 (Omar: "Yes, follow the card"): the printed Look Book draws a + Add source layer in its card\'s colour', async () => {
+    const keep = window._pdfOpts;
+    try {
+      const nu = await _lwMake(), pid = presets[0].id, sid = screens[0].id;
+      await _lwPick(nu.name, pid, sid, 1);
+      _wireSetSourceField(nu.name, 'wireColor', '#12ab34'); scheduleRender(); await wait(300);
+      window._pdfOpts = null; window._pdfOpts = Object.assign({}, _pdfOptsForSend(), { includePresets: true });   /* the whole book, whatever an earlier check left ticked */
+      const html = exportPDF(true) || '';
+      const d = new DOMParser().parseFromString(html, 'text/html');
+      const chips = [...d.querySelectorAll('.chip-inner')].filter(e => (e.textContent || '').indexOf(nu.name) >= 0);
+      const cols = chips.map(e => ((e.getAttribute('style') || '').match(/background(?:-color)?:\s*(#[0-9a-fA-F]{6})/i) || [])[1]).map(x => String(x || 'none').toLowerCase());
+      return is([getL(pid, sid, 1) === nu.name, chips.length > 0, cols], [true, true, chips.map(() => '#12ab34')], '[the layer holds the source, it is drawn in the book, the colour of each of its chips]');
+    } catch (e) { return 'threw: ' + e.message; }
+    finally { window._pdfOpts = keep; await restore(); }
+  });
+
+  // 16lw-typedlib LW4: NEW
+  await check('Video Presets 16lw-typedlib LW4 (Omar 2026-10-30: "Yes, like Custom Name"): a name typed into an empty layer cell of the table that is nobody\'s becomes a grey library item (#6b7280) in the typing\'s own undo step; the layer panel lists it with its colour swatch and ×; a colour picked with that swatch colours the layer; two Undos take the colour, the name and the item back; typing a library item\'s name (CAM 1) adds no item', async () => {
+    const out = {}, want = {}, NM = 'LW TYPED FEED';
+    const empties = () => $$('#tbody input').filter(i => /homeSetL\('/.test(i.getAttribute('onblur') || '') && !i.value);
+    try {
+      await restore(); render(); await wait(300);
+      const cell = empties()[0]; if (!cell) return 'no empty layer cell in the table';
+      const m = /homeSetL\('([^']+)','([^']+)',(\d+)/.exec(cell.getAttribute('onblur')); const pid = m[1], sid = m[2], n = +m[3];
+      const lib0 = customLibrary.length, u0 = _undoStack.length;
+      cell.focus(); cell.select(); document.execCommand('insertText', false, NM); cell.blur(); await wait(500);
+      out.typed = [getL(pid, sid, n), customLibrary.length - lib0, JSON.stringify(customLibrary.find(c => c && c.l === NM) || null), _undoStack.length - u0, String(findContent(NM).c).toLowerCase()];
+      want.typed = [NM, 1, JSON.stringify({ l: NM, c: '#6b7280' }), 1, '#6b7280'];
+      openLayerPanel(fakeEv, pid, sid, n); await wait(400);
+      const sw = $$('#layer-panel .lp-color-swatch').find(e => e.dataset.label === NM);
+      out.panel = [!!sw && getComputedStyle(sw).display !== 'none', !!$$('#layer-panel .lp-del').find(e => e.dataset.label === NM)]; want.panel = [true, true];
+      if (sw) { sw.click(); await wait(300); cpSetFromHex('#22aa66'); cpApply(); await wait(400); }
+      try { closeLayerPanel(); } catch (e) {} render(); await wait(300);
+      out.coloured = [String(findContent(NM).c).toLowerCase(), _lwChip(pid, sid, n)]; want.coloured = ['#22aa66', '#22aa66'];
+      doUndo(); await wait(400); doUndo(); await wait(400);
+      out.undone = [getL(pid, sid, n), !!customLibrary.find(c => c && c.l === NM)]; want.undone = [null, false];
+      render(); await wait(300); const lib1 = customLibrary.length, c2 = empties()[0];
+      if (c2) { c2.focus(); c2.select(); document.execCommand('insertText', false, 'CAM 1'); c2.blur(); await wait(400); }
+      out.known = [!!c2, customLibrary.length - lib1]; want.known = [true, 0];
+    } catch (e) { return 'threw: ' + e.message; }
+    finally { try { closeLayerPanel(); } catch (e) {} try { closeColorPop(); } catch (e) {} await restore(); }
+    return is(out, want, 'typed [layer, items added, the item, undo steps, colour] / panel [swatch shown, ×] / a picked colour [colour, chip] / two Undos [layer, item] / typing CAM 1 [a cell, items added]');
+  });
+
   try { _fsPauseAll(); } catch (e) {} $$('video').forEach(v => { try { v.muted = true; v.pause(); } catch (e) {} });
   return { checks };
 })

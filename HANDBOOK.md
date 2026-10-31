@@ -1820,6 +1820,35 @@ anchor on the function name and replace the first occurrence after it, never all
     `::before`): the words as they are, the edge #5d6778, the face the Welcome window's (#272e3a -> #1d232d). Other windows'
     footer buttons keep their hover. NR8.
 
+- **16lw** (2026-10-30, build 16lw on 16lv = v0.9.0; search `16lw-`). A user's bug report by email, 2026-10-22, app v0.8.5 /
+  page 16ll: "All Layers will be grey when I choose a selfmade input", then "Even when i did choose the color, it still was
+  grey". Reproduced on 16ll and 16lv, and on the user's own show (a customer's file: kept OUT of the repo, local notes only).
+  Omar's answers (2026-10-30): "Yes, follow the card" and "Yes, like Custom Name". Desktop only (`_lbcOn`): the phone keeps
+  its ways.
+  - **16lw-cardcol**. A layer's colour is `findContent(name)` (show colour, the six common types, CONTENT + customLibrary, else
+    grey #636870). A source made with + Add source (I/O Patch, or the add card ending a Video Presets > Advanced panel section) is
+    `ioOnly`: never put in customLibrary (16jh, `_sysSyncAllSourcesToCustomLibrary` skips it), its colour lives on its card
+    (`sources[].wireColor`), so every layer of it was grey, and the Layer panel hides its swatch (16lc-vpvideo): nothing could
+    colour it. Now `findContent` asks `_lbwCardCol(label)` before grey: the I/O-only source's `wireColor`, else a Wire hand-made
+    source card's (`wireAdvanced.customSources`), as `{c}` (the grey answer's shape). Read on every draw, never written, so the
+    layer follows the card's colour swatch, shuffle and picture, everywhere `findContent` is read: the canvas chips (Simple and
+    Advanced), the table cell, the Layer panel's list dot, a BG / AUX of that name, every export. NOT changed: a library source
+    (CAM 1 in the examples: its library colour, its card has another), built-in types, Custom Names (one in the user's show keeps
+    its #6b7280 though its source card is purple): they are found first. Found driving it: the I/O Patch's or Wire's shuffle left
+    Video Presets showing the old colour until the next edit (nothing redrew the canvas behind those pages), so `closeSystem` and
+    `closeWireMode`, when they land on Video Presets, `scheduleRender()`; and on the Advanced page a panel card's shuffle redrew
+    only the panel (`_lbcAfterWire` -> `_fsRenderSources`), so it also `scheduleRender()`s when `_lbwCardSig()` (the I/O-only
+    sources' and Wire cards' colours) changed since its last redraw: `_lbcAfterWire` runs from every `_wireRender`, and a redraw
+    that comes back to it finds the same colours and stops. LW1-LW3 (fail on 16lv: grey everywhere).
+  - **16lw-typedlib**. A name typed straight into a table layer cell (`homeSetL`) that is nobody's (no library item, built-in
+    type, show colour, source, Wire card or file of that name) was grey and listed nowhere, so it could not be coloured. It now
+    becomes a grey library item exactly as the Layer panel's Custom Name makes one (`_lbwTypedLib`, `_LP_CUSTOM_GREY` #6b7280),
+    after `homeSetL`'s own `pushUndo`: one Undo takes the name and the item back. The Layer panel then lists it with its ✎ swatch
+    and ×. Names typed before this build stay as they were (nothing is written when a show opens). LW4.
+  - The user's file also holds a library colour `var(--n-cyan)` (a renamed GFX item): `_sysApplyGlobalRename` (16ju) copies a
+    built-in's colour onto the renamed item, and GFX's is that variable; the Look Book prints it cyan (the export copies `:root`),
+    the Excels print no colours: harmless, left as it is.
+
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
   interpolation filter toggles, upscale-factor notes, per-layer "sharp pixels", any licence mention.
 
