@@ -62,13 +62,14 @@ Nothing is pushed, tagged or released until the owner has tried it on his own Ma
   `--flows-only` skips the three snapshots while you work. Randomness is seeded inside the probes (the app gives an
   uncoloured source a random cable colour), and dates are normalised, so two runs of the same page always match.
   Needs Node 22 and Chrome (`LB_CHROME=/path/to/chrome` to override).
-- On `release/0.9` `tests/golden/` is the behaviour of **v0.9.0**, the version users trust. On `main` it follows
+- On `release/0.9` `tests/golden/` is the behaviour of **v0.9.1**, the version users trust. On `main` it follows
   each intended change (regenerated in the same commit, named in the message). Regenerate only on purpose.
 
 ## Backups of the trusted version
-- Source: tag `v0.9.0`, branch `release/0.9` (the previous trusted version: tag `v0.8.7`, branch `release/0.8`).
-- Installers and page: the GitHub release for v0.9.0 (Mac arm64 / x64 DMG, Windows EXE, `lookbook_builder.html`).
-- Local: `deploy/lookbook_builder.html` is build 16lw (not released yet; the page at v0.9.0 is build 16lv,
+- Source: tag `v0.9.1`, branch `release/0.9` (the previous trusted version: tag `v0.9.0`; the 0.8 line's last: tag `v0.8.7`,
+  branch `release/0.8`).
+- Installers and page: the GitHub release for v0.9.1 (Mac arm64 / x64 DMG, Windows EXE, `lookbook_builder.html`).
+- Local: the page at v0.9.1 is build 16lw (`deploy/lookbook_builder.html` at tag v0.9.1; 16lv at v0.9.0 is
   `backups/deploy_lookbook_builder_2026-10-30_before-16lw.html`; 16lu is
   `backups/deploy_lookbook_builder_2026-10-30_before-16lv.html`, 16lt is
   `backups/deploy_lookbook_builder_2026-10-30_before-16lu.html`, 16ls is
