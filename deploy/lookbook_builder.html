@@ -5848,7 +5848,7 @@ function _fileCover(it,img){ if(it.img!==img) _fileCoverLoose(it.img); _srcPut(i
    find it again. */
 function _fsRemoveMedia(name){
   const it=_fsMediaItem(name); if(!it) return false;
-  if(typeof pushUndo==='function') pushUndo();
+  const col=srcColour(name); if(typeof pushUndo==='function') pushUndo();
   lbSay('a file leaves the show');
   _fsMediaUses(name).forEach(function(u){
     const p=presets.find(function(x){ return x.id===u.pid; }); if(!p) return;
@@ -5864,6 +5864,7 @@ function _fsRemoveMedia(name){
   customLibrary=customLibrary.filter(function(c){ return !(c&&c.l===name&&c.kind); });
   _fsSrcSig=''; _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave();
   scheduleRender(); if(fsPresetId) lbSay('draw Advanced now');
+  _srcColourStays(name,col);   /* 16mb-onecol: its card in the I/O Patch or Wire, if it has one */
   return true;
 }
 /* ═══ engine/connectors.js ═══ connector, cable and device types and their colours, resolution lists and parsing, refresh rates, IP addresses ═══ */
@@ -8271,7 +8272,7 @@ function _lbwSrcClash(it,v){
 function _sysApplyGlobalRename(oldName,newName){
   if(!oldName||!newName||oldName===newName) return;
   lbSay('a source has a new name',oldName,newName);
-  const _col=srcColour(oldName);   /* 16mb-onecol: before its entries take the new name */
+  const _col=srcColour(oldName), _lay=_srcHex(srcGet(oldName).colour);   /* 16mb-onecol: before its entries take the new name */
   const _soK=_srcKeepBefore(oldName);   /* 16lo-srcorder */
   // Update sources[] entry
   if(typeof sources!=='undefined'&&Array.isArray(sources)){
@@ -8311,7 +8312,7 @@ function _sysApplyGlobalRename(oldName,newName){
       }
     });
   }
-  _srcColourKeep(newName,_col);   /* 16mb-onecol: now the backgrounds and AUX boxes have the new name too */
+  _srcColourMoves(oldName,newName); _srcColourKeep(newName,_col,_lay);   /* 16mb-onecol: now the backgrounds and AUX boxes have the new name too */
   _srcKeepAfter(_soK,oldName,newName);   /* 16lo-srcorder */
   _isDirty=true; lbSay('show whether it is saved');
   scheduleRender();
@@ -8357,7 +8358,7 @@ function _lbRenamedDest(oldName,newName,kind){   /* three-fixes fix: kind 'mv' f
 function _fsRenameContent(old,nn){
   const it=_srcLib(old); if(!it) return;
   if(typeof pushUndo==='function') pushUndo();
-  const _soK=_srcKeepBefore(old), _col=srcColour(old);   /* 16lo-srcorder; 16mb-onecol */
+  const _soK=_srcKeepBefore(old), _col=srcColour(old), _lay=_srcHex(srcGet(old).colour);   /* 16lo-srcorder; 16mb-onecol */
   it.l=nn;
   presets.forEach(function(p){
     if(p.layers) Object.keys(p.layers).forEach(function(sid){ const L=p.layers[sid]; if(L) Object.keys(L).forEach(function(k){ if(L[k]===old) L[k]=nn; }); });
@@ -8368,7 +8369,7 @@ function _fsRenameContent(old,nn){
   if(Array.isArray(sources)) sources.forEach(function(x){ if(x&&x.name===old) x.name=nn; });
   if(Array.isArray(sources)) sources.forEach(function(x){ if(x&&x.autoB===old) x.autoB=nn; if(x&&x.pairOf===old) x.pairOf=nn; });   /* 16lo-nopairs */
   if(typeof _ioAdvRenameTwin==='function') _ioAdvRenameTwin('src',old,nn);   /* ghost-rows (16kt): the page-1 row follows the name with its mark and notes, as the I/O Patch Simple and Wire renames do */
-  lbSay('a source has a new name',old,nn); _srcColourKeep(nn,_col);
+  lbSay('a source has a new name',old,nn); _srcColourMoves(old,nn); _srcColourKeep(nn,_col,_lay);
   _srcKeepAfter(_soK,old,nn);   /* 16lo-srcorder */
   _fsSrcSig=''; _isDirty=true; lbSay('show whether it is saved');
   scheduleRender(); lbSay('draw Advanced now');
@@ -8906,8 +8907,9 @@ function _lbDelDo(kind,id,t){
   if(kind==='dest'&&t.vp&&it.last) return;
   _sysWithUndo(function(){
     if(kind==='src'){
+      const col=srcColour(id);
       if(t.vp&&t.io&&t.wire) _lbDelSrcAll(id);
-      else { if(t.vp) _lbDelSrcVP(id,!t.io); if(t.io) _lbDelSrcIO(id); if(t.wire) _lbDelWire('src',id,false); }
+      else { if(t.vp) _lbDelSrcVP(id,!t.io); if(t.io) _lbDelSrcIO(id); if(t.wire) _lbDelWire('src',id,false); _srcColourStays(id,col); }   /* 16mb-onecol: where it stays it keeps its colour */
     } else {
       if((t.vp&&t.io&&t.wire)||(t.vp&&it.bd)) _lbDelOutAll(kind,id);
       else if(t.vp) _lbsOutOffVP(kind,id,t);   /* 16ls-vponly */
@@ -8981,7 +8983,7 @@ function _lbhcMakeIo(kd){
   if(typeof pushUndo==='function') pushUndo();
   if(kd==='src'){
     if(typeof sources==='undefined'||!Array.isArray(sources)) sources=[];
-    _srcBorn({ name:_lbvNewName('src'), connectorType:'', resolution:'', notes:'', type:'PC', ioOnly:true });
+    const n=_lbvNewName('src'); _srcBorn({ name:n, connectorType:'', resolution:'', notes:'', type:'PC', ioOnly:true, wireColor:_srcFirstColour(n) });   /* 16mb-onecol */
   } else {
     if(typeof ioDests==='undefined'||!Array.isArray(ioDests)) ioDests=[];
     const aux=(kd==='dsm'), o={ id:uid(), name:_lbvNewName(aux?'dsm':'dst'), connectorType:'', deviceType:'', customType:'', w:1920, h:1080, notes:'' };
@@ -9461,7 +9463,7 @@ function _ioAdvSyncPage1ToSimple(pg){
     if(!s){
       if(lower.has(nm.toLowerCase())) return;   // a preset-side source by that name already exists
       if(scan.gone.indexOf(r)>=0) return;   /* ghost-rows: its source left the show, no I/O-only twin */
-      s=_srcBorn({ name:nm, ioOnly:true, fromAdv:true }); lower.add(nm.toLowerCase()); changed=true;
+      s=_srcBorn({ name:nm, ioOnly:true, fromAdv:true, wireColor:_srcFirstColour(nm) }); lower.add(nm.toLowerCase()); changed=true;
     }
     if(!s.fromAdv) return;
     const patch={ connectorType:r.connectorType||'', resolution:r.resolution||'', notes:r.notes||'', type:r.type||'', customType:r.customType||'', refresh:r.refresh||'' };   /* 16kz-fix (R4): its refresh rate too: the source's own, in the Excel, the Simple card's red pill and the phone */
@@ -9865,6 +9867,7 @@ function setDSMContent(pid,dsmId,label){
   // Snapshot only on a real change (blur fires even when nothing was typed).
   // dsmPanelSelContent's follow-up setDSMColor rides this same snapshot.
   if(typeof pushUndo==='function') pushUndo();   /* taken BEFORE the content object is created, so Undo gives back the show exactly as it was saved */
+  _srcColourBorn(label);   /* 16mb-onecol */
   if(!p.dsmContent)p.dsmContent={};
   p.dsmContent[dsmId]=label;
   scheduleRender();
@@ -9910,7 +9913,7 @@ function setBgName(pid,sid,name){
   const p=presets.find(p=>p.id===pid);if(!p)return;
   if(p.bgBox&&p.bgBox[sid]&&p.bgBox[sid].src!==String(name||'').trim()) delete p.bgBox[sid];   /* 16li-bgsrc: the box belongs to the source it was made for */
   if(!p.bgNames)p.bgNames={};
-  if(name.trim()) p.bgNames[sid]=name.trim();
+  if(name.trim()){ _srcColourBorn(name); p.bgNames[sid]=name.trim(); }   /* 16mb-onecol */
   else delete p.bgNames[sid];
 }
 
@@ -11068,7 +11071,7 @@ function _lbwCardCol(label){
    random colour, and opening it here takes those off again.
    The colours the app draws from leave out orange (destinations) and yellow (AUX / DSM), 16hh; a layer may be any colour, IMAG is yellow. */
 function _srcHex(c){   /* any colour as #rrggbb, '' when it is none */
-  const t=String(c||'').trim(); let m;
+  const t=String(c||'').trim(); let m; if(t==='var(--n-cyan)') return '#4ec3e0';   /* how older versions wrote down GFX and FULL GFX */
   if((m=/^#([0-9a-f]{3})$/i.exec(t))) return ('#'+m[1].replace(/./g,'$&$&')).toLowerCase(); if((m=/^#([0-9a-f]{6})/i.exec(t))) return ('#'+m[1]).toLowerCase();
   if((m=/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i.exec(t))) return '#'+[m[1],m[2],m[3]].map(function(x){ return Math.min(255,+x).toString(16).padStart(2,'0'); }).join('');
   return '';
@@ -11084,46 +11087,83 @@ function _srcFirstColour(name){
   const P=_WIRE_COLOR_PALETTE, i0=P.indexOf(_srcNameColour(name)); for(let k=0;k<P.length;k++){ const c=P[(i0+k)%P.length]; if(!used.has(c)) return c; } return P[i0];
 }
 function srcColour(name){ const r=srcGet(name), lib=r.kind?_srcLib(name):null; return _srcHex(r.card||r.wireCard||(lib&&lib.wireColor)||r.colour)||_srcNameColour(name); }
+/* every colour a quick pick (LOGO, GFX A ...) may have had on some computer: today's, the standard one, the palettes of Help > Accessibility */
+function _srcQuickEver(name){ return [_A11Y_DEFAULT_CONTENT_COLORS[name]].concat(Object.keys(_CB_PALETTES).map(function(k){ return _CB_PALETTES[k][name]; }),_LP_COMMON_CONTENT.filter(function(c){ return c.label===name; }).map(function(c){ return c.color; })); }
+/* does anything still have this name: a preset (layer, background, AUX), an I/O card, a card or a tile in Wire */
+function _srcUsed(n){ if(_lbvInPresets(n)||_srcIo(n)||_srcWc(n)) return true; let hit=false; _wireAdvEachPage(function(pg){ if((pg.sources||[]).some(function(x){ return x&&x.name===n; })) hit=true; }); return hit; }
+/* a name is used for the first time (typed on an AUX, as a background): its colour is written down at once, where the show keeps a built-in type's, so it is the
+   same after saving, in an older version and on every computer */
+function _srcColourBorn(n){
+  n=String(n==null?'':n).trim(); if(!n||_srcIsType(n)||_srcLib(n)||(contentColors&&contentColors[n])||_srcUsed(n)) return;
+  const c=_srcFirstColour(n); if(!contentColors||typeof contentColors!=='object') contentColors={}; contentColors[n]=c;
+}
+/* an entry of a source goes or gets another name (its library item, its card made by hand in Wire) while something still has the old name: that keeps the colour
+   it had (col = srcColour before) */
+function _srcColourStays(n,col){
+  if(!n||!col||!_srcUsed(n)) return; const io=_srcIo(n); if(io&&_srcHex(io.wireColor)!==col&&(io.wireColor||!_srcIsType(n))) _srcPut(io,{wireColor:col});
+  if(_srcHex(srcGet(n).colour)===col) return; if(!contentColors||typeof contentColors!=='object') contentColors={}; contentColors[n]=col;
+}
+let _srcWore=null;   /* a colour dragged through the picker is ONE change (no Undo step in between): who wore the source's colour is asked at its first step, so a wall whose own colour the drag passes is not taken along */
 function srcColourSet(name,value){
   const h=_srcHex(value); if(!name||!h) return false;
   const r=srcGet(name), io=_srcIo(name), lib=_srcLib(name), wc=_srcWc(name), file=!!(lib&&lib.kind), quick=_LP_COMMON_CONTENT.find(function(c){ return c.label===name; }), was=new Set();
-  [r.colour,r.card,r.wireCard,lib&&lib.c,lib&&lib.wireColor,contentColors&&contentColors[name],quick&&quick.color].forEach(function(c){ c=_srcHex(c); if(c) was.add(c); });   /* every colour it had: a fill made on another computer, or in an older show, may wear any of them */
-  if(_srcIsType(name)&&!file){ if(!contentColors||typeof contentColors!=='object') contentColors={}; contentColors[name]=value; if(lib&&_srcIsQuick(name)&&!lib.notes) _srcLibGone(name); else if(lib) _srcPut(lib,{c:value}); }   /* released versions read the show's colour of GFX A only while the library has no item of that name */
+  [r.colour,r.card,r.wireCard,lib&&lib.c,lib&&lib.wireColor,contentColors&&contentColors[name],quick&&quick.color].concat(_srcQuickEver(name)).forEach(function(c){ c=_srcHex(c); if(c) was.add(c); });   /* every colour it had: a fill made on another computer, or in an older show, may wear any of them */
+  if(_srcIsType(name)&&!file){ if(!contentColors||typeof contentColors!=='object') contentColors={}; contentColors[name]=value; if(lib&&!lib.notes) _srcLibGone(name); else if(lib) _srcPut(lib,{c:value}); }   /* released versions read the show's colour of a type only while the library has no item of that name */
   else if(lib) _srcPut(lib,file?{c:value,wireColor:h}:{c:value});
   else if(!wc&&!(io&&io.ioOnly)) _srcLibBorn({l:name,c:value});   /* a name typed as a background or on an AUX */
-  if(io) _srcPut(io,{wireColor:h}); if(wc) _srcPut(wc,{wireColor:h});
-  _srcFills(name,was,value);
+  else if(!(io&&io.ioOnly)){ if(!contentColors||typeof contentColors!=='object') contentColors={}; contentColors[name]=value; }   /* a card made by hand in Wire that has an I/O card too */
+  if(io) _srcPut(io,{wireColor:h}); if(wc) _srcPut(wc,{wireColor:h}); if(contentColors&&contentColors[name]) contentColors[name]=value;
+  const n=_undoStack.length, top=_undoStack[n-1]; if(!_srcWore||_srcWore.name!==name||_srcWore.n!==n||_srcWore.top!==top||_srcWore.show!==_files) _srcWore={name:name,n:n,top:top,show:_files,who:_srcWearers(name,was)};
+  _srcWore.who.forEach(function(x){ x[0][x[1]]=value; });
   return true;
 }
 /* the backgrounds and AUX boxes filled with a source that wore one of its colours (was) take the new one; a colour the user gave a destination stays */
-function _srcFills(name,was,value){
-  presets.forEach(function(p,i){ if(!p) return;
-    screens.forEach(function(s){ if(!s||getBgName(p.id,s.id)!==name) return; if(p.colors&&was.has(_srcHex(p.colors[s.id]))) p.colors[s.id]=value; if(i===0&&was.has(_srcHex(s.color))) s.color=value; });
-    if(p.dsmContent&&p.dsmColor) Object.keys(p.dsmContent).forEach(function(d){ if(p.dsmContent[d]===name&&was.has(_srcHex(p.dsmColor[d]))) p.dsmColor[d]=value; }); });
+function _srcFills(name,was,value){ _srcWearers(name,was).forEach(function(x){ x[0][x[1]]=value; }); }
+function _srcWearers(name,was){   /* [[where, key], ...] */
+  const L=[]; presets.forEach(function(p,i){ if(!p) return;
+    screens.forEach(function(s){ if(!s||getBgName(p.id,s.id)!==name) return; if(p.colors&&was.has(_srcHex(p.colors[s.id]))) L.push([p.colors,s.id]); if(i===0&&was.has(_srcHex(s.color))) L.push([s,'color']); });
+    if(p.dsmContent&&p.dsmColor) Object.keys(p.dsmContent).forEach(function(d){ if(p.dsmContent[d]===name&&was.has(_srcHex(p.dsmColor[d]))) L.push([p.dsmColor,d]); }); });
+  return L;
 }
-/* a renamed source keeps its colour; renamed INTO a type (LOGO, CAM) it is that type and has its colour. col = srcColour before the rename */
-function _srcColourKeep(name,col){
-  if(!_srcIsType(name)||_fsMediaItem(name)){ if(_srcHex(srcGet(name).colour)!==col||srcColour(name)!==col) srcColourSet(name,col); return; }
-  const c=_srcHex(srcGet(name).colour), io=_srcIo(name), wc=_srcWc(name); if(io&&io.wireColor) _srcPut(io,{wireColor:c}); if(wc) _srcPut(wc,{wireColor:c});
+/* a preset is copied: which of its fills wear their source's colour; pasted, they take the one it has then (the names are brought up to date too) */
+function srcWornIn(p){
+  const on=function(n,c){ return !!n&&_srcHex(c)!==''&&[srcGet(n).colour,srcColour(n)].some(function(x){ return _srcHex(x)===_srcHex(c); }); };
+  return {bg:Object.keys(p.colors||{}).filter(function(s){ return on((p.bgNames||{})[s]||getBgName(p.id,s),p.colors[s]); }),dsm:Object.keys(p.dsmColor||{}).filter(function(d){ return on((p.dsmContent||{})[d],p.dsmColor[d]); })};
+}
+function srcWearNow(p,worn){
+  ((worn&&worn.bg)||[]).forEach(function(s){ const n=(p.bgNames||{})[s]; if(n&&p.colors&&p.colors[s]) p.colors[s]=srcGet(n).colour; }); ((worn&&worn.dsm)||[]).forEach(function(d){ const n=(p.dsmContent||{})[d]; if(n&&p.dsmColor&&p.dsmColor[d]) p.dsmColor[d]=srcGet(n).colour; });
+}
+/* what the show keeps under a name that is in no list goes with the name */
+function _srcColourMoves(old,name){ if(_srcIsType(old)||!contentColors||!contentColors[old]) return; if(!_srcIsType(name)&&!contentColors[name]) contentColors[name]=contentColors[old]; delete contentColors[old]; }
+/* a renamed source keeps its colour; renamed INTO a type (LOGO, CAM) it is that type and has its colour. col = srcColour before the rename, lay = its layers' colour
+   then: in a show from before this rule the two may differ, and a rename is no colour change, so each stays as it was */
+function _srcColourKeep(name,col,lay){
+  if(!_srcIsType(name)||_fsMediaItem(name)){
+    if(lay&&lay!==col){ if(_srcHex(srcGet(name).colour)!==lay){ const lib=_srcLib(name); if(lib) _srcPut(lib,{c:lay}); else { if(!contentColors||typeof contentColors!=='object') contentColors={}; contentColors[name]=lay; } } return; }
+    if(_srcHex(srcGet(name).colour)!==col||srcColour(name)!==col) srcColourSet(name,col); return; }
+  const c=_srcHex(srcGet(name).colour), io=_srcIo(name), wc=_srcWc(name); if(io&&io.wireColor) delete io.wireColor; if(wc) _srcPut(wc,{wireColor:c}); const lib=_srcLib(name); if(lib&&!lib.kind&&!lib.notes) _srcLibGone(name);   /* a type's card has nothing stored: it reads the type's colour, also with another palette */
   _srcFills(name,new Set([col]),srcGet(name).colour);
 }
 /* a show opens, before the clean baseline. One from before this rule: a name nobody had a colour for was drawn grey by default; that grey is
    written down, so the show looks as it was saved and the name can be coloured like any other. One made since, back from an older version that
    only looked at it: the random colour it gave a card goes, the layers' counts */
 function _srcColourOpen(){
+  _srcLibAll().forEach(function(x){ if(!x||x.kind||!contentColors||!contentColors[x.l]||_srcIsType(x.l)) return; x.c=contentColors[x.l]; delete contentColors[x.l]; });   /* both: an older version made the library item by itself when its I/O Patch was looked at, in a colour of its own */
   if(!customTypes||!customTypes.one){
     const seen=new Set(); presets.forEach(function(p){ if(!p) return; const go=function(m){ if(m&&typeof m==='object') Object.keys(m).forEach(function(k){ if(typeof m[k]==='string'&&m[k].trim()) seen.add(m[k]); }); }; if(p.layers) Object.keys(p.layers).forEach(function(s){ go(p.layers[s]); }); go(p.bgNames); go(p.dsmContent); });
     seen.forEach(function(n){ if(!_srcIsType(n)&&!_srcLib(n)&&!(contentColors&&contentColors[n])&&!_lbwCardCol(n)) _srcLibBorn({l:n,c:'#636870'}); }); return;
   }
-  (Array.isArray(sources)?sources:[]).forEach(function(e){ if(!e||!e.name||e.ioOnly||!e.wireColor) return; const c=_srcHex(srcGet(e.name).colour); if(c&&c!==_srcHex(e.wireColor)) delete e.wireColor; });
+  (Array.isArray(sources)?sources:[]).forEach(function(e){ if(!e||!e.name||!e.wireColor||(e.ioOnly&&!_srcLib(e.name)&&!_srcIsType(e.name))) return; const c=_srcHex(srcGet(e.name).colour); if(!c||c===_srcHex(e.wireColor)) return; if(e.ioOnly&&!_srcIsType(e.name)) e.wireColor=c; else delete e.wireColor; });
   _srcFiles().forEach(function(x){ if(x.wireColor&&_srcHex(x.c)&&_srcHex(x.c)!==_srcHex(x.wireColor)) _srcPut(x,{wireColor:_srcHex(x.c)}); });
 }
 
 /* The only places that make an entry, write a field of one or take one out. They do it with the blank entry the caller had before and ask
    nothing: no Undo step, no redraw, no Save light (the tool that was clicked does that). */
-function _srcBorn(rec){ if(typeof sources==='undefined'||!Array.isArray(sources)) sources=[]; sources.push(rec); return rec; }   /* an I/O card */
-function _srcLibBorn(it){ if(typeof customLibrary==='undefined') customLibrary=[]; customLibrary.push(it); return it; }   /* a content entry */
-function _srcWcBorn(c){ wireAdvanced.customSources.push(c); return c; }   /* a card made by hand in Wire */
+function _srcNew(n){ if(n&&contentColors&&contentColors[n]&&!_srcIsType(n)&&!_srcUsed(n)) delete contentColors[n]; }   /* a name nobody has any more is given out again: what the show kept for it goes */
+function _srcBorn(rec){ if(typeof sources==='undefined'||!Array.isArray(sources)) sources=[]; if(rec&&rec.ioOnly) _srcNew(rec.name); sources.push(rec); return rec; }   /* an I/O card */
+function _srcLibBorn(it){ if(typeof customLibrary==='undefined') customLibrary=[]; if(it&&!it.kind&&!it.notes&&_srcIsType(it.l)) return it;   /* LOGO typed as a custom name is LOGO: a type needs no item */
+  customLibrary.push(it); if(it&&contentColors&&!_srcIsType(it.l)) delete contentColors[it.l]; return it; }   /* a content entry; a name that is no type has its colour there OR in the show's map, never in both (_srcColourOpen) */
+function _srcWcBorn(c){ _srcNew(c&&c.name); wireAdvanced.customSources.push(c); return c; }   /* a card made by hand in Wire */
 function _srcPut(rec,patch){ return Object.assign(rec,patch); }   /* a field of an entry */
 function _srcGone(n){ if(Array.isArray(sources)) for(let i=sources.length-1;i>=0;i--){ if(sources[i]&&sources[i].name===n) sources.splice(i,1); } }
 function _srcLibGone(n){ if(Array.isArray(customLibrary)) for(let i=customLibrary.length-1;i>=0;i--){ if(customLibrary[i]&&customLibrary[i].l===n) customLibrary.splice(i,1); } }
@@ -11141,6 +11181,52 @@ const _LP_COMMON_CONTENT = [
   {label:'PBP B', color:'#2563eb'},  // Dark blue
   {label:'IMAG',  color:'#f0c060'},  // Yellow / amber
 ];
+// ── Content type color customization ─────────────────────────────────
+const _A11Y_DEFAULT_CONTENT_COLORS = {
+  'LOGO':  '#ff4d5a',
+  'GFX A': '#4ddc8a',
+  'GFX B': '#2d8a5e',
+  'PBP A': '#5aa9ff',
+  'PBP B': '#2563eb',
+  'IMAG':  '#f0c060'
+};
+
+// 2026-06-02: Color-blind quick presets — one-click palettes
+// optimized for specific color vision differences. Each palette
+// covers the 6 content types (LOGO, GFX A, GFX B, PBP A, PBP B,
+// IMAG) with maximally distinguishable colors for that condition.
+const _CB_PALETTES = {
+  deuteranopia: {
+    // Red-green deficiency. Okabe-Ito-based palette avoiding red/green
+    // confusion. Uses orange-vermillion, bluish-green, blue, yellow.
+    'LOGO':  '#D55E00',  // vermillion
+    'GFX A': '#009E73',  // bluish green
+    'GFX B': '#056E51',  // darker bluish green
+    'PBP A': '#0072B2',  // blue
+    'PBP B': '#003D6B',  // dark blue
+    'IMAG':  '#F0E442'   // yellow
+  },
+  protanopia: {
+    // Red-green where red appears especially dark. Shift LOGO to
+    // orange so it doesn't darken to invisibility.
+    'LOGO':  '#E69F00',  // orange
+    'GFX A': '#56B4E9',  // sky blue
+    'GFX B': '#009E73',  // bluish green
+    'PBP A': '#0072B2',  // blue
+    'PBP B': '#003D6B',  // dark blue
+    'IMAG':  '#F0E442'   // yellow
+  },
+  tritanopia: {
+    // Blue-yellow deficiency. Avoid blue/yellow contrast — use
+    // red, green, pink, brown, neutral gray instead.
+    'LOGO':  '#C0392B',  // red
+    'GFX A': '#2CA02C',  // green
+    'GFX B': '#155A15',  // dark green
+    'PBP A': '#D62E89',  // magenta/pink
+    'PBP B': '#722C5E',  // dark purple
+    'IMAG':  '#BDBDBD'   // neutral gray (high luminance)
+  }
+};
 // Pressing Enter in the Custom Name field — or clicking Apply when the
 // field has text — creates the layer with that custom label in grey.
 // Mirrors lpPickCommonContent but with no preset color, just a neutral
@@ -11226,12 +11312,13 @@ function _bgNameFromImage(img){
 }
 
 function deleteCustomLabel(label){
-  if(!!_srcLib(label)) pushUndo();
+  const col=srcColour(label); if(!!_srcLib(label)) pushUndo();
   customLibrary=customLibrary.filter(c=>c.l!==label);
   // Also clear from any preset/screen that used it
   presets.forEach(p=>screens.forEach(s=>{
     getLayerNums(p.id).forEach(n=>{if(getL(p.id,s.id,n)===label)setL(p.id,s.id,n,null);});
   }));
+  _srcColourStays(label,col);   /* a background, an AUX box, its card: what still has the name keeps its colour */
   scheduleRender();
 }
 
@@ -11279,10 +11366,11 @@ function _fuWcAdopt(name){
   if(!name||!arr) return false;
   const i=arr.findIndex(function(c){ return c&&c.name===name; }); if(i<0) return false;
   if(typeof sources==='undefined'||!Array.isArray(sources)) sources=[];
-  const c=arr[i]; let e=_srcIo(name);
+  const c=arr[i], col=srcColour(name); let e=_srcIo(name);
   if(!e) e=_srcBorn({name:name});
   ['resolution','connectorType','wireColor','ip','notes','refresh','type','customType'].forEach(function(k){ const v=c[k]; if(v!=null&&v!==''&&(e[k]==null||e[k]==='')) e[k]=v; });   /* what the show's card has kept; the hand-made card fills the rest */
   arr.splice(i,1);
+  if(!_srcIsType(name)&&!_srcLib(name)){ if(!contentColors||typeof contentColors!=='object') contentColors={}; contentColors[name]=col; }   /* 16mb-onecol: no longer a hand-made card, not yet a library item: its layers read it here, in an older version too */
   return true;
 }
 // Shared first-seen order of every source name the show knows about.
@@ -11395,7 +11483,7 @@ function _lbDelSrcVP(nm,keepIO){
     if(p.dsmContent) Object.keys(p.dsmContent).forEach(function(did){ if(p.dsmContent[did]===nm) delete p.dsmContent[did]; });
   });
   _srcLibGone(nm);
-  if(keepIO){ if(!Array.isArray(sources)) sources=[]; const e=_srcIo(nm); if(e) _srcPut(e,{ioOnly:true,wireColor:col}); else _srcBorn({ name:nm, ioOnly:true, wireColor:col }); }
+  if(keepIO){ if(!Array.isArray(sources)) sources=[]; let e=_srcIo(nm); if(!e) e=_srcBorn({ name:nm }); _srcPut(e,{ioOnly:true}); if(_srcIsType(nm)&&_srcHex(srcGet(nm).colour)===col) delete e.wireColor; else _srcPut(e,{wireColor:col}); }   /* LOGO reads its type's colour */
 }
 /* a source off the I/O Patch: its card, page-1 row, Excel and Look Book rows; it keeps its number */
 function _lbDelSrcIO(nm){
@@ -11414,6 +11502,7 @@ function _lbDelSrcAll(nm){
   }
   _lbDelWire('src',nm,true);
   if(typeof wireThumbnails==='object'&&wireThumbnails) delete wireThumbnails['src:'+nm];
+  if(contentColors&&!_srcIsType(nm)) delete contentColors[nm];
 }
 /* ══ 16lo-addback (SPEC rule 8, "+ Add source lists it"): the I/O Patch's + Add source / destination / AUX card lists what is off the
    patch (New first, then each item with its number); with nothing off the patch it adds at once, as before. ══ */
@@ -11900,7 +11989,8 @@ function _lbfWcSet(k,id,field,value){
       _wireAdvEachPage(function(pg){ (pg.sources||[]).forEach(function(s){ if(s&&s.name===old) s.name=v; }); });
       if(typeof wireThumbnails==='object'&&wireThumbnails&&wireThumbnails['src:'+old]&&!wireThumbnails['src:'+v]){ wireThumbnails['src:'+v]=wireThumbnails['src:'+old]; delete wireThumbnails['src:'+old]; }
     }
-    it.name=v; if(kd==='src'&&_srcIsType(v)) _srcPut(it,{wireColor:_srcHex(srcGet(v).colour)});   /* 16mb-onecol: named like a type (TIMER), it has the type's colour, as its layers */
+    const was=kd==='src'?[it.name,srcColour(it.name)]:null; if(was) _srcNew(v); it.name=v; if(was) _srcColourStays(was[0],was[1]);   /* a layer that still has the old name keeps its colour */
+    if(kd==='src'&&_srcIsType(v)) _srcPut(it,{wireColor:_srcHex(srcGet(v).colour)});   /* 16mb-onecol: named like a type (TIMER), it has the type's colour, as its layers */
   } else if(field==='resolution'){
     if(kd==='src'){ const v=String(value==null?'':value).trim(); if(v===String(it.resolution||'')) return false; _srcPut(it,{resolution:v}); if(typeof _bgsResFollow==='function') _bgsResFollow(it.name); }   /* 16li-fix (A4) */
     else { const m=/^(\d{2,5})\s*[x×X*]\s*(\d{2,5})$/.exec(String(value==null?'':value).trim()); if(!m) return false; const w=parseInt(m[1],10), h=parseInt(m[2],10); if(w===it.w&&h===it.h) return false; if(k==='wcaux'&&_auxSizeRefused(w,h)) return false; it.w=w; it.h=h; }   /* 16lq-auxsize */
@@ -12827,7 +12917,9 @@ function _wireAdvSetCustomField(kind, id, field, value){
        resolution, colour and cable type, and the x can no longer remove it. */
     _wireAdvEachPage(function(pg){ (pg.sources || []).forEach(function(s){ if(s && s.name === oldName) s.name = value; }); });
   }
-  item[field] = value; if(kind === 'src' && field === 'wireColor') srcColourSet(item.name, value);   /* 16mb-onecol */
+  const was = kind === 'src' ? [item.name, srcColour(item.name)] : null;   /* 16mb-onecol */
+  if(was && field === 'wireColor') srcColourSet(item.name, value);   /* first: it has to know the colour the backgrounds wear */
+  item[field] = value; if(was && field === 'name' && was[0] !== value) _srcColourStays(was[0], was[1]);
   if(field === 'connectorType') _ipGiveCustom(item);   /* 16la-ip (P): a custom source has no note: its own IP takes the address; 16la-fix (U3): a hand-made destination / AUX card too */
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   lbSay('draw Wire now');
@@ -12839,9 +12931,10 @@ function _wireAdvDeleteCustom(kind, id){
               : kind === 'dst' ? 'customDests'
               : kind === 'dsm' ? 'customDsms' : null;
   if(!arrKey) return;
+  const was = kind === 'src' ? _srcWcAll().filter(function(x){ return x && x.id === id; }).map(function(x){ return [x.name, srcColour(x.name)]; })[0] : null;   /* 16mb-onecol */
   if(typeof pushUndo === 'function') pushUndo();
   _wireAdvDropCustomTiles(kind, id);   /* 28a: the card is the show's, so its tiles and their cables go from EVERY page */
-  wireAdvanced[arrKey] = wireAdvanced[arrKey].filter(x => x.id !== id);
+  wireAdvanced[arrKey] = wireAdvanced[arrKey].filter(x => x.id !== id); if(was) _srcColourStays(was[0], was[1]);
   // Also drop any canvas instances + wires referencing this template (the open page; 28a already did every page).
   if(kind === 'dst'){
     const orphanedInstIds = wireAdvanced.dests.filter(d => d.refId === id).map(d => 'adst:' + d.id);
@@ -15311,7 +15404,7 @@ function cpApply(){
     const sid=colorPopTarget.sid; let fresh='';
     if(pid){
       const nameInp=document.getElementById('cp-name');
-      if(nameInp){ const nm=nameInp.value.trim(); fresh=(nm&&_srcNameOrder().indexOf(nm)<0)?nm:''; setBgName(pid,sid,nameInp.value); }
+      if(nameInp){ const nm=nameInp.value.trim(); fresh=(nm&&_srcNameOrder().indexOf(nm)<0&&_srcNamesAll().indexOf(nm)<0)?nm:''; setBgName(pid,sid,nameInp.value); }
     }
     setScreenColor(sid,hex,pid);
     if(fresh&&_srcHex(hex)!=='#1a1a1a') srcColourSet(fresh,hex);   /* 16mb-onecol: a new name given together with a colour is a source of that colour; the dark of an empty destination is none (_lsBgInfo) */
@@ -15527,52 +15620,6 @@ var _kbvLayout=null, _kbvPinned=null;
 //   contrast : 'on' / 'off'
 const _A11Y_KEY = 'lookbook_a11y_settings';
 
-// ── Content type color customization ─────────────────────────────────
-const _A11Y_DEFAULT_CONTENT_COLORS = {
-  'LOGO':  '#ff4d5a',
-  'GFX A': '#4ddc8a',
-  'GFX B': '#2d8a5e',
-  'PBP A': '#5aa9ff',
-  'PBP B': '#2563eb',
-  'IMAG':  '#f0c060'
-};
-
-// 2026-06-02: Color-blind quick presets — one-click palettes
-// optimized for specific color vision differences. Each palette
-// covers the 6 content types (LOGO, GFX A, GFX B, PBP A, PBP B,
-// IMAG) with maximally distinguishable colors for that condition.
-const _CB_PALETTES = {
-  deuteranopia: {
-    // Red-green deficiency. Okabe-Ito-based palette avoiding red/green
-    // confusion. Uses orange-vermillion, bluish-green, blue, yellow.
-    'LOGO':  '#D55E00',  // vermillion
-    'GFX A': '#009E73',  // bluish green
-    'GFX B': '#056E51',  // darker bluish green
-    'PBP A': '#0072B2',  // blue
-    'PBP B': '#003D6B',  // dark blue
-    'IMAG':  '#F0E442'   // yellow
-  },
-  protanopia: {
-    // Red-green where red appears especially dark. Shift LOGO to
-    // orange so it doesn't darken to invisibility.
-    'LOGO':  '#E69F00',  // orange
-    'GFX A': '#56B4E9',  // sky blue
-    'GFX B': '#009E73',  // bluish green
-    'PBP A': '#0072B2',  // blue
-    'PBP B': '#003D6B',  // dark blue
-    'IMAG':  '#F0E442'   // yellow
-  },
-  tritanopia: {
-    // Blue-yellow deficiency. Avoid blue/yellow contrast — use
-    // red, green, pink, brown, neutral gray instead.
-    'LOGO':  '#C0392B',  // red
-    'GFX A': '#2CA02C',  // green
-    'GFX B': '#155A15',  // dark green
-    'PBP A': '#D62E89',  // magenta/pink
-    'PBP B': '#722C5E',  // dark purple
-    'IMAG':  '#BDBDBD'   // neutral gray (high luminance)
-  }
-};
 function _lbhcRule(){ const v=(_a11yLoad()||{}).wireCards; return (v==='wire'||v==='io')?v:'ask'; }
 function setA11yWireCards(v){ const s=_a11yLoad(); if(v==='wire'||v==='io') s.wireCards=v; else delete s.wireCards; _a11ySave(s); _a11yReflectActive(); }
 function _lbApplySkin(){
@@ -16287,7 +16334,7 @@ function _ioAdvTable(kind, rows, title){
 function _iogMiniFor(kind,r,num){
   if(!_iogMiniMap){
     const low=function(s){ return String(s||'').trim().toLowerCase(); }, mp={src:{},dst:{},mv:{}};
-    try{ _sysDiscoverSources().forEach(function(n){ mp.src[low(n)]={c:_wireGetSourceMeta(n).wireColor,p:_wireSrcThumb(n)}; }); }catch(e){}
+    try{ _sysDiscoverSources().forEach(function(n){ const o={c:_wireGetSourceMeta(n).wireColor,p:_wireSrcThumb(n)}; mp.src['='+n]=o; mp.src[low(n)]=o; }); }catch(e){}
     const th=(typeof wireThumbnails==='object'&&wireThumbnails)?wireThumbnails:{};
     _iogDests().forEach(function(s){ if(!mp.dst[low(s.name)]) mp.dst[low(s.name)]={c:_wireNodeColor('dest',s.id),p:th['dst:'+s.id]||null}; });
     ((typeof dsms!=='undefined'&&Array.isArray(dsms))?dsms:[]).forEach(function(d){ if(d&&!mp.dst[low(d.name)]) mp.dst[low(d.name)]={c:_wireNodeColor('dsm',d.id),p:th['dsm:'+d.id]||null}; });
@@ -16295,7 +16342,7 @@ function _iogMiniFor(kind,r,num){
     ((typeof multiviewers!=='undefined'&&Array.isArray(multiviewers))?multiviewers:[]).forEach(function(m){ if(m&&!mp.mv[low(m.name)]) mp.mv[low(m.name)]={c:'#000',p:_mvPicSrc(m)}; });   /* 16la-wire-mv (N) */
     _iogMiniMap={ low:low, mp:mp }; setTimeout(function(){ _iogMiniMap=null; },0);
   }
-  const nm=String((r&&r.name)||'').trim(), hit=_iogMiniMap.mp[kind==='src'?'src':(kind==='mv'?'mv':'dst')][_iogMiniMap.low(nm)];
+  const nm=String((r&&r.name)||'').trim(), M=_iogMiniMap.mp[kind==='src'?'src':(kind==='mv'?'mv':'dst')], hit=M['='+nm]||M[_iogMiniMap.low(nm)];   /* VT 1 and Vt 1 are two sources: the exact name first */
   const col=hit?hit.c:(kind==='src'?'rgba(var(--n-blue-rgb),.22)':(kind==='mv'?'#000':'rgba(255,138,61,.22)'));
   const pic=(kind==='mv')?((hit&&hit.p)||_IOG_MV_PIC):(hit&&hit.p);   /* 16ky-r2b: every multiviewer row shows the multiviewer picture; 16la-wire-mv (N): its multiviewer's own one (a row that names none: picture 1) */
   const _cb=_wirePortColor(r&&r.connectorType);   /* 16mb-cablering: the row's little picture too */
@@ -16541,7 +16588,7 @@ function _sysRefocusTwin(el,byKey){
 /* Same rule as Wire and Video Presets: two sources never share a name. */
 function _sysRenameBlocked(oldName,newName,inputEl){
   const o=String(oldName||''), n=String(newName||'').trim(); if(!o||!n||o===n) return false;
-  const clash=(typeof _sysDiscoverSources==='function'?_sysDiscoverSources():[]).some(function(x){ return x!==o&&String(x).trim().toLowerCase()===n.toLowerCase(); });
+  const clash=(typeof _sysDiscoverSources==='function'?_sysDiscoverSources():[]).concat(_srcNamesAll()).some(function(x){ return x&&x!==o&&String(x).trim().toLowerCase()===n.toLowerCase(); });   /* also a card made by hand in Wire: two cards of one name would be two colours */
   if(!clash){ if(_lbsSrcNameRefused(n,o)){ if(inputEl){ inputEl.value=o; inputEl.dataset.sysOldName=o; } return true; } return false; }   /* 16ls-onename */
   if(inputEl){ inputEl.value=o; inputEl.dataset.sysOldName=o; }
   if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+n+'" is already a source in this show. Pick another name, or rename that one first.'});
@@ -18773,7 +18820,7 @@ function _fsInfoSectionsHTML(p,s,n,v){
   const inp=function(val,fn,ph){ return '<input class="lfx-inp fs-text" type="text" value="'+_esc(val)+'" placeholder="'+ph+'" onchange="'+fn+'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur()}">'; };
   let gen=(n?row('Layer',inp(lname,'_fsSetLayerNameUI(this.value)','Custom layer name…')):'')   // 16jn: no layer name on the BG
     +row('Source',cust?inp(v,'_fsRenameContentUI(this.value)','Source name'):'<span class="fs-info">'+(v?_esc(v):'—')+'</span>');
-  if(cust) gen+=row('Colour tag','<span class="fs-sl"><input type="color" class="fs-color" value="'+((cust.c&&/^#[0-9a-f]{6}$/i.test(cust.c))?cust.c:'#636870')+'" oninput="_fsSetContentColor(this.value)" onchange="_lfxCommit()" aria-label="Colour tag"><span class="fs-info">'+_esc(cust.c||'')+'</span></span>')
+  if(cust) gen+=row('Colour tag','<span class="fs-sl"><input type="color" class="fs-color" value="'+(_srcHex(srcGet(v).colour)||'#636870')+'" oninput="_fsSetContentColor(this.value)" onchange="_lfxCommit()" aria-label="Colour tag"><span class="fs-info">'+_esc(_srcHex(srcGet(v).colour))+'</span></span>')
     +row('Notes',inp(cust.notes||'','_fsSetContentNotes(this.value)','Notes for this source…'));
   else if(v) gen+='<div class="lfx-hint">Common content keeps its name; its colour is the colour of its card. Custom sources can be renamed, coloured and annotated here.</div>';
   if(it&&it.kind==='video'){ const lmG=getLayerMedia(p.id,s.id,n); const spG=(lmG.speed==null?100:lmG.speed); const chevG='<span class="pill-chev"><svg aria-hidden="true" viewBox="0 0 10 10" fill="currentColor"><path d="M2 4l3 3 3-3z"/></svg></span>'; gen+='<div class="lfx-row"><span class="lfx-lbl">Speed</span><div class="sys-pill clickable fs-fitpill fs-speedpill" data-sys-field="fs-speed" data-sys-value="'+spG+'" onclick="_sysOpenDropdown(this)" title="Playback speed. 0 holds the clip on a still frame"><span class="pill-label">'+_fsSpeedLabel(spG)+'</span>'+chevG+'</div></div>';   /* 16kf */ gen+=row('Loop','<button type="button" class="lfx-tog'+(lmG.loop?' on':'')+'" onclick="_fsToggleLoop()" aria-pressed="'+(!!lmG.loop)+'" title="Start over at In when the clip reaches Out">'+_lbIcoHTML('loop')+(lmG.loop?'ON':'OFF')+'</button>'); }   // 16ie: playback speed · 16im: loop
@@ -20049,7 +20096,7 @@ function updateLayerSelDOM(pid,sid,n,selected){
 
 function copyPreset(pid){
   const p=presets.find(x=>x.id===pid);if(!p)return;
-  _copiedPreset=JSON.parse(JSON.stringify(p));
+  _copiedPreset=JSON.parse(JSON.stringify(p)); _copiedPreset._worn=srcWornIn(p);   /* 16mb-onecol */
   // Re-render so inline paste buttons update their state
   renderCanvas();
   // After re-render, briefly flash the (newly-rendered) CPY button green.
@@ -25430,7 +25477,7 @@ function _fsRenameContentUI(val){
   if(!selLayer) return; const old=selLayer.n?getL(selLayer.pid,selLayer.sid,selLayer.n):getBgName(selLayer.pid,selLayer.sid); if(!old) return;   // 16jn
   const nn=(val||'').trim().slice(0,40);
   if(!nn||nn===old){ renderFsPanel(true); return; }
-  if(allContent().some(function(c){ return c.l===nn; })){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+nn+'" is already a source in this show. Pick another name.'}); renderFsPanel(true); return; }
+  if(allContent().some(function(c){ return c.l===nn; })||_srcNamesAll().some(function(n){ return n!==old&&String(n||'').toLowerCase()===nn.toLowerCase(); })){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+nn+'" is already a source in this show. Pick another name.'}); renderFsPanel(true); return; }
   if(_lbsSrcNameRefused(nn,old)){ renderFsPanel(true); return; }   /* 16ls-onename */
   _fsRenameContent(old,nn);
 }
@@ -25584,7 +25631,7 @@ function openDSMPanel(e,pid,dsmId){
   const _contentItems = CONTENT.filter(c => !_commonLabels.has(c.l));
   const _orderedItems = [..._customItems, ..._lbvIoItems(_commonLabels), ..._contentItems];   /* 16lc-vpvideo: and the sources made with + Add source on the I/O Patch (Omar: "Show them everywhere") */
   const contentRows=_orderedItems.map(ct=>{
-    const esc=ct.l.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    const esc=_iogIdAttr(ct.l);   /* 16mb-onecol: also an inch mark (TV 55") */
     const isSel=ct.l===curLabel;
     const _cc=_ccOf(ct);   /* 16ku-colours: the colour in force — shown in the dot, and the one this row hands the AUX */
     return `<div onclick="actions.dsmPanelContent('${pid}','${dsmId}','${esc}','${_cc}')"
@@ -26385,7 +26432,7 @@ function pastePreset(targetPid){
   const target=presets.find(x=>x.id===targetPid);
   if(!target) return;
   pushUndo();
-  const cloned=JSON.parse(JSON.stringify(_copiedPreset)); _copiedNamesNow(cloned);
+  const cloned=JSON.parse(JSON.stringify(_copiedPreset)), worn=cloned._worn; delete cloned._worn; _copiedNamesNow(cloned); srcWearNow(cloned,worn);
   presetPutCopy(targetPid,cloned);   // the target keeps its place, code, name and notes; its content is the copy's
   scheduleRender();
   scheduleAutoSave();

@@ -998,7 +998,7 @@ function updateLayerSelDOM(pid,sid,n,selected){
 
 function copyPreset(pid){
   const p=presets.find(x=>x.id===pid);if(!p)return;
-  _copiedPreset=JSON.parse(JSON.stringify(p));
+  _copiedPreset=JSON.parse(JSON.stringify(p)); _copiedPreset._worn=srcWornIn(p);   /* 16mb-onecol */
   // Re-render so inline paste buttons update their state
   renderCanvas();
   // After re-render, briefly flash the (newly-rendered) CPY button green.

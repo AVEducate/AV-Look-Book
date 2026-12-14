@@ -1926,7 +1926,14 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     (`_srcFills`, at the very END of a rename, when the backgrounds have the new name), a new name given with a colour in the BG colour window
     (`cpApply`; #1a1a1a, the dark of an empty destination, is no colour), Media Info while the Colour tag moves, a hand-made Wire card named like a
     type (`_lbfWcSet`).
-  - Checks LX1-LX15; `tools/onecol/drift.mjs` (beside the redesign copy) looks at every source after each of 512 actions on four shows.
+  - **The edges** (a second reviewer, 2026-12-14, 15 findings). A name that is no type has its colour in its library item OR in the show's map
+    (`contentColors`), never in both: `_srcColourBorn` writes it at the first use (an AUX, a background), `_srcColourStays(name, col)` when an entry goes
+    while something still has the name, `_srcLibBorn` takes the map's away, `_srcColourOpen` finds both only when an older version made the item by itself.
+    A built-in type has no library item (an older version would not show its colour). In a show from before this rule a rename keeps both of its colours
+    (`_srcColourKeep`'s third value). A colour dragged through a picker is one change: who wore the old colour is asked at its first step (`_srcWore`). A copied
+    preset remembers which fills wore their source's colour (`srcWornIn`, `srcWearNow`). A NEW way to take an entry out or to give a name must call these.
+  - Checks LX1-LX20; `tools/onecol/drift.mjs` (beside the redesign copy) looks at every source after each of 512 actions on four shows; the reviewer's random
+    sessions: 6,500 steps, 882 names from older shows, 3,153 names through an older version and back, 0 differences.
 
 - **16lz** (2026-12-14, build 16lz on 16lx; search `16lz-`; carried into the split app the same night = build 16mc: 16ma + 16mb + this look). Omar testing 16lx: "if you look at the current version ... most if not all of the neon
   glowing cyan has been removed ... alot of the one i saw in the test felt like older visual lay out". The builds were the same (his own

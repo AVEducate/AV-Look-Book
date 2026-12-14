@@ -221,7 +221,7 @@ function _lbwSrcClash(it,v){
 function _sysApplyGlobalRename(oldName,newName){
   if(!oldName||!newName||oldName===newName) return;
   lbSay('a source has a new name',oldName,newName);
-  const _col=srcColour(oldName);   /* 16mb-onecol: before its entries take the new name */
+  const _col=srcColour(oldName), _lay=_srcHex(srcGet(oldName).colour);   /* 16mb-onecol: before its entries take the new name */
   const _soK=_srcKeepBefore(oldName);   /* 16lo-srcorder */
   // Update sources[] entry
   if(typeof sources!=='undefined'&&Array.isArray(sources)){
@@ -261,7 +261,7 @@ function _sysApplyGlobalRename(oldName,newName){
       }
     });
   }
-  _srcColourKeep(newName,_col);   /* 16mb-onecol: now the backgrounds and AUX boxes have the new name too */
+  _srcColourMoves(oldName,newName); _srcColourKeep(newName,_col,_lay);   /* 16mb-onecol: now the backgrounds and AUX boxes have the new name too */
   _srcKeepAfter(_soK,oldName,newName);   /* 16lo-srcorder */
   _isDirty=true; lbSay('show whether it is saved');
   scheduleRender();
@@ -307,7 +307,7 @@ function _lbRenamedDest(oldName,newName,kind){   /* three-fixes fix: kind 'mv' f
 function _fsRenameContent(old,nn){
   const it=_srcLib(old); if(!it) return;
   if(typeof pushUndo==='function') pushUndo();
-  const _soK=_srcKeepBefore(old), _col=srcColour(old);   /* 16lo-srcorder; 16mb-onecol */
+  const _soK=_srcKeepBefore(old), _col=srcColour(old), _lay=_srcHex(srcGet(old).colour);   /* 16lo-srcorder; 16mb-onecol */
   it.l=nn;
   presets.forEach(function(p){
     if(p.layers) Object.keys(p.layers).forEach(function(sid){ const L=p.layers[sid]; if(L) Object.keys(L).forEach(function(k){ if(L[k]===old) L[k]=nn; }); });
@@ -318,7 +318,7 @@ function _fsRenameContent(old,nn){
   if(Array.isArray(sources)) sources.forEach(function(x){ if(x&&x.name===old) x.name=nn; });
   if(Array.isArray(sources)) sources.forEach(function(x){ if(x&&x.autoB===old) x.autoB=nn; if(x&&x.pairOf===old) x.pairOf=nn; });   /* 16lo-nopairs */
   if(typeof _ioAdvRenameTwin==='function') _ioAdvRenameTwin('src',old,nn);   /* ghost-rows (16kt): the page-1 row follows the name with its mark and notes, as the I/O Patch Simple and Wire renames do */
-  lbSay('a source has a new name',old,nn); _srcColourKeep(nn,_col);
+  lbSay('a source has a new name',old,nn); _srcColourMoves(old,nn); _srcColourKeep(nn,_col,_lay);
   _srcKeepAfter(_soK,old,nn);   /* 16lo-srcorder */
   _fsSrcSig=''; _isDirty=true; lbSay('show whether it is saved');
   scheduleRender(); lbSay('draw Advanced now');

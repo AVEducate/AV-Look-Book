@@ -192,7 +192,7 @@ function _sysRefocusTwin(el,byKey){
 /* Same rule as Wire and Video Presets: two sources never share a name. */
 function _sysRenameBlocked(oldName,newName,inputEl){
   const o=String(oldName||''), n=String(newName||'').trim(); if(!o||!n||o===n) return false;
-  const clash=(typeof _sysDiscoverSources==='function'?_sysDiscoverSources():[]).some(function(x){ return x!==o&&String(x).trim().toLowerCase()===n.toLowerCase(); });
+  const clash=(typeof _sysDiscoverSources==='function'?_sysDiscoverSources():[]).concat(_srcNamesAll()).some(function(x){ return x&&x!==o&&String(x).trim().toLowerCase()===n.toLowerCase(); });   /* also a card made by hand in Wire: two cards of one name would be two colours */
   if(!clash){ if(_lbsSrcNameRefused(n,o)){ if(inputEl){ inputEl.value=o; inputEl.dataset.sysOldName=o; } return true; } return false; }   /* 16ls-onename */
   if(inputEl){ inputEl.value=o; inputEl.dataset.sysOldName=o; }
   if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+n+'" is already a source in this show. Pick another name, or rename that one first.'});

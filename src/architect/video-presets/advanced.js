@@ -240,7 +240,7 @@ function _fsRenameContentUI(val){
   if(!selLayer) return; const old=selLayer.n?getL(selLayer.pid,selLayer.sid,selLayer.n):getBgName(selLayer.pid,selLayer.sid); if(!old) return;   // 16jn
   const nn=(val||'').trim().slice(0,40);
   if(!nn||nn===old){ renderFsPanel(true); return; }
-  if(allContent().some(function(c){ return c.l===nn; })){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+nn+'" is already a source in this show. Pick another name.'}); renderFsPanel(true); return; }
+  if(allContent().some(function(c){ return c.l===nn; })||_srcNamesAll().some(function(n){ return n!==old&&String(n||'').toLowerCase()===nn.toLowerCase(); })){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+nn+'" is already a source in this show. Pick another name.'}); renderFsPanel(true); return; }
   if(_lbsSrcNameRefused(nn,old)){ renderFsPanel(true); return; }   /* 16ls-onename */
   _fsRenameContent(old,nn);
 }

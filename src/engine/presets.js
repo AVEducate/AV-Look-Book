@@ -54,6 +54,7 @@ function setDSMContent(pid,dsmId,label){
   // Snapshot only on a real change (blur fires even when nothing was typed).
   // dsmPanelSelContent's follow-up setDSMColor rides this same snapshot.
   if(typeof pushUndo==='function') pushUndo();   /* taken BEFORE the content object is created, so Undo gives back the show exactly as it was saved */
+  _srcColourBorn(label);   /* 16mb-onecol */
   if(!p.dsmContent)p.dsmContent={};
   p.dsmContent[dsmId]=label;
   scheduleRender();
@@ -99,7 +100,7 @@ function setBgName(pid,sid,name){
   const p=presets.find(p=>p.id===pid);if(!p)return;
   if(p.bgBox&&p.bgBox[sid]&&p.bgBox[sid].src!==String(name||'').trim()) delete p.bgBox[sid];   /* 16li-bgsrc: the box belongs to the source it was made for */
   if(!p.bgNames)p.bgNames={};
-  if(name.trim()) p.bgNames[sid]=name.trim();
+  if(name.trim()){ _srcColourBorn(name); p.bgNames[sid]=name.trim(); }   /* 16mb-onecol */
   else delete p.bgNames[sid];
 }
 

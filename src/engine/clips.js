@@ -105,7 +105,7 @@ function _fileCover(it,img){ if(it.img!==img) _fileCoverLoose(it.img); _srcPut(i
    find it again. */
 function _fsRemoveMedia(name){
   const it=_fsMediaItem(name); if(!it) return false;
-  if(typeof pushUndo==='function') pushUndo();
+  const col=srcColour(name); if(typeof pushUndo==='function') pushUndo();
   lbSay('a file leaves the show');
   _fsMediaUses(name).forEach(function(u){
     const p=presets.find(function(x){ return x.id===u.pid; }); if(!p) return;
@@ -121,5 +121,6 @@ function _fsRemoveMedia(name){
   customLibrary=customLibrary.filter(function(c){ return !(c&&c.l===name&&c.kind); });
   _fsSrcSig=''; _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave();
   scheduleRender(); if(fsPresetId) lbSay('draw Advanced now');
+  _srcColourStays(name,col);   /* 16mb-onecol: its card in the I/O Patch or Wire, if it has one */
   return true;
 }

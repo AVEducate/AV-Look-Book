@@ -234,7 +234,8 @@ function _lbfWcSet(k,id,field,value){
       _wireAdvEachPage(function(pg){ (pg.sources||[]).forEach(function(s){ if(s&&s.name===old) s.name=v; }); });
       if(typeof wireThumbnails==='object'&&wireThumbnails&&wireThumbnails['src:'+old]&&!wireThumbnails['src:'+v]){ wireThumbnails['src:'+v]=wireThumbnails['src:'+old]; delete wireThumbnails['src:'+old]; }
     }
-    it.name=v; if(kd==='src'&&_srcIsType(v)) _srcPut(it,{wireColor:_srcHex(srcGet(v).colour)});   /* 16mb-onecol: named like a type (TIMER), it has the type's colour, as its layers */
+    const was=kd==='src'?[it.name,srcColour(it.name)]:null; if(was) _srcNew(v); it.name=v; if(was) _srcColourStays(was[0],was[1]);   /* a layer that still has the old name keeps its colour */
+    if(kd==='src'&&_srcIsType(v)) _srcPut(it,{wireColor:_srcHex(srcGet(v).colour)});   /* 16mb-onecol: named like a type (TIMER), it has the type's colour, as its layers */
   } else if(field==='resolution'){
     if(kd==='src'){ const v=String(value==null?'':value).trim(); if(v===String(it.resolution||'')) return false; _srcPut(it,{resolution:v}); if(typeof _bgsResFollow==='function') _bgsResFollow(it.name); }   /* 16li-fix (A4) */
     else { const m=/^(\d{2,5})\s*[x×X*]\s*(\d{2,5})$/.exec(String(value==null?'':value).trim()); if(!m) return false; const w=parseInt(m[1],10), h=parseInt(m[2],10); if(w===it.w&&h===it.h) return false; if(k==='wcaux'&&_auxSizeRefused(w,h)) return false; it.w=w; it.h=h; }   /* 16lq-auxsize */
@@ -1161,7 +1162,9 @@ function _wireAdvSetCustomField(kind, id, field, value){
        resolution, colour and cable type, and the x can no longer remove it. */
     _wireAdvEachPage(function(pg){ (pg.sources || []).forEach(function(s){ if(s && s.name === oldName) s.name = value; }); });
   }
-  item[field] = value; if(kind === 'src' && field === 'wireColor') srcColourSet(item.name, value);   /* 16mb-onecol */
+  const was = kind === 'src' ? [item.name, srcColour(item.name)] : null;   /* 16mb-onecol */
+  if(was && field === 'wireColor') srcColourSet(item.name, value);   /* first: it has to know the colour the backgrounds wear */
+  item[field] = value; if(was && field === 'name' && was[0] !== value) _srcColourStays(was[0], was[1]);
   if(field === 'connectorType') _ipGiveCustom(item);   /* 16la-ip (P): a custom source has no note: its own IP takes the address; 16la-fix (U3): a hand-made destination / AUX card too */
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   lbSay('draw Wire now');
@@ -1173,9 +1176,10 @@ function _wireAdvDeleteCustom(kind, id){
               : kind === 'dst' ? 'customDests'
               : kind === 'dsm' ? 'customDsms' : null;
   if(!arrKey) return;
+  const was = kind === 'src' ? _srcWcAll().filter(function(x){ return x && x.id === id; }).map(function(x){ return [x.name, srcColour(x.name)]; })[0] : null;   /* 16mb-onecol */
   if(typeof pushUndo === 'function') pushUndo();
   _wireAdvDropCustomTiles(kind, id);   /* 28a: the card is the show's, so its tiles and their cables go from EVERY page */
-  wireAdvanced[arrKey] = wireAdvanced[arrKey].filter(x => x.id !== id);
+  wireAdvanced[arrKey] = wireAdvanced[arrKey].filter(x => x.id !== id); if(was) _srcColourStays(was[0], was[1]);
   // Also drop any canvas instances + wires referencing this template (the open page; 28a already did every page).
   if(kind === 'dst'){
     const orphanedInstIds = wireAdvanced.dests.filter(d => d.refId === id).map(d => 'adst:' + d.id);

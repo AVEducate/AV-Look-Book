@@ -110,7 +110,7 @@ function openDSMPanel(e,pid,dsmId){
   const _contentItems = CONTENT.filter(c => !_commonLabels.has(c.l));
   const _orderedItems = [..._customItems, ..._lbvIoItems(_commonLabels), ..._contentItems];   /* 16lc-vpvideo: and the sources made with + Add source on the I/O Patch (Omar: "Show them everywhere") */
   const contentRows=_orderedItems.map(ct=>{
-    const esc=ct.l.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    const esc=_iogIdAttr(ct.l);   /* 16mb-onecol: also an inch mark (TV 55") */
     const isSel=ct.l===curLabel;
     const _cc=_ccOf(ct);   /* 16ku-colours: the colour in force — shown in the dot, and the one this row hands the AUX */
     return `<div onclick="actions.dsmPanelContent('${pid}','${dsmId}','${esc}','${_cc}')"

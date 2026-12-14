@@ -208,7 +208,7 @@ function _ioAdvTable(kind, rows, title){
 function _iogMiniFor(kind,r,num){
   if(!_iogMiniMap){
     const low=function(s){ return String(s||'').trim().toLowerCase(); }, mp={src:{},dst:{},mv:{}};
-    try{ _sysDiscoverSources().forEach(function(n){ mp.src[low(n)]={c:_wireGetSourceMeta(n).wireColor,p:_wireSrcThumb(n)}; }); }catch(e){}
+    try{ _sysDiscoverSources().forEach(function(n){ const o={c:_wireGetSourceMeta(n).wireColor,p:_wireSrcThumb(n)}; mp.src['='+n]=o; mp.src[low(n)]=o; }); }catch(e){}
     const th=(typeof wireThumbnails==='object'&&wireThumbnails)?wireThumbnails:{};
     _iogDests().forEach(function(s){ if(!mp.dst[low(s.name)]) mp.dst[low(s.name)]={c:_wireNodeColor('dest',s.id),p:th['dst:'+s.id]||null}; });
     ((typeof dsms!=='undefined'&&Array.isArray(dsms))?dsms:[]).forEach(function(d){ if(d&&!mp.dst[low(d.name)]) mp.dst[low(d.name)]={c:_wireNodeColor('dsm',d.id),p:th['dsm:'+d.id]||null}; });
@@ -216,7 +216,7 @@ function _iogMiniFor(kind,r,num){
     ((typeof multiviewers!=='undefined'&&Array.isArray(multiviewers))?multiviewers:[]).forEach(function(m){ if(m&&!mp.mv[low(m.name)]) mp.mv[low(m.name)]={c:'#000',p:_mvPicSrc(m)}; });   /* 16la-wire-mv (N) */
     _iogMiniMap={ low:low, mp:mp }; setTimeout(function(){ _iogMiniMap=null; },0);
   }
-  const nm=String((r&&r.name)||'').trim(), hit=_iogMiniMap.mp[kind==='src'?'src':(kind==='mv'?'mv':'dst')][_iogMiniMap.low(nm)];
+  const nm=String((r&&r.name)||'').trim(), M=_iogMiniMap.mp[kind==='src'?'src':(kind==='mv'?'mv':'dst')], hit=M['='+nm]||M[_iogMiniMap.low(nm)];   /* VT 1 and Vt 1 are two sources: the exact name first */
   const col=hit?hit.c:(kind==='src'?'rgba(var(--n-blue-rgb),.22)':(kind==='mv'?'#000':'rgba(255,138,61,.22)'));
   const pic=(kind==='mv')?((hit&&hit.p)||_IOG_MV_PIC):(hit&&hit.p);   /* 16ky-r2b: every multiviewer row shows the multiviewer picture; 16la-wire-mv (N): its multiviewer's own one (a row that names none: picture 1) */
   const _cb=_wirePortColor(r&&r.connectorType);   /* 16mb-cablering: the row's little picture too */

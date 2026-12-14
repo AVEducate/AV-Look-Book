@@ -531,8 +531,9 @@ function _lbDelDo(kind,id,t){
   if(kind==='dest'&&t.vp&&it.last) return;
   _sysWithUndo(function(){
     if(kind==='src'){
+      const col=srcColour(id);
       if(t.vp&&t.io&&t.wire) _lbDelSrcAll(id);
-      else { if(t.vp) _lbDelSrcVP(id,!t.io); if(t.io) _lbDelSrcIO(id); if(t.wire) _lbDelWire('src',id,false); }
+      else { if(t.vp) _lbDelSrcVP(id,!t.io); if(t.io) _lbDelSrcIO(id); if(t.wire) _lbDelWire('src',id,false); _srcColourStays(id,col); }   /* 16mb-onecol: where it stays it keeps its colour */
     } else {
       if((t.vp&&t.io&&t.wire)||(t.vp&&it.bd)) _lbDelOutAll(kind,id);
       else if(t.vp) _lbsOutOffVP(kind,id,t);   /* 16ls-vponly */
@@ -606,7 +607,7 @@ function _lbhcMakeIo(kd){
   if(typeof pushUndo==='function') pushUndo();
   if(kd==='src'){
     if(typeof sources==='undefined'||!Array.isArray(sources)) sources=[];
-    _srcBorn({ name:_lbvNewName('src'), connectorType:'', resolution:'', notes:'', type:'PC', ioOnly:true });
+    const n=_lbvNewName('src'); _srcBorn({ name:n, connectorType:'', resolution:'', notes:'', type:'PC', ioOnly:true, wireColor:_srcFirstColour(n) });   /* 16mb-onecol */
   } else {
     if(typeof ioDests==='undefined'||!Array.isArray(ioDests)) ioDests=[];
     const aux=(kd==='dsm'), o={ id:uid(), name:_lbvNewName(aux?'dsm':'dst'), connectorType:'', deviceType:'', customType:'', w:1920, h:1080, notes:'' };

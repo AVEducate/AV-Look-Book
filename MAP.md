@@ -112,7 +112,7 @@ the checks before an export, and what a value prints as (8 functions, 147 lines)
 - `validateProject`: Checks the show before an export: name, sizes, presets, canvas
 
 ## engine/clips.js
-the picture and video files of the open show: their keys, the store, finding one, keeping one, taking one out (29 functions, 83 lines)
+the picture and video files of the open show: their keys, the store, finding one, keeping one, taking one out (29 functions, 84 lines)
 
 - `_fileBmp`: Is this file a .bmp picture (all of one resolution have the same size)
 - `_fileBusy`: Counts a file that is being read and copied into the show, until its work ends
@@ -377,7 +377,7 @@ rules for any name: next free default name, clashes, capitals, length, refusing 
 - `homeSetScreenName` ✎: Renames a destination everywhere, refusing a name already used
 
 ## engine/outputs.js
-destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (108 functions, 706 lines)
+destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (108 functions, 707 lines)
 
 - `_auxSizeOk`: Checks an AUX is no bigger than 3840 x 2160
 - `_auxSizeRefused`: Refuses a size too big for an AUX, with a message
@@ -562,7 +562,7 @@ I/O Patch Advanced pages as data: pages, rows, keeping page 1 and the show in st
 - `_lbnRowSlot`: Gives a patch row's long label, like Source 3
 
 ## engine/presets.js
-presets: add, copy, paste, reset, delete, order, codes, and the getters / setters of per-preset values (58 functions, 387 lines)
+presets: add, copy, paste, reset, delete, order, codes, and the getters / setters of per-preset values (58 functions, 388 lines)
 
 - `_bgsBase`: Gives the destination colour that shows around a SOURCE background
 - `_bgsClamp`: Keeps a background box's size and place within limits
@@ -722,14 +722,17 @@ every way a destination's size or a blend changes: a blend typed or taken away, 
 - `sizesSameBlend`: Two screens of one blended wall that only come to touch while the sizes change: nothing is asked
 
 ## engine/source-door.js
-the one door to a source: the only code that looks in the lists a source is kept in (27 functions, 75 lines)
+the one door to a source: the only code that looks in the lists a source is kept in (36 functions, 102 lines)
 
 - `_lbwCardCol`: Reads a source card's colour for its layers
 - `_srcBorn` ✎: Adds a source's I/O card to the show
-- `_srcColourKeep`: A renamed source keeps its colour; renamed into a type it takes the type's
+- `_srcColourBorn` ✎: A name used for the first time gets its colour written down
+- `_srcColourKeep` ✎: A renamed source keeps its colour; renamed into a type it takes the type's
+- `_srcColourMoves` ✎: What the show keeps under a name goes with a rename
 - `_srcColourOpen` ✎: When a show opens: writes down an older show's grey names, takes an older version's random card colours off
+- `_srcColourStays` ✎: An entry goes: what still has the name keeps its colour
 - `_srcFiles`: Every picture and video file of the show
-- `_srcFills` ✎: Backgrounds and AUX boxes filled with a source follow its colour
+- `_srcFills`: Backgrounds and AUX boxes filled with a source follow its colour
 - `_srcFirstColour`: The colour a name starts with when it becomes an entry
 - `_srcGone` ✎: Takes a source's I/O card out of the show
 - `_srcHex`: Any colour as #rrggbb, empty when it is none
@@ -744,16 +747,22 @@ the one door to a source: the only code that looks in the lists a source is kept
 - `_srcLibGone` ✎: Takes a source's content entry out
 - `_srcNameColour`: The colour a name gives itself, the same on every computer
 - `_srcNamesAll`: Every source name that is taken
+- `_srcNew` ✎: A name nobody has any more is given out again: its old colour goes
 - `_srcPut` ✎: Writes a field of a source's entry
+- `_srcQuickEver`: Every colour a quick pick may have had on some computer
+- `_srcUsed`: Does anything still have this source's name
 - `_srcWc`: Finds a source card made by hand in Wire by its exact name
 - `_srcWcAll`: The source cards made by hand in Wire, as a list
 - `_srcWcBorn` ✎: Adds a source card made by hand in Wire
+- `_srcWearers`: The backgrounds and AUX boxes that wear a source's colour
 - `srcColour`: The ONE colour of a source: layers, cards, tiles, cables, prints
 - `srcColourSet` ✎: The only place that changes a source's colour; writes every copy the show keeps
 - `srcGet`: Everything the show knows of a source, as a copy: colours, picture, cable type, resolution, notes, address
+- `srcWearNow`: The fills of a pasted preset take their sources' colours of now
+- `srcWornIn`: Which fills of a preset wear their source's colour, when it is copied
 
 ## engine/sources.js
-the sources: order and S numbers, a source's record (type, connector, resolution, refresh, notes, colour), library items, built-in content types and their colours, on / off the I/O Patch (64 functions, 385 lines)
+the sources: order and S numbers, a source's record (type, connector, resolution, refresh, notes, colour), library items, built-in content types and their colours, on / off the I/O Patch (64 functions, 388 lines)
 
 - `_bgNameFromImage`: Finds the library item a background picture comes from
 - `_bgsRes`: Gives a source's own resolution, from its card or its file
@@ -821,7 +830,7 @@ the sources: order and S numbers, a source's record (type, connector, resolution
 - `setContentColor` ✎: Changes the colour of a content type or custom name
 
 ## engine/wire-data.js
-the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's layout, hand-made cards, clean-ups (196 functions, 1827 lines)
+the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's layout, hand-made cards, clean-ups (196 functions, 1831 lines)
 
 - `_bdDevOf`: Finds the converter or network switch a cable end belongs to
 - `_bdDropDevs`: Removes converters that fed only the backdrop, with their cables

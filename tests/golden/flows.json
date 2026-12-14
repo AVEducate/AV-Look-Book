@@ -3543,6 +3543,26 @@
   {
    "name": "Video Presets 16md-blendpct BP10: single arrow presses of 1 px lose no pixel (both from 1920 to 2400 = 240 px); a width emptied or mistyped in the blend window and then typed right leaves the blend as it was; one taken off a preset fits when it comes back",
    "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-onecol LX16: a show from before one colour per source keeps the colours it was saved with through a rename (CAM 1: red layers, a pink card) also after saving and opening; a name typed on an AUX or as a background in it keeps its colour too (it turned grey at the next opening)",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-onecol LX17: what keeps a name keeps its colour: a name taken off the Layer panel's list that an AUX still shows, a source taken off everything but Wire, a clip deleted whose card stays, a hand-made Wire card renamed or deleted while a layer has its name",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mb-onecol LX18: the backgrounds follow from every side: a preset pasted after its source got another colour, the colour bar of a hand-made Wire card, a LOGO coloured while a colour-blind palette is on; a colour dragged past a wall's own colour does not take that wall along, and naming a wall after a hand-made card changes nothing of the card",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-onecol LX19: through an older version and back: a name typed on an AUX, a source made with the + of a Wire heading, LOGO kept on the I/O Patch only and a hand-made card used as a background come back in their colours although that version gave each card a random one and made library items of its own",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-onecol LX20: one name, one source: a source cannot be renamed to the name of an I/O-only source on Advanced, nor to a hand-made Wire card's name on its I/O card (\"Name in use\", nothing lost); a name with an inch mark can be picked in AUX Properties; two names that differ in capitals keep their own colours on Advanced page 1; the Colour tag shows the colour Media Info shows",
+   "ok": true
   }
  ],
  "pageErrors": []

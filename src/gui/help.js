@@ -25,52 +25,6 @@ var _kbvLayout=null, _kbvPinned=null;
 //   contrast : 'on' / 'off'
 const _A11Y_KEY = 'lookbook_a11y_settings';
 
-// ── Content type color customization ─────────────────────────────────
-const _A11Y_DEFAULT_CONTENT_COLORS = {
-  'LOGO':  '#ff4d5a',
-  'GFX A': '#4ddc8a',
-  'GFX B': '#2d8a5e',
-  'PBP A': '#5aa9ff',
-  'PBP B': '#2563eb',
-  'IMAG':  '#f0c060'
-};
-
-// 2026-06-02: Color-blind quick presets — one-click palettes
-// optimized for specific color vision differences. Each palette
-// covers the 6 content types (LOGO, GFX A, GFX B, PBP A, PBP B,
-// IMAG) with maximally distinguishable colors for that condition.
-const _CB_PALETTES = {
-  deuteranopia: {
-    // Red-green deficiency. Okabe-Ito-based palette avoiding red/green
-    // confusion. Uses orange-vermillion, bluish-green, blue, yellow.
-    'LOGO':  '#D55E00',  // vermillion
-    'GFX A': '#009E73',  // bluish green
-    'GFX B': '#056E51',  // darker bluish green
-    'PBP A': '#0072B2',  // blue
-    'PBP B': '#003D6B',  // dark blue
-    'IMAG':  '#F0E442'   // yellow
-  },
-  protanopia: {
-    // Red-green where red appears especially dark. Shift LOGO to
-    // orange so it doesn't darken to invisibility.
-    'LOGO':  '#E69F00',  // orange
-    'GFX A': '#56B4E9',  // sky blue
-    'GFX B': '#009E73',  // bluish green
-    'PBP A': '#0072B2',  // blue
-    'PBP B': '#003D6B',  // dark blue
-    'IMAG':  '#F0E442'   // yellow
-  },
-  tritanopia: {
-    // Blue-yellow deficiency. Avoid blue/yellow contrast — use
-    // red, green, pink, brown, neutral gray instead.
-    'LOGO':  '#C0392B',  // red
-    'GFX A': '#2CA02C',  // green
-    'GFX B': '#155A15',  // dark green
-    'PBP A': '#D62E89',  // magenta/pink
-    'PBP B': '#722C5E',  // dark purple
-    'IMAG':  '#BDBDBD'   // neutral gray (high luminance)
-  }
-};
 function _lbhcRule(){ const v=(_a11yLoad()||{}).wireCards; return (v==='wire'||v==='io')?v:'ask'; }
 function setA11yWireCards(v){ const s=_a11yLoad(); if(v==='wire'||v==='io') s.wireCards=v; else delete s.wireCards; _a11ySave(s); _a11yReflectActive(); }
 function _lbApplySkin(){

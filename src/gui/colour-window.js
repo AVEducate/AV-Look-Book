@@ -136,7 +136,7 @@ function cpApply(){
     const sid=colorPopTarget.sid; let fresh='';
     if(pid){
       const nameInp=document.getElementById('cp-name');
-      if(nameInp){ const nm=nameInp.value.trim(); fresh=(nm&&_srcNameOrder().indexOf(nm)<0)?nm:''; setBgName(pid,sid,nameInp.value); }
+      if(nameInp){ const nm=nameInp.value.trim(); fresh=(nm&&_srcNameOrder().indexOf(nm)<0&&_srcNamesAll().indexOf(nm)<0)?nm:''; setBgName(pid,sid,nameInp.value); }
     }
     setScreenColor(sid,hex,pid);
     if(fresh&&_srcHex(hex)!=='#1a1a1a') srcColourSet(fresh,hex);   /* 16mb-onecol: a new name given together with a colour is a source of that colour; the dark of an empty destination is none (_lsBgInfo) */

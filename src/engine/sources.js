@@ -12,6 +12,52 @@ const _LP_COMMON_CONTENT = [
   {label:'PBP B', color:'#2563eb'},  // Dark blue
   {label:'IMAG',  color:'#f0c060'},  // Yellow / amber
 ];
+// ── Content type color customization ─────────────────────────────────
+const _A11Y_DEFAULT_CONTENT_COLORS = {
+  'LOGO':  '#ff4d5a',
+  'GFX A': '#4ddc8a',
+  'GFX B': '#2d8a5e',
+  'PBP A': '#5aa9ff',
+  'PBP B': '#2563eb',
+  'IMAG':  '#f0c060'
+};
+
+// 2026-06-02: Color-blind quick presets — one-click palettes
+// optimized for specific color vision differences. Each palette
+// covers the 6 content types (LOGO, GFX A, GFX B, PBP A, PBP B,
+// IMAG) with maximally distinguishable colors for that condition.
+const _CB_PALETTES = {
+  deuteranopia: {
+    // Red-green deficiency. Okabe-Ito-based palette avoiding red/green
+    // confusion. Uses orange-vermillion, bluish-green, blue, yellow.
+    'LOGO':  '#D55E00',  // vermillion
+    'GFX A': '#009E73',  // bluish green
+    'GFX B': '#056E51',  // darker bluish green
+    'PBP A': '#0072B2',  // blue
+    'PBP B': '#003D6B',  // dark blue
+    'IMAG':  '#F0E442'   // yellow
+  },
+  protanopia: {
+    // Red-green where red appears especially dark. Shift LOGO to
+    // orange so it doesn't darken to invisibility.
+    'LOGO':  '#E69F00',  // orange
+    'GFX A': '#56B4E9',  // sky blue
+    'GFX B': '#009E73',  // bluish green
+    'PBP A': '#0072B2',  // blue
+    'PBP B': '#003D6B',  // dark blue
+    'IMAG':  '#F0E442'   // yellow
+  },
+  tritanopia: {
+    // Blue-yellow deficiency. Avoid blue/yellow contrast — use
+    // red, green, pink, brown, neutral gray instead.
+    'LOGO':  '#C0392B',  // red
+    'GFX A': '#2CA02C',  // green
+    'GFX B': '#155A15',  // dark green
+    'PBP A': '#D62E89',  // magenta/pink
+    'PBP B': '#722C5E',  // dark purple
+    'IMAG':  '#BDBDBD'   // neutral gray (high luminance)
+  }
+};
 // Pressing Enter in the Custom Name field — or clicking Apply when the
 // field has text — creates the layer with that custom label in grey.
 // Mirrors lpPickCommonContent but with no preset color, just a neutral
@@ -97,12 +143,13 @@ function _bgNameFromImage(img){
 }
 
 function deleteCustomLabel(label){
-  if(!!_srcLib(label)) pushUndo();
+  const col=srcColour(label); if(!!_srcLib(label)) pushUndo();
   customLibrary=customLibrary.filter(c=>c.l!==label);
   // Also clear from any preset/screen that used it
   presets.forEach(p=>screens.forEach(s=>{
     getLayerNums(p.id).forEach(n=>{if(getL(p.id,s.id,n)===label)setL(p.id,s.id,n,null);});
   }));
+  _srcColourStays(label,col);   /* a background, an AUX box, its card: what still has the name keeps its colour */
   scheduleRender();
 }
 
@@ -150,10 +197,11 @@ function _fuWcAdopt(name){
   if(!name||!arr) return false;
   const i=arr.findIndex(function(c){ return c&&c.name===name; }); if(i<0) return false;
   if(typeof sources==='undefined'||!Array.isArray(sources)) sources=[];
-  const c=arr[i]; let e=_srcIo(name);
+  const c=arr[i], col=srcColour(name); let e=_srcIo(name);
   if(!e) e=_srcBorn({name:name});
   ['resolution','connectorType','wireColor','ip','notes','refresh','type','customType'].forEach(function(k){ const v=c[k]; if(v!=null&&v!==''&&(e[k]==null||e[k]==='')) e[k]=v; });   /* what the show's card has kept; the hand-made card fills the rest */
   arr.splice(i,1);
+  if(!_srcIsType(name)&&!_srcLib(name)){ if(!contentColors||typeof contentColors!=='object') contentColors={}; contentColors[name]=col; }   /* 16mb-onecol: no longer a hand-made card, not yet a library item: its layers read it here, in an older version too */
   return true;
 }
 // Shared first-seen order of every source name the show knows about.
@@ -266,7 +314,7 @@ function _lbDelSrcVP(nm,keepIO){
     if(p.dsmContent) Object.keys(p.dsmContent).forEach(function(did){ if(p.dsmContent[did]===nm) delete p.dsmContent[did]; });
   });
   _srcLibGone(nm);
-  if(keepIO){ if(!Array.isArray(sources)) sources=[]; const e=_srcIo(nm); if(e) _srcPut(e,{ioOnly:true,wireColor:col}); else _srcBorn({ name:nm, ioOnly:true, wireColor:col }); }
+  if(keepIO){ if(!Array.isArray(sources)) sources=[]; let e=_srcIo(nm); if(!e) e=_srcBorn({ name:nm }); _srcPut(e,{ioOnly:true}); if(_srcIsType(nm)&&_srcHex(srcGet(nm).colour)===col) delete e.wireColor; else _srcPut(e,{wireColor:col}); }   /* LOGO reads its type's colour */
 }
 /* a source off the I/O Patch: its card, page-1 row, Excel and Look Book rows; it keeps its number */
 function _lbDelSrcIO(nm){
@@ -285,6 +333,7 @@ function _lbDelSrcAll(nm){
   }
   _lbDelWire('src',nm,true);
   if(typeof wireThumbnails==='object'&&wireThumbnails) delete wireThumbnails['src:'+nm];
+  if(contentColors&&!_srcIsType(nm)) delete contentColors[nm];
 }
 /* ══ 16lo-addback (SPEC rule 8, "+ Add source lists it"): the I/O Patch's + Add source / destination / AUX card lists what is off the
    patch (New first, then each item with its number); with nothing off the patch it adds at once, as before. ══ */

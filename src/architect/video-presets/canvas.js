@@ -324,7 +324,7 @@ function pastePreset(targetPid){
   const target=presets.find(x=>x.id===targetPid);
   if(!target) return;
   pushUndo();
-  const cloned=JSON.parse(JSON.stringify(_copiedPreset)); _copiedNamesNow(cloned);
+  const cloned=JSON.parse(JSON.stringify(_copiedPreset)), worn=cloned._worn; delete cloned._worn; _copiedNamesNow(cloned); srcWearNow(cloned,worn);
   presetPutCopy(targetPid,cloned);   // the target keeps its place, code, name and notes; its content is the copy's
   scheduleRender();
   scheduleAutoSave();
