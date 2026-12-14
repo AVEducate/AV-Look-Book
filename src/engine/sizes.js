@@ -18,6 +18,7 @@ function _szState(pic){ let a=5381, b=52711; const s=JSON.stringify([pic.ids,pic
 function _szDims(p){ return screens.map(function(s){ const r=(p.rotations&&p.rotations[s.id]!=null)?p.rotations[s.id]:s.rotation; return effDimsTurned(Math.max(1,parseInt(s.w)||0),Math.max(1,parseInt(s.h)||0),parseFloat(r||0)||0); }); }   /* each destination's size as it stands in this preset, in the order of screens (a broken file may hold none) */
 /* how a preset stands: which destinations (in their order) and their boxes; own = the height without a turn */
 function _szNow(p){ const D=_szDims(p), at={}, ids=[]; screens.forEach(function(s,i){ const q=p.positions&&p.positions[s.id]; if(!q) return; ids.push(s.id); at[s.id]={x:q.x,y:q.y,w:D[i].w,h:D[i].h,own:parseInt(s.h)||0}; }); return {ids:ids,at:at}; }
+function sizesState(p){ return _szState(_szNow(p)); }   /* how a preset stands, in one short text */
 function sizesPicture(){
   const kept=_szMemory().pic;
   return presets.map(function(p){
@@ -39,10 +40,11 @@ function sizesPlace(picture,holding){
   });
   if(!holding) sizesStand(picture);
 }
-function sizesStand(picture){ picture.forEach(function(o){ o.m.seen.add(_szState(_szNow(o.p))); }); }   /* how the rule left each preset: from there the same picture counts on */
-/* two destinations of one blend (a wall) that only come to touch because the sizes are changed one after another: no new blend, so nothing is asked */
-function sizesSameBlend(p,a,b){
-  const m=_szMemory().pic[p.id]; if(!m||!m.at[a]||!m.at[b]||m.off.has(a)||m.off.has(b)||!m.seen.has(_szState(_szNow(p)))) return false;
+function sizesStand(picture){ picture.forEach(function(o){ o.m.seen.add(sizesState(o.p)); }); }   /* how the rule left each preset: from there the same picture counts on */
+/* two destinations of one blend (a wall) that only come to touch because the sizes are changed one after another: no new blend, so nothing is asked. stood = sizesState(p) from
+   before the action: a place typed along with the new size begins a new picture, and what that place puts on top of each other is asked about */
+function sizesSameBlend(p,a,b,stood){
+  const m=_szMemory().pic[p.id]; if(!m||!m.at[a]||!m.at[b]||m.off.has(a)||m.off.has(b)||!m.seen.has(stood)||!m.seen.has(sizesState(p))) return false;
   const ids=m.ids.filter(function(c){ return !m.off.has(c); }), got=[a]; for(let i=0;i<got.length;i++) ids.forEach(function(c){ if(got.indexOf(c)<0&&_szOver(m.at[got[i]],m.at[c],'x','w')>0&&_szOver(m.at[got[i]],m.at[c],'y','h')>0) got.push(c); }); return got.indexOf(b)>=0;
 }
 /* THE way to change sizes: change() sets them; then the places, the combined screens, the layers, always in this order */

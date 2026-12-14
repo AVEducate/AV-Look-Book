@@ -309,14 +309,14 @@ function _ovlPairs(p){
   return out;
 }
 function _ovlBegin(snap){
-  try{ const pairs={}; presets.forEach(function(p){ pairs[p.id]=_ovlPairs(p); }); return {snap:snap||_snapshot(), pairs:pairs, n:_undoStack.length, redo:_redoStack.slice(), done:false}; }   /* 16kr-merge2 */
+  try{ const pairs={}, stood={}; presets.forEach(function(p){ pairs[p.id]=_ovlPairs(p); stood[p.id]=sizesState(p); }); return {snap:snap||_snapshot(), pairs:pairs, stood:stood, n:_undoStack.length, redo:_redoStack.slice(), done:false}; }   /* 16kr-merge2 */
   catch(e){ return null; }
 }
 function _ovlNew(tok){
   const out=[];
   presets.forEach(function(p){
     const was=tok.pairs[p.id]; if(!was) return;   /* a preset the action itself created: it only inherits */
-    _ovlPairs(p).forEach(function(k){ if(!was.has(k)){ const ab=k.split('|'); if(sizesSameBlend(p,ab[0],ab[1])) return; out.push({pid:p.id,code:p.code||'',a:ab[0],b:ab[1]}); } });
+    _ovlPairs(p).forEach(function(k){ if(!was.has(k)){ const ab=k.split('|'); if(sizesSameBlend(p,ab[0],ab[1],tok.stood[p.id])) return; out.push({pid:p.id,code:p.code||'',a:ab[0],b:ab[1]}); } });
   });
   return out;
 }

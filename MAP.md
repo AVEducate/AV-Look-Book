@@ -719,7 +719,7 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `showInfo`: The show's own name, date, venue or canvas size
 
 ## engine/sizes.js
-every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (22 functions, 128 lines)
+every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (23 functions, 129 lines)
 
 - `_szBox`: A layer's place as one text
 - `_szDims`: Each destination's size as it stands in a preset
@@ -743,6 +743,7 @@ every way a destination's size or a blend changes: a blend typed or taken away, 
 - `sizesPlace`: Places every destination again after a size change, by the ones it stands beside or under
 - `sizesSameBlend`: Two screens of one blended wall that only come to touch while the sizes change: nothing is asked
 - `sizesStand`: Remembers how the sizes rule left each preset
+- `sizesState`: how a preset stands (its destinations, their places and sizes) in one short text
 
 ## engine/source-door.js
 the one door to a source: the only code that looks in the lists a source is kept in (36 functions, 102 lines)
