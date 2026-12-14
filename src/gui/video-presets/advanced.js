@@ -229,74 +229,6 @@ function _fsCPR(type,pid,sid,n){
     +'</div>';
 }
 
-// 2. One layer card (collapsed/expanded, highlighted if selected)
-function _fsLayerCard(s,p,n){
-  const v=getL(p.id,s.id,n); if(!v)return '';
-  const lsz=getLayerSize(p.id,s.id,n)||{wf:0.5,hf:0.5,xf:0.25,yf:0.25};
-  const sw=parseInt(s.w),sh=parseInt(s.h);
-  const lw=Math.round(sw*lsz.wf),lh=Math.round(sh*lsz.hf);
-  const xf=lsz.xf!==undefined?lsz.xf:(1-lsz.wf)/2;
-  const yf=lsz.yf!==undefined?lsz.yf:(1-lsz.hf)/2;
-  const lx=Math.round(sw*xf),ly=Math.round(sh*yf);
-  const ct=findContent(v);
-  const key=p.id+':'+s.id+':'+n;
-  if(_fsLayerCollapsed[key]===undefined)_fsLayerCollapsed[key]=true;
-  const collapsed=_fsLayerCollapsed[key];
-  const isSelL=selLayer&&selLayer.pid===p.id&&selLayer.sid===s.id&&selLayer.n===n;
-  const lname=(lsz&&lsz.name)?lsz.name:v;
-  const cr=getCrop(p.id,s.id,n);
-  const RS='display:flex;align-items:center;justify-content:space-between;margin-bottom:2px';
-  return '<div class="fs-sub s-cyan'+(isSelL?' is-selected':'')+'" style="border-left:3px solid '+ct.c+'">'
-    // Header — Option C sub-panel
-    +'<div class="fs-sub-hdr" data-lckey="'+key+'" onclick="fsPanelSelectLayer(event,\''+p.id+'\',\''+s.id+'\','+n+',this)">'
-      +'<span class="fs-layer-num">L'+n+'</span>'
-      +'<div style="width:8px;height:8px;border-radius:2px;background:'+ct.c+';flex-shrink:0"></div>'
-      +'<h5 style="color:'+(collapsed?'var(--text3)':'var(--n-cyan)')+'">'+_esc(lname.slice(0,16))+'</h5>'
-      +'<div class="fs-sub-dot"></div>'
-      +'<span style="font-size:10px;color:var(--text3);flex-shrink:0">'+(collapsed?'&#9654;':'&#9660;')+'</span>'
-    +'</div>'
-    // Body
-    +'<div style="display:'+(collapsed?'none':'block')+';padding:8px 10px;border-top:1px solid rgba(255,255,255,.04)">'
-      // W H
-      +'<div style="'+RS+';margin-top:6px">'
-        +'<div style="display:flex;align-items:center;gap:3px">'
-          +'<span class="fs-num-lbl">W</span>'
-          +'<input type="number" value="'+lw+'" min="67" max="'+sw+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="w" class="fs-num-inp wh" onchange="fsPanelLayerSize(this)" onclick="event.stopPropagation()">'
-          +'<span class="fs-num-lbl">H</span>'
-          +'<input type="number" value="'+lh+'" min="67" max="'+sh+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="h" class="fs-num-inp wh" onchange="fsPanelLayerSize(this)" onclick="event.stopPropagation()">'
-        +'</div>'+_fsCPR('lsize',p.id,s.id,n)
-      +'</div>'
-      // X Y
-      +'<div style="'+RS+';margin-bottom:4px">'
-        +'<div style="display:flex;align-items:center;gap:3px">'
-          +'<span class="fs-num-lbl">X</span>'
-          +'<input type="number" value="'+lx+'" min="0" max="'+sw+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="x" class="fs-num-inp xy" onchange="fsPanelLayerPos(this)" onclick="event.stopPropagation()">'
-          +'<span class="fs-num-lbl">Y</span>'
-          +'<input type="number" value="'+ly+'" min="0" max="'+sh+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="y" class="fs-num-inp xy" onchange="fsPanelLayerPos(this)" onclick="event.stopPropagation()">'
-        +'</div>'+_fsCPR('lpos',p.id,s.id,n)
-      +'</div>'
-      // CROP
-      +'<div style="padding-top:4px;border-top:1px solid rgba(255,255,255,.04)">'
-        +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">'
-          +'<span class="fs-num-lbl" style="width:auto;letter-spacing:.06em;font-weight:700;color:var(--text2)">CROP</span>'
-          +_fsCPR('crop',p.id,s.id,n)
-        +'</div>'
-        +'<div style="display:flex;align-items:center;gap:3px;margin-bottom:2px">'
-          +'<span class="fs-num-lbl">T</span>'
-          +'<input type="number" value="'+(cr.t||0)+'" min="0" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="t" class="fs-num-inp crop" onchange="setCropField(this)" onclick="event.stopPropagation()">'
-          +'<span class="fs-num-lbl">B</span>'
-          +'<input type="number" value="'+(cr.b||0)+'" min="0" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="b" class="fs-num-inp crop" onchange="setCropField(this)" onclick="event.stopPropagation()">'
-        +'</div>'
-        +'<div style="display:flex;align-items:center;gap:3px">'
-          +'<span class="fs-num-lbl">L</span>'
-          +'<input type="number" value="'+(cr.l||0)+'" min="0" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="l" class="fs-num-inp crop" onchange="setCropField(this)" onclick="event.stopPropagation()">'
-          +'<span class="fs-num-lbl">R</span>'
-          +'<input type="number" value="'+(cr.r||0)+'" min="0" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="r" class="fs-num-inp crop" onchange="setCropField(this)" onclick="event.stopPropagation()">'
-        +'</div>'
-      +'</div>'
-    +'</div>'
-  +'</div>';
-}
 
 // 3. One screen card
 function _fsScreenCard(s,p,isSel,isOverlap){
@@ -387,27 +319,6 @@ function _fsScreenCard(s,p,isSel,isOverlap){
   +'</div>';  // close fs-sub
 }
 
-// 4. Blend zone row between two overlapping adjacent screens
-function _fsBlendRow(s,nextS,overlap){
-  const bp=Math.round(overlap.w/Math.min(parseInt(s.w),parseInt(nextS.w))*100);
-  const bg=bp>=15&&bp<=25;
-  const smallerDimRow=Math.min(parseInt(s.w),parseInt(nextS.w));
-  return '<div style="width:100%;box-sizing:border-box;background:rgba(255,140,66,.07);border:1px solid rgba(255,140,66,.4);border-radius:6px;padding:8px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0">'
-    +'<div style="display:flex;align-items:center;gap:6px">'
-      +'<span style="font-size:11px;font-weight:800;color:#ff8c42;letter-spacing:.12em;text-transform:uppercase;display:inline-flex;align-items:center;gap:4px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="1.5"/><rect x="9" y="6" width="13" height="12" rx="1.5" fill="currentColor" fill-opacity="0.2"/></svg>BLEND</span>'
-      +'<span style="font-size:11px;color:var(--text2);flex:1">'+s.name+' ↔ '+nextS.name+'</span>'
-      +'<span style="font-size:12px;color:'+(bg?'#2d8a5e':'var(--n-amber)')+'" title="'+bp+'%">'+(bg?'✓':'⚠')+'</span>'
-    +'</div>'
-    +'<div style="display:flex;align-items:center;gap:6px">'
-      +'<span style="font-size:10px;font-weight:700;color:#ff8c42;width:14px">W</span>'
-      +'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" value="'+overlap.w+'" data-pid="__PID__" data-sid-a="'+s.id+'" data-sid-b="'+nextS.id+'" style="width:64px;font-size:11px;font-weight:600;padding:4px 6px;border:1px solid rgba(255,140,66,.5);border-radius:5px;background:rgba(255,140,66,.08);color:#ff8c42;outline:none;text-align:center;font-family:var(--font-mono)" onchange="fsSetBlendW(this)" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur()">'
-      +'<span style="font-size:10px;color:var(--text3);font-family:var(--font-mono)">px</span>'
-      +'<span style="width:8px"></span>'
-      +'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="'+bp+'" data-movepid="__PID__" data-movesid="'+nextS.id+'" data-anchorsid="'+s.id+'" data-axis="x" data-smallerdim="'+smallerDimRow+'" data-ispx="0" style="width:48px;font-size:11px;font-weight:600;padding:4px 6px;border:1px solid rgba(255,140,66,.5);border-radius:5px;background:rgba(255,140,66,.08);color:#ff8c42;outline:none;text-align:center;font-family:var(--font-mono)" onchange="fsSetBlendOverlap(this)" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur()">'
-      +'<span style="font-size:10px;color:var(--text3);font-family:var(--font-mono)">%</span>'
-    +'</div>'
-  +'</div>';
-}
 
 // 5. renderFsPanel — now just 30 lines that assemble the helpers
 // 16hu: the right-hand Properties panel. A picked layer gets the layer panel's Advanced accordion (Position & Size,
@@ -513,40 +424,6 @@ function renderFsDeadBar(){
     </div>`;
 }
 
-function renderFsBlendBar(){
-  const bar=document.getElementById('fs-blend-bar');
-  if(!bar||!fsPresetId)return;
-  const p=presets.find(x=>x.id===fsPresetId); if(!p) return;
-  const overlaps=calcOverlaps(fsPresetId);
-  if(!overlaps.length){bar.style.display='none';return;}
-  bar.style.display='flex';
-  bar.innerHTML=`
-    <span style="font-size:11px;font-weight:800;color:#ff8c42;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;margin-right:8px;display:inline-flex;align-items:center;gap:5px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="1.5"/><rect x="9" y="6" width="13" height="12" rx="1.5" fill="currentColor" fill-opacity="0.2"/></svg>BLEND ZONES</span>
-    <div style="display:flex;gap:10px;align-items:center;overflow-x:auto">
-      ${overlaps.map(o=>{
-        const sa=screens.find(s=>s.name===o.a), sb=screens.find(s=>s.name===o.b);
-        if(!sa||!sb) return '';
-        // Determine left/right (anchor/move) by position so the inputs wire up correctly.
-        const posA=p.positions&&p.positions[sa.id]||{x:0,y:0};
-        const posB=p.positions&&p.positions[sb.id]||{x:0,y:0};
-        const aIsLeft=posA.x<=posB.x;
-        const anchor=aIsLeft?sa:sb, move=aIsLeft?sb:sa;
-        const smaller=Math.min(parseInt(sa.w),parseInt(sb.w));
-        const pct=Math.round(o.w/smaller*100)||0;
-        const ok=pct>=15&&pct<=25;
-        return `<div style="display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid rgba(255,140,66,.35);border-radius:5px;background:rgba(255,140,66,.06);white-space:nowrap">
-          <span style="font-size:11px;color:var(--text2)">${o.a} ↔ ${o.b}</span>
-          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" value="${o.w}" data-pid="${p.id}" data-sid-a="${anchor.id}" data-sid-b="${move.id}" onchange="fsSetBlendW(this)" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" style="width:54px;font-size:11px;font-weight:700;padding:3px 6px;border:1px solid rgba(255,140,66,.5);border-radius:4px;background:rgba(255,140,66,.08);color:#ff8c42;outline:none;text-align:center;font-family:var(--font-mono)">
-          <span style="font-size:10px;color:var(--text3);font-family:var(--font-mono)">px</span>
-          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${pct}" data-movepid="${p.id}" data-movesid="${move.id}" data-anchorsid="${anchor.id}" data-axis="x" data-smallerdim="${smaller}" data-ispx="0" onchange="fsSetBlendOverlap(this)" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" style="width:40px;font-size:11px;font-weight:700;padding:3px 6px;border:1px solid rgba(255,140,66,.5);border-radius:4px;background:rgba(255,140,66,.08);color:#ff8c42;outline:none;text-align:center;font-family:var(--font-mono)">
-          <span style="font-size:10px;color:var(--text3);font-family:var(--font-mono)">%</span>
-          ${ok?'<span style="font-size:12px;color:#2d8a5e" title="Within recommended 15–25%">✓</span>':'<span style="font-size:12px;color:var(--n-amber)" title="15–25% recommended">⚠</span>'}
-        </div>`;
-      }).join('')}
-      <span style="font-size:11px;color:var(--text3);white-space:nowrap;margin-left:6px;font-style:italic">Recommended: 15–25% of output width · Hold Shift to disable snap</span>
-    </div>`;
-}
-
 
 
 
@@ -592,68 +469,6 @@ function _rfChip(p,s,n,sc,aoiVX,aoiVY,aoiVW,aoiVH){
     +handles+'</div>'+fxc.overlay;
 }
 
-// 2. One screen box in engineer canvas
-function _rfScreenBox(p,s,sc,bounds,pad){
-  const spos=(p.positions&&p.positions[s.id])||{x:0,y:0};
-  const eff=getEffectiveDims(s,p.id);
-  const vx=Math.round((spos.x-(bounds.x/sc))*sc)+pad;
-  const vy=Math.round((spos.y-(bounds.y/sc))*sc)+pad;
-  // Outer wrapper occupies the EFFECTIVE slot in canvas space.
-  const vw=Math.round(eff.w*sc),vh=Math.round(eff.h*sc);
-  // Inner screen-box keeps RAW dims so layers/AOI/chips use their native coords,
-  // then we rotate it to fit the effective slot.
-  const iw=Math.round(parseInt(s.w)*sc),ih=Math.round(parseInt(s.h)*sc);
-  const isSel=sel&&sel.sid===s.id;
-  const lnums=getLayerNums(p.id).filter(n=>getL(p.id,s.id,n));
-  const fsAoiData=getAOI(p.id,s.id);
-  const aoiVX=fsAoiData?Math.round(fsAoiData.x/parseInt(s.w)*iw):0;
-  const aoiVY=fsAoiData?Math.round(fsAoiData.y/parseInt(s.h)*ih):0;
-  const aoiVW=fsAoiData?Math.round(fsAoiData.w/parseInt(s.w)*iw):iw;
-  const aoiVH=fsAoiData?Math.round(fsAoiData.h/parseInt(s.h)*ih):ih;
-  const chips=lnums.map(n=>_rfChip(p,s,n,sc,aoiVX,aoiVY,aoiVW,aoiVH)).join('');
-  const rot=getRotation(p.id,s.id);
-  const overrideBg=getPBg(p.id,s.id),overrideColor=getPColor(p.id,s.id);
-  const bgStyle=overrideBg?'background:url('+overrideBg+') center/cover no-repeat;'
-    :overrideColor?'background:'+overrideColor+';'
-    :s.bg?'background:url('+s.bg+') center/cover no-repeat;'
-    :'background:'+(s.color||'#1a1a1a')+';';
-  const pid=p.id,sid=s.id;
-  const aoiHandles=fsAoiData
-    ?'<div class="rh rh-tl" onmousedown="startAOIResize(event,\''+pid+'\',\''+sid+'\',\'tl\','+sc+')"></div>'
-     +'<div class="rh rh-tr" onmousedown="startAOIResize(event,\''+pid+'\',\''+sid+'\',\'tr\','+sc+')"></div>'
-     +'<div class="rh rh-bl" onmousedown="startAOIResize(event,\''+pid+'\',\''+sid+'\',\'bl\','+sc+')"></div>'
-     +'<div class="rh rh-br" onmousedown="startAOIResize(event,\''+pid+'\',\''+sid+'\',\'br\','+sc+')"></div>':'';
-  // AOI overlay computed against RAW dims (lives inside the rotated inner box).
-  const aoiBox=fsAoiData
-    ?'<div class="aoi-mask" style="left:0;top:0;width:'+iw+'px;height:'+aoiVY+'px"></div>'
-     +'<div class="aoi-mask" style="left:0;top:'+(aoiVY+aoiVH)+'px;width:'+iw+'px;height:'+(ih-aoiVY-aoiVH)+'px"></div>'
-     +'<div class="aoi-mask" style="left:0;top:'+aoiVY+'px;width:'+aoiVX+'px;height:'+aoiVH+'px"></div>'
-     +'<div class="aoi-mask" style="left:'+(aoiVX+aoiVW)+'px;top:'+aoiVY+'px;width:'+(iw-aoiVX-aoiVW)+'px;height:'+aoiVH+'px"></div>'
-     +'<div class="aoi-box" style="left:'+aoiVX+'px;top:'+aoiVY+'px;width:'+aoiVW+'px;height:'+aoiVH+'px">'
-     +aoiHandles
-     +'<div style="position:absolute;bottom:4px;left:4px;font-size:10px;font-weight:700;color:#e03333;background:rgba(0,0,0,.75);padding:1px 4px;border-radius:2px;pointer-events:none;font-family:var(--font-mono)">'+fsAoiData.w+'x'+fsAoiData.h+'</div>'
-     +'</div>':'';
-  // Resize/rotate handles stay on the OUTER (effective) wrapper.
-  const resizeHandles=fsAoiData?''
-    :'<div class="rh rh-tl" onmousedown="fsStartResize(event,\''+sid+'\',\'tl\')"></div>'
-     +'<div class="rh rh-tr" onmousedown="fsStartResize(event,\''+sid+'\',\'tr\')"></div>'
-     +'<div class="rh rh-bl" onmousedown="fsStartResize(event,\''+sid+'\',\'bl\')"></div>'
-     +'<div class="rh rh-br" onmousedown="fsStartResize(event,\''+sid+'\',\'br\')"></div>'
-     +'<div class="rot-handle" onmousedown="fsStartRotate(event,\''+sid+'\')"></div>';
-  // Click/drag are now on the outer wrapper (effective click target).
-  return '<div class="fs-box-wrapper" data-pid="'+pid+'" data-sid="'+sid+'"'
-    +' onclick="fsBoxClick(event,\''+pid+'\',\''+sid+'\')"'
-    +' onmousedown="fsStartScreenDrag(event,\''+pid+'\',\''+sid+'\')"'
-    +' style="position:absolute;left:'+vx+'px;top:'+vy+'px;width:'+vw+'px;height:'+vh+'px;overflow:visible">'
-    +'<div class="screen-box'+(isSel?' sel':'')+(fsAoiData?' aoi-on':'')+'" data-pid="'+pid+'" data-sid="'+sid+'"'
-    +' style="position:absolute;left:50%;top:50%;width:'+iw+'px;height:'+ih+'px;transform:translate(-50%,-50%)'+(rot?' rotate('+rot+'deg)':'')+';'+bgStyle+'">'
-    +'<div class="screen-lbl">'+_esc(s.name)+'</div>'
-    +'<div class="screen-res">'+s.w+'x'+s.h+(rot?' '+rot+'\u00b0':'')+'</div>'
-    +chips+aoiBox
-    +'</div>'
-    +resizeHandles
-    +'</div>';
-}
 
 // 3. Overlap indicators in engineer canvas
 function _rfOverlapHtml(p,sc,bounds,pad){
@@ -697,73 +512,6 @@ function _rfOverlapHtml(p,sc,bounds,pad){
   return html;
 }
 
-// 4. Dead space lines in engineer canvas
-function _rfDeadHtml(p,sc,bounds,pad){
-  let html='';
-  const pos=p.positions||{};
-  const blue='rgba(100,160,255,';
-  for(let i=0;i<screens.length;i++){
-    for(let j=i+1;j<screens.length;j++){
-      const sa=screens[i],sb=screens[j];
-      const pa=pos[sa.id]||{x:0,y:0},pb=pos[sb.id]||{x:0,y:0};
-      const ea=getEffectiveDims(sa,p.id),eb=getEffectiveDims(sb,p.id);
-      const aw=ea.w,ah=ea.h,bw=eb.w,bh=eb.h;
-      // Horizontal
-      const hAB=pa.x+aw<pb.x,hBA=pb.x+bw<pa.x;
-      if(hAB||hBA){
-        const lp=hAB?pa:pb,rp=hAB?pb:pa,lw=hAB?aw:bw,lh=hAB?ah:bh,rh=hAB?bh:ah;
-        const gap=rp.x-(lp.x+lw),sY1=Math.max(lp.y,rp.y),sY2=Math.min(lp.y+lh,rp.y+rh);
-        const rightSid=hAB?sb.id:sa.id;
-        const leftSid=hAB?sa.id:sb.id;
-        if(gap>0&&sY2>sY1&&!screens.some((so,k)=>{if(k===i||k===j)return false;const po=pos[so.id]||{x:0,y:0};const eo=getEffectiveDims(so,typeof pid!=='undefined'?pid:(typeof p!=='undefined'&&p?p.id:undefined));return po.x+eo.w>lp.x+lw&&po.x<rp.x&&po.y+eo.h>sY1&&po.y<sY2;})){
-          const x1v=Math.round((lp.x+lw-(bounds.x/sc))*sc)+pad;
-          const x2v=Math.round((rp.x-(bounds.x/sc))*sc)+pad;
-          const yv=Math.round(((sY1+sY2)/2-(bounds.y/sc))*sc)+pad;
-          const gV=x2v-x1v;
-          html+='<div style="position:absolute;left:'+x1v+'px;top:'+(yv-12)+'px;width:'+gV+'px;height:24px;pointer-events:none;z-index:15">'
-            +'<div style="position:absolute;top:50%;left:0;right:0;height:1px;background:'+blue+'.5)"></div>'
-            +'<div style="position:absolute;left:0;top:50%;transform:translateY(-50%);border-top:4px solid transparent;border-bottom:4px solid transparent;border-right:6px solid '+blue+'.7)"></div>'
-            +'<div style="position:absolute;right:0;top:50%;transform:translateY(-50%);border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid '+blue+'.7)"></div>'
-            +'<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);border:1px solid '+blue+'.4);border-radius:3px;padding:1px 4px 1px 5px;font-size:11px;font-weight:700;color:'+blue+'.9);white-space:nowrap;pointer-events:auto;display:inline-flex;align-items:center;gap:1px" title="Edit gap (px)">'
-              +'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" value="'+gap+'"'
-              +' data-pid="'+p.id+'" data-movesid="'+rightSid+'" data-leftsid="'+leftSid+'" data-axis="x"'
-              +' onchange="fsSetDeadSpace(this)" onblur="fsSetDeadSpace(this)" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur()"'
-              +' style="width:36px;background:transparent;border:none;color:'+blue+'.9);font:inherit;text-align:right;outline:none;padding:0">'
-              +'<span>px</span>'
-            +'</div>'
-          +'</div>';
-        }
-      }
-      // Vertical
-      const vAB=pa.y+ah<pb.y,vBA=pb.y+bh<pa.y;
-      if(vAB||vBA){
-        const tp=vAB?pa:pb,bp2=vAB?pb:pa,tw=vAB?aw:bw,th=vAB?ah:bh,bww=vAB?bw:aw;
-        const gap=bp2.y-(tp.y+th),sX1=Math.max(tp.x,bp2.x),sX2=Math.min(tp.x+tw,bp2.x+bww);
-        const botSid=vAB?sb.id:sa.id;
-        const topSid=vAB?sa.id:sb.id;
-        if(gap>0&&sX2>sX1&&!screens.some((so,k)=>{if(k===i||k===j)return false;const po=pos[so.id]||{x:0,y:0};const eo=getEffectiveDims(so,typeof pid!=='undefined'?pid:(typeof p!=='undefined'&&p?p.id:undefined));return po.y+eo.h>tp.y+th&&po.y<bp2.y&&po.x+eo.w>sX1&&po.x<sX2;})){
-          const y1v=Math.round((tp.y+th-(bounds.y/sc))*sc)+pad;
-          const y2v=Math.round((bp2.y-(bounds.y/sc))*sc)+pad;
-          const xv=Math.round(((sX1+sX2)/2-(bounds.x/sc))*sc)+pad;
-          const gV=y2v-y1v;
-          html+='<div style="position:absolute;left:'+(xv-12)+'px;top:'+y1v+'px;width:24px;height:'+gV+'px;pointer-events:none;z-index:15">'
-            +'<div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:'+blue+'.5)"></div>'
-            +'<div style="position:absolute;top:0;left:50%;transform:translateX(-50%);border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:6px solid '+blue+'.7)"></div>'
-            +'<div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid '+blue+'.7)"></div>'
-            +'<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);border:1px solid '+blue+'.4);border-radius:3px;padding:1px 4px 1px 5px;font-size:11px;font-weight:700;color:'+blue+'.9);white-space:nowrap;pointer-events:auto;display:inline-flex;align-items:center;gap:1px" title="Edit gap (px)">'
-              +'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" value="'+gap+'"'
-              +' data-pid="'+p.id+'" data-movesid="'+botSid+'" data-leftsid="'+topSid+'" data-axis="y"'
-              +' onchange="fsSetDeadSpace(this)" onblur="fsSetDeadSpace(this)" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur()"'
-              +' style="width:36px;background:transparent;border:none;color:'+blue+'.9);font:inherit;text-align:right;outline:none;padding:0">'
-              +'<span>px</span>'
-            +'</div>'
-          +'</div>';
-        }
-      }
-    }
-  }
-  return html;
-}
 /* 16lm-cvtitle (the full test's minor 13, Omar 2026-10-14 "build it"): the Advanced title line reads the canvas size the top bar
    and the status bar show (CANVAS W x H), as it already did with a backdrop. totalW() adds every destination's width, so a 3240 px
    blend read 3840 x 1080. Desktop only; an empty canvas box falls back to the sum, as before. */
@@ -849,13 +597,6 @@ function fsToggleLabels(){
   });
 }
 
-function fsPanelToggleLayer(e, el){
-  e.stopPropagation();
-  const key = el.dataset.lckey;
-  if(!key) return;
-  _fsLayerCollapsed[key] = !_fsLayerCollapsed[key];
-  renderFsPanel();
-}
 function bbClosePods(){
   BB_PODS.forEach(n=>{
     const pop=document.getElementById('bb-pop-'+n);

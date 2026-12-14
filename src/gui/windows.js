@@ -676,10 +676,6 @@ function lbScramble(btn, onDone){
     if(frame++ >= STEPS){ clearInterval(btn._lbScr); btn._lbScr=null; tn.nodeValue=target; btn.classList.remove('lb-scrambling'); fin(); }
   },30);
 }
-// scramble, THEN run fn -- only if the button is still visible (cancel-safe).
-function lbScrambleThen(btn, fn){
-  lbScramble(btn, function(){ if(btn && btn.isConnected && btn.getClientRects().length && typeof fn==='function') fn(); });
-}
 
 /* ══ 16kt-way (owner decision 19, 2026-09-22): finding your way around the Advanced page ═════════════════════════════
    W1  a preset added while Advanced is open OPENS there (centred by fsFitScreen, exactly as clicking its card does)

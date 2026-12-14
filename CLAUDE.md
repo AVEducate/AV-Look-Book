@@ -512,11 +512,10 @@ Never add a time-based "ignore clicks for N ms": a quick user answers the moment
   (`_rcDeadVis(pos,sc,pid,_print)`: the left / right PX / FT read-out stacks when the gap is narrower than one line; feet
   default to 16 PPI, 1 foot = 192 px, a stored PPI is kept. See HANDBOOK section 5.)
 - `renderFullscreen()` (Advanced) → the SAME tile as Simple: `_rcPresetRow` (so `_rcScreenBox`/`_rcChip`/`_rcOverlapVis`/
-  `_rcDeadVis`), then `_fsMountVideos` + `renderFsPanel`. The old `_rf*` helpers are dead code since build 16hx.
+  `_rcDeadVis`), then `_fsMountVideos` + `renderFsPanel`. (The old `_rf*` helpers are gone since 2026-12-14.)
 - `renderFsPanel()` → `_fsCrumb` + `_fsSourceBlockHTML` + `_fsInfoSectionsHTML` + `_lpAdvancedSection` (the same accordion
   the Simple layer panel uses) + `_fsLookSectionsHTML` + `_fsMediaSectionHTML` + `_fsTransitionSectionHTML`. The old
-  `_fsCPR`/`_fsLayerCard`/`_fsScreenCard`/`_fsBlendRow` cards are dead code since build 16hu (verified 2026-09-20;
-  removal list and cascade in `private/study-2026-09-20/unused_full.json`).
+  `_fsCPR`/`_fsLayerCard`/`_fsScreenCard`/`_fsBlendRow` cards are gone since 2026-12-14, with every other function nobody called.
 - Each helper ≤8KB, single job. Edit a helper = safe; touching the slim assembler
   = high-risk. Markup carries classes + `data-*` and is wired by actions/
   delegation — never reaching into data/logic. Focus styling is CSS

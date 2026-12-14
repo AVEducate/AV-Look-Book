@@ -1384,16 +1384,6 @@ function _wireAdvRouterRemovePort(id, side, idx){
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   lbSay('draw Wire now');
 }
-function _wireAdvSwitcherSlot(routerId, side, idx, value){
-  _wireAdvHelpers();
-  const r = wireAdvanced.routers.find(x => x.id === routerId);
-  if(!r) return;
-  const arr = (side === 'in') ? r.inputs : r.outputs;
-  if(!arr[idx]) return;
-  if(typeof pushUndo === 'function') pushUndo();
-  arr[idx].slot = value;
-  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-}
 
 // ── Devices (16jd, Omar / Sibos drawing) ─────────────────────────────────
 // Converter = two independent port lists (In | Out), each port with its own
@@ -1827,8 +1817,6 @@ function _wireAdvDropCustomTiles(kind, id){
     _wireAdvSweepPageWires(pg);
   });
 }
-/* Removing a custom source card takes its tiles (and their cables) off this page, the way destinations and AUX do. */
-function _wireAdvDropCustomSourceTiles(customId){ _wireAdvDropCustomTiles('src', customId); }
 
 function _wireAdvDeleteTiles(sel){
   // sel: a Set of tile ids (asrc: / adst: / adsm: / device: / router:); it is emptied when they are gone. Delete / Backspace in

@@ -891,23 +891,6 @@ function calcDeadSpaces(pid){
   return gaps;
 }
 
-function calcOverlaps(pid){
-  const p=presets.find(x=>x.id===pid);if(!p||!p.positions)return[];
-  const overlaps=[];
-  for(let i=0;i<screens.length;i++){
-    for(let j=i+1;j<screens.length;j++){
-      const sa=screens[i],sb=screens[j];
-      const pa=p.positions[sa.id]||{x:0,y:0};
-      const pb=p.positions[sb.id]||{x:0,y:0};
-      const ix1=Math.max(pa.x,pb.x),iy1=Math.max(pa.y,pb.y);
-      const ix2=Math.min(pa.x+parseInt(sa.w),pb.x+parseInt(sb.w));
-      const iy2=Math.min(pa.y+parseInt(sa.h),pb.y+parseInt(sb.h));
-      if(ix2>ix1&&iy2>iy1) overlaps.push({a:sa.name,b:sb.name,w:ix2-ix1,h:iy2-iy1});
-    }
-  }
-  return overlaps;
-}
-
 // Internal fit — skips the lock check, used by auto-fit on unlock and on drop
 function _fsFitNow(){
   const p=presets.find(x=>x.id===fsPresetId);if(!p)return;
@@ -933,17 +916,6 @@ function _fsFitNow(){
   lbSay('draw Advanced now');
 }
 
-// ── Arrow key nudge ───────────────────────────────────────────────────────────
-function fsNudge(dx,dy){
-  if(!sel||!fsPresetId)return;
-  const p=presets.find(x=>x.id===fsPresetId);if(!p)return;
-  pushUndo();
-  if(!p.positions)p.positions={};
-  const pos=p.positions[sel.sid]||{x:0,y:0};
-  setPosition(p,sel.sid,Math.round(pos.x+dx),Math.round(pos.y+dy));
-  lbSay('draw Advanced now');
-  lbSay('what is picked changed');
-}
 
 // Reset all positions for current preset back to strip layout
 

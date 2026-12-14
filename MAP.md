@@ -24,7 +24,7 @@ primary / backup pairs (15 functions, 40 lines)
 - `_sysEnsureAutoPairs`: Switched off, does nothing: once made backup pairs in Simple
 
 ## engine/canvas.js
-where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (75 functions, 910 lines)
+where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (73 functions, 884 lines)
 
 - `_bdCanvasReport`: Works out the canvas size without the backdrops
 - `_bdDrawH`: Gives the canvas height to draw, backdrops included
@@ -82,14 +82,12 @@ where destinations sit: positions, packing, canvas size, overlaps, blends, combi
 - `_setBlendPxY`: Sets a top / bottom blend by moving the lower destinations
 - `_sysReflowAfterResize` ✎: Shifts the other destinations after one changes size
 - `calcDeadSpaces`: Measures the gaps between destinations that don't overlap
-- `calcOverlaps`: Lists the destinations that overlap and by how much
 - `effH` ≈ getEffectiveDims: Gives a destination's height after it is turned.
 - `effW` ≈ getEffectiveDims: Gives a destination's width after it is turned.
 - `fitCanvasTrim`: Fits the canvas of one or every preset, one undo step
 - `fsAlignScreens`: Lines up all destinations on an edge or centre
 - `fsDistribute`: Spaces the destinations evenly, or removes the gaps
 - `fsGetScreenRects`: Lists every destination's place and size in a preset
-- `fsNudge` ✎: Old arrow-key move: shifts the picked destination a few pixels
 - `fsResetPositions` ✎: Puts a preset's destinations back side by side
 - `fsSetPos` ✎: Sets where one destination sits in a preset
 - `fsSwapScreens`: Swaps the place and size of the first two destinations
@@ -346,7 +344,7 @@ picture and video files: storing, reading their details, covers, relink, trash (
 - `_wireDominantColor`: Finds the main colour in a picture
 
 ## engine/names.js
-rules for any name: next free default name, clashes, capitals, length, refusing a used name, a rename that reaches everywhere (36 functions, 258 lines)
+rules for any name: next free default name, clashes, capitals, length, refusing a used name, a rename that reaches everywhere (35 functions, 251 lines)
 
 - `_bdAutoName`: Gives the next free BACKDROP name
 - `_bdTaken` ≈ _kzOutTaken: Lists every output name already in use in the show
@@ -361,7 +359,6 @@ rules for any name: next free default name, clashes, capitals, length, refusing 
 - `_lbOutFree`: Finds the next free output name, like MV 3
 - `_lbRenamedDest`: Carries an output's new name into I/O Patch and Wire
 - `_lbfNewSource`: Gives a new source its name, like SOURCE 12
-- `_lbfNewSourceName` ≈ _lbfNewSource: Old way to name a new source; nothing uses it now
 - `_lbfUniqueFile`: Gives an imported file a name nothing else has
 - `_lbsOutHas`: Says if an output already has this name
 - `_lbsOutWho`: Says which output already has a name
@@ -386,7 +383,7 @@ rules for any name: next free default name, clashes, capitals, length, refusing 
 - `homeSetScreenName` ✎: Renames a destination everywhere, refusing a name already used
 
 ## engine/outputs.js
-destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (105 functions, 760 lines)
+destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (102 functions, 753 lines)
 
 - `_auxSizeOk`: Checks an AUX is no bigger than 3840 x 2160
 - `_auxSizeRefused`: Refuses a size too big for an AUX, with a message
@@ -395,9 +392,7 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `_bdConvert` ✎: Renames a destination and turns it into a backdrop, one step
 - `_bdConverted` ✎: Takes a new backdrop out of Wire and the I/O Patch
 - `_bdDropAdv` ✎: Removes a new backdrop from every I/O Patch and Wire page
-- `_bdFt`: Keeps a backdrop size in feet inside its limits (unused)
 - `_bdFtIn`: Writes a size in inches as feet and inches
-- `_bdFtTxt`: Writes a size in feet with up to two decimals (unused)
 - `_bdHalf`: Turns pixels into inches, to the nearest half foot
 - `_bdHasAny`: Says whether any preset holds something set for this destination
 - `_bdHi`: Gives a backdrop's height in inches
@@ -488,7 +483,6 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `_wireSetNodeColor` ✎: Changes the colour of a destination or AUX
 - `addDSM` ✎: Adds an AUX or DSM, turned on in every preset
 - `deleteScreen` ✎: Deletes a destination from the whole show, never the last one
-- `deleteSelectedScreen`: Deletes the picked destination
 - `duplicateScreen` ✎: Copies a destination with its layers and settings in every preset
 - `fsMakeSameSize` ✎: Gives every destination the first one's size
 - `setScreenApproved` ✎: Records the engineer's approval of a destination's resolution
@@ -558,7 +552,7 @@ I/O Patch Advanced pages as data: pages, rows, keeping page 1 and the show in st
 - `_lbnRowSlot`: Gives a patch row's long label, like Source 3
 
 ## engine/presets.js
-presets: add, copy, paste, reset, delete, order, codes, and the getters / setters of per-preset values (50 functions, 391 lines)
+presets: add, copy, paste, reset, delete, order, codes, and the getters / setters of per-preset values (49 functions, 382 lines)
 
 - `_bgsBase`: Gives the destination colour that shows around a SOURCE background
 - `_bgsClamp`: Keeps a background box's size and place within limits
@@ -604,7 +598,6 @@ presets: add, copy, paste, reset, delete, order, codes, and the getters / setter
 - `setBgName` ✎: Names a destination's background in a preset
 - `setDSMColor` ✎: Sets an AUX's colour in a preset
 - `setDSMContent` ✎: Sets what an AUX shows in a preset
-- `setDSMName` ✎: Gives an AUX its own name in one preset (unused)
 - `setEdidNote` ✎: Saves a destination's EDID note in one preset
 - `setPColor` ✎: Sets a destination's background colour or picture in a preset
 - `setScreenName` ✎: Gives a destination its own name in one preset (nothing calls it)
@@ -717,7 +710,7 @@ the one door to a source: the only code that looks in the lists a source is kept
 - `srcGet`: Everything the show knows of a source, as a copy: colours, picture, cable type, resolution, notes, address
 
 ## engine/sources.js
-the sources: order and S numbers, a source's record (type, connector, resolution, refresh, notes, colour), library items, built-in content types and their colours, on / off the I/O Patch (69 functions, 424 lines)
+the sources: order and S numbers, a source's record (type, connector, resolution, refresh, notes, colour), library items, built-in content types and their colours, on / off the I/O Patch (64 functions, 385 lines)
 
 - `_bgNameFromImage`: Finds the library item a background picture comes from
 - `_bgsRes`: Gives a source's own resolution, from its card or its file
@@ -733,12 +726,8 @@ the sources: order and S numbers, a source's record (type, connector, resolution
 - `_lbDelSrcIO` ✎: Takes a source off the I/O Patch, keeping its number
 - `_lbDelSrcVP` ✎: Takes a source out of every preset and the library
 - `_lbcSrcNo`: Lists each source's place in S number order
-- `_lbfFileCable`: Gives a file's cable colour, choosing one if missing
 - `_lbfFileItem`: Gives a newly imported file its own cable colour
-- `_lbfFilesLast`: Orders files after the other sources; nothing uses it now
 - `_lbfFreeCable`: Picks a cable colour no source or file has yet
-- `_lbfRawOrder`: Orders source names as first seen; nothing uses it now
-- `_lbnFileCol`: Finds a file by name and gives its cable colour
 - `_lbnFreezeAll`: Keeps every number as it stands; switched off now
 - `_lbnMoveSrc`: A renamed source keeps its number; switched off now
 - `_lbnNoOf`: Gives the number of any source, destination or AUX
@@ -771,7 +760,6 @@ the sources: order and S numbers, a source's record (type, connector, resolution
 - `_sysDiscoverSources`: Lists the show's sources; a second name for the order list
 - `_sysGetSourceMeta`: Gives a source's record: type, connector, resolution, notes
 - `_sysIoSources`: Lists the sources the I/O Patch shows
-- `_sysRemoveSourceScoped` ✎ ≈ _sysRowDelete: Removes a source from the show, its library and every preset
 - `_sysSetSourceMeta` ✎: Changes values on a source's record, making it if needed
 - `_sysSyncAllSourcesToCustomLibrary`: Adds every source missing from the content library to it
 - `_sysSyncSourceToCustomLibrary`: Adds a source to the content library so presets can pick it
@@ -790,7 +778,7 @@ the sources: order and S numbers, a source's record (type, connector, resolution
 - `setContentColor` ✎: Changes the colour of a content type or custom name
 
 ## engine/wire-data.js
-the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's layout, hand-made cards, clean-ups (166 functions, 1747 lines)
+the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's layout, hand-made cards, clean-ups (164 functions, 1736 lines)
 
 - `_bdDevOf`: Finds the converter or network switch a cable end belongs to
 - `_bdDropDevs`: Removes converters that fed only the backdrop, with their cables
@@ -885,7 +873,6 @@ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's la
 - `_wireAdvDevicePortConn` ✎: Sets the cable type of one converter or switch port
 - `_wireAdvDevicePortName` ✎: Stores the name typed on a converter or switch port
 - `_wireAdvDeviceRemovePort` ✎: Removes a converter or switch port that has no cable
-- `_wireAdvDropCustomSourceTiles`: Takes a removed hand-made source's tiles off; nothing calls it
 - `_wireAdvDropCustomTiles`: Takes a removed hand-made card's tiles and cables off every page
 - `_wireAdvDropDeadWires` ✎: Removes cables whose tile is gone from the open page
 - `_wireAdvDstInBtn`: Adds or removes a destination or AUX tile's backup input
@@ -918,7 +905,6 @@ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's la
 - `_wireAdvSrcTileH`: Works out how tall a source tile is for its outputs
 - `_wireAdvSweepPageWires` ≈ _wireAdvDropDeadWires: Removes cables whose tile is gone from one page
 - `_wireAdvSwitcherPt` ✎: Stores the ID typed on a router or switcher row
-- `_wireAdvSwitcherSlot` ✎: Old: stores a switcher row's slot text; nothing calls it
 - `_wireAdvSyncPatchTitles`: Keeps an I/O Patch tile named after its page
 - `_wireAdvSyncRouterCells`: Updates router names and IDs from their cables, keeping typed ones
 - `_wireAdvTileBottom`: Gives the bottom edge of one Wire tile
@@ -990,7 +976,7 @@ I/O Patch, what happens: the Backup window (8 functions, 39 lines)
 - `_ioBkRemove`: Removes a pair from the Backup window's list
 
 ## architect/io-patch/edit.js
-I/O Patch, what happens: picking and typing on cards and rows, Set for all, reset, renaming boxes (30 functions, 383 lines)
+I/O Patch, what happens: picking and typing on cards and rows, Set for all, reset, renaming boxes (29 functions, 378 lines)
 
 - `_bdAskMake`: Asks before the Type menu turns a destination into a backdrop
 - `_ioAdvApplyToAll` ✎: Set for all in Advanced: gives one pick to every row
@@ -1021,7 +1007,6 @@ I/O Patch, what happens: picking and typing on cards and rows, Set for all, rese
 - `_sysRmMVEscClose` ≈ _sysRmDestEscClose: Escape closes the Remove Multiviewer window
 - `_sysRowDelete`: The trash on a card or row: asks if needed, then deletes
 - `_sysRowReset` ✎: Reset on a card or row: clears cable type and source resolution
-- `_sysSetScope`: Sets whether adding or removing counts everywhere or only here
 
 ## architect/io-patch/simple.js
 I/O Patch, what happens: the card grid (5 functions, 134 lines)
@@ -1106,9 +1091,8 @@ Video Presets, what happens: the Video tab, importing files, playback, fades, le
 - `_lbvPlay`: Plays or pauses a clip in its card's picture
 
 ## architect/video-presets/advanced.js
-Video Presets, what happens: the Advanced page: opening, its canvas, its side panels and properties (54 functions, 521 lines)
+Video Presets, what happens: the Advanced page: opening, its canvas, its side panels and properties (45 functions, 424 lines)
 
-- `_fsAddSource`: Old add button of Advanced's left panel; nothing uses it now.
 - `_fsApplyLook`: Shows the picked picture's colour settings on the canvas.
 - `_fsAssignLayer`: Puts a source on a layer and picks that layer.
 - `_fsBuildSourceOptions`: Lists the sources Advanced's source menu offers.
@@ -1123,7 +1107,6 @@ Video Presets, what happens: the Advanced page: opening, its canvas, its side pa
 - `_fsLbcAdd` ≈ _iogAdd: Handles a click on the Advanced panel's + Add cards
 - `_fsLook`: Changes a colour setting live as its slider moves.
 - `_fsRenameContentUI`: Checks a new source name, refuses used ones, then renames.
-- `_fsResetColor` ≈ _fsSecAction: Old reset of the colour sliders; nothing uses it now.
 - `_fsSecAction`: Copies, pastes or resets one section's settings.
 - `_fsSelectLayer`: Picks a layer on the Advanced page.
 - `_fsSetContentColor`: Sets the picked source's colour tag.
@@ -1144,24 +1127,17 @@ Video Presets, what happens: the Advanced page: opening, its canvas, its side pa
 - `fsBoxClick`: Old Advanced canvas: a click picks a destination
 - `fsFitCanvasToScreens`: The Advanced Fit Canvas button; says to unlock first when locked
 - `fsFitScreen`: Fits the Advanced canvas to the window's width
-- `fsPanelLayerPos`: Old side panel: moves a layer to a typed X or Y
-- `fsPanelLayerSize`: Old side panel: changes a layer's typed width or height
 - `fsPanelPosition` ✎ ✂: Old side panel: moves a destination to a typed X or Y
 - `fsPanelResizeStart`: Drags a side panel wider or narrower.
 - `fsPanelRotation`: Old side panel: turns a destination to the typed degrees
 - `fsPanelScreenSize` ✎ ✂: Old side panel: changes a destination's typed width or height
-- `fsPanelSelectLayer`: Old Advanced panel: picks a layer; nothing uses it now.
 - `fsPanelSelectScreen`: Old side panel: picks or unpicks a destination
 - `fsScreenClick`: Empty leftover, does nothing
 - `fsSetBlendOverlap` ✎ ✂: Old Advanced canvas: a typed overlap moves the next destinations
-- `fsSetBlendW` ✎ ✂ ≈ fsSetBlendOverlap: Old box for a blend's width in pixels; nothing uses it.
-- `fsSetDeadSpace` ✎ ✂: Old Advanced canvas: a typed gap moves the next destination
 - `fsSwitchPreset`: Opens another preset on the Advanced page.
 - `fsToggleLock`: Locks or frees the destinations on the Advanced canvas
-- `fsUpdateSelControls`: Redraws the Advanced properties panel
 - `fsZoomBy`: Zooms the Advanced canvas in or out at the pointer
 - `fsZoomReset`: Puts the Advanced canvas back to 100%, centred
-- `setCropField`: Takes a crop number typed in the old Advanced panel
 
 ## architect/video-presets/aux.js
 Video Presets, what happens: AUX / DSM boxes and their panel (7 functions, 221 lines)
@@ -1251,7 +1227,7 @@ Video Presets, what happens: the Display output window (1 functions, 4 lines)
 - `_dispToggle`: The Display button: opens or closes the output window
 
 ## architect/video-presets/drag.js
-Video Presets, what happens: dragging, resizing and rotating destinations, layers and AOI with the pointer, snap guides (20 functions, 1022 lines)
+Video Presets, what happens: dragging, resizing and rotating destinations, layers and AOI with the pointer, snap guides (18 functions, 922 lines)
 
 - `_bdDragBlocked`: Puts a drag back when it would overlap a backdrop
 - `_fsCanvasDragOver`: Highlights where a dragged source would land on the canvas.
@@ -1260,8 +1236,6 @@ Video Presets, what happens: dragging, resizing and rotating destinations, layer
 - `_fsPointerZoom`: Gives the zoom a drag on the Advanced canvas must use
 - `_fsSrcDragStart`: Starts dragging a source card out of the left panel.
 - `_homeTrySnap`: Works out where a dragged destination snaps to its neighbours
-- `fsStartResize` ✎ ✂: Old Advanced canvas: resizes a destination by its corner
-- `fsStartRotate`: Old Advanced canvas: turns a destination with the pointer
 - `fsStartScreenDrag`: Old Advanced canvas: drags a destination with snap guides
 - `presetDragEnd`: Tidies up after a preset row is dragged
 - `presetDragOver`: Shows where a dragged preset row will land
@@ -1702,7 +1676,7 @@ I/O Patch, what is drawn: the Backup window (3 functions, 36 lines)
 - `_sysPpEscClose`: Escape closes the window that picks a backup's primary source
 
 ## gui/io-patch/edit.js
-I/O Patch, what is drawn: picking and typing on cards and rows, Set for all, reset, renaming boxes (25 functions, 419 lines)
+I/O Patch, what is drawn: picking and typing on cards and rows, Set for all, reset, renaming boxes (24 functions, 409 lines)
 
 - `_bdTypeOpts`: Adds Backdrop to a destination's Type menu in the I/O Patch
 - `_kfFocusField`: Puts the focus on one field of an Advanced row
@@ -1728,7 +1702,6 @@ I/O Patch, what is drawn: picking and typing on cards and rows, Set for all, res
 - `_sysRefocusTwin`: Puts the cursor back in the same row box after saving
 - `_sysRenameBlocked`: Refuses a used source name and puts the old one back
 - `_sysScopeRemoveEsc`: Escape closes the window asking to remove everywhere or only here
-- `_sysUpdateScopePill`: Lights the Globally or Only Here button on the I/O Patch
 
 ## gui/io-patch/simple.js
 I/O Patch, what is drawn: the card grid (10 functions, 85 lines)
@@ -1745,7 +1718,7 @@ I/O Patch, what is drawn: the card grid (10 functions, 85 lines)
 - `_sysGlobalRowHtml`: Draws the Set for all row of the Simple table
 
 ## gui/keys.js
-Escape, shortcut keys, focus, leaving a text box (31 functions, 225 lines)
+Escape, shortcut keys, focus, leaving a text box (30 functions, 218 lines)
 
 - `_fsEscBusy`: Says whether Escape is already taken by a window or box.
 - `_fsEscProbe`: Checks whether Escape belongs to an open window or a box.
@@ -1766,7 +1739,6 @@ Escape, shortcut keys, focus, leaving a text box (31 functions, 225 lines)
 - `_lbExportEsc` ≈ _lbShellEscape: Escape closes the export check or the Look Book window
 - `_lbKeyNewShow`: The New Show shortcut, ignored while a window is open
 - `_lbPanelBusy`: Says whether you are typing or holding something in a panel
-- `_lbSaveKeyInField` ≈ _lbShellSaveKey: The Save shortcut while typing in a box; not connected
 - `_lbShellEscape`: Escape closes the top window, or drops the picked layer
 - `_lbShellSaveKey`: The Save shortcut, also while typing in a box
 - `_lbToolOver`: Says whether Wire or the I/O Patch is open
@@ -1825,7 +1797,7 @@ fitting names on cards and tiles, measuring text (21 functions, 133 lines)
 - `_wireTextWidth`: Measures how wide a text is on the printed sheet
 
 ## gui/video-presets/advanced-media.js
-Video Presets, what is drawn: the Video tab, importing files, playback, fades, level line (50 functions, 325 lines)
+Video Presets, what is drawn: the Video tab, importing files, playback, fades, level line (49 functions, 324 lines)
 
 - `_fsApplyFit`: Fits a clip or picture into its layer on the canvas.
 - `_fsBands`: Marks in red where a picture runs past its layer.
@@ -1850,7 +1822,6 @@ Video Presets, what is drawn: the Video tab, importing files, playback, fades, l
 - `_fsPlayToggle`: Space bar: plays or pauses the clips.
 - `_fsPreviewBtnHTML`: Builds the play button on a clip's picture.
 - `_fsRefitChips`: Refits the clip or picture while its layer is resized
-- `_fsRemoveBtnHTML`: Builds the old remove button on file cards; unused now.
 - `_fsRenderTimeline`: Draws the timeline for the picked clip.
 - `_fsResetFades`: Shows clips fully again when they are paused.
 - `_fsRulerLbl`: Writes a time label on the timeline's ruler.
@@ -1879,13 +1850,12 @@ Video Presets, what is drawn: the Video tab, importing files, playback, fades, l
 - `_lbvWave`: Draws a clip's sound as bars on its card
 
 ## gui/video-presets/advanced.js
-Video Presets, what is drawn: the Advanced page: opening, its canvas, its side panels and properties (49 functions, 959 lines)
+Video Presets, what is drawn: the Advanced page: opening, its canvas, its side panels and properties (43 functions, 705 lines)
 
 - `_bdFsRow`: Draws a backdrop's row in the Advanced page's right list
 - `_cbFsRow`: Draws a blended destination's greyed row in the Advanced layer list
 - `_fsAccHTML`: Builds one folding section of Advanced's properties panel.
 - `_fsApplyPanelCollapse`: Shows the side panels folded or open, as last left.
-- `_fsBlendRow`: Old side panel: draws one blend zone row, not used now
 - `_fsCPR`: Old side panel: draws the Copy, Paste and Reset buttons
 - `_fsCropRectHTML`: Draws the crop window over the source picture.
 - `_fsCrumb`: Draws the preset, destination and layer line above the properties
@@ -1896,7 +1866,6 @@ Video Presets, what is drawn: the Advanced page: opening, its canvas, its side p
 - `_fsEscAux`: Says if an AUX box is picked on the Advanced page
 - `_fsGeomRefresh`: Shows a crop change on the canvas and in the panel.
 - `_fsInfoSectionsHTML`: Builds the Media Info and General sections.
-- `_fsLayerCard`: Old side panel: draws one layer's card, not used now
 - `_fsLookSectionsHTML`: Builds the Filters and Color sections of the properties panel.
 - `_fsMediaSectionHTML`: Builds the Source crop section of the properties panel.
 - `_fsPaneHdr`: Builds a section title of the Advanced left panel
@@ -1910,9 +1879,7 @@ Video Presets, what is drawn: the Advanced page: opening, its canvas, its side p
 - `_lbcAfterWire`: Redraws the Advanced panel after a card's colour or picture changed
 - `_lbfPanelMin`: The narrowest the Advanced left panel can be dragged
 - `_rfChip`: Old Advanced canvas: draws one layer, not used now
-- `_rfDeadHtml`: Old Advanced canvas: draws gaps with their pixel box
 - `_rfOverlapHtml`: Old Advanced canvas: draws blend zones with their percent box
-- `_rfScreenBox`: Old Advanced canvas: draws one destination with its layers
 - `_vpSyncTabs`: Lights the right Simple or Advanced button in Video Presets
 - `_wayCardIntoView`: Scrolls the Advanced preset list to one preset's card.
 - `_wayPresetKey`: Keys 1 to 9 open that preset on the Advanced page.
@@ -1921,11 +1888,9 @@ Video Presets, what is drawn: the Advanced page: opening, its canvas, its side p
 - `fsBindEvents`: Turns on mouse, wheel and keys for the Advanced page
 - `fsCenterCanvas`: Centres the Advanced canvas in its window
 - `fsNavPreset`: Goes to the next or previous preset in Advanced
-- `fsPanelToggleLayer`: Old Advanced panel: folds a layer card; nothing uses it now.
 - `fsToggleLabels`: Shows or hides names and sizes on the Advanced canvas
 - `fsUnbindEvents`: Turns off mouse, wheel and keys when Advanced closes
 - `openFullscreen`: Opens the Video Presets Advanced page on a preset
-- `renderFsBlendBar`: Old bar listing the blend zones with their boxes
 - `renderFsDeadBar`: Old bar listing the gaps between destinations
 - `renderFsPanel`: Draws the Advanced page's right-hand properties panel
 - `renderFsPresetList`: Draws the preset cards on the Advanced page.
@@ -2075,7 +2040,7 @@ Video Presets, what is drawn: dragging, resizing and rotating destinations, laye
 - `_vpSwallowClick`: Ignores the stray click that follows a drag
 
 ## gui/video-presets/layer-panel.js
-Video Presets, what is drawn: the Layer panel, the layer strip and the see-through view (34 functions, 381 lines)
+Video Presets, what is drawn: the Layer panel, the layer strip and the see-through view (33 functions, 377 lines)
 
 - `_fsGeomVizHTML`: Builds the small picture of how the source fits.
 - `_fsGeomVizRects`: Works out the boxes of the small fit picture.
@@ -2088,7 +2053,6 @@ Video Presets, what is drawn: the Layer panel, the layer strip and the see-throu
 - `_lfxPosBody`: Draws the Position section of the Layer panel
 - `_lfxRefreshGeo`: Fills the panel's position and size boxes again
 - `_lfxSizeBody`: Draws the Size section of the Layer panel
-- `_lfxToggleLock` ≈ _lfxAspectLock: Older aspect lock button, nothing calls it
 - `_lfxVizSync`: Updates the panel's little picture and its size check
 - `_lpAdvancedSection`: Draws the Layer panel's Advanced sections, from position to effects
 - `_lpContentList`: Draws the content types you can pick for a layer
@@ -2157,7 +2121,7 @@ Video Presets, what is drawn: the combinations table (10 functions, 189 lines)
 - `renderTable`: Draws the combinations table
 
 ## gui/windows.js
-message and question windows, tick-box windows, the rules of a window that is open, small pop-ups (50 functions, 617 lines)
+message and question windows, tick-box windows, the rules of a window that is open, small pop-ups (49 functions, 614 lines)
 
 - `_bdAskText`: Words the question asked before a destination becomes a backdrop
 - `_bdNoBlendAlert`: Shows the message that a backdrop never blends
@@ -2205,7 +2169,6 @@ message and question windows, tick-box windows, the rules of a window that is op
 - `_wayWindowUp` ≈ _fsEscProbe: Says whether any window is open over the Advanced page.
 - `_wireAskModal`: Opens a yes or no window with a don't ask again box
 - `lbScramble`: Scrambles a window button's words briefly before it acts.
-- `lbScrambleThen`: Scrambles a button, then runs its action; nothing uses it now.
 - `makeDraggable`: Lets you drag a floating panel by its title bar
 - `showAlert`: Shows a message window with one button.
 - `showConfirm`: Shows a question window with a confirm and a Cancel button.
@@ -2423,11 +2386,10 @@ the export windows and running an export (15 functions, 223 lines)
 - `runExportWithValidation`: Shows the pre-export check window, then runs the export
 
 ## exports/wire-sheet.js
-the printed Wire sheets (25 functions, 608 lines)
+the printed Wire sheets (24 functions, 545 lines)
 
 - `_wireBuildAdvancedExportSvg`: Makes a clean, cropped copy of the drawing for printing
 - `_wireBuildExportSvg`: Makes the printable drawing of Simple or the open Advanced page
-- `_wireCombinePagesIntoSingleSvg` ≈ _wireStackSheets: Old: stacks all pages into one picture; nothing calls it
 - `_wireExportFilename`: Makes the Wire export's file name from the show name
 - `_wireExportPdf`: Opens the Wire sheets in a page to print as PDF
 - `_wireExportPng`: Downloads the Wire sheets as a PNG picture

@@ -305,21 +305,6 @@ function _lbAddPick(sec,opt){
   _isDirty=true; lbSay('show whether it is saved');
   lbSay('draw the I/O Patch now'); lbSay('draw Wire if it is open');
 }
-/* (D9, Omar: "Imported files are numbered after all the show's own sources") the shared source order puts the video / picture files after every
-   other source, so a source's S number never moves when a file is added and the Images tab has no gaps */
-function _lbfFilesLast(order){
-  if(typeof customLibrary==='undefined'||!Array.isArray(customLibrary)) return order;
-  const media=new Set(); customLibrary.forEach(function(c){ if(c&&c.kind&&c.l) media.add(c.l); });
-  if(!media.size||!order.some(function(n){ return media.has(n); })) return order;
-  return order.filter(function(n){ return !media.has(n); }).concat(order.filter(function(n){ return media.has(n); }));
-}
-/* the page-1 fingerprints ("Simple changed since page 1 was built"): a list of source names in the order they were first seen (the order before
-   D9), so the files moving to the end is not a change of the show */
-function _lbfRawOrder(list){
-  if(!Array.isArray(list)||list.length<2) return list;
-  const pos=new Map(); _srcNameOrderRaw().forEach(function(n,i){ pos.set(n,i); });
-  return list.map(function(n,i){ return [n,i]; }).sort(function(a,b){ const x=pos.has(a[0])?pos.get(a[0]):1e9+a[1], y=pos.has(b[0])?pos.get(b[0]):1e9+b[1]; return (x-y)||(a[1]-b[1]); }).map(function(e){ return e[0]; });
-}
 /* (D12, Omar: "Each imported file gets its own cable colour, the way a new source does") a cable colour of the palette that no source and no
    file has yet; when the show's sources have taken them all, one no other file has; only when the files have taken them all too, any (one at
    random among those). A file gets it as it is imported; a file of an older show gets one the first time a card draws it, as a source does
@@ -335,7 +320,6 @@ function _lbfFreeCable(){
   return notFile.length?pick(notFile):_wireRandomPaletteColor();
 }
 function _lbfFileItem(it){ if(it){ if(!it.wireColor) it.wireColor=_lbfFreeCable(); it.c=it.wireColor; } return it; }   /* 16mb-onecol: one colour for a file too */
-function _lbfFileCable(it){ return srcColour(it.l); }   /* 16mb-onecol */
 function _lbnOk(x){ return typeof x==='string'&&x!==''&&x!=='__proto__'; }
 function _lbnNorm(o){
   const n={src:{},dst:{},aux:{}};
@@ -398,7 +382,6 @@ function _lbnSet(k,id,n){
 /* ── (C) FILE CABLE COLOURS (16lc-vpfinish D12, the attack round): a file's show-source entry is made with the file's own colour (Wire >
    Simple drawing it, a box of its I/O Patch card, a Wire field), never a random one, so the card, its cables and the save keep the colour it got
    at import; a file of an older show that has none gets one as the show opens (part of opening, as the numbers: an Undo never re-rolls it) ── */
-function _lbnFileCol(name){ return _fsMediaItem(name)?srcColour(name):null; }   /* 16mb-onecol */
 /* ══ end 16lc-vpcards-fix3 block ══ */
 /* ══ 16lc-vpcards-fix4 block (r16lm SPEC section H, the main session 2026-10-08 00:35; Omar's standing instruction: "the number change
    should not rearrange anything, if that will be any issue then it should be skipped complete for now"). The fix3 verifier found three
@@ -415,32 +398,6 @@ function _lbnFileCol(name){ return _fsMediaItem(name)?srcColour(name):null; }   
    named after the number it lands at; the Look Book's I/O Reference printing the card's S number; a file's own cable colour. The code
    of the number features stays behind this one switch so they can come back in a later round. ══ */
 function _lbnOff(){ return true; }   /* the number features of 16lc-vpfinish D9 / 16lc-vpcards-fix E2 / 16lc-vpcards-fix3 G1 G2: off */
-function _sysRemoveSourceScoped(nm){
-  if(!nm) return;
-  if(typeof pushUndo==='function') pushUndo(); // undoable instead of a confirm popup
-  if(typeof sources!=='undefined'&&Array.isArray(sources)){ const _e=_srcIo(nm); if(_e&&_e.autoB) _sysSetSourceMeta(_e.autoB,{noAutoB:true}); if(_e&&_e.fromAdv&&typeof ioAdvanced!=='undefined'&&ioAdvanced&&ioAdvanced.pages&&ioAdvanced.pages[0]){ const _p0=ioAdvanced.pages[0]; _p0.sources=(_p0.sources||[]).filter(function(r){ return !(r&&String(r.name||'').trim().toLowerCase()===String(nm).toLowerCase()); }); } }   // 16jh: a removed auto B stays removed · 16ji: a page-1 twin goes with it
-  var globalScope=!(_sysScope&&_sysScope.src==='local');
-  if(typeof sources!=='undefined'&&Array.isArray(sources)){
-    for(var i=sources.length-1;i>=0;i--){ if(sources[i]&&sources[i].name===nm) sources.splice(i,1); }
-    sources.forEach(function(s){ if(s&&s.backupOf===nm){ s.backupOf=null; s.type='Primary'; } });
-  }
-  if(globalScope){
-    if(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)){
-      for(var j=customLibrary.length-1;j>=0;j--){ if(customLibrary[j]&&customLibrary[j].l===nm) customLibrary.splice(j,1); }
-    }
-    if(typeof presets!=='undefined'&&Array.isArray(presets)){
-      presets.forEach(function(pp){
-        if(pp.layers){ Object.keys(pp.layers).forEach(function(sid){ var lm=pp.layers[sid]; if(lm&&typeof lm==='object'){ Object.keys(lm).forEach(function(n){ if(lm[n]===nm) delete lm[n]; }); } }); }
-        if(pp.bgNames){ Object.keys(pp.bgNames).forEach(function(sid){ if(pp.bgNames[sid]===nm) delete pp.bgNames[sid]; }); }
-        if(pp.dsmContent){ Object.keys(pp.dsmContent).forEach(function(did){ if(pp.dsmContent[did]===nm) delete pp.dsmContent[did]; }); }
-      });
-    }
-  }
-  _isDirty=true; lbSay('show whether it is saved');
-  scheduleRender();
-  lbSay('draw the table now');
-  lbSay('draw the I/O Patch now');
-}
 function _sysAddSource(){
   if(typeof sources==='undefined') sources=[];
   const existingNames=new Set(_sysDiscoverSources());

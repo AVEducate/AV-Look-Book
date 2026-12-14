@@ -12,12 +12,6 @@ var _FS_SEC_FIELDS={geometry:['fit','crop'],color:['hue','sat','bri','con'],filt
 // Panel resize drag — handles both left (presets) and right (properties)
 let _fsPanelDragging=false;
 
-function setCropField(el){
-  const pid=el.dataset.pid,sid=el.dataset.sid,n=parseInt(el.dataset.layer),dim=el.dataset.dim;
-  const v=Math.max(0,parseInt(el.value)||0);
-  setCrop(pid,sid,n,{[dim]:v});
-  scheduleRender();
-}
 function _fsEscPicked(){ return !!((typeof selLayer!=='undefined'&&selLayer)||(typeof sel!=='undefined'&&sel)||_fsEscAux()); }
 function _fsEscLetGo(){
   var hadLayer=(typeof selLayer!=='undefined')&&!!selLayer, hadAux=_fsEscAux();
@@ -142,11 +136,6 @@ function fsFitScreen(){
 
 
 
-function fsUpdateSelControls(){
-  // Properties panel handles all controls — just re-render it
-  renderFsPanel();
-}
-
 // Panel interaction helpers
 
 function fsPanelSelectScreen(sid){
@@ -208,33 +197,6 @@ function fsPanelScreenSize(inp){
   scheduleRender();
 }
 
-function fsPanelLayerSize(inp){
-  const pid=inp.dataset.pid,sid=inp.dataset.sid,n=parseInt(inp.dataset.layer);
-  const s=screens.find(x=>x.id===sid);if(!s)return;
-  const lsz=getLayerSize(pid,sid,n)||{wf:0.5,hf:0.5,xf:0.25,yf:0.25};
-  let wf=lsz.wf,hf=lsz.hf;
-  const val=parseInt(inp.value);
-  if(inp.dataset.dim==='w') wf=Math.max(67/parseInt(s.w),Math.min(1,val/parseInt(s.w)));
-  else hf=Math.max(67/parseInt(s.h),Math.min(1,val/parseInt(s.h)));
-  setLayerSize(pid,sid,n,wf,hf,lsz.xf,lsz.yf);
-  scheduleRender();
-}
-
-function fsPanelLayerPos(inp){
-  const pid=inp.dataset.pid,sid=inp.dataset.sid,n=parseInt(inp.dataset.layer);
-  const s=screens.find(x=>x.id===sid);if(!s)return;
-  const lsz=getLayerSize(pid,sid,n)||{wf:0.5,hf:0.5,xf:0.25,yf:0.25};
-  const sw=parseInt(s.w),sh=parseInt(s.h);
-  const val=parseInt(inp.value)||0;
-  let xf=lsz.xf!==undefined?lsz.xf:(1-lsz.wf)/2;
-  let yf=lsz.yf!==undefined?lsz.yf:(1-lsz.hf)/2;
-  const _pb=_layerPosBounds(pid,sid,n,lsz.wf,lsz.hf);
-  if(inp.dataset.dim==='x') xf=Math.max(_pb.minX,Math.min(_pb.maxX,val/sw));
-  else yf=Math.max(_pb.minY,Math.min(_pb.maxY,val/sh));
-  setLayerSize(pid,sid,n,lsz.wf,lsz.hf,xf,yf);
-  scheduleRender();
-}
-
 function fsPanelRotation(inp){
   const sid=inp.dataset.sid;
   const s=screens.find(x=>x.id===sid);if(!s)return;
@@ -269,26 +231,6 @@ function fsBoxClick(e,pid,sid){
   }
   selLayer=null;
   renderFsPanel();
-}
-
-function fsSetDeadSpace(inp){
-  const pid=inp.dataset.pid;
-  const moveSid=inp.dataset.movesid;   // screen being moved (right or bottom)
-  const leftSid=inp.dataset.leftsid;   // screen staying fixed (left or top)
-  const axis=inp.dataset.axis;
-  const targetGap=Math.max(0,parseInt(inp.value)||0);
-  const p=presets.find(x=>x.id===pid);if(!p||!p.positions)return;
-  const leftPos=p.positions[leftSid]||{x:0,y:0};
-  const leftScreen=screens.find(s=>s.id===leftSid);
-  if(!leftScreen||!p.positions[moveSid])return;
-  if(axis==='x'){
-    // Move right screen: its x = left screen's right edge + gap
-    p.positions[moveSid].x=leftPos.x+parseInt(leftScreen.w)+targetGap;
-  } else {
-    // Move bottom screen: its y = top screen's bottom edge + gap
-    p.positions[moveSid].y=leftPos.y+parseInt(leftScreen.h)+targetGap;
-  }
-  scheduleRender();
 }
 
 function fsSetBlendOverlap(inp){
@@ -370,23 +312,6 @@ function fsFitCanvasToScreens(){
 function fsScreenClick(){}
 
 function fsApplySize(){}
-// Select layer from properties panel + toggle collapse
-function fsPanelSelectLayer(e, pid, sid, n, el){
-  e.stopPropagation();
-  // Select or deselect the layer
-  const alreadySel = selLayer&&selLayer.pid===pid&&selLayer.sid===sid&&selLayer.n===n;
-  if(alreadySel){
-    // Second click — toggle collapse
-    fsPanelToggleLayer(e, el);
-  } else {
-    // First click — select layer, expand card
-    if(selLayer) updateLayerSelDOM(selLayer.pid,selLayer.sid,selLayer.n,false);
-    selLayer={pid,sid,n};
-    _fsLayerCollapsed[el.dataset.lckey]=false; // expand on select
-    renderFullscreen();
-    renderFsPanel();
-  }
-}
 
 
 function bbTogglePod(name){
@@ -455,7 +380,6 @@ function _fsSetPropTab(t){
   document.querySelectorAll('#fs-prop-tabs .lb-seg-btn').forEach(b=>b.classList.toggle('on',b.dataset.tab===_fsPropTab));
 }
 // ── import ──────────────────────────────────────────────────────────────
-function _fsAddSource(){ if(_fsSrcTab==='video') _fsPickMedia(); else { pickerTarget=null; openCustomModal(); } }
 function _fsSetFit(mode){ const t=_fsTargetKey(); if(!t) return; _fsSetLM({fit:mode}); renderFullscreen(); }
 // 16js: crop faders / numbers update the model, the canvas, the visualizer and the size check live; undo on release.
 // With the aspect locked the layer window follows the crop's shape (height from width), so cropping in is the push-in.
@@ -486,7 +410,6 @@ function _fsLook(el){
   _fsApplyLook();
 }
 function _fsToggleLook(k){ const pm=_fsPickedMedia(); if(!pm) return; if(typeof pushUndo==='function') pushUndo(); const lm=getLayerMedia(pm.pid,pm.sid,pm.n); const patch={}; patch[k]=!lm[k]; setLayerMedia(pm.pid,pm.sid,pm.n,patch); _fsApplyLook(); renderFsPanel(true); }
-function _fsResetColor(){ const pm=_fsPickedMedia(); if(!pm) return; if(typeof pushUndo==='function') pushUndo(); setLayerMedia(pm.pid,pm.sid,pm.n,{hue:0,sat:0,bri:0,con:0}); _fsApplyLook(); renderFsPanel(true); }
 function _fsSecAction(action,key){
   const pm=_fsPickedMedia(); if(!pm) return; const fields=_FS_SEC_FIELDS[key]; if(!fields) return;
   const lm=getLayerMedia(pm.pid,pm.sid,pm.n);
@@ -562,30 +485,4 @@ function fsPanelResizeStart(e, side){
   }
   window.addEventListener('mousemove',mm);
   window.addEventListener('mouseup',mu);
-}
-// ── Session 5: Editable blend zone width ─────────────────────────────────────
-function fsSetBlendW(inp){
-  const pid=inp.dataset.pid,sidA=inp.getAttribute('data-sid-a'),sidB=inp.getAttribute('data-sid-b');
-  const newW=Math.max(0,parseInt(inp.value)||0);
-  const p=presets.find(x=>x.id===pid),sA=screens.find(x=>x.id===sidA);
-  if(!p||!sA)return;
-  if(!p.positions)p.positions={};
-  const posA=p.positions[sidA]||{x:0,y:0};
-  // 2026-08-20 (16dq): rotation-aware anchor edge + downstream cascade —
-  // see fsSetBlendOverlap. The strip stays flush when the blend width moves
-  // the right member.
-  const aRight=posA.x+getEffectiveDims(sA,pid).w;
-  const newX=aRight-newW;
-  const oldB=p.positions[sidB]||{x:0,y:0};
-  const deltaX=newX-oldB.x;
-  if(deltaX!==0){
-    pushUndo();
-    setPosition(p,sidB,newX,oldB.y);
-    screens.forEach(other=>{
-      if(other.id===sidA||other.id===sidB)return;
-      const op=p.positions[other.id];
-      if(op&&op.x>=aRight)op.x+=deltaX;
-    });
-  }
-  scheduleRender();renderFsPanel();
 }

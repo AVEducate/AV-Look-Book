@@ -333,11 +333,6 @@ function _sysCloseRenameModal(revert){
 }
 function _sysRenameEscClose(e){if(e.key==='Escape') _sysCloseRenameModal(true);}
 
-function _sysSetScope(section, mode){
-  if(!_sysScope) _sysScope={src:'global',dst:'global'};
-  _sysScope[section]=mode;
-  _sysUpdateScopePill(section);
-}
 /* the trash of a card or row: each kind has its own question, or none (a multiviewer, a typed row) */
 function _sysRowDelete(kind,id){
   if(_lbfWcK(kind)){ _lbfWcDelete(kind,id); return; }   /* a card made by hand in Wire */

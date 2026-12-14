@@ -266,14 +266,6 @@ function _lbExportEsc(e){
   const pm=document.getElementById('pdf-export-modal');
   if(pm && getComputedStyle(pm).display!=='none'){ closePdfExportModal(); e.preventDefault(); e.stopPropagation(); }
 }
-/* Cmd / Ctrl + S while typing in a field: Help lists it as working everywhere; before, the key fell through to the browser's own Save Page */
-function _lbSaveKeyInField(e){
-  if(!e || !(e.ctrlKey||e.metaKey) || (e.key!=='s' && e.key!=='S')) return;
-  const t=e.target; if(!t || ['INPUT','TEXTAREA'].indexOf(t.tagName)<0) return;
-  e.preventDefault(); e.stopPropagation();
-  try{ t.blur(); }catch(err){}   /* commits the field the way clicking away does */
-  saveProject(e);
-}
 function _lbBlurDown(e){
   _lbBlurBox=null; if(!e||e.button!==0) return;
   const a=document.activeElement, t=e.target; if(!a||a===document.body||!_lbEscIsText(a)||!t||!t.closest||a.contains(t)) return;

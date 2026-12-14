@@ -347,10 +347,6 @@ function _lfxRefreshGeo(pop,pid,sid,n){
   pop.querySelectorAll('input[type=range].lfx-geo').forEach(i=>{ if(i.dataset.dim==='x') i.min=Math.min(0,Math.round(_bd.minX*(parseInt(s.w)||1))-_cbO.x); else if(i.dataset.dim==='y') i.min=Math.min(0,Math.round(_bd.minY*(parseInt(s.h)||1))-_cbO.y); });   /* 16lg-blend-fix (D6) */
   pop.querySelectorAll('.lfx-geo').forEach(i=>{ if(document.activeElement!==i&&g[i.dataset.dim]!==undefined) i.value=g[i.dataset.dim]; });
 }
-function _lfxToggleLock(btn){
-  _lfxLock=!_lfxLock;
-  btn.classList.toggle('on',_lfxLock); btn.textContent=_lfxLock?'ON':'OFF'; btn.setAttribute('aria-pressed',_lfxLock);
-}
 function _lfxEditAr(inp,cur){   /* 16kp-sfk: the shape when this edit began (cleared when the edit is committed or the field is left) */
   var now=(cur&&cur.w>0&&cur.h>0)?cur.h/cur.w:9/16; if(!inp) return now;
   if(!inp._lfxAr0){ inp._lfxAr0=now; var clr=function(){ inp._lfxAr0=0; inp.removeEventListener('change',clr); inp.removeEventListener('blur',clr); }; inp.addEventListener('change',clr); inp.addEventListener('blur',clr); }

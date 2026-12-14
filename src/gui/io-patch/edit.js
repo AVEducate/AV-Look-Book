@@ -258,16 +258,6 @@ function _sysHandleSourceRename(oldName,newName,inputEl){
     _sysRender();
   };
 }
-function _sysUpdateScopePill(section){
-  var el=document.getElementById('sys-scope-'+section);
-  if(!el) return;
-  var g=!(_sysScope&&_sysScope[section]==='local');
-  var segs=el.querySelectorAll('[data-scope]');
-  if(segs.length){ segs.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-scope')===(g?'global':'local')); }); return; }
-  el.classList.toggle('global',g);
-  el.classList.toggle('local',!g);
-  el.textContent=g?'Globally':'Only Here';
-}
 
 // ── Remove Destination (covers screens + dsms, not MV) ──────────────
 function _sysOpenRemoveDestModal(only){   /* 16ky-r2b: only==='dst' = the Destinations title's Remove (no AUX; the grid's destinations) */

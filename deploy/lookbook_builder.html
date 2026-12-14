@@ -5614,23 +5614,6 @@ function calcDeadSpaces(pid){
   return gaps;
 }
 
-function calcOverlaps(pid){
-  const p=presets.find(x=>x.id===pid);if(!p||!p.positions)return[];
-  const overlaps=[];
-  for(let i=0;i<screens.length;i++){
-    for(let j=i+1;j<screens.length;j++){
-      const sa=screens[i],sb=screens[j];
-      const pa=p.positions[sa.id]||{x:0,y:0};
-      const pb=p.positions[sb.id]||{x:0,y:0};
-      const ix1=Math.max(pa.x,pb.x),iy1=Math.max(pa.y,pb.y);
-      const ix2=Math.min(pa.x+parseInt(sa.w),pb.x+parseInt(sb.w));
-      const iy2=Math.min(pa.y+parseInt(sa.h),pb.y+parseInt(sb.h));
-      if(ix2>ix1&&iy2>iy1) overlaps.push({a:sa.name,b:sb.name,w:ix2-ix1,h:iy2-iy1});
-    }
-  }
-  return overlaps;
-}
-
 // Internal fit — skips the lock check, used by auto-fit on unlock and on drop
 function _fsFitNow(){
   const p=presets.find(x=>x.id===fsPresetId);if(!p)return;
@@ -5656,17 +5639,6 @@ function _fsFitNow(){
   lbSay('draw Advanced now');
 }
 
-// ── Arrow key nudge ───────────────────────────────────────────────────────────
-function fsNudge(dx,dy){
-  if(!sel||!fsPresetId)return;
-  const p=presets.find(x=>x.id===fsPresetId);if(!p)return;
-  pushUndo();
-  if(!p.positions)p.positions={};
-  const pos=p.positions[sel.sid]||{x:0,y:0};
-  setPosition(p,sel.sid,Math.round(pos.x+dx),Math.round(pos.y+dy));
-  lbSay('draw Advanced now');
-  lbSay('what is picked changed');
-}
 
 // Reset all positions for current preset back to strip layout
 
@@ -8609,15 +8581,6 @@ function _lbsP1Refused(k,nn,on){
   _kzNameInUse(n,'a source in this show');
   return true;
 }
-/* (D13, Omar: "+ ADD SOURCE names the new source after its S number") Source 12 when it lands at S12 (after every source of the show, before
-   the files); the next free number when another source already has that name (any case) */
-function _lbfNewSourceName(){
-  const ord=_srcNameOrder(), media=new Set(); (Array.isArray(customLibrary)?customLibrary:[]).forEach(function(c){ if(c&&c.kind&&c.l) media.add(c.l); });
-  const taken=new Set(ord.map(function(x){ return String(x).toLowerCase(); }));
-  let n=ord.filter(function(x){ return !media.has(x); }).length+1;
-  while(taken.has(('source '+n))||_lbsOutHas('Source '+n)) n++;   /* 16ls-onename */
-  return 'Source '+n;
-}
 /* (D11, Omar: "the system default should be to capitalize but user can do it however they want") an imported file is named after its file in
    capitals (Walk In Loop.webm -> WALK IN LOOP), never a name another source or library item has in any case (WALK IN LOOP 2); renamed, it
    keeps the name exactly as typed (its Video tab card shows it so) */
@@ -8828,8 +8791,6 @@ function _bdIsId(sid){
 function _bdAny(){ return typeof screens!=='undefined'&&Array.isArray(screens)&&screens.some(_bdIs); }
 /* the list without its backdrops; the SAME array when it has none, so a show without a backdrop runs exactly as before */
 function _bdNoBd(a){ if(!Array.isArray(a)) return a; for(var i=0;i<a.length;i++){ if(_bdIs(a[i])) return a.filter(function(s){ return !_bdIs(s); }); } return a; }
-function _bdFt(v){ var n=parseFloat(v); if(!isFinite(n)||n<=0) n=_BD_MIN_FT; return Math.round(Math.min(_BD_MAX_FT,Math.max(_BD_MIN_FT,n))*100)/100; }
-function _bdFtTxt(v){ return String(Math.round((+v||0)*100)/100); }
 function _bdSizeTxt(s){ return _bdFtIn(_bdLi(s))+' × '+_bdFtIn(_bdHi(s)); }   /* 16kx-r2: 12' 6" × 8' */
 function _bdLongTxt(s){ return 'Length '+_bdFtIn(_bdLi(s))+' × Height '+_bdFtIn(_bdHi(s)); }   /* 16kx-r2 */
 function _bdPx(inch){ return Math.max(1,Math.round((+inch||0)*_pxPerFoot()/12)); }   /* 16kx-r2: from inches */
@@ -9189,11 +9150,6 @@ function deleteScreen(sid){
   scheduleRender();
 }
 
-function deleteSelectedScreen(){
-  if(!sel)return;
-  // Delegate to deleteScreen so pushUndo + full per-preset cleanup + repack run.
-  deleteScreen(sel.sid);
-}
 /* E. Reduced aspect ratio (16:9, 32:9 ...). 8:5 also reads 16:10; an unfamiliar ratio also reads as n.nn:1. */
 function _destAspect(w,h){
   w=parseInt(w)||0; h=parseInt(h)||0; if(w<=0||h<=0) return '';
@@ -10224,16 +10180,6 @@ function getDSMType(pid, dsmId){
   const p=presets.find(x=>x.id===pid);
   if(p&&p.dsmType&&p.dsmType[dsmId]) return p.dsmType[dsmId];
   return _dsmLabel||'AUX';
-}
-
-function setDSMName(pid, dsmId, name){
-  const p=presets.find(x=>x.id===pid);if(!p)return;
-  if(!p.dsmName)p.dsmName={};
-  if(name&&name.trim()&&name.trim()!==dsms.find(x=>x.id===dsmId)?.name){
-    p.dsmName[dsmId]=name.trim();
-  } else {
-    delete p.dsmName[dsmId]; // revert to global
-  }
 }
 
 
@@ -11778,21 +11724,6 @@ function _lbAddPick(sec,opt){
   _isDirty=true; lbSay('show whether it is saved');
   lbSay('draw the I/O Patch now'); lbSay('draw Wire if it is open');
 }
-/* (D9, Omar: "Imported files are numbered after all the show's own sources") the shared source order puts the video / picture files after every
-   other source, so a source's S number never moves when a file is added and the Images tab has no gaps */
-function _lbfFilesLast(order){
-  if(typeof customLibrary==='undefined'||!Array.isArray(customLibrary)) return order;
-  const media=new Set(); customLibrary.forEach(function(c){ if(c&&c.kind&&c.l) media.add(c.l); });
-  if(!media.size||!order.some(function(n){ return media.has(n); })) return order;
-  return order.filter(function(n){ return !media.has(n); }).concat(order.filter(function(n){ return media.has(n); }));
-}
-/* the page-1 fingerprints ("Simple changed since page 1 was built"): a list of source names in the order they were first seen (the order before
-   D9), so the files moving to the end is not a change of the show */
-function _lbfRawOrder(list){
-  if(!Array.isArray(list)||list.length<2) return list;
-  const pos=new Map(); _srcNameOrderRaw().forEach(function(n,i){ pos.set(n,i); });
-  return list.map(function(n,i){ return [n,i]; }).sort(function(a,b){ const x=pos.has(a[0])?pos.get(a[0]):1e9+a[1], y=pos.has(b[0])?pos.get(b[0]):1e9+b[1]; return (x-y)||(a[1]-b[1]); }).map(function(e){ return e[0]; });
-}
 /* (D12, Omar: "Each imported file gets its own cable colour, the way a new source does") a cable colour of the palette that no source and no
    file has yet; when the show's sources have taken them all, one no other file has; only when the files have taken them all too, any (one at
    random among those). A file gets it as it is imported; a file of an older show gets one the first time a card draws it, as a source does
@@ -11808,7 +11739,6 @@ function _lbfFreeCable(){
   return notFile.length?pick(notFile):_wireRandomPaletteColor();
 }
 function _lbfFileItem(it){ if(it){ if(!it.wireColor) it.wireColor=_lbfFreeCable(); it.c=it.wireColor; } return it; }   /* 16mb-onecol: one colour for a file too */
-function _lbfFileCable(it){ return srcColour(it.l); }   /* 16mb-onecol */
 function _lbnOk(x){ return typeof x==='string'&&x!==''&&x!=='__proto__'; }
 function _lbnNorm(o){
   const n={src:{},dst:{},aux:{}};
@@ -11871,7 +11801,6 @@ function _lbnSet(k,id,n){
 /* ── (C) FILE CABLE COLOURS (16lc-vpfinish D12, the attack round): a file's show-source entry is made with the file's own colour (Wire >
    Simple drawing it, a box of its I/O Patch card, a Wire field), never a random one, so the card, its cables and the save keep the colour it got
    at import; a file of an older show that has none gets one as the show opens (part of opening, as the numbers: an Undo never re-rolls it) ── */
-function _lbnFileCol(name){ return _fsMediaItem(name)?srcColour(name):null; }   /* 16mb-onecol */
 /* ══ end 16lc-vpcards-fix3 block ══ */
 /* ══ 16lc-vpcards-fix4 block (r16lm SPEC section H, the main session 2026-10-08 00:35; Omar's standing instruction: "the number change
    should not rearrange anything, if that will be any issue then it should be skipped complete for now"). The fix3 verifier found three
@@ -11888,32 +11817,6 @@ function _lbnFileCol(name){ return _fsMediaItem(name)?srcColour(name):null; }   
    named after the number it lands at; the Look Book's I/O Reference printing the card's S number; a file's own cable colour. The code
    of the number features stays behind this one switch so they can come back in a later round. ══ */
 function _lbnOff(){ return true; }   /* the number features of 16lc-vpfinish D9 / 16lc-vpcards-fix E2 / 16lc-vpcards-fix3 G1 G2: off */
-function _sysRemoveSourceScoped(nm){
-  if(!nm) return;
-  if(typeof pushUndo==='function') pushUndo(); // undoable instead of a confirm popup
-  if(typeof sources!=='undefined'&&Array.isArray(sources)){ const _e=_srcIo(nm); if(_e&&_e.autoB) _sysSetSourceMeta(_e.autoB,{noAutoB:true}); if(_e&&_e.fromAdv&&typeof ioAdvanced!=='undefined'&&ioAdvanced&&ioAdvanced.pages&&ioAdvanced.pages[0]){ const _p0=ioAdvanced.pages[0]; _p0.sources=(_p0.sources||[]).filter(function(r){ return !(r&&String(r.name||'').trim().toLowerCase()===String(nm).toLowerCase()); }); } }   // 16jh: a removed auto B stays removed · 16ji: a page-1 twin goes with it
-  var globalScope=!(_sysScope&&_sysScope.src==='local');
-  if(typeof sources!=='undefined'&&Array.isArray(sources)){
-    for(var i=sources.length-1;i>=0;i--){ if(sources[i]&&sources[i].name===nm) sources.splice(i,1); }
-    sources.forEach(function(s){ if(s&&s.backupOf===nm){ s.backupOf=null; s.type='Primary'; } });
-  }
-  if(globalScope){
-    if(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)){
-      for(var j=customLibrary.length-1;j>=0;j--){ if(customLibrary[j]&&customLibrary[j].l===nm) customLibrary.splice(j,1); }
-    }
-    if(typeof presets!=='undefined'&&Array.isArray(presets)){
-      presets.forEach(function(pp){
-        if(pp.layers){ Object.keys(pp.layers).forEach(function(sid){ var lm=pp.layers[sid]; if(lm&&typeof lm==='object'){ Object.keys(lm).forEach(function(n){ if(lm[n]===nm) delete lm[n]; }); } }); }
-        if(pp.bgNames){ Object.keys(pp.bgNames).forEach(function(sid){ if(pp.bgNames[sid]===nm) delete pp.bgNames[sid]; }); }
-        if(pp.dsmContent){ Object.keys(pp.dsmContent).forEach(function(did){ if(pp.dsmContent[did]===nm) delete pp.dsmContent[did]; }); }
-      });
-    }
-  }
-  _isDirty=true; lbSay('show whether it is saved');
-  scheduleRender();
-  lbSay('draw the table now');
-  lbSay('draw the I/O Patch now');
-}
 function _sysAddSource(){
   if(typeof sources==='undefined') sources=[];
   const existingNames=new Set(_sysDiscoverSources());
@@ -13438,16 +13341,6 @@ function _wireAdvRouterRemovePort(id, side, idx){
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   lbSay('draw Wire now');
 }
-function _wireAdvSwitcherSlot(routerId, side, idx, value){
-  _wireAdvHelpers();
-  const r = wireAdvanced.routers.find(x => x.id === routerId);
-  if(!r) return;
-  const arr = (side === 'in') ? r.inputs : r.outputs;
-  if(!arr[idx]) return;
-  if(typeof pushUndo === 'function') pushUndo();
-  arr[idx].slot = value;
-  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-}
 
 // ── Devices (16jd, Omar / Sibos drawing) ─────────────────────────────────
 // Converter = two independent port lists (In | Out), each port with its own
@@ -13881,8 +13774,6 @@ function _wireAdvDropCustomTiles(kind, id){
     _wireAdvSweepPageWires(pg);
   });
 }
-/* Removing a custom source card takes its tiles (and their cables) off this page, the way destinations and AUX do. */
-function _wireAdvDropCustomSourceTiles(customId){ _wireAdvDropCustomTiles('src', customId); }
 
 function _wireAdvDeleteTiles(sel){
   // sel: a Set of tile ids (asrc: / adst: / adsm: / device: / router:); it is emptied when they are gone. Delete / Backspace in
@@ -16897,16 +16788,6 @@ function _sysHandleSourceRename(oldName,newName,inputEl){
     _sysRender();
   };
 }
-function _sysUpdateScopePill(section){
-  var el=document.getElementById('sys-scope-'+section);
-  if(!el) return;
-  var g=!(_sysScope&&_sysScope[section]==='local');
-  var segs=el.querySelectorAll('[data-scope]');
-  if(segs.length){ segs.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-scope')===(g?'global':'local')); }); return; }
-  el.classList.toggle('global',g);
-  el.classList.toggle('local',!g);
-  el.textContent=g?'Globally':'Only Here';
-}
 
 // ── Remove Destination (covers screens + dsms, not MV) ──────────────
 function _sysOpenRemoveDestModal(only){   /* 16ky-r2b: only==='dst' = the Destinations title's Remove (no AUX; the grid's destinations) */
@@ -17530,14 +17411,6 @@ function _lbExportEsc(e){
   }
   const pm=document.getElementById('pdf-export-modal');
   if(pm && getComputedStyle(pm).display!=='none'){ closePdfExportModal(); e.preventDefault(); e.stopPropagation(); }
-}
-/* Cmd / Ctrl + S while typing in a field: Help lists it as working everywhere; before, the key fell through to the browser's own Save Page */
-function _lbSaveKeyInField(e){
-  if(!e || !(e.ctrlKey||e.metaKey) || (e.key!=='s' && e.key!=='S')) return;
-  const t=e.target; if(!t || ['INPUT','TEXTAREA'].indexOf(t.tagName)<0) return;
-  e.preventDefault(); e.stopPropagation();
-  try{ t.blur(); }catch(err){}   /* commits the field the way clicking away does */
-  saveProject(e);
 }
 function _lbBlurDown(e){
   _lbBlurBox=null; if(!e||e.button!==0) return;
@@ -18299,7 +18172,6 @@ function _lbfCss(){ return [
 // 16jp (Omar): the play glyph on a clip thumbnail is a real button, centred; it plays the clip right there as its own
 // preview without touching the canvas. One preview at a time; the button flips to pause while it runs.
 function _fsPreviewBtnHTML(){ return '<button type="button" class="fs-src-play" draggable="false" onclick="event.stopPropagation();_fsPreviewToggle(this)" onmousedown="event.stopPropagation()" ondragstart="event.preventDefault();event.stopPropagation()" title="Preview this clip here">'+_lbIcoHTML('play')+'</button>'; }
-function _fsRemoveBtnHTML(){ return '<button type="button" class="fs-src-x" draggable="false" onclick="event.stopPropagation();_fsRemoveMediaAsk(this.parentElement.dataset.src)" onmousedown="event.stopPropagation()" ondragstart="event.preventDefault();event.stopPropagation()" title="Remove this file from the show…" aria-label="Remove this file from the show">×</button>'; }
 function _fsShrink(src,w,h){ const W=480; const s=Math.min(1,W/Math.max(1,w)); const cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(w*s)); cv.height=Math.max(1,Math.round(h*s)); cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height); try{ return cv.toDataURL('image/jpeg',.82); }catch(e){ return ''; } }
 function _fsFrameAt(v,t){ return new Promise(function(res){ let done=false; const fin=function(){ if(done) return; done=true; v.removeEventListener('seeked',fin); try{ res(_fsShrink(v,v.videoWidth,v.videoHeight)); }catch(e){ res(''); } }; v.addEventListener('seeked',fin); try{ v.currentTime=Math.max(0,Math.min(t,(v.duration||1)-0.05)); }catch(e){ fin(); } setTimeout(fin,3000); }); }
 function _fsMakeVideo(key,url,prev,lm){
@@ -18763,74 +18635,6 @@ function _fsCPR(type,pid,sid,n){
     +'</div>';
 }
 
-// 2. One layer card (collapsed/expanded, highlighted if selected)
-function _fsLayerCard(s,p,n){
-  const v=getL(p.id,s.id,n); if(!v)return '';
-  const lsz=getLayerSize(p.id,s.id,n)||{wf:0.5,hf:0.5,xf:0.25,yf:0.25};
-  const sw=parseInt(s.w),sh=parseInt(s.h);
-  const lw=Math.round(sw*lsz.wf),lh=Math.round(sh*lsz.hf);
-  const xf=lsz.xf!==undefined?lsz.xf:(1-lsz.wf)/2;
-  const yf=lsz.yf!==undefined?lsz.yf:(1-lsz.hf)/2;
-  const lx=Math.round(sw*xf),ly=Math.round(sh*yf);
-  const ct=findContent(v);
-  const key=p.id+':'+s.id+':'+n;
-  if(_fsLayerCollapsed[key]===undefined)_fsLayerCollapsed[key]=true;
-  const collapsed=_fsLayerCollapsed[key];
-  const isSelL=selLayer&&selLayer.pid===p.id&&selLayer.sid===s.id&&selLayer.n===n;
-  const lname=(lsz&&lsz.name)?lsz.name:v;
-  const cr=getCrop(p.id,s.id,n);
-  const RS='display:flex;align-items:center;justify-content:space-between;margin-bottom:2px';
-  return '<div class="fs-sub s-cyan'+(isSelL?' is-selected':'')+'" style="border-left:3px solid '+ct.c+'">'
-    // Header — Option C sub-panel
-    +'<div class="fs-sub-hdr" data-lckey="'+key+'" onclick="fsPanelSelectLayer(event,\''+p.id+'\',\''+s.id+'\','+n+',this)">'
-      +'<span class="fs-layer-num">L'+n+'</span>'
-      +'<div style="width:8px;height:8px;border-radius:2px;background:'+ct.c+';flex-shrink:0"></div>'
-      +'<h5 style="color:'+(collapsed?'var(--text3)':'var(--n-cyan)')+'">'+_esc(lname.slice(0,16))+'</h5>'
-      +'<div class="fs-sub-dot"></div>'
-      +'<span style="font-size:10px;color:var(--text3);flex-shrink:0">'+(collapsed?'&#9654;':'&#9660;')+'</span>'
-    +'</div>'
-    // Body
-    +'<div style="display:'+(collapsed?'none':'block')+';padding:8px 10px;border-top:1px solid rgba(255,255,255,.04)">'
-      // W H
-      +'<div style="'+RS+';margin-top:6px">'
-        +'<div style="display:flex;align-items:center;gap:3px">'
-          +'<span class="fs-num-lbl">W</span>'
-          +'<input type="number" value="'+lw+'" min="67" max="'+sw+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="w" class="fs-num-inp wh" onchange="fsPanelLayerSize(this)" onclick="event.stopPropagation()">'
-          +'<span class="fs-num-lbl">H</span>'
-          +'<input type="number" value="'+lh+'" min="67" max="'+sh+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="h" class="fs-num-inp wh" onchange="fsPanelLayerSize(this)" onclick="event.stopPropagation()">'
-        +'</div>'+_fsCPR('lsize',p.id,s.id,n)
-      +'</div>'
-      // X Y
-      +'<div style="'+RS+';margin-bottom:4px">'
-        +'<div style="display:flex;align-items:center;gap:3px">'
-          +'<span class="fs-num-lbl">X</span>'
-          +'<input type="number" value="'+lx+'" min="0" max="'+sw+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="x" class="fs-num-inp xy" onchange="fsPanelLayerPos(this)" onclick="event.stopPropagation()">'
-          +'<span class="fs-num-lbl">Y</span>'
-          +'<input type="number" value="'+ly+'" min="0" max="'+sh+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="y" class="fs-num-inp xy" onchange="fsPanelLayerPos(this)" onclick="event.stopPropagation()">'
-        +'</div>'+_fsCPR('lpos',p.id,s.id,n)
-      +'</div>'
-      // CROP
-      +'<div style="padding-top:4px;border-top:1px solid rgba(255,255,255,.04)">'
-        +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">'
-          +'<span class="fs-num-lbl" style="width:auto;letter-spacing:.06em;font-weight:700;color:var(--text2)">CROP</span>'
-          +_fsCPR('crop',p.id,s.id,n)
-        +'</div>'
-        +'<div style="display:flex;align-items:center;gap:3px;margin-bottom:2px">'
-          +'<span class="fs-num-lbl">T</span>'
-          +'<input type="number" value="'+(cr.t||0)+'" min="0" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="t" class="fs-num-inp crop" onchange="setCropField(this)" onclick="event.stopPropagation()">'
-          +'<span class="fs-num-lbl">B</span>'
-          +'<input type="number" value="'+(cr.b||0)+'" min="0" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="b" class="fs-num-inp crop" onchange="setCropField(this)" onclick="event.stopPropagation()">'
-        +'</div>'
-        +'<div style="display:flex;align-items:center;gap:3px">'
-          +'<span class="fs-num-lbl">L</span>'
-          +'<input type="number" value="'+(cr.l||0)+'" min="0" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="l" class="fs-num-inp crop" onchange="setCropField(this)" onclick="event.stopPropagation()">'
-          +'<span class="fs-num-lbl">R</span>'
-          +'<input type="number" value="'+(cr.r||0)+'" min="0" data-pid="'+p.id+'" data-sid="'+s.id+'" data-layer="'+n+'" data-dim="r" class="fs-num-inp crop" onchange="setCropField(this)" onclick="event.stopPropagation()">'
-        +'</div>'
-      +'</div>'
-    +'</div>'
-  +'</div>';
-}
 
 // 3. One screen card
 function _fsScreenCard(s,p,isSel,isOverlap){
@@ -18921,27 +18725,6 @@ function _fsScreenCard(s,p,isSel,isOverlap){
   +'</div>';  // close fs-sub
 }
 
-// 4. Blend zone row between two overlapping adjacent screens
-function _fsBlendRow(s,nextS,overlap){
-  const bp=Math.round(overlap.w/Math.min(parseInt(s.w),parseInt(nextS.w))*100);
-  const bg=bp>=15&&bp<=25;
-  const smallerDimRow=Math.min(parseInt(s.w),parseInt(nextS.w));
-  return '<div style="width:100%;box-sizing:border-box;background:rgba(255,140,66,.07);border:1px solid rgba(255,140,66,.4);border-radius:6px;padding:8px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0">'
-    +'<div style="display:flex;align-items:center;gap:6px">'
-      +'<span style="font-size:11px;font-weight:800;color:#ff8c42;letter-spacing:.12em;text-transform:uppercase;display:inline-flex;align-items:center;gap:4px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="1.5"/><rect x="9" y="6" width="13" height="12" rx="1.5" fill="currentColor" fill-opacity="0.2"/></svg>BLEND</span>'
-      +'<span style="font-size:11px;color:var(--text2);flex:1">'+s.name+' ↔ '+nextS.name+'</span>'
-      +'<span style="font-size:12px;color:'+(bg?'#2d8a5e':'var(--n-amber)')+'" title="'+bp+'%">'+(bg?'✓':'⚠')+'</span>'
-    +'</div>'
-    +'<div style="display:flex;align-items:center;gap:6px">'
-      +'<span style="font-size:10px;font-weight:700;color:#ff8c42;width:14px">W</span>'
-      +'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" value="'+overlap.w+'" data-pid="__PID__" data-sid-a="'+s.id+'" data-sid-b="'+nextS.id+'" style="width:64px;font-size:11px;font-weight:600;padding:4px 6px;border:1px solid rgba(255,140,66,.5);border-radius:5px;background:rgba(255,140,66,.08);color:#ff8c42;outline:none;text-align:center;font-family:var(--font-mono)" onchange="fsSetBlendW(this)" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur()">'
-      +'<span style="font-size:10px;color:var(--text3);font-family:var(--font-mono)">px</span>'
-      +'<span style="width:8px"></span>'
-      +'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="'+bp+'" data-movepid="__PID__" data-movesid="'+nextS.id+'" data-anchorsid="'+s.id+'" data-axis="x" data-smallerdim="'+smallerDimRow+'" data-ispx="0" style="width:48px;font-size:11px;font-weight:600;padding:4px 6px;border:1px solid rgba(255,140,66,.5);border-radius:5px;background:rgba(255,140,66,.08);color:#ff8c42;outline:none;text-align:center;font-family:var(--font-mono)" onchange="fsSetBlendOverlap(this)" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur()">'
-      +'<span style="font-size:10px;color:var(--text3);font-family:var(--font-mono)">%</span>'
-    +'</div>'
-  +'</div>';
-}
 
 // 5. renderFsPanel — now just 30 lines that assemble the helpers
 // 16hu: the right-hand Properties panel. A picked layer gets the layer panel's Advanced accordion (Position & Size,
@@ -19047,40 +18830,6 @@ function renderFsDeadBar(){
     </div>`;
 }
 
-function renderFsBlendBar(){
-  const bar=document.getElementById('fs-blend-bar');
-  if(!bar||!fsPresetId)return;
-  const p=presets.find(x=>x.id===fsPresetId); if(!p) return;
-  const overlaps=calcOverlaps(fsPresetId);
-  if(!overlaps.length){bar.style.display='none';return;}
-  bar.style.display='flex';
-  bar.innerHTML=`
-    <span style="font-size:11px;font-weight:800;color:#ff8c42;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;margin-right:8px;display:inline-flex;align-items:center;gap:5px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="1.5"/><rect x="9" y="6" width="13" height="12" rx="1.5" fill="currentColor" fill-opacity="0.2"/></svg>BLEND ZONES</span>
-    <div style="display:flex;gap:10px;align-items:center;overflow-x:auto">
-      ${overlaps.map(o=>{
-        const sa=screens.find(s=>s.name===o.a), sb=screens.find(s=>s.name===o.b);
-        if(!sa||!sb) return '';
-        // Determine left/right (anchor/move) by position so the inputs wire up correctly.
-        const posA=p.positions&&p.positions[sa.id]||{x:0,y:0};
-        const posB=p.positions&&p.positions[sb.id]||{x:0,y:0};
-        const aIsLeft=posA.x<=posB.x;
-        const anchor=aIsLeft?sa:sb, move=aIsLeft?sb:sa;
-        const smaller=Math.min(parseInt(sa.w),parseInt(sb.w));
-        const pct=Math.round(o.w/smaller*100)||0;
-        const ok=pct>=15&&pct<=25;
-        return `<div style="display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid rgba(255,140,66,.35);border-radius:5px;background:rgba(255,140,66,.06);white-space:nowrap">
-          <span style="font-size:11px;color:var(--text2)">${o.a} ↔ ${o.b}</span>
-          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" value="${o.w}" data-pid="${p.id}" data-sid-a="${anchor.id}" data-sid-b="${move.id}" onchange="fsSetBlendW(this)" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" style="width:54px;font-size:11px;font-weight:700;padding:3px 6px;border:1px solid rgba(255,140,66,.5);border-radius:4px;background:rgba(255,140,66,.08);color:#ff8c42;outline:none;text-align:center;font-family:var(--font-mono)">
-          <span style="font-size:10px;color:var(--text3);font-family:var(--font-mono)">px</span>
-          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${pct}" data-movepid="${p.id}" data-movesid="${move.id}" data-anchorsid="${anchor.id}" data-axis="x" data-smallerdim="${smaller}" data-ispx="0" onchange="fsSetBlendOverlap(this)" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" style="width:40px;font-size:11px;font-weight:700;padding:3px 6px;border:1px solid rgba(255,140,66,.5);border-radius:4px;background:rgba(255,140,66,.08);color:#ff8c42;outline:none;text-align:center;font-family:var(--font-mono)">
-          <span style="font-size:10px;color:var(--text3);font-family:var(--font-mono)">%</span>
-          ${ok?'<span style="font-size:12px;color:#2d8a5e" title="Within recommended 15–25%">✓</span>':'<span style="font-size:12px;color:var(--n-amber)" title="15–25% recommended">⚠</span>'}
-        </div>`;
-      }).join('')}
-      <span style="font-size:11px;color:var(--text3);white-space:nowrap;margin-left:6px;font-style:italic">Recommended: 15–25% of output width · Hold Shift to disable snap</span>
-    </div>`;
-}
-
 
 
 
@@ -19126,68 +18875,6 @@ function _rfChip(p,s,n,sc,aoiVX,aoiVY,aoiVW,aoiVH){
     +handles+'</div>'+fxc.overlay;
 }
 
-// 2. One screen box in engineer canvas
-function _rfScreenBox(p,s,sc,bounds,pad){
-  const spos=(p.positions&&p.positions[s.id])||{x:0,y:0};
-  const eff=getEffectiveDims(s,p.id);
-  const vx=Math.round((spos.x-(bounds.x/sc))*sc)+pad;
-  const vy=Math.round((spos.y-(bounds.y/sc))*sc)+pad;
-  // Outer wrapper occupies the EFFECTIVE slot in canvas space.
-  const vw=Math.round(eff.w*sc),vh=Math.round(eff.h*sc);
-  // Inner screen-box keeps RAW dims so layers/AOI/chips use their native coords,
-  // then we rotate it to fit the effective slot.
-  const iw=Math.round(parseInt(s.w)*sc),ih=Math.round(parseInt(s.h)*sc);
-  const isSel=sel&&sel.sid===s.id;
-  const lnums=getLayerNums(p.id).filter(n=>getL(p.id,s.id,n));
-  const fsAoiData=getAOI(p.id,s.id);
-  const aoiVX=fsAoiData?Math.round(fsAoiData.x/parseInt(s.w)*iw):0;
-  const aoiVY=fsAoiData?Math.round(fsAoiData.y/parseInt(s.h)*ih):0;
-  const aoiVW=fsAoiData?Math.round(fsAoiData.w/parseInt(s.w)*iw):iw;
-  const aoiVH=fsAoiData?Math.round(fsAoiData.h/parseInt(s.h)*ih):ih;
-  const chips=lnums.map(n=>_rfChip(p,s,n,sc,aoiVX,aoiVY,aoiVW,aoiVH)).join('');
-  const rot=getRotation(p.id,s.id);
-  const overrideBg=getPBg(p.id,s.id),overrideColor=getPColor(p.id,s.id);
-  const bgStyle=overrideBg?'background:url('+overrideBg+') center/cover no-repeat;'
-    :overrideColor?'background:'+overrideColor+';'
-    :s.bg?'background:url('+s.bg+') center/cover no-repeat;'
-    :'background:'+(s.color||'#1a1a1a')+';';
-  const pid=p.id,sid=s.id;
-  const aoiHandles=fsAoiData
-    ?'<div class="rh rh-tl" onmousedown="startAOIResize(event,\''+pid+'\',\''+sid+'\',\'tl\','+sc+')"></div>'
-     +'<div class="rh rh-tr" onmousedown="startAOIResize(event,\''+pid+'\',\''+sid+'\',\'tr\','+sc+')"></div>'
-     +'<div class="rh rh-bl" onmousedown="startAOIResize(event,\''+pid+'\',\''+sid+'\',\'bl\','+sc+')"></div>'
-     +'<div class="rh rh-br" onmousedown="startAOIResize(event,\''+pid+'\',\''+sid+'\',\'br\','+sc+')"></div>':'';
-  // AOI overlay computed against RAW dims (lives inside the rotated inner box).
-  const aoiBox=fsAoiData
-    ?'<div class="aoi-mask" style="left:0;top:0;width:'+iw+'px;height:'+aoiVY+'px"></div>'
-     +'<div class="aoi-mask" style="left:0;top:'+(aoiVY+aoiVH)+'px;width:'+iw+'px;height:'+(ih-aoiVY-aoiVH)+'px"></div>'
-     +'<div class="aoi-mask" style="left:0;top:'+aoiVY+'px;width:'+aoiVX+'px;height:'+aoiVH+'px"></div>'
-     +'<div class="aoi-mask" style="left:'+(aoiVX+aoiVW)+'px;top:'+aoiVY+'px;width:'+(iw-aoiVX-aoiVW)+'px;height:'+aoiVH+'px"></div>'
-     +'<div class="aoi-box" style="left:'+aoiVX+'px;top:'+aoiVY+'px;width:'+aoiVW+'px;height:'+aoiVH+'px">'
-     +aoiHandles
-     +'<div style="position:absolute;bottom:4px;left:4px;font-size:10px;font-weight:700;color:#e03333;background:rgba(0,0,0,.75);padding:1px 4px;border-radius:2px;pointer-events:none;font-family:var(--font-mono)">'+fsAoiData.w+'x'+fsAoiData.h+'</div>'
-     +'</div>':'';
-  // Resize/rotate handles stay on the OUTER (effective) wrapper.
-  const resizeHandles=fsAoiData?''
-    :'<div class="rh rh-tl" onmousedown="fsStartResize(event,\''+sid+'\',\'tl\')"></div>'
-     +'<div class="rh rh-tr" onmousedown="fsStartResize(event,\''+sid+'\',\'tr\')"></div>'
-     +'<div class="rh rh-bl" onmousedown="fsStartResize(event,\''+sid+'\',\'bl\')"></div>'
-     +'<div class="rh rh-br" onmousedown="fsStartResize(event,\''+sid+'\',\'br\')"></div>'
-     +'<div class="rot-handle" onmousedown="fsStartRotate(event,\''+sid+'\')"></div>';
-  // Click/drag are now on the outer wrapper (effective click target).
-  return '<div class="fs-box-wrapper" data-pid="'+pid+'" data-sid="'+sid+'"'
-    +' onclick="fsBoxClick(event,\''+pid+'\',\''+sid+'\')"'
-    +' onmousedown="fsStartScreenDrag(event,\''+pid+'\',\''+sid+'\')"'
-    +' style="position:absolute;left:'+vx+'px;top:'+vy+'px;width:'+vw+'px;height:'+vh+'px;overflow:visible">'
-    +'<div class="screen-box'+(isSel?' sel':'')+(fsAoiData?' aoi-on':'')+'" data-pid="'+pid+'" data-sid="'+sid+'"'
-    +' style="position:absolute;left:50%;top:50%;width:'+iw+'px;height:'+ih+'px;transform:translate(-50%,-50%)'+(rot?' rotate('+rot+'deg)':'')+';'+bgStyle+'">'
-    +'<div class="screen-lbl">'+_esc(s.name)+'</div>'
-    +'<div class="screen-res">'+s.w+'x'+s.h+(rot?' '+rot+'\u00b0':'')+'</div>'
-    +chips+aoiBox
-    +'</div>'
-    +resizeHandles
-    +'</div>';
-}
 
 // 3. Overlap indicators in engineer canvas
 function _rfOverlapHtml(p,sc,bounds,pad){
@@ -19231,73 +18918,6 @@ function _rfOverlapHtml(p,sc,bounds,pad){
   return html;
 }
 
-// 4. Dead space lines in engineer canvas
-function _rfDeadHtml(p,sc,bounds,pad){
-  let html='';
-  const pos=p.positions||{};
-  const blue='rgba(100,160,255,';
-  for(let i=0;i<screens.length;i++){
-    for(let j=i+1;j<screens.length;j++){
-      const sa=screens[i],sb=screens[j];
-      const pa=pos[sa.id]||{x:0,y:0},pb=pos[sb.id]||{x:0,y:0};
-      const ea=getEffectiveDims(sa,p.id),eb=getEffectiveDims(sb,p.id);
-      const aw=ea.w,ah=ea.h,bw=eb.w,bh=eb.h;
-      // Horizontal
-      const hAB=pa.x+aw<pb.x,hBA=pb.x+bw<pa.x;
-      if(hAB||hBA){
-        const lp=hAB?pa:pb,rp=hAB?pb:pa,lw=hAB?aw:bw,lh=hAB?ah:bh,rh=hAB?bh:ah;
-        const gap=rp.x-(lp.x+lw),sY1=Math.max(lp.y,rp.y),sY2=Math.min(lp.y+lh,rp.y+rh);
-        const rightSid=hAB?sb.id:sa.id;
-        const leftSid=hAB?sa.id:sb.id;
-        if(gap>0&&sY2>sY1&&!screens.some((so,k)=>{if(k===i||k===j)return false;const po=pos[so.id]||{x:0,y:0};const eo=getEffectiveDims(so,typeof pid!=='undefined'?pid:(typeof p!=='undefined'&&p?p.id:undefined));return po.x+eo.w>lp.x+lw&&po.x<rp.x&&po.y+eo.h>sY1&&po.y<sY2;})){
-          const x1v=Math.round((lp.x+lw-(bounds.x/sc))*sc)+pad;
-          const x2v=Math.round((rp.x-(bounds.x/sc))*sc)+pad;
-          const yv=Math.round(((sY1+sY2)/2-(bounds.y/sc))*sc)+pad;
-          const gV=x2v-x1v;
-          html+='<div style="position:absolute;left:'+x1v+'px;top:'+(yv-12)+'px;width:'+gV+'px;height:24px;pointer-events:none;z-index:15">'
-            +'<div style="position:absolute;top:50%;left:0;right:0;height:1px;background:'+blue+'.5)"></div>'
-            +'<div style="position:absolute;left:0;top:50%;transform:translateY(-50%);border-top:4px solid transparent;border-bottom:4px solid transparent;border-right:6px solid '+blue+'.7)"></div>'
-            +'<div style="position:absolute;right:0;top:50%;transform:translateY(-50%);border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid '+blue+'.7)"></div>'
-            +'<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);border:1px solid '+blue+'.4);border-radius:3px;padding:1px 4px 1px 5px;font-size:11px;font-weight:700;color:'+blue+'.9);white-space:nowrap;pointer-events:auto;display:inline-flex;align-items:center;gap:1px" title="Edit gap (px)">'
-              +'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" value="'+gap+'"'
-              +' data-pid="'+p.id+'" data-movesid="'+rightSid+'" data-leftsid="'+leftSid+'" data-axis="x"'
-              +' onchange="fsSetDeadSpace(this)" onblur="fsSetDeadSpace(this)" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur()"'
-              +' style="width:36px;background:transparent;border:none;color:'+blue+'.9);font:inherit;text-align:right;outline:none;padding:0">'
-              +'<span>px</span>'
-            +'</div>'
-          +'</div>';
-        }
-      }
-      // Vertical
-      const vAB=pa.y+ah<pb.y,vBA=pb.y+bh<pa.y;
-      if(vAB||vBA){
-        const tp=vAB?pa:pb,bp2=vAB?pb:pa,tw=vAB?aw:bw,th=vAB?ah:bh,bww=vAB?bw:aw;
-        const gap=bp2.y-(tp.y+th),sX1=Math.max(tp.x,bp2.x),sX2=Math.min(tp.x+tw,bp2.x+bww);
-        const botSid=vAB?sb.id:sa.id;
-        const topSid=vAB?sa.id:sb.id;
-        if(gap>0&&sX2>sX1&&!screens.some((so,k)=>{if(k===i||k===j)return false;const po=pos[so.id]||{x:0,y:0};const eo=getEffectiveDims(so,typeof pid!=='undefined'?pid:(typeof p!=='undefined'&&p?p.id:undefined));return po.y+eo.h>tp.y+th&&po.y<bp2.y&&po.x+eo.w>sX1&&po.x<sX2;})){
-          const y1v=Math.round((tp.y+th-(bounds.y/sc))*sc)+pad;
-          const y2v=Math.round((bp2.y-(bounds.y/sc))*sc)+pad;
-          const xv=Math.round(((sX1+sX2)/2-(bounds.x/sc))*sc)+pad;
-          const gV=y2v-y1v;
-          html+='<div style="position:absolute;left:'+(xv-12)+'px;top:'+y1v+'px;width:24px;height:'+gV+'px;pointer-events:none;z-index:15">'
-            +'<div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:'+blue+'.5)"></div>'
-            +'<div style="position:absolute;top:0;left:50%;transform:translateX(-50%);border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:6px solid '+blue+'.7)"></div>'
-            +'<div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid '+blue+'.7)"></div>'
-            +'<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);border:1px solid '+blue+'.4);border-radius:3px;padding:1px 4px 1px 5px;font-size:11px;font-weight:700;color:'+blue+'.9);white-space:nowrap;pointer-events:auto;display:inline-flex;align-items:center;gap:1px" title="Edit gap (px)">'
-              +'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" value="'+gap+'"'
-              +' data-pid="'+p.id+'" data-movesid="'+botSid+'" data-leftsid="'+topSid+'" data-axis="y"'
-              +' onchange="fsSetDeadSpace(this)" onblur="fsSetDeadSpace(this)" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur()"'
-              +' style="width:36px;background:transparent;border:none;color:'+blue+'.9);font:inherit;text-align:right;outline:none;padding:0">'
-              +'<span>px</span>'
-            +'</div>'
-          +'</div>';
-        }
-      }
-    }
-  }
-  return html;
-}
 /* 16lm-cvtitle (the full test's minor 13, Omar 2026-10-14 "build it"): the Advanced title line reads the canvas size the top bar
    and the status bar show (CANVAS W x H), as it already did with a backdrop. totalW() adds every destination's width, so a 3240 px
    blend read 3840 x 1080. Desktop only; an empty canvas box falls back to the sum, as before. */
@@ -19383,13 +19003,6 @@ function fsToggleLabels(){
   });
 }
 
-function fsPanelToggleLayer(e, el){
-  e.stopPropagation();
-  const key = el.dataset.lckey;
-  if(!key) return;
-  _fsLayerCollapsed[key] = !_fsLayerCollapsed[key];
-  renderFsPanel();
-}
 function bbClosePods(){
   BB_PODS.forEach(n=>{
     const pop=document.getElementById('bb-pop-'+n);
@@ -21928,10 +21541,6 @@ function _lfxRefreshGeo(pop,pid,sid,n){
   pop.querySelectorAll('input[type=range].lfx-geo').forEach(i=>{ if(i.dataset.dim==='x') i.min=Math.min(0,Math.round(_bd.minX*(parseInt(s.w)||1))-_cbO.x); else if(i.dataset.dim==='y') i.min=Math.min(0,Math.round(_bd.minY*(parseInt(s.h)||1))-_cbO.y); });   /* 16lg-blend-fix (D6) */
   pop.querySelectorAll('.lfx-geo').forEach(i=>{ if(document.activeElement!==i&&g[i.dataset.dim]!==undefined) i.value=g[i.dataset.dim]; });
 }
-function _lfxToggleLock(btn){
-  _lfxLock=!_lfxLock;
-  btn.classList.toggle('on',_lfxLock); btn.textContent=_lfxLock?'ON':'OFF'; btn.setAttribute('aria-pressed',_lfxLock);
-}
 function _lfxEditAr(inp,cur){   /* 16kp-sfk: the shape when this edit began (cleared when the edit is committed or the field is left) */
   var now=(cur&&cur.w>0&&cur.h>0)?cur.h/cur.w:9/16; if(!inp) return now;
   if(!inp._lfxAr0){ inp._lfxAr0=now; var clr=function(){ inp._lfxAr0=0; inp.removeEventListener('change',clr); inp.removeEventListener('blur',clr); }; inp.addEventListener('change',clr); inp.addEventListener('blur',clr); }
@@ -23229,10 +22838,6 @@ function lbScramble(btn, onDone){
     tn.nodeValue=out;
     if(frame++ >= STEPS){ clearInterval(btn._lbScr); btn._lbScr=null; tn.nodeValue=target; btn.classList.remove('lb-scrambling'); fin(); }
   },30);
-}
-// scramble, THEN run fn -- only if the button is still visible (cancel-safe).
-function lbScrambleThen(btn, fn){
-  lbScramble(btn, function(){ if(btn && btn.isConnected && btn.getClientRects().length && typeof fn==='function') fn(); });
 }
 
 /* ══ 16kt-way (owner decision 19, 2026-09-22): finding your way around the Advanced page ═════════════════════════════
@@ -25613,11 +25218,6 @@ function _sysCloseRenameModal(revert){
 }
 function _sysRenameEscClose(e){if(e.key==='Escape') _sysCloseRenameModal(true);}
 
-function _sysSetScope(section, mode){
-  if(!_sysScope) _sysScope={src:'global',dst:'global'};
-  _sysScope[section]=mode;
-  _sysUpdateScopePill(section);
-}
 /* the trash of a card or row: each kind has its own question, or none (a multiviewer, a typed row) */
 function _sysRowDelete(kind,id){
   if(_lbfWcK(kind)){ _lbfWcDelete(kind,id); return; }   /* a card made by hand in Wire */
@@ -26156,12 +25756,6 @@ var _FS_SEC_FIELDS={geometry:['fit','crop'],color:['hue','sat','bri','con'],filt
 // Panel resize drag — handles both left (presets) and right (properties)
 let _fsPanelDragging=false;
 
-function setCropField(el){
-  const pid=el.dataset.pid,sid=el.dataset.sid,n=parseInt(el.dataset.layer),dim=el.dataset.dim;
-  const v=Math.max(0,parseInt(el.value)||0);
-  setCrop(pid,sid,n,{[dim]:v});
-  scheduleRender();
-}
 function _fsEscPicked(){ return !!((typeof selLayer!=='undefined'&&selLayer)||(typeof sel!=='undefined'&&sel)||_fsEscAux()); }
 function _fsEscLetGo(){
   var hadLayer=(typeof selLayer!=='undefined')&&!!selLayer, hadAux=_fsEscAux();
@@ -26286,11 +25880,6 @@ function fsFitScreen(){
 
 
 
-function fsUpdateSelControls(){
-  // Properties panel handles all controls — just re-render it
-  renderFsPanel();
-}
-
 // Panel interaction helpers
 
 function fsPanelSelectScreen(sid){
@@ -26352,33 +25941,6 @@ function fsPanelScreenSize(inp){
   scheduleRender();
 }
 
-function fsPanelLayerSize(inp){
-  const pid=inp.dataset.pid,sid=inp.dataset.sid,n=parseInt(inp.dataset.layer);
-  const s=screens.find(x=>x.id===sid);if(!s)return;
-  const lsz=getLayerSize(pid,sid,n)||{wf:0.5,hf:0.5,xf:0.25,yf:0.25};
-  let wf=lsz.wf,hf=lsz.hf;
-  const val=parseInt(inp.value);
-  if(inp.dataset.dim==='w') wf=Math.max(67/parseInt(s.w),Math.min(1,val/parseInt(s.w)));
-  else hf=Math.max(67/parseInt(s.h),Math.min(1,val/parseInt(s.h)));
-  setLayerSize(pid,sid,n,wf,hf,lsz.xf,lsz.yf);
-  scheduleRender();
-}
-
-function fsPanelLayerPos(inp){
-  const pid=inp.dataset.pid,sid=inp.dataset.sid,n=parseInt(inp.dataset.layer);
-  const s=screens.find(x=>x.id===sid);if(!s)return;
-  const lsz=getLayerSize(pid,sid,n)||{wf:0.5,hf:0.5,xf:0.25,yf:0.25};
-  const sw=parseInt(s.w),sh=parseInt(s.h);
-  const val=parseInt(inp.value)||0;
-  let xf=lsz.xf!==undefined?lsz.xf:(1-lsz.wf)/2;
-  let yf=lsz.yf!==undefined?lsz.yf:(1-lsz.hf)/2;
-  const _pb=_layerPosBounds(pid,sid,n,lsz.wf,lsz.hf);
-  if(inp.dataset.dim==='x') xf=Math.max(_pb.minX,Math.min(_pb.maxX,val/sw));
-  else yf=Math.max(_pb.minY,Math.min(_pb.maxY,val/sh));
-  setLayerSize(pid,sid,n,lsz.wf,lsz.hf,xf,yf);
-  scheduleRender();
-}
-
 function fsPanelRotation(inp){
   const sid=inp.dataset.sid;
   const s=screens.find(x=>x.id===sid);if(!s)return;
@@ -26413,26 +25975,6 @@ function fsBoxClick(e,pid,sid){
   }
   selLayer=null;
   renderFsPanel();
-}
-
-function fsSetDeadSpace(inp){
-  const pid=inp.dataset.pid;
-  const moveSid=inp.dataset.movesid;   // screen being moved (right or bottom)
-  const leftSid=inp.dataset.leftsid;   // screen staying fixed (left or top)
-  const axis=inp.dataset.axis;
-  const targetGap=Math.max(0,parseInt(inp.value)||0);
-  const p=presets.find(x=>x.id===pid);if(!p||!p.positions)return;
-  const leftPos=p.positions[leftSid]||{x:0,y:0};
-  const leftScreen=screens.find(s=>s.id===leftSid);
-  if(!leftScreen||!p.positions[moveSid])return;
-  if(axis==='x'){
-    // Move right screen: its x = left screen's right edge + gap
-    p.positions[moveSid].x=leftPos.x+parseInt(leftScreen.w)+targetGap;
-  } else {
-    // Move bottom screen: its y = top screen's bottom edge + gap
-    p.positions[moveSid].y=leftPos.y+parseInt(leftScreen.h)+targetGap;
-  }
-  scheduleRender();
 }
 
 function fsSetBlendOverlap(inp){
@@ -26514,23 +26056,6 @@ function fsFitCanvasToScreens(){
 function fsScreenClick(){}
 
 function fsApplySize(){}
-// Select layer from properties panel + toggle collapse
-function fsPanelSelectLayer(e, pid, sid, n, el){
-  e.stopPropagation();
-  // Select or deselect the layer
-  const alreadySel = selLayer&&selLayer.pid===pid&&selLayer.sid===sid&&selLayer.n===n;
-  if(alreadySel){
-    // Second click — toggle collapse
-    fsPanelToggleLayer(e, el);
-  } else {
-    // First click — select layer, expand card
-    if(selLayer) updateLayerSelDOM(selLayer.pid,selLayer.sid,selLayer.n,false);
-    selLayer={pid,sid,n};
-    _fsLayerCollapsed[el.dataset.lckey]=false; // expand on select
-    renderFullscreen();
-    renderFsPanel();
-  }
-}
 
 
 function bbTogglePod(name){
@@ -26599,7 +26124,6 @@ function _fsSetPropTab(t){
   document.querySelectorAll('#fs-prop-tabs .lb-seg-btn').forEach(b=>b.classList.toggle('on',b.dataset.tab===_fsPropTab));
 }
 // ── import ──────────────────────────────────────────────────────────────
-function _fsAddSource(){ if(_fsSrcTab==='video') _fsPickMedia(); else { pickerTarget=null; openCustomModal(); } }
 function _fsSetFit(mode){ const t=_fsTargetKey(); if(!t) return; _fsSetLM({fit:mode}); renderFullscreen(); }
 // 16js: crop faders / numbers update the model, the canvas, the visualizer and the size check live; undo on release.
 // With the aspect locked the layer window follows the crop's shape (height from width), so cropping in is the push-in.
@@ -26630,7 +26154,6 @@ function _fsLook(el){
   _fsApplyLook();
 }
 function _fsToggleLook(k){ const pm=_fsPickedMedia(); if(!pm) return; if(typeof pushUndo==='function') pushUndo(); const lm=getLayerMedia(pm.pid,pm.sid,pm.n); const patch={}; patch[k]=!lm[k]; setLayerMedia(pm.pid,pm.sid,pm.n,patch); _fsApplyLook(); renderFsPanel(true); }
-function _fsResetColor(){ const pm=_fsPickedMedia(); if(!pm) return; if(typeof pushUndo==='function') pushUndo(); setLayerMedia(pm.pid,pm.sid,pm.n,{hue:0,sat:0,bri:0,con:0}); _fsApplyLook(); renderFsPanel(true); }
 function _fsSecAction(action,key){
   const pm=_fsPickedMedia(); if(!pm) return; const fields=_FS_SEC_FIELDS[key]; if(!fields) return;
   const lm=getLayerMedia(pm.pid,pm.sid,pm.n);
@@ -26706,32 +26229,6 @@ function fsPanelResizeStart(e, side){
   }
   window.addEventListener('mousemove',mm);
   window.addEventListener('mouseup',mu);
-}
-// ── Session 5: Editable blend zone width ─────────────────────────────────────
-function fsSetBlendW(inp){
-  const pid=inp.dataset.pid,sidA=inp.getAttribute('data-sid-a'),sidB=inp.getAttribute('data-sid-b');
-  const newW=Math.max(0,parseInt(inp.value)||0);
-  const p=presets.find(x=>x.id===pid),sA=screens.find(x=>x.id===sidA);
-  if(!p||!sA)return;
-  if(!p.positions)p.positions={};
-  const posA=p.positions[sidA]||{x:0,y:0};
-  // 2026-08-20 (16dq): rotation-aware anchor edge + downstream cascade —
-  // see fsSetBlendOverlap. The strip stays flush when the blend width moves
-  // the right member.
-  const aRight=posA.x+getEffectiveDims(sA,pid).w;
-  const newX=aRight-newW;
-  const oldB=p.positions[sidB]||{x:0,y:0};
-  const deltaX=newX-oldB.x;
-  if(deltaX!==0){
-    pushUndo();
-    setPosition(p,sidB,newX,oldB.y);
-    screens.forEach(other=>{
-      if(other.id===sidA||other.id===sidB)return;
-      const op=p.positions[other.id];
-      if(op&&op.x>=aRight)op.x+=deltaX;
-    });
-  }
-  scheduleRender();renderFsPanel();
 }
 /* ═══ architect/video-presets/aux.js ═══ Video Presets, what happens: AUX / DSM boxes and their panel ═══ */
 
@@ -29490,107 +28987,6 @@ function fsStartScreenDrag(e,pid,sid,sc){
 
 // [MISSING: trySnap]
 
-function fsStartResize(e,sid,corner,sc){
-  const _fsZ=_fsPointerZoom(e);   // 16hx (legacy engineer box handles, unreachable since the tile)
-  e.preventDefault();e.stopPropagation();
-  // Block screen resize when AOI is active
-  if(sel&&getAOI(sel.pid,sid)) return;
-  // Locked = frozen; only allow resize when unlocked.
-  if(fsCanvasLocked) return;
-  const s=screens.find(x=>x.id===sid);if(!s)return;
-  const sx=e.clientX,sy=e.clientY;
-  // Match the engineer-mode render scale so 1px mouse = 1px in canvas coords
-  // adjusted for current zoom. If sc wasn't passed, fall back to FS_SC.
-  if(!sc) sc = 0.12 * (typeof fsZoom!=='undefined'?fsZoom:1);
-  const sw=parseInt(s.w),sh=parseInt(s.h);
-  const MIN_PX=67,MAX_PX=7680;
-  const boxes=document.querySelectorAll(`.screen-box[data-sid="${sid}"]`);
-  function mv(ev){
-    const dx=Math.round((ev.clientX-sx)/(sc*_fsZ));
-    const dy=Math.round((ev.clientY-sy)/(sc*_fsZ));
-    let nw=sw,nh=sh;
-    if(corner==='br'||corner==='tr') nw=sw+dx;
-    if(corner==='bl'||corner==='tl') nw=sw-dx;
-    if(corner==='br'||corner==='bl') nh=sh+dy;
-    if(corner==='tr'||corner==='tl') nh=sh-dy;
-    s.w=Math.max(MIN_PX,Math.min(MAX_PX,nw));
-    s.h=Math.max(MIN_PX,Math.min(MAX_PX,nh));
-    boxes.forEach(box=>{
-      box.style.width=Math.round(s.w*sc)+'px';
-      box.style.height=Math.round(s.h*sc)+'px';
-      const res=box.querySelector('.screen-res');
-      if(res) res.textContent=s.w+'×'+s.h;
-    });
-  }
-  function up(){
-    window.removeEventListener('mousemove',mv);
-    window.removeEventListener('mouseup',up);
-    if(!fsCanvasLocked) _fsFitNow();
-    renderFullscreen();scheduleRender();
-  }
-  window.addEventListener('mousemove',mv);
-  window.addEventListener('mouseup',up);
-}
-
-function fsStartRotate(e,sid,vw,vh){
-  e.preventDefault();e.stopPropagation();
-  // Locked = destinations frozen (matches drag + resize lock guards).
-  if(fsCanvasLocked) return;
-  if(_cbRotLock(fsPresetId,sid)) return;   /* 16lg-blend-fix2 (R1) */
-  const s=screens.find(x=>x.id===sid);if(!s)return;
-  const box=document.querySelector(`.screen-box[data-pid="${fsPresetId}"][data-sid="${sid}"]`);
-  if(!box)return;
-
-  // Calculate center from the un-rotated box position (stored in layout)
-  // Use the parent's coordinate system — box center doesn't change as we rotate
-  const r=box.getBoundingClientRect();
-  const cx=r.left+r.width/2, cy=r.top+r.height/2;
-  const startAngle=Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI;
-  const startRot=getRotation(fsPresetId, sid);
-
-  function mv(ev){
-    const angle=Math.atan2(ev.clientY-cy,ev.clientX-cx)*180/Math.PI;
-    let deg=startRot+(angle-startAngle);
-    // Snap to 15° increments when holding Shift
-    if(ev.shiftKey) deg=Math.round(deg/15)*15;
-    // Allow full 360 rotation in either direction
-    const rounded=Math.round(deg*10)/10;
-    setRotation(fsPresetId, sid, rounded, {reflow:'none'});
-    const liveRot=getRotation(fsPresetId, sid);
-
-    // Live visual — update transform directly on all matching boxes (main + fs)
-    document.querySelectorAll(`.screen-box[data-sid="${sid}"]`).forEach(b=>{
-      const hasTranslate=(b.style.transform||'').indexOf('translate')>=0;
-      if(hasTranslate) b.style.transform='translate(-50%,-50%) rotate('+liveRot+'deg)';
-      else b.style.transform='rotate('+liveRot+'deg)';
-      const res=b.querySelector('.screen-res');
-      if(res) res.textContent=`${s.w}×${s.h} ${liveRot}°`;
-    });
-
-    // Sync toolbar input
-    const inp=document.getElementById('fs-rot-input');
-    if(inp) inp.value=getRotation(fsPresetId,sid);
-  }
-
-  function up(){
-    window.removeEventListener('mousemove',mv);
-    window.removeEventListener('mouseup',up);
-    // Clamp to -360..360 on release
-    {
-      let cur=getRotation(fsPresetId, sid);
-      cur=((cur%360)+360)%360;
-      if(cur>180) cur=cur-360;
-      cur=Math.round(cur*10)/10;
-      setRotationSmart(fsPresetId, sid, cur, startRot);
-    }
-    const inp=document.getElementById('fs-rot-input');
-    if(inp) inp.value=getRotation(fsPresetId,sid);
-    scheduleRender();
-  }
-
-  window.addEventListener('mousemove',mv);
-  window.addEventListener('mouseup',up);
-}
 function presetDragStart(e,pid){
   _dragPid=pid;
   e.dataTransfer.effectAllowed='move';
@@ -36917,72 +36313,6 @@ function _wireGetAdvancedPagesForExport(theme, opts){
   return out;
 }
 
-// Combine N page SVGs into a single tall SVG, each in its own nested
-// <svg> with a header band above it. Used by SVG / PNG export so the
-// user gets all 3 Advanced pages in one file.
-function _wireCombinePagesIntoSingleSvg(pages, theme, opts){
-  opts = opts || {};
-  const HDR_H = 44;            // header band per page
-  const PAGE_GAP = 30;         // vertical gap between pages
-  const SIDE_PAD = 30;         // outer left/right padding
-  const TOP_PAD = 30;
-  const BOT_PAD = 30;
-  const bg = (theme === 'light') ? '#ffffff' : '#0a0e16';
-  const text = (theme === 'light') ? '#1f2937' : '#e8e8ea';
-  const accent = (theme === 'light') ? '#0e7490' : _wireResolveCyan();
-  // Parse each captured page SVG to read its viewBox.
-  const parser = new DOMParser();
-  const parsed = pages.map(p => {
-    const doc = parser.parseFromString(p.svg, 'image/svg+xml');
-    const root = doc.documentElement;
-    const vbAttr = root.getAttribute('viewBox') || '0 0 100 100';
-    const vb = vbAttr.split(' ').map(parseFloat);
-    return { name: p.name, root: root, vbX: vb[0], vbY: vb[1], vbW: vb[2], vbH: vb[3] };
-  });
-  // Layout math — stack vertically, pages centered horizontally on the
-  // widest page so narrower ones don't look offset.
-  let maxW = 0;
-  parsed.forEach(p => { if(p.vbW > maxW) maxW = p.vbW; });
-  const totalW = maxW + SIDE_PAD * 2;
-  let totalH = TOP_PAD;
-  parsed.forEach((p, i) => {
-    totalH += HDR_H + p.vbH;
-    if(i < parsed.length - 1) totalH += PAGE_GAP;
-  });
-  totalH += BOT_PAD;
-  // Build the wrapper SVG manually so we can position each page.
-  let xml = '<?xml version="1.0" encoding="UTF-8"?>'
-         + '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
-         + 'width="' + totalW + '" height="' + totalH + '" viewBox="0 0 ' + totalW + ' ' + totalH + '">';
-  if(!opts.transparent){
-    xml += '<rect x="0" y="0" width="' + totalW + '" height="' + totalH + '" fill="' + bg + '"/>';
-  }
-  let y = TOP_PAD;
-  const serializer = new XMLSerializer();
-  parsed.forEach((p, i) => {
-    const x = SIDE_PAD + (maxW - p.vbW) / 2;
-    // Header band — single line with just the page name in the accent
-    // colour (no separate "PAGE N" subtitle, which would double up when
-    // the user kept the default "Page 1" / "Page 2" / "Page 3" names).
-    xml += '<g transform="translate(' + x + ',' + y + ')">'
-        +    '<rect x="0" y="0" width="' + p.vbW + '" height="' + HDR_H + '" fill="none"/>'
-        +    '<text x="0" y="' + (HDR_H - 8) + '" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="18" font-weight="800" fill="' + accent + '" letter-spacing="1.4">' + _esc(p.name) + '</text>'
-        +    '<line x1="0" y1="' + HDR_H + '" x2="' + p.vbW + '" y2="' + HDR_H + '" stroke="' + accent + '" stroke-opacity="0.4" stroke-width="1"/>'
-        + '</g>';
-    y += HDR_H;
-    // Nest the page SVG. Its own viewBox handles internal coordinates;
-    // we just place a fixed-size frame in the wrapper.
-    const inner = serializer.serializeToString(p.root)
-      // Strip XML decl + ensure xmlns is present on the nested element.
-      .replace(/^<\?xml[^>]*\?>/, '');
-    xml += '<svg x="' + x + '" y="' + y + '" width="' + p.vbW + '" height="' + p.vbH + '" viewBox="' + p.vbX + ' ' + p.vbY + ' ' + p.vbW + ' ' + p.vbH + '">'
-        + inner.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')
-        + '</svg>';
-    y += p.vbH + PAGE_GAP;
-  });
-  xml += '</svg>';
-  return xml;
-}
 
 function _wireBuildExportSvg(theme, opts){
   // 2026-06-04: theme-aware standalone SVG builder. Mirrors the

@@ -71,8 +71,6 @@ function _bdIsId(sid){
 function _bdAny(){ return typeof screens!=='undefined'&&Array.isArray(screens)&&screens.some(_bdIs); }
 /* the list without its backdrops; the SAME array when it has none, so a show without a backdrop runs exactly as before */
 function _bdNoBd(a){ if(!Array.isArray(a)) return a; for(var i=0;i<a.length;i++){ if(_bdIs(a[i])) return a.filter(function(s){ return !_bdIs(s); }); } return a; }
-function _bdFt(v){ var n=parseFloat(v); if(!isFinite(n)||n<=0) n=_BD_MIN_FT; return Math.round(Math.min(_BD_MAX_FT,Math.max(_BD_MIN_FT,n))*100)/100; }
-function _bdFtTxt(v){ return String(Math.round((+v||0)*100)/100); }
 function _bdSizeTxt(s){ return _bdFtIn(_bdLi(s))+' × '+_bdFtIn(_bdHi(s)); }   /* 16kx-r2: 12' 6" × 8' */
 function _bdLongTxt(s){ return 'Length '+_bdFtIn(_bdLi(s))+' × Height '+_bdFtIn(_bdHi(s)); }   /* 16kx-r2 */
 function _bdPx(inch){ return Math.max(1,Math.round((+inch||0)*_pxPerFoot()/12)); }   /* 16kx-r2: from inches */
@@ -432,11 +430,6 @@ function deleteScreen(sid){
   scheduleRender();
 }
 
-function deleteSelectedScreen(){
-  if(!sel)return;
-  // Delegate to deleteScreen so pushUndo + full per-preset cleanup + repack run.
-  deleteScreen(sel.sid);
-}
 /* E. Reduced aspect ratio (16:9, 32:9 ...). 8:5 also reads 16:10; an unfamiliar ratio also reads as n.nn:1. */
 function _destAspect(w,h){
   w=parseInt(w)||0; h=parseInt(h)||0; if(w<=0||h<=0) return '';

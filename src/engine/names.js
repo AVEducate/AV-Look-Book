@@ -186,15 +186,6 @@ function _lbsP1Refused(k,nn,on){
   _kzNameInUse(n,'a source in this show');
   return true;
 }
-/* (D13, Omar: "+ ADD SOURCE names the new source after its S number") Source 12 when it lands at S12 (after every source of the show, before
-   the files); the next free number when another source already has that name (any case) */
-function _lbfNewSourceName(){
-  const ord=_srcNameOrder(), media=new Set(); (Array.isArray(customLibrary)?customLibrary:[]).forEach(function(c){ if(c&&c.kind&&c.l) media.add(c.l); });
-  const taken=new Set(ord.map(function(x){ return String(x).toLowerCase(); }));
-  let n=ord.filter(function(x){ return !media.has(x); }).length+1;
-  while(taken.has(('source '+n))||_lbsOutHas('Source '+n)) n++;   /* 16ls-onename */
-  return 'Source '+n;
-}
 /* (D11, Omar: "the system default should be to capitalize but user can do it however they want") an imported file is named after its file in
    capitals (Walk In Loop.webm -> WALK IN LOOP), never a name another source or library item has in any case (WALK IN LOOP 2); renamed, it
    keeps the name exactly as typed (its Video tab card shows it so) */

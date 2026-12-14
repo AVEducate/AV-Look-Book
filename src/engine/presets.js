@@ -30,16 +30,6 @@ function getDSMType(pid, dsmId){
   return _dsmLabel||'AUX';
 }
 
-function setDSMName(pid, dsmId, name){
-  const p=presets.find(x=>x.id===pid);if(!p)return;
-  if(!p.dsmName)p.dsmName={};
-  if(name&&name.trim()&&name.trim()!==dsms.find(x=>x.id===dsmId)?.name){
-    p.dsmName[dsmId]=name.trim();
-  } else {
-    delete p.dsmName[dsmId]; // revert to global
-  }
-}
-
 
 
 function getDSMOn(pid,dsmId){
