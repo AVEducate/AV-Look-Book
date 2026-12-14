@@ -1,4 +1,5 @@
 // THE build command: node tools/build.mjs            joins src/ into the one page, deploy/lookbook_builder.html, then checks it
+//                    node tools/build.mjs --tidy     the same, and takes the mended names off src/layers.json
 //                    node tools/build.mjs --check    writes nothing: is the page exactly the files of src/, and does it pass the checks?
 // The page is never edited by hand: change the file in src/ that owns the thing, then run this (about one second).
 // It STOPS when: there is not exactly one build stamp - the script does not read - a used name exists nowhere - a function is written
@@ -35,7 +36,7 @@ run('the script does not read', '--check', J);
 const names = run('the names check did not run', join(B, 'names.mjs'), P), miss = /exist nowhere: (\[[^\n]*)/.exec(names);
 if (!miss || miss[1].trim() !== '[]') die('used names that exist nowhere: ' + (miss ? miss[1] : names.slice(0, 300)));
 run('the map of the functions did not run', join(B, 'map.mjs'), P, M);
-const layers = run('a layer rule is newly broken (src/layers.json may only get shorter: put the change where it belongs)', join(B, 'layers.mjs'), SRC, M);
+const layers = run('a layer rule is newly broken (src/layers.json may only get shorter: put the change where it belongs)', join(B, 'layers.mjs'), SRC, M, ...(process.argv.includes('--tidy') ? ['--tidy'] : []));
 const alone = run('the Engine does not run on its own any more (no page, no tools): something in src/engine/ needs the screen', join(B, 'alone.mjs'), SRC);
 const map = spawnSync(process.execPath, [join(B, 'mapmd.mjs'), '--check'], { encoding: 'utf8' }); if (check && map.status !== 0) die(map.stdout.trim());
 rmSync(tmp, { recursive: true, force: true }); tmp = null;

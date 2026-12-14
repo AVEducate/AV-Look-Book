@@ -383,7 +383,7 @@ rules for any name: next free default name, clashes, capitals, length, refusing 
 - `homeSetScreenName` ✎: Renames a destination everywhere, refusing a name already used
 
 ## engine/outputs.js
-destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (102 functions, 753 lines)
+destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (105 functions, 759 lines)
 
 - `_auxSizeOk`: Checks an AUX is no bigger than 3840 x 2160
 - `_auxSizeRefused`: Refuses a size too big for an AUX, with a message
@@ -427,6 +427,8 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `_cmUploadColour` ✎: Gives an output the main colour of its uploaded picture
 - `_destAspect`: Works out the aspect ratio of a size, like 16:9
 - `_ioAdvTwinRes`: Writes an I/O-only output's size as text, like 1920x1080
+- `_ioItemClear`: Reset on a card of a show item
+- `_ioOutClear` ✎: Reset on an I/O-only output: its cable type
 - `_ioOutGone` ✎: An I/O-only destination or AUX leaves the show, with its row on page 1
 - `_iogAddItem`: Adds one source, destination, AUX or multiviewer, one Undo step
 - `_iogApplyOut`: Set for all: one value for every AUX or multiviewer
@@ -454,6 +456,7 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `_lbnSortOut`: Puts outputs in number order; switched off now
 - `_lbsOutOffVP` ✎ ≈ _lbDelOutAll: Takes an output off Video Presets; I/O Patch or Wire keeps it
 - `_lbsVpOff`: Lists the outputs taken off Video Presets only
+- `_mvOne` ✎: Every show keeps one multiviewer
 - `_mvPicCycle`: Switches a multiviewer to its next picture, one Undo step
 - `_mvPicFill` ✎: Gives every multiviewer without a picture one at random
 - `_mvPicNo`: Says which of the four pictures a multiviewer uses
@@ -489,7 +492,7 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `updateScreenSize` ✎: Changes a destination's width or height and moves its neighbours
 
 ## engine/patch-pages.js
-I/O Patch Advanced pages as data: pages, rows, keeping page 1 and the show in step (59 functions, 395 lines)
+I/O Patch Advanced pages as data: pages, rows, keeping page 1 and the show in step (69 functions, 432 lines)
 
 - `_bdIoMine`: Finds a backdrop's own rows on an I/O Patch page
 - `_bdOwnRank`: Finds a destination's place among destinations with the same name
@@ -498,6 +501,7 @@ I/O Patch Advanced pages as data: pages, rows, keeping page 1 and the show in st
 - `_bdSeedDropIo`: Removes a backdrop from the record I/O page 1 was built from
 - `_ioAdvApplyScan`: Marks page 1 rows whose items left or came back
 - `_ioAdvArr` ✎: Gives a page's sources, destinations or multiviewers list
+- `_ioAdvAsked` ✎: Notes that the question Simple changed was asked (I/O Patch)
 - `_ioAdvBlank`: Makes an empty patch row
 - `_ioAdvDefault`: Makes the three empty patch pages of a new show
 - `_ioAdvDropTwin`: Removes a deleted item's rows from page 1
@@ -512,14 +516,18 @@ I/O Patch Advanced pages as data: pages, rows, keeping page 1 and the show in st
 - `_ioAdvPage`: Gives the patch page that is open
 - `_ioAdvPageShape`: Builds a patch page with all its standard parts
 - `_ioAdvPageUsed`: Tells whether a patch page has any used row
+- `_ioAdvReady` ✎: What an Advanced page needs before it is drawn (automatic B rows, page 1 back to Simple)
 - `_ioAdvRenameTwin`: A renamed item's page 1 rows take the new name
 - `_ioAdvRow`: Finds a row on the open patch page
+- `_ioAdvRowClear` ✎: Reset on an Advanced row
 - `_ioAdvRowFrom`: Makes a page 1 row from a source or output
 - `_ioAdvRowGone` ✎: A row leaves the open Advanced page, with its own Undo step
+- `_ioAdvRowNew` ✎: A new row on the open Advanced page
 - `_ioAdvRowPrints`: Says if a patch row prints: its item is still there
 - `_ioAdvRowUsed`: Tells whether a patch row has anything in it
 - `_ioAdvScanShowRows`: Compares page 1's rows with what is in the show
 - `_ioAdvSeedFromSimple` ✎: Fills an empty page 1 from the show's Simple patch
+- `_ioAdvSetAll` ✎: Set for all on an Advanced page, one Undo step
 - `_ioAdvSetCount` ✎: Adds or trims blank rows to match the typed count
 - `_ioAdvStripGone`: Leaves rows of removed items out of a page copy
 - `_ioAdvSyncPage1ToSimple` ✎: Brings sources and outputs added on page 1 into the show
@@ -540,7 +548,12 @@ I/O Patch Advanced pages as data: pages, rows, keeping page 1 and the show in st
 - `_ioP1Screen`: Finds the destination a page 1 row stands for
 - `_ioP1ToShow`: An edit on page 1 also changes the show item
 - `_ioP1Todo`: Lists where page 1 differs from the show
+- `_ioPage1Again` ✎: I/O Patch page 1 built again from Simple
+- `_ioPageGone` ✎: A page of the I/O Patch leaves with its rows
+- `_ioPageName` ✎: A page of the I/O Patch gets a name, one Undo step
+- `_ioPageOpen` ✎: Opens a page of the I/O Patch Advanced
 - `_ioSimpleFingerprint`: Sums up the Simple patch so a later change is noticed
+- `_ioViewSet` ✎: I/O Patch Simple or Advanced; builds page 1 the first time
 - `_kxSrcRowRf` ✎: Copies a source's refresh rate to its page 1 row
 - `_kzAdvAuxRows`: Finds the page 1 rows that mirror the show's AUX outputs
 - `_kzAdvRowsFor`: Picks which rows a Set for all row changes
@@ -684,7 +697,7 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `showInfo`: The show's own name, date, venue or canvas size
 
 ## engine/source-door.js
-the one door to a source: the only code that looks in the lists a source is kept in (22 functions, 70 lines)
+the one door to a source: the only code that looks in the lists a source is kept in (24 functions, 72 lines)
 
 - `_lbwCardCol`: Reads a source card's colour for its layers
 - `_srcBorn` ✎: Adds a source's I/O card to the show
@@ -696,6 +709,8 @@ the one door to a source: the only code that looks in the lists a source is kept
 - `_srcGone` ✎: Takes a source's I/O card out of the show
 - `_srcHex`: Any colour as #rrggbb, empty when it is none
 - `_srcIo`: Finds a source's I/O card by its exact name
+- `_srcIoAll`: Every I/O card as one list, only for a put-back
+- `_srcIoAllBack` ✎: Puts the list of I/O cards back as it was
 - `_srcIsQuick`: Is this name one of the six quick picks (LOGO, GFX A ...)?
 - `_srcIsType`: Is this name a built-in type or a quick pick, with a colour of its own?
 - `_srcLib`: Finds a source's content entry (a typed name or a file) by its exact name
@@ -778,7 +793,7 @@ the sources: order and S numbers, a source's record (type, connector, resolution
 - `setContentColor` ✎: Changes the colour of a content type or custom name
 
 ## engine/wire-data.js
-the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's layout, hand-made cards, clean-ups (164 functions, 1736 lines)
+the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's layout, hand-made cards, clean-ups (178 functions, 1764 lines)
 
 - `_bdDevOf`: Finds the converter or network switch a cable end belongs to
 - `_bdDropDevs`: Removes converters that fed only the backdrop, with their cables
@@ -855,6 +870,7 @@ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's la
 - `_wireAdvAddRouter` ✎: Adds a new router to the Wire Advanced page
 - `_wireAdvAddRouterAsym` ✎ ≈ _wireAdvAddRouter: Adds a router with different input and output counts
 - `_wireAdvAddSwitcher` ✎ ≈ _wireAdvAddRouterAsym: Adds a switcher tile of a chosen size to the Wire page
+- `_wireAdvAsked` ✎: Notes that the question Simple changed was asked (Wire)
 - `_wireAdvAutoCellName`: Works out the name a router input shows from its cable
 - `_wireAdvAutoCellPt`: Works out a router input's ID from its cable
 - `_wireAdvAutoTargetName`: Works out the name a router output shows from its cable
@@ -918,11 +934,21 @@ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's la
 - `_wireGetEdgeYOffset` ≈ _wireGetEdgeOffset: Reads how far a cable's middle was moved up or down
 - `_wireHubName`: Reads the name typed on Wire Simple's router
 - `_wireOutConn`: Finds the cable type of a destination, AUX or multiviewer tile
+- `_wirePage1Again` ✎: Wire Advanced page 1 built again from Simple
+- `_wirePageCopy` ✎: A copy of a Wire Advanced page: its id, '' or 'full'
+- `_wirePageGone` ✎: A page of Wire Advanced leaves with everything on it
+- `_wirePageName` ✎: A page of Wire Advanced gets a name, one Undo step
+- `_wirePaneFlip` ✎: A list of Wire's left panel opens or folds
+- `_wirePanelFlip` ✎: A whole side panel of Wire folds or opens
+- `_wirePanes` ✎: Which lists of Wire's left panel are open
+- `_wirePlaces` ✎: The places the user gave the tiles of Wire Simple
 - `_wireRenameFollowLayout` ✎: Keeps a renamed source's place and cable in Wire Simple
 - `_wireResetEdgeRoute`: Puts a cable back on its automatic path
 - `_wireResetLayout` ✎: Reset Layout: puts Wire Simple back to its automatic columns
+- `_wireRightFlip` ✎: A block of Wire's right panel opens or folds
 - `_wireRightPanes` ✎: Says which sections of Wire's right panel are open
 - `_wireRouterEditable`: Says whether a tile's rows can be added or removed
+- `_wireSet` ✎: Wire's settings, made when there are none
 - `_wireSetEdgeOffset` ✎: Saves how far a cable's middle was moved left or right
 - `_wireSetEdgeRoute` ✎: Saves or clears the path a cable was given by hand
 - `_wireSetEdgeYOffset` ✎ ≈ _wireSetEdgeOffset: Saves how far a cable's middle was moved up or down
@@ -933,6 +959,8 @@ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's la
 - `_wireSimpleFingerprint`: Notes Simple's items and cables, to tell later if they changed
 - `_wireSwitchPage`: Opens another Wire Advanced page, without lighting Save
 - `_wireSwitchPageNow` ✎: Puts the open Wire page away and loads the other one
+- `_wireThumbs` ✎: The pictures on cards and tiles, made when there are none
+- `_wireViewDrop` ✎: Takes an old setting of Wire's view out of the show
 - `_wtlColor`: Gives a tool's bar colour: its picture's colour, else its own
 - `_wtlCopyLook`: Copies Simple's router colour and picture to Advanced page 1
 - `_wtlDvTop`: Gives the height above a converter's or network switch's first port
@@ -944,31 +972,32 @@ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's la
 - `_wtlSettle0` ✎: Moves down the tiles a taller tool bar would cover
 - `_wtlSmall`: Says whether a Wire tool has the small title bar (converters)
 - `_wtlWas`: Says how tall a tool's title bar was in older versions
+- `wireViewSet` ✎: Writes one thing of Wire's view: zoom, tool, sheet (never an edit)
 
 ## architect/io-patch/advanced.js
-I/O Patch, what happens: drawing the Advanced pages, their rows and page tabs (14 functions, 89 lines)
+I/O Patch, what happens: drawing the Advanced pages, their rows and page tabs (14 functions, 64 lines)
 
-- `_ioAdvAdd` ✎ ✂: Adds a row to the page and puts the cursor there
+- `_ioAdvAdd`: Adds a row to the page and puts the cursor there
 - `_ioAdvCommitCount`: Passes on the row count typed in the box
 - `_ioAdvCountKey`: Handles Enter and Escape in the row count box
-- `_ioAdvOfferResync` ✎: Asks to rebuild page 1 when Simple has changed
-- `_ioClosePage` ✎: Closes a patch page, asking first when it has rows
-- `_ioCommitRename` ✎: Saves the new name typed on a page tab
+- `_ioAdvOfferResync`: Asks to rebuild page 1 when Simple has changed
+- `_ioClosePage`: Closes a patch page, asking first when it has rows
+- `_ioCommitRename`: Saves the new name typed on a page tab
 - `_ioRenameKeydown`: Handles Enter and Escape while renaming a page tab
-- `_ioRenamePage` ✎ ✂: Turns a page tab into a box to rename it
-- `_ioRenderAdvanced` ✎ ✂: Draws the open Advanced page and syncs page 1 first
-- `_ioSetPage` ✎: Opens the page tab you clicked
+- `_ioRenamePage`: Turns a page tab into a box to rename it
+- `_ioRenderAdvanced`: Draws the open Advanced page and syncs page 1 first
+- `_ioSetPage`: Opens the page tab you clicked
 - `_ioSetView`: Switches the I/O Patch between Simple and Advanced
-- `_ioSetViewNow` ✎: Shows Simple or Advanced, building page 1 the first time
+- `_ioSetViewNow`: Shows Simple or Advanced, building page 1 the first time
 - `_sysDeviceClass`: Picks the colour look of an output type on its row
 - `_sysMachineClass`: Picks the colour look of a machine type on its row
 
 ## architect/io-patch/backup-window.js
-I/O Patch, what happens: the Backup window (8 functions, 39 lines)
+I/O Patch, what happens: the Backup window (8 functions, 35 lines)
 
 - `_ioBackupClose`: Closes the Backup window
 - `_ioBackupOpen`: Opens the Backup window for one source
-- `_ioBkAddNamed` ✎ ✂: Adds a source typed in the Backup window to the page
+- `_ioBkAddNamed`: Adds a source typed in the Backup window to the page
 - `_ioBkCommit`: Pair button: saves the picked primary and backup
 - `_ioBkEsc`: Lets Escape close the Backup window
 - `_ioBkOptions`: Lists the sources you can still pick as primary or backup
@@ -976,10 +1005,10 @@ I/O Patch, what happens: the Backup window (8 functions, 39 lines)
 - `_ioBkRemove`: Removes a pair from the Backup window's list
 
 ## architect/io-patch/edit.js
-I/O Patch, what happens: picking and typing on cards and rows, Set for all, reset, renaming boxes (29 functions, 378 lines)
+I/O Patch, what happens: picking and typing on cards and rows, Set for all, reset, renaming boxes (29 functions, 350 lines)
 
 - `_bdAskMake`: Asks before the Type menu turns a destination into a backdrop
-- `_ioAdvApplyToAll` ✎: Set for all in Advanced: gives one pick to every row
+- `_ioAdvApplyToAll`: Set for all in Advanced: gives one pick to every row
 - `_iogResTyped`: Saves a resolution typed on a card, one Undo step
 - `_kzNameBoxBlocked`: Refuses a used name typed in an I/O Patch name box
 - `_lbDelAdvRow` ≈ _ioP1Map: Trash of a page 1 row: opens the show item's delete window
@@ -1006,16 +1035,16 @@ I/O Patch, what happens: picking and typing on cards and rows, Set for all, rese
 - `_sysRmDestEscClose`: Escape closes the Remove Destination window
 - `_sysRmMVEscClose` ≈ _sysRmDestEscClose: Escape closes the Remove Multiviewer window
 - `_sysRowDelete`: The trash on a card or row: asks if needed, then deletes
-- `_sysRowReset` ✎: Reset on a card or row: clears cable type and source resolution
+- `_sysRowReset`: Reset on a card or row: clears cable type and source resolution
 
 ## architect/io-patch/simple.js
-I/O Patch, what happens: the card grid (5 functions, 134 lines)
+I/O Patch, what happens: the card grid (5 functions, 131 lines)
 
 - `_iogAfterWire`: Redraws the card grid after a card's colour or picture changed
 - `_iogRmDest`: Opens the Remove window for destinations only
 - `_lbAddOptions`: Builds the + Add card's list: new, or put one back
 - `_sysRefreshIfOpen`: Redraws the I/O Patch if it is on screen
-- `_sysRender` ✎ ✂: Redraws the I/O Patch page; adds a multiviewer when none exists
+- `_sysRender`: Redraws the I/O Patch page; adds a multiviewer when none exists
 
 ## architect/listens.js
 when the Engine says something happened, this is who reacts: the one link from the Engine to the tools and the screen (6 functions, 79 lines)
@@ -1334,7 +1363,7 @@ Wire, what happens: the Advanced drawing: drawing the page, its tiles, picking, 
 - `_wireAdvDrop` ✎ ✂: Makes a tile where a card is dropped on Advanced
 - `_wireAdvSetSrcPortName` ✎ ✂: Stores an output name typed on a source tile
 - `_wireAdvSrcOutBtn` ✎: Adds or removes a source tile's output, asking about names
-- `_wireAlignPanelDock` ✎ ✂: Puts the Align panel back in its usual place
+- `_wireAlignPanelDock`: Puts the Align panel back in its usual place
 - `_wireAlignPanelDragStart`: Lets you drag Wire's Align panel around
 - `_wireAlignSelected`: Lines up the picked Wire tiles on an edge or centre
 - `_wireAlignSelectedRects`: Lists the picked Wire tiles with their place and size
@@ -1375,7 +1404,7 @@ Wire, what happens: cable paths, hops, looks, dragging a cable's end, the Cable 
 - `_wireStartSegHandleDrag`: Drags one straight run of a cable to reshape it
 
 ## architect/wire/cards.js
-Wire, what happens: the left panel, its cards, hand-made cards, uploaded pictures (14 functions, 242 lines)
+Wire, what happens: the left panel, its cards, hand-made cards, uploaded pictures (14 functions, 240 lines)
 
 - `_cmMvCycle`: A click on a multiviewer's picture shows the next one
 - `_cmMvDragStart` ≈ _wireAdvDragStart: Starts dragging a multiviewer card onto the drawing
@@ -1389,7 +1418,7 @@ Wire, what happens: the left panel, its cards, hand-made cards, uploaded picture
 - `_wireAdvDsmDragStart` ≈ _wireAdvDragStart: Starts dragging an AUX or DSM card onto the drawing
 - `_wireConnCommit`: Saves the connector typed on a Wire card or port
 - `_wireRemoveThumbnail` ✎: Removes the uploaded picture from a card
-- `_wireRenderSourcesPanel` ✎ ✂: Draws Wire's left panel: source, destination, AUX and multiviewer cards
+- `_wireRenderSourcesPanel`: Draws Wire's left panel: source, destination, AUX and multiviewer cards
 - `_wireUploadThumbnail` ✎ ✂: Uploads a card's picture and gives the item its main colour
 
 ## architect/wire/details.js
@@ -1401,56 +1430,56 @@ Wire, what happens: the right panel: Details, Presets, Project Info (4 functions
 - `_wireUploadLogo` ✎ ✂: Asks for the company logo, shrinks it and stores it
 
 ## architect/wire/page.js
-Wire, what happens: opening and closing Wire, its bar, zoom, Fit, page tabs, panes, keys (28 functions, 366 lines)
+Wire, what happens: opening and closing Wire, its bar, zoom, Fit, page tabs, panes, keys (28 functions, 311 lines)
 
-- `_cmMvPaneToggle` ✎ ≈ _wireTogglePane: Folds or unfolds the Multiviewers section in Wire's left panel
+- `_cmMvPaneToggle` ≈ _wireTogglePane: Folds or unfolds the Multiviewers section in Wire's left panel
 - `_wireAdvDeleteSelected`: Deletes the picked tiles and their cables
-- `_wireAdvOfferResync` ✎: Offers to rebuild Advanced page 1 when Simple has changed
+- `_wireAdvOfferResync`: Offers to rebuild Advanced page 1 when Simple has changed
 - `_wireApplyRightPanes`: Shows Wire's right panel sections open or folded
 - `_wireBeginRenamePage`: Turns a Wire page tab into a box to rename it
 - `_wireBindPinch`: Pinch or Ctrl and wheel zooms Wire at the pointer
 - `_wireCancelRenamePage`: Closes a page tab's rename box without saving
-- `_wireClosePage` ✎: Closes a Wire Advanced page, asking first if it has content
-- `_wireCommitRenamePage` ✎: Saves the new name typed on a Wire page tab
-- `_wireCopyPage` ✎: Copies a Wire Advanced page to a new page
+- `_wireClosePage`: Closes a Wire Advanced page, asking first if it has content
+- `_wireCommitRenamePage`: Saves the new name typed on a Wire page tab
+- `_wireCopyPage`: Copies a Wire Advanced page to a new page
 - `_wireEscClose`: Wire's keys: Delete removes the pick, Escape steps back or leaves
 - `_wireEscPopups`: Escape in Wire closes the top pop-up first
 - `_wireGetZoom`: Gives Wire's zoom, kept between 10 and 300 percent
 - `_wireRefreshIfOpen`: Redraws Wire if it is on screen
 - `_wireRenameKeydown`: Enter saves a page tab's new name, Escape cancels
-- `_wireRender` ✎ ✂: Redraws the whole Wire page: drawing, cards, tabs and details
-- `_wireRenderTabs` ✎ ✂: Draws Wire's Simple and Advanced switch
-- `_wireSetTool` ✎: Picks Wire's Select, Hand or Align tool and remembers it
-- `_wireSetZoom` ✎: Sets Wire's zoom, updates the percent and redraws
+- `_wireRender`: Redraws the whole Wire page: drawing, cards, tabs and details
+- `_wireRenderTabs`: Draws Wire's Simple and Advanced switch
+- `_wireSetTool`: Picks Wire's Select, Hand or Align tool and remembers it
+- `_wireSetZoom`: Sets Wire's zoom, updates the percent and redraws
 - `_wireSwitchToAdvanced`: Opens Wire Advanced; the first time asks and builds page 1
 - `_wireSwitchToSimple`: Goes to Wire Simple and fits the drawing
-- `_wireTogglePane` ✎: Folds or unfolds one section of Wire's left panel
-- `_wireTogglePanelCollapse` ✎: Folds or opens Wire's left or right side panel
-- `_wireToggleRightPane` ✎: Folds or opens one section of Wire's right panel
+- `_wireTogglePane`: Folds or unfolds one section of Wire's left panel
+- `_wireTogglePanelCollapse`: Folds or opens Wire's left or right side panel
+- `_wireToggleRightPane`: Folds or opens one section of Wire's right panel
 - `_wireZoomBy`: Zooms Wire in or out one step
 - `_wireZoomFit`: Fit: zooms and centres so the whole drawing shows
 - `_wireZoomReset`: Puts Wire's zoom back to 100 percent
 - `openWireMode`: Opens the Wire page, draws it and fits it on screen
 
 ## architect/wire/simple.js
-Wire, what happens: the Simple drawing and its handles (7 functions, 218 lines)
+Wire, what happens: the Simple drawing and its handles (7 functions, 217 lines)
 
 - `_cmSimpleDragOver`: Lets a dragged card be dropped on the Simple drawing
 - `_cmSimpleDrop`: Drops a card on the Simple drawing where the pointer is
 - `_slbCurve`: Gives the curve of a cable while it is dragged
 - `_slbDeleteKey`: Delete key in Simple: removes the picked cable or tiles
 - `_slbPointDown`: A press on a point starts a new cable or moves one
-- `_slbRenderDiagram` ✎ ✂: Draws the whole Wire Simple drawing, on screen or for paper
+- `_slbRenderDiagram`: Draws the whole Wire Simple drawing, on screen or for paper
 - `_slbStartEndDrag`: Drags one end of a Simple cable to another point
 
 ## architect/wire/tools.js
-Wire, what happens: routers, switchers, converters, network switches, the I/O page tile, their title bars and menus (16 functions, 166 lines)
+Wire, what happens: routers, switchers, converters, network switches, the I/O page tile, their title bars and menus (16 functions, 165 lines)
 
 - `_wireAdvAddDeviceCustom`: Asks how many ports, then adds the converter or network switch
 - `_wireAdvAddRouterCustom`: Asks for a router size, then adds it and remembers it
 - `_wireAdvAddSwitcherCustom`: Asks for inputs and outputs, remembers the size, adds the switcher
 - `_wireAdvResizeRouter` ✎: Asks for a new size, then resizes the router or switcher
-- `_wireRenderStyleBar` ✎ ✂: Draws the I/O Tools button on Wire Advanced
+- `_wireRenderStyleBar`: Draws the I/O Tools button on Wire Advanced
 - `_wireRtClick` ✎: Routes an input to an output by pressing their two keys
 - `_wireSaveCustomRouter`: Remembers a custom router size on this computer, eight at most
 - `_wireSaveCustomSwitcher` ≈ _wireSaveCustomRouter: Remembers a custom switcher size on this computer for later
@@ -2372,7 +2401,7 @@ the export windows and running an export (15 functions, 223 lines)
 - `_pdfConfirmExport`: Reads the Look Book window's ticks and starts the book
 - `_setPdfTheme`: Marks the light or dark choice in the Look Book window
 - `_setWireExportFormat`: Picks PDF, PNG or SVG in the Wire export window
-- `_setWireExportSheet` ✎ ✂: Stores the chosen paper size and lights its button
+- `_setWireExportSheet`: Stores the chosen paper size and lights its button
 - `_setWireExportTheme`: Picks light or dark in the Wire export window
 - `_wireExportConfirm`: Runs the Wire export in the chosen format and look
 - `closePdfExportModal`: Closes the Look Book window

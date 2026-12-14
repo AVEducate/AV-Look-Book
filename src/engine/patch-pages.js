@@ -465,6 +465,50 @@ function _ioAdvDropTwin(kind,name){
   });
   return hit;
 }
+/* ── the pages of the I/O Patch > Advanced ── */
+function _ioPageOpen(i){ ioAdvanced.page=i; }
+/* Simple or Advanced: the switch is view and no Undo step; only what it builds the first time (page 1 = the show) is one (16ks, 16iw) */
+function _ioViewSet(v){
+  const was=_snapshot(); _lbKeepIfLooking(); ioAdvanced.view=v; if(v==='advanced'&&_ioAdvSeedFromSimple(true)) ioAdvanced.page=0;
+  _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave(); pushUndoFrom(was);
+}
+function _ioPageName(i,name){ const pg=ioAdvanced.pages[i], nn=(name||'').trim().slice(0,32); if(pg&&nn&&nn!==pg.name){ pushUndo(); pg.name=nn; _wireAdvSyncPatchTitles(); _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave(); } }
+/* a page leaves with its rows; the next one in front opens; a Wire tile tied to it unlocks (16ja) */
+function _ioPageGone(i){
+  const ps=ioAdvanced.pages; pushUndo(); ps.splice(i,1); let a=ioAdvanced.page; if(i<a) a=a-1; else if(i===a) a=Math.max(0,i-1);
+  ps.forEach(function(x,k){ x.id='p'+(k+1); if(/^page\s*\d+$/i.test(x.name||'')) x.name='Page '+(k+1); });
+  _ioAdvEnsurePages(); ioAdvanced.page=Math.min(a,ps.length-1); _wireAdvSyncPatchTitles(); _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave();
+}
+/* what a page needs before it is drawn: its automatic B rows, and page 1's names back in Simple and Wire. A follow-up of the drawing, not an edit */
+function _ioAdvReady(pg){
+  _lbNotAChange(function(){ if(_ioAdvEnsureAutoPairs(pg)) scheduleAutoSave(); _ioAdvSyncPage1ToSimple(pg); },function(){ return [ioAdvanced,_srcIoAll(),ioDests]; },function(v){ ioAdvanced=v[0]; _srcIoAllBack(v[1]); ioDests=v[2]; });
+}
+function _ioAdvAsked(now){ _lbNotAChange(function(){ ioAdvanced.pages[0].seedAsked=now; }); }   /* the question "Simple changed" is asked once per change */
+function _ioPage1Again(){ const p=ioAdvanced.pages[0]; pushUndo(); p.sources=[]; p.dests=[]; p.mvs=[]; ioAdvanced.page=0; _ioAdvSeedFromSimple(true); }
+/* a new row on the open page; name: from the Backup window, '' = the next SOURCE n */
+function _ioAdvRowNew(kind,name){
+  const arr=_ioAdvArr(_ioAdvPage(),kind); pushUndo(); const r=_ioAdvBlank(kind); if(name!==undefined) r.name=name||('SOURCE '+(arr.length+1)); arr.push(r);
+  _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave(); return r;
+}
+/* a heading's Set for all: one Undo step. Page 1's show items take it too (type, refresh), a cable type gives each row its address and an output its colour */
+function _ioAdvSetAll(allKind,kind,field,opt){
+  pushUndo(); const rows=_kzAdvRowsFor(allKind,_ioAdvArr(_ioAdvPage(),kind));   /* D0 the destination rows, A0 the AUX / DSM rows */
+  rows.forEach(function(r){
+    if(field==='connector') r.connectorType=opt.value; else if(field==='resolution') r.resolution=opt.value; else if(field==='refresh') r.refresh=opt.value;
+    else if(field==='src-type'||field==='dst-type'){ r[field==='src-type'?'type':'deviceType']=opt.value; if(opt.value!=='Custom') r.customType=''; else if(opt.customName) r.customType=opt.customName; }
+  });
+  if(field==='connector'){ _cmCableRows(rows,opt.value); _ipGiveAll(rows.map(function(r){ return [(kind==='adv-aux')?'adv-dst':kind,r.id]; })); }
+  if(field==='refresh') rows.forEach(function(r){ _ioP1ToShow(r,['refresh']); if(_ioAdvTwinOf(r)) _ioAdvTwinWrite(function(){ _ioAdvTwinFollowRow(r,'refresh'); }); });
+  if(field==='src-type'||field==='dst-type') rows.forEach(function(r){ _ioP1ToShow(r,[field==='src-type'?'type':'deviceType','customType']); });
+  _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave();
+}
+/* Reset on a row: cable type, resolution, note and refresh; its item and the copies on other pages follow */
+function _ioAdvRowClear(kind,id){
+  const r=_ioAdvRow(kind,id); if(!r||!(r.connectorType||r.resolution||r.notes||r.refresh)) return;
+  pushUndo(); r.connectorType=''; r.resolution=''; r.notes=''; if(r.refresh) r.refresh=''; _ioP1ToShow(r,['notes','refresh']);
+  if((kind==='adv-dst'||kind==='adv-mv')&&_ioAdvTwinOf(r)) _ioAdvTwinWrite(function(){ ['connectorType','resolution','notes','refresh'].forEach(function(k){ _ioAdvTwinFollowRow(r,k); }); });
+  _isDirty=true; lbSay('show whether it is saved');
+}
 /* a row leaves the open Advanced page, with its own Undo step; on page 1 its item follows (_ioAdvUnsyncRow) */
 function _ioAdvRowGone(kind,id){
   const arr=_ioAdvArr(_ioAdvPage(),kind), i=arr.findIndex(function(x){ return x&&x.id===id; }); if(i<0) return;

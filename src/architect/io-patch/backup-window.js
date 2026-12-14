@@ -2,13 +2,9 @@
 var _ioBk={primary:'',backup:''};
 // Backup window: a name typed in the empty cell (or the + Add source button) becomes a new source row on this page.
 function _ioBkAddNamed(name){
-  const pg=_ioAdvPage(); if(!pg) return;
   const nm=String(name||'').trim();
   if(nm&&_lbsP1Refused('adv-src',nm,null)) return;   /* 16ls-onename */
-  if(typeof pushUndo==='function') pushUndo();
-  const r=_ioAdvBlank('src'); r.name=nm||('SOURCE '+(pg.sources.length+1)); pg.sources.push(r);   /* 16lc-vpcards-fix (E1) */
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  _ioBackupRender();
+  _ioAdvRowNew('src',nm); _ioBackupRender();
   setTimeout(function(){ const inp=document.querySelector('#sys-bk-overlay .bk-new'); if(inp&&nm) inp.focus(); },30);
 }
 function _ioBackupOpen(primaryId){

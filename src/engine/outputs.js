@@ -612,6 +612,15 @@ function _lbDelOutAll(kind,id){
   _lbDelWire(kind==='dest'?'dst':'dsm',id,true);
   if(typeof wireThumbnails==='object'&&wireThumbnails) delete wireThumbnails[(kind==='dest'?'dst:':'dsm:')+id];
 }
+/* Reset on a card: what the card shows. An I/O-only output: its cable type (nothing when it has none) ... */
+function _ioOutClear(id){ const d=ioDests.find(function(x){ return x.id===id; }); if(!d||!d.connectorType) return; pushUndo(); d.connectorType=''; _ioAdvFollowTwinDest(d,['connectorType']); _isDirty=true; lbSay('show whether it is saved'); }
+/* ... a show item: a source its cable type and resolution, an output its cable type (its resolution is its size) */
+function _ioItemClear(kind,id,info){
+  if(kind==='src') _sysSetSourceMeta(id,{connectorType:'',resolution:''}); else if(info.entity&&(kind==='dest'||kind==='aux'||kind==='mv')) info.entity.connectorType='';
+  _isDirty=true; lbSay('show whether it is saved');
+}
+/* every show keeps one multiviewer: MV 1 comes back when a draw finds none. Not an edit: a show opened clean stays clean */
+function _mvOne(){ if(!Array.isArray(multiviewers)) multiviewers=[]; if(!multiviewers.length) _lbNotAChange(function(){ multiviewers.push({id:uid(),name:'MV 1',connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor · not on canvas',mvPic:_mvPicRandom()}); }); }
 /* an I/O-only destination or AUX leaves the show, with its row on page 1 */
 function _ioOutGone(id){
   pushUndo(); _ioAdvDropTwinDest(id); for(let i=ioDests.length-1;i>=0;i--) if(ioDests[i]&&ioDests[i].id===id) ioDests.splice(i,1);

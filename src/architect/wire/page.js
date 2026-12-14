@@ -55,30 +55,16 @@ function openWireMode(){
 // the diagram is bigger than the viewport at low zoom. Press SPACE to
 // temporarily switch to Hand without leaving Select.
 function _wireSetTool(tool){
-  if(!wireSettings) wireSettings = { wireView: 'simple', wireStyle: 'curved', panes: { src: true, dst: true, aux: true } };
   if(tool !== 'select' && tool !== 'hand' && tool !== 'align') tool = 'select';   // 16en: align mode; 'return' retired
-  wireSettings.tool = tool;
+  wireViewSet('tool', tool);
   _wireApplyTool();
-  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
+  scheduleAutoSave();
 }
 
 // Side-panel collapse — wire one of these into wireSettings.panelCollapse
 // per side so each panel remembers its state across reloads.
-function _wireTogglePanelCollapse(side){
-  if(!wireSettings) wireSettings = { wireView: 'simple', wireStyle: 'curved', panes: { src: true, dst: true, aux: true } };
-  if(!wireSettings.panelCollapse) wireSettings.panelCollapse = { left: false, right: false };
-  wireSettings.panelCollapse[side] = !wireSettings.panelCollapse[side];
-  _wireApplyPanelCollapse();
-  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-}
-function _wireToggleRightPane(name){
-  const rp = _wireRightPanes();
-  if(!(name in rp)) return;
-  if(wireSettings.panelCollapse && wireSettings.panelCollapse.right) return;
-  rp[name] = !rp[name];
-  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireApplyRightPanes();
-}
+function _wireTogglePanelCollapse(side){ _wirePanelFlip(side); _wireApplyPanelCollapse(); scheduleAutoSave(); }
+function _wireToggleRightPane(name){ if(!_wireRightFlip(name)) return; scheduleAutoSave(); _wireApplyRightPanes(); }
 function _wireApplyRightPanes(){
   const body = document.querySelector('#wire-panel-right .wire-panel-body');
   if(!body) return;
@@ -132,7 +118,7 @@ function _wireRender(){
   const pageTabs = document.getElementById('wire-page-tabs');
   const headers = document.getElementById('wire-headers');
   const styleBar = document.getElementById('wire-io-float'); _wireIoFloatWatch();   /* 16ks: the floating I/O Tools holder (the bottom strip is gone) */
-  if(typeof wireSettings === 'object' && wireSettings && wireSettings.wireStyle !== 'orthogonal') wireSettings.wireStyle = 'orthogonal';   // 16jg (Omar): cables are always orthogonal; a cable only curves while it is being moved
+  if(wireSettings && wireSettings.wireStyle !== 'orthogonal') wireViewSet('wireStyle', 'orthogonal');   // 16jg (Omar): cables are always orthogonal; a cable only curves while it is being moved
   if(dia) _wireRenderDiagram(dia);
   if(sources) _wireRenderSourcesPanel(sources);
   if(plist) _wireRenderPresetList(plist);
@@ -154,21 +140,10 @@ function _wireRender(){
   }
 }
 function _wireCopyPage(pid){
-  _wireAdvHelpers();
-  const ps = wireAdvanced._pages; const src = ps.find(p => p.id === pid); const data = _wireAdvPageData(pid);
-  if(!src || !data || !_wireAdvPageUsed(pid)) return;   // nothing on an empty page to copy
-  let tgt = ps[ps.length - 1];
-  if(!tgt || _wireAdvPageUsed(tgt.id)){
-    if(ps.length >= _WIRE_ADV_MAX_PAGES){ if(typeof showAlert === 'function') showAlert({ variant: 'warning', title: 'Page limit', message: 'Advanced holds ' + _WIRE_ADV_MAX_PAGES + ' pages. Close one to copy another.' }); return; }
-    tgt = null;
-  }
-  if(typeof pushUndo === 'function') pushUndo();
-  if(!tgt){ tgt = { id: _wireAdvNextPageId(), name: 'Page ' + (ps.length + 1) }; ps.push(tgt); }
-  const pick = k => JSON.parse(JSON.stringify(Array.isArray(data[k]) ? data[k] : []));
-  wireAdvanced._pageData[tgt.id] = { sources: pick('sources'), dests: pick('dests'), dsms: pick('dsms'), wires: pick('wires'), routers: pick('routers'), devices: pick('devices') };   /* 28a: the custom library is the show's, a page copy does not duplicate it */
-  tgt.name = ((src.name || 'Page') + ' copy').slice(0, 32); delete tgt.seed; delete tgt.seedAsked;
-  if(typeof _markDirty === 'function') _markDirty();
-  _wireSwitchPage(tgt.id);   // stashes the current page, loads the copy, autosaves, renders
+  const to = _wirePageCopy(pid); if(!to) return;
+  if(to === 'full'){ showAlert({ variant: 'warning', title: 'Page limit', message: 'Advanced holds ' + _WIRE_ADV_MAX_PAGES + ' pages. Close one to copy another.' }); return; }
+  _markDirty();
+  _wireSwitchPage(to);   // stashes the current page, loads the copy, autosaves, renders
   _wireAdvEnsurePages(); _wireRender();
 }
 function _wireClosePage(pid){
@@ -184,10 +159,7 @@ function _wireClosePage(pid){
   const doClose = function(){
     if(typeof pushUndo === 'function') pushUndo();
     if(wireAdvanced._activePageId === pid){ const nb = ps[idx - 1] || ps[idx + 1]; if(nb) _wireSwitchPage(nb.id); }
-    if(wireAdvanced._pageData) delete wireAdvanced._pageData[pid];
-    const at = ps.findIndex(x => x.id === pid); if(at >= 0) ps.splice(at, 1);
-    ps.forEach((x, i) => { if(/^page\s*\d+$/i.test(x.name || '')) x.name = 'Page ' + (i + 1); });
-    _wireAdvEnsurePages();
+    _wirePageGone(pid);
     if(typeof _markDirty === 'function') _markDirty();
     if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
     _wireRender();
@@ -201,16 +173,13 @@ function _wireAdvOfferResync(){
   const p0 = wireAdvanced._pages[0]; if(!p0 || !p0.seed) return;
   const now = _wireSimpleFingerprint();
   if(now === p0.seed || now === p0.seedAsked) return;
-  _lbNotAChange(function(){ p0.seedAsked = now; });   /* ask once per change */
+  _wireAdvAsked(now);   /* ask once per change */
   if(typeof showConfirm !== 'function') return;
   showConfirm({ variant: 'warning', title: 'Simple changed since Page 1 was built',
     message: 'The Simple drawing changed: its sources, destinations, AUX or cables. Rebuild ' + (p0.name || 'Page 1') + ' from Simple? This replaces everything on that page \u2014 the tiles, routers and wires you added there. Undo brings it back.',
     confirmLabel: 'Rebuild from Simple', cancelLabel: 'Keep my page',
     onConfirm: function(){
-      if(typeof pushUndo === 'function') pushUndo();
-      if(wireAdvanced._activePageId !== p0.id) _wireSwitchPage(p0.id);
-      wireAdvanced.sources = []; wireAdvanced.dests = []; wireAdvanced.dsms = []; wireAdvanced.routers = []; wireAdvanced.devices = []; wireAdvanced.wires = [];
-      _wireAdvSeedFromSimple(true);
+      _wirePage1Again(p0);
       _wireRender();
       requestAnimationFrame(function(){ if(typeof _wireZoomFit === 'function') _wireZoomFit(); });
     } });
@@ -234,11 +203,7 @@ function _wireCommitRenamePage(pid, newName){
   _wireAdvHelpers();
   if(!_wireState || _wireState.editingPageId !== pid) return;   /* the redraw below blurs the box and lands here a second time */
   _wireState.editingPageId = null;
-  const page = wireAdvanced._pages.find(p => p.id === pid);
-  if(page){
-    const trimmed = (newName || '').trim().slice(0, 32);
-    if(trimmed && trimmed !== page.name){ if(typeof pushUndo === 'function') pushUndo(); page.name = trimmed; }
-  }
+  _wirePageName(pid, newName);
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   _wireRender();
 }
@@ -252,13 +217,7 @@ function _wireRenameKeydown(ev, pid){
   if(ev.key === 'Enter'){ ev.preventDefault(); _wireCommitRenamePage(pid, ev.target.value); }
   else if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); _wireCancelRenamePage(); }
 }
-function _cmMvPaneToggle(){
-  if(!wireSettings) return; if(!wireSettings.panes) wireSettings.panes={ src:true, dst:true, aux:true };
-  if(wireSettings.panelCollapse&&wireSettings.panelCollapse.left) return;
-  wireSettings.panes.mv=(wireSettings.panes.mv===false);
-  if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  _wireRender();
-}
+function _cmMvPaneToggle(){ if(!wireSettings||!_wirePaneFlip('mv')) return; scheduleAutoSave(); _wireRender(); }
 
 /* ── wire-advanced click-through 2026-09-21: helpers ─────────────────────────────────────────────── */
 /* Escape closes the thing on top first. Returns true when it closed something (Wire then stays open). */
@@ -272,8 +231,7 @@ function _wireEscPopups(){
 }
 
 function _wireRenderTabs(container){
-  if(typeof wireSettings !== 'object' || !wireSettings) wireSettings = { wireView: 'simple', wireStyle: 'curved', panes: { src: true, dst: true, aux: true } };
-  const view = wireSettings.wireView || 'simple';
+  const view = _wireSet().wireView || 'simple';
   function pillStyle(active){
     return 'padding:8px 22px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;border-radius:8px;cursor:pointer;font-family:inherit;border:1px solid ' + (active ? 'var(--n-cyan)' : 'var(--n-line)') + ';background:' + (active ? 'rgba(var(--n-cyan-rgb),0.1)' : 'var(--n-track)') + ';color:' + (active ? 'var(--n-cyan)' : 'var(--text2)') + ';box-shadow:' + (active ? '0 0 10px rgba(var(--n-cyan-rgb),.22), inset 0 0 6px rgba(var(--n-cyan-rgb),.12)' : 'none') + ';transition:all .15s';
   }
@@ -347,12 +305,10 @@ function _wireBindPinch(){
   }, { passive: false });
 }
 function _wireSetZoom(z){
-  if(!wireSettings) wireSettings = { wireView: 'simple', wireStyle: 'curved', panes: { src: true, dst: true, aux: true } };
-  const clamped = Math.max(0.1, Math.min(3, parseFloat(z) || 1));   /* 16lb-simple: the zoom floor is 10 % (Fit shows a whole Simple drawing) */
-  wireSettings.zoom = clamped;
+  wireViewSet('zoom', Math.max(0.1, Math.min(3, parseFloat(z) || 1)));   /* 16lb-simple: the zoom floor is 10 % (Fit shows a whole Simple drawing) */
   _wireUpdateZoomReadout();
   _wireRender();
-  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
+  scheduleAutoSave();
 }
 function _wireZoomBy(delta){
   // Snap to nearest 5% so repeated clicks land on clean percentages
@@ -405,15 +361,4 @@ function _wireZoomFit(newId){
 
 // Toggle a left-panel pane (sources / dests / aux). Persists in
 // wireSettings.panes so the same expand/collapse state survives reload.
-function _wireTogglePane(name){
-  if(!wireSettings) wireSettings = { wireView: 'simple', wireStyle: 'curved', panes: { src: true, dst: true, aux: true } };
-  if(!wireSettings.panes) wireSettings.panes = { src: true, dst: true, aux: true };
-  // Defense in depth: if the left panel is collapsed, the section
-  // header isn't a meaningful click target (only the inline-toggle
-  // matters). Bail so the section state can't silently flip and leave
-  // the user with hidden cards after re-expanding.
-  if(wireSettings.panelCollapse && wireSettings.panelCollapse.left) return;
-  wireSettings.panes[name] = !wireSettings.panes[name];
-  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
-}
+function _wireTogglePane(name){ if(!_wirePaneFlip(name)) return; scheduleAutoSave(); _wireRender(); }

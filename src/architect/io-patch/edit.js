@@ -127,21 +127,7 @@ function _ioAdvApplyToAll(allKind, field, opt){
   const kind=allKind.replace('-all','').replace('adv','adv-');   // advsrc-all → adv-src
   if(field==='resolution' && opt && opt.custom){ _sysOpenCustomResModal(allKind,'*','',{onSave:function(val){ _ioAdvApplyToAll(allKind,'resolution',{value:val}); }}); return; }
   if(_sysAllCustomAsk(allKind,field,opt)) return;   /* three-fixes (io Q6) */
-  if(typeof pushUndo==='function') pushUndo();
-  const rows=_kzAdvRowsFor(allKind,_ioAdvArr(_ioAdvPage(),kind));   /* 16kz-answers (A): D0 the destination rows, A0 the AUX / DSM rows */
-  rows.forEach(function(r){
-    if(field==='connector') r.connectorType=opt.value;
-    else if(field==='resolution') r.resolution=opt.value;
-    else if(field==='src-type'){ r.type=opt.value; if(opt.value!=='Custom') r.customType=''; else if(opt.customName) r.customType=opt.customName; }
-    else if(field==='refresh') r.refresh=opt.value;   /* 16kz-refresh (R1) */
-    else if(field==='dst-type'){ r.deviceType=opt.value; if(opt.value!=='Custom') r.customType=''; else if(opt.customName) r.customType=opt.customName; }
-  });
-  if(field==='connector') _cmCableRows(rows,opt.value);   /* 16la-colour-mv (Q): page 1's destinations / AUX take the cable's colour */
-  if(field==='connector') _ipGiveAll(rows.map(function(r){ return [(kind==='adv-aux')?'adv-dst':kind,r.id]; }));   /* 16la-ip (P): each row its own address (page 1: the item's own note) */
-  if(field==='refresh') rows.forEach(function(r){ _ioP1ToShow(r,['refresh']); if(_ioAdvTwinOf(r)) _ioAdvTwinWrite(function(){ _ioAdvTwinFollowRow(r,'refresh'); }); });   /* 16kz-refresh (R4): page 1's show items take it, same step */
-  if(field==='src-type'||field==='dst-type') rows.forEach(function(r){ _ioP1ToShow(r,[field==='src-type'?'type':'deviceType','customType']); });   /* 16ky-r3 (F): page 1's rows of show items, same step */
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  if(typeof scheduleAutoSave==='function') scheduleAutoSave();
+  _ioAdvSetAll(allKind,kind,field,opt);
   if(!(opt&&opt.later)) _sysRender();   /* three-fixes fix: the ask box redraws after the press (_sysRenderAfterPress) */
 }
 /* a resolution typed in a card's box: W x H (× and spaces are fine); a source also takes any text or an empty box (Clear),
@@ -344,13 +330,8 @@ function _sysRowDelete(kind,id){
 }
 function _sysRowReset(kind,id){
   if(_lbfWcK(kind)){ _lbfWcReset(kind,id); return; }   /* 16lc-vpfinish (D4) */
-  if(kind==='adv-src'||kind==='adv-dst'||kind==='adv-mv'){ const r=_ioAdvRow(kind,id); if(r&&(r.connectorType||r.resolution||r.notes||r.refresh)){ if(typeof pushUndo==='function') pushUndo(); r.connectorType=''; r.resolution=''; r.notes=''; if(r.refresh) r.refresh=''; _ioP1ToShow(r,['notes','refresh']); /* 16kz-refresh: Reset clears the rate with the resolution */ /* 16ky-r3 (F) */ if((kind==='adv-dst'||kind==='adv-mv')&&_ioAdvTwinOf(r)) _ioAdvTwinWrite(function(){ ['connectorType','resolution','notes','refresh'].forEach(function(k){ _ioAdvTwinFollowRow(r,k); }); }); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); } _sysRender(); return; }   /* 16hm */
-  if(kind==='iodest'){
-    var _rd=(typeof ioDests!=='undefined'&&Array.isArray(ioDests))?ioDests.find(x=>x.id===id):null;
-    if(_rd&&_rd.connectorType){ if(typeof pushUndo==='function') pushUndo(); _rd.connectorType=''; _ioAdvFollowTwinDest(_rd,['connectorType']);   /* 16ky-r3 (G, Omar: "Only what the card shows"): the cable type only; its Type and note stay */ _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }   /* three-fixes fix: already empty = nothing; excel-tab-fix: same edit on page 1 */
-    _sysRender();
-    return;
-  }
+  if(/^adv-(src|dst|mv)$/.test(kind)){ _ioAdvRowClear(kind,id); _sysRender(); return; }
+  if(kind==='iodest'){ _ioOutClear(id); _sysRender(); return; }
   const info=_sysGetRowEntity(kind,id);
   _sysConfirmModal({
     title:'Reset Metadata',
@@ -359,16 +340,7 @@ function _sysRowReset(kind,id){
     destructive:false,
     onConfirm:function(){
       if(!_sysRowResetNeeded(kind,id,info)) return;   /* three-fixes fix: nothing to clear = no write, no unsaved mark, no undo step */
-      if(kind==='src'){
-        _sysSetSourceMeta(id,{connectorType:'',resolution:''});   /* 16ky-r3 (G): the note stays */   /* source-notes (decision 30): its own note only */
-      } else if(kind==='dest'){
-        const s=info.entity; if(s){s.connectorType='';}   /* 16ky-r3 (G) */
-      } else if(kind==='aux'){
-        const d=info.entity; if(d){d.connectorType='';}
-      } else if(kind==='mv'){
-        const m=info.entity; if(m){m.connectorType='';}
-      }
-      _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+      _ioItemClear(kind,id,info);
       if(typeof render==='function') scheduleRender();
       if(typeof renderTable==='function') renderTable();
       _sysRender();

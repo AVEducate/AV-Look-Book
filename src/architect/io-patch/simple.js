@@ -89,10 +89,7 @@ function _sysRender(){
   // ── Multiviewer zone (pinned below add buttons) ──
   // Auto-restore a default MV if the array is empty — every show keeps
   // at least one MV per the original design rule.
-  if(typeof multiviewers==='undefined'||!Array.isArray(multiviewers)) multiviewers=[];
-  if(multiviewers.length===0){
-    _lbNotAChange(function(){ multiviewers.push({id:uid(),name:'MV 1',connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor · not on canvas',mvPic:_mvPicRandom()}); });   /* unsaved-16kr2: a show that was opened clean stays clean; after deleting the last MV the show is already unsaved */
-  }
+  _mvOne();
   const mvZone=document.getElementById('sys-mv-zone');
   if(mvZone){
     let mvRows='';

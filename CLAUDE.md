@@ -46,8 +46,8 @@ To test: `node tools/build.mjs`, then serve `deploy/` (`python3 -m http.server 8
    function is written twice, an Engine function touches the screen, calls a tool or looks at a tool's variable, something outside the Engine
    newly changes the show, a sentence of the Engine has no answer, or the Engine no longer runs by itself (`tools/build/alone.mjs`: only the files
    of `src/engine/`, no page: it opens, changes, undoes, checks and saves a show).
-3. `src/layers.json` lists the places that broke those rules on the day of the split. The list may only get SHORTER (`node tools/build/layers.mjs
-   src <map.json> --tidy` takes mended names off). Never add a name to it to get a build through: put the change where it belongs.
+3. `src/layers.json` lists the places that broke those rules on the day of the split. The list may only get SHORTER (`node tools/build.mjs --tidy`
+   takes mended names off). Never add a name to it to get a build through: put the change where it belongs.
 4. **A source has one door: `src/engine/source-door.js`.** Only it looks in the lists a source is kept in (`sources`, `customLibrary`, `contentColors`,
    `wireAdvanced.customSources`). Never write `sources.find(...)` again: ask `_srcIo(name)`, `_srcLib(name)`, `_srcWc(name)`. The build counts the
    functions that still reach past it (`reachesSourceLists`). To READ a source ask `srcGet(name)`: a copy with its colours, picture, cable type,

@@ -1268,5 +1268,5 @@ function _wireAlignUndo(){ if(typeof doUndo === 'function') doUndo(); }
 function _wireAlignPanelDock(){
   const panel = document.getElementById('wire-align-panel'); if(!panel) return;
   panel.classList.remove('wap-floating'); panel.style.left = ''; panel.style.top = ''; panel.style.transform = '';
-  if(wireSettings && wireSettings.alignPanelPos) delete wireSettings.alignPanelPos;   // legacy key from 16ep saves
+  _wireViewDrop('alignPanelPos');   // legacy key from 16ep saves
 }

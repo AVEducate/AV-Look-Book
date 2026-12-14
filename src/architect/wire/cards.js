@@ -156,10 +156,8 @@ function _wireRenderSourcesPanel(container){
   // Each pane uses the same card pattern (thumbnail + name + resolution).
   // Sources additionally have a Primary/Backup toggle (source-specific).
   // Collapse state persists in wireSettings.panes.
-  if(typeof wireThumbnails === 'undefined' || wireThumbnails === null) wireThumbnails = {};
-  if(!wireSettings) wireSettings = { wireView: 'simple', wireStyle: 'curved', panes: { src: true, dst: true, aux: true } };
-  if(!wireSettings.panes) wireSettings.panes = { src: true, dst: true, aux: true };
-  const panes = wireSettings.panes;
+  _wireThumbs();
+  const panes = _wirePanes();
   const names = _lbvWireNames();   /* 16lc-vpvideo: and every video / picture file (Omar: "Show them everywhere"), in the I/O Patch's order */
   const dests = _lbnSortOut('dst', (typeof screens !== 'undefined' ? _bdNoBd(screens) : []));   /* 16lc-vpcards-fix (E2): number order */
   const dsmList = _lbnSortOut('aux', (typeof dsms !== 'undefined' ? dsms : []));

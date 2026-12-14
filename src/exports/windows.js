@@ -41,7 +41,7 @@ function _wireExportConfirm(){
 function _setWireExportSheet(k){
   if(!_WIRE_SHEETS[k]) k = 'letter';
   window._wireExportSheet = k;
-  if(typeof wireSettings === 'object' && wireSettings && wireSettings.sheet !== k){ wireSettings.sheet = k; if(typeof scheduleAutoSave === 'function') scheduleAutoSave(); }
+  if(wireSettings && wireSettings.sheet !== k){ wireViewSet('sheet', k); scheduleAutoSave(); }
   document.querySelectorAll('[data-wire-sheet]').forEach(btn => { btn.classList.toggle('on', btn.dataset.wireSheet === k); });
 }
 

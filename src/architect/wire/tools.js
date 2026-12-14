@@ -149,8 +149,7 @@ function _wireRtClick(rid, side, i){
 }
 
 function _wireRenderStyleBar(container){
-  if(typeof wireSettings !== 'object' || !wireSettings) wireSettings = { wireView: 'simple', wireStyle: 'curved', panes: { src: true, dst: true, aux: true } };
-  const style = wireSettings.wireStyle || 'curved';
+  const style = _wireSet().wireStyle || 'curved';
   const isAdv = (wireSettings.wireView === 'advanced');
   function pillStyle(active){
     return 'padding:6px 14px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;border:1px solid ' + (active ? 'var(--n-cyan)' : 'var(--n-line)') + ';background:' + (active ? 'rgba(var(--n-cyan-rgb),0.1)' : 'var(--n-track)') + ';color:' + (active ? 'var(--n-cyan)' : 'var(--text2)') + ';box-shadow:' + (active ? '0 0 8px rgba(var(--n-cyan-rgb),.22)' : 'none') + ';transition:all .12s';

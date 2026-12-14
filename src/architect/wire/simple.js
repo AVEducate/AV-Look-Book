@@ -17,8 +17,7 @@ function _slbRenderDiagram(container, print){
     container.innerHTML = '<div style="text-align:center;color:var(--text3);padding:80px 20px;font-size:13px;font-style:italic">No signal flow yet. Add destinations, layer content, or DSMs in the Video Presets view to see the diagram light up here.</div>';
     return;
   }
-  if(typeof wireLayout === 'undefined' || wireLayout === null) wireLayout = {};
-  if(typeof wireThumbnails === 'undefined' || wireThumbnails === null) wireThumbnails = {};
+  _wirePlaces(); _wireThumbs();
   _slbSettleOnce();   /* 16lc-fix (S1): an older drawing makes room for the taller router, once (screen, Look Book, Wire sheet) */
   if(!print){   /* a router box being typed in when the drawing is redrawn (a click elsewhere starts a box-select): its text is kept first */
     const ae = document.activeElement;

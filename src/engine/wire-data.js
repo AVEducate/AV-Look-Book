@@ -322,8 +322,20 @@ function _wireSetEdgeYOffset(edgeKey, value){
 // Same contract as the left panel's _wireTogglePane: true = open, persisted in
 // wireSettings.rpanes (rides in the .avlb via wireSettings), autosaved, and a
 // no-op while the whole right panel is collapsed to its 38px rail.
+/* the pictures on cards and tiles, by key (src:<name>, dst:<id>, dsm:<id>); the places the user gave the tiles of Simple */
+function _wireThumbs(){ if(!wireThumbnails) wireThumbnails={}; return wireThumbnails; }
+function _wirePlaces(){ if(!wireLayout) wireLayout={}; return wireLayout; }
+/* ── Wire's settings. Its view (zoom, tool, open lists, folded panels, print sheet) is saved with the show and is never an edit (_LB_VIEW_KEYS) ── */
+function _wireSet(){ if(!wireSettings||typeof wireSettings!=='object') wireSettings={wireView:'simple',wireStyle:'curved',panes:{src:true,dst:true,aux:true}}; return wireSettings; }
+function wireViewSet(key,value){ _wireSet()[key]=value; }
+function _wireViewDrop(key){ if(wireSettings&&wireSettings[key]) delete wireSettings[key]; }
+function _wirePanes(){ const w=_wireSet(); if(!w.panes) w.panes={src:true,dst:true,aux:true}; return w.panes; }   /* the lists of the left panel: open or folded */
+/* a list opens or folds: true; not while its whole panel is folded, its heading is no click target then. The multiviewers' list is open until it is folded */
+function _wirePaneFlip(name){ const p=_wirePanes(), c=wireSettings.panelCollapse; if(c&&c.left) return false; p[name]=(name==='mv')?(p.mv===false):!p[name]; return true; }
+function _wireRightFlip(name){ const p=_wireRightPanes(), c=wireSettings.panelCollapse; if(!(name in p)||(c&&c.right)) return false; p[name]=!p[name]; return true; }
+function _wirePanelFlip(side){ const w=_wireSet(); if(!w.panelCollapse) w.panelCollapse={left:false,right:false}; w.panelCollapse[side]=!w.panelCollapse[side]; }
 function _wireRightPanes(){
-  if(!wireSettings) wireSettings = { wireView: 'simple', wireStyle: 'curved', panes: { src: true, dst: true, aux: true } };
+  _wireSet();
   if(!wireSettings.rpanes || typeof wireSettings.rpanes !== 'object') wireSettings.rpanes = { presets: true, details: true, info: true };
   ['presets','details','info'].forEach(k => { if(typeof wireSettings.rpanes[k] !== 'boolean') wireSettings.rpanes[k] = true; });
   return wireSettings.rpanes;
@@ -981,6 +993,29 @@ function _wireAdvHelpers(){
 function _wireAdvPageData(pid){ _wireAdvHelpers(); return (pid === wireAdvanced._activePageId) ? wireAdvanced : (wireAdvanced._pageData[pid] || null); }
 function _wireAdvPageUsed(pid){ const d = _wireAdvPageData(pid); if(!d) return false; return ((d.sources||[]).length + (d.dests||[]).length + (d.dsms||[]).length + (d.routers||[]).length + (d.devices||[]).length + (d.wires||[]).length) > 0; }
 function _wireAdvNextPageId(){ const ps = wireAdvanced._pages; let n = ps.length, id = 'p' + n; while(ps.some(p => p.id === id) || (wireAdvanced._pageData && wireAdvanced._pageData[id])) id = 'p' + (++n); return id; }
+/* a page of Wire > Advanced leaves with everything on it; the pages that only have a number are numbered again */
+function _wirePageGone(pid){
+  const ps=wireAdvanced._pages; if(wireAdvanced._pageData) delete wireAdvanced._pageData[pid];
+  const at=ps.findIndex(function(x){ return x.id===pid; }); if(at>=0) ps.splice(at,1);
+  ps.forEach(function(x,i){ if(/^page\s*\d+$/i.test(x.name||'')) x.name='Page '+(i+1); }); _wireAdvEnsurePages();
+}
+function _wirePageName(pid,name){ const p=wireAdvanced._pages.find(function(x){ return x.id===pid; }), n=String(name||'').trim().slice(0,32); if(p&&n&&n!==p.name){ pushUndo(); p.name=n; } }
+/* a copy of a page, on the empty last page or on a new one: that page's id, '' when there is nothing to copy, 'full' when no page more may be made. The cards
+   made by hand belong to the show, a copy does not double them (28a) */
+function _wirePageCopy(pid){
+  _wireAdvHelpers(); const ps=wireAdvanced._pages, src=ps.find(function(x){ return x.id===pid; }), data=_wireAdvPageData(pid); if(!src||!data||!_wireAdvPageUsed(pid)) return '';
+  let to=ps[ps.length-1]; if(!to||_wireAdvPageUsed(to.id)){ if(ps.length>=_WIRE_ADV_MAX_PAGES) return 'full'; to=null; }
+  pushUndo(); if(!to){ to={id:_wireAdvNextPageId(),name:'Page '+(ps.length+1)}; ps.push(to); }
+  const pick=function(k){ return JSON.parse(JSON.stringify(Array.isArray(data[k])?data[k]:[])); };
+  wireAdvanced._pageData[to.id]={sources:pick('sources'),dests:pick('dests'),dsms:pick('dsms'),wires:pick('wires'),routers:pick('routers'),devices:pick('devices')};
+  to.name=((src.name||'Page')+' copy').slice(0,32); delete to.seed; delete to.seedAsked; return to.id;
+}
+function _wireAdvAsked(now){ _lbNotAChange(function(){ wireAdvanced._pages[0].seedAsked=now; }); }   /* the question "Simple changed" is asked once per change */
+/* page 1 built again from Simple: everything on it goes, one Undo step */
+function _wirePage1Again(p0){
+  pushUndo(); if(wireAdvanced._activePageId!==p0.id) _wireSwitchPage(p0.id);
+  ['sources','dests','dsms','routers','devices','wires'].forEach(function(k){ wireAdvanced[k]=[]; }); _wireAdvSeedFromSimple(true);
+}
 function _wireAdvEnsurePages(){
   _wireAdvHelpers();
   const ps = wireAdvanced._pages;
