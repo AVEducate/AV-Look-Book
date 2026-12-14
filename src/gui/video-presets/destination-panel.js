@@ -244,7 +244,7 @@ function _blendPxCap(pid,sa,sb,pa,pb,px){
   if(typeof showAlert==='function') showAlert({variant:'info',title:'Blend too big',message:'A blend can be at most '+most+' px here: the '+(y?'shorter':'narrower')+' destination is '+side+' px '+(y?'high':'wide')+'. The blend is set to '+most+' px.',onConfirm:again,onCancel:again});
   return most;
 }
-function _cbRotTip(pid,q){ return _CB_ROT_OFF+((q&&q.id!==pid)?' in '+(q.code||'another preset')+' (a rotation set on the first preset turns it in every preset without its own)':'')+'. To rotate it, switch One combined screen off or break the blend (double-click the blend zone or its red %).'; }
+function _cbRotTip(pid,q){ return _CB_ROT_OFF+((q&&q.id!==pid)?' in '+(q.code||'another preset')+' (a rotation set on the first preset turns it in every preset without its own)':'')+'. To rotate it, switch One combined screen off or break the blend (double-click the blend zone or its % chip).'; }
 /* Destination Properties' Rotation row, greyed or not as the destination stands now (pop: the window being built, else the open one) */
 function _cbRotSync(pop){
   pop=pop||document.getElementById('screen-panel'); if(!pop||!pop.dataset) return;

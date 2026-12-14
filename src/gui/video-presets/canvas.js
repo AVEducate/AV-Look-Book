@@ -666,7 +666,7 @@ function _cbLayersHTML(p,s,lnums,iw,ih,sc){
   const ch=lnums.map(function(n){ return _rcChip(p,s,n,iw,ih,0,0,iw,ih,sc); }).join('');
   return ch?'<div class="cb-lay" data-pid="'+p.id+'" data-sid="'+s.id+'" style="position:absolute;left:0;top:0;width:0;height:0;overflow:visible;z-index:7">'+ch+'</div>':'';
 }
-function _cbSlaveTip(p,s,c){ const m=_cbName(p,c.g.master); return _cbName(p,s.id)+' is blended with '+m+': one combined screen. '+m+'’s BG and layers cover it; its own BG and layers are kept, hidden, and come back when the blend is broken or One combined screen is switched off (double-click the blend zone or its red %).'; }
+function _cbSlaveTip(p,s,c){ const m=_cbName(p,c.g.master); return _cbName(p,s.id)+' is blended with '+m+': one combined screen. '+m+'’s BG and layers cover it; its own BG and layers are kept, hidden, and come back when the blend is broken or One combined screen is switched off (double-click the blend zone or its % chip).'; }
 /* ══ end 16lg-blend block ══ */
 function _rcOverlapVis(pos,sc,pid){
   let html='';
@@ -858,7 +858,7 @@ function renderCanvas(){
       +'<div class="ob-title">No Preset Yet</div>'
       +'<div class="ob-sub">Your show canvas is empty</div>'
       +'<div class="ob-cta"><span style="font-size:15px">\uff0b</span> Click here to start</div>'
-      +'<div class="ob-alt" onclick="event.stopPropagation();openQS();" title="Quick Start has three finished example shows">or open an example show</div>'   // 16jc
+      +'<div class="ob-alt" onclick="event.stopPropagation();openQS();" title="Quick Show Setup has three finished example shows">or open an example show</div>'   // 16jc
       +'</div></div>';
     return;
   }

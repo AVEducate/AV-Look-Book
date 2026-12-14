@@ -162,7 +162,7 @@ function _wireRenderDetailsMain(container){
       + '<div style="font-size:13px;font-weight:600;color:#ff8a3d;margin-bottom:8px">' + _lbuDet(name) + '</div>'
       + '<div style="color:var(--text3);font-size:10px;margin-bottom:10px">' + wireCount + ' wire' + (wireCount === 1 ? '' : 's') + ' from this source</div>'
       + '<div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin:6px 0 2px">Outputs \u00b7 cable type</div>' + _outRows
-      + '<div style="font-size:10px;color:var(--text3);font-style:italic;margin-top:8px">Drag the cyan dot to draw more wires. Press Delete to remove this instance.</div>'
+      + '<div style="font-size:10px;color:var(--text3);font-style:italic;margin-top:8px">Drag its dot to draw more wires. Press Delete to remove this instance.</div>'
       + '<button type="button" class="wire-detail-btn' + (inst && inst.portLabels ? ' on' : '') + '" onclick="_wireAdvToggleSrcPortLabels(\'' + _esc(key) + '\')" title="Show a name field next to each output dot (MAIN, BACKUP, TX-2…)">'
       +   '<span class="wire-detail-btn-dot"></span>Output labels: ' + (inst && inst.portLabels ? 'ON' : 'OFF') + '</button>'
       + '</div>';

@@ -3511,7 +3511,7 @@ body:not(.is-mobile) #qs-modal .pm-btn-primary:hover::before,body:not(.is-mobile
     <div class="tb-grp-hdr tb-cyan"><div class="tbc tbc-strip"><div class="tb-strip"></div></div><span>Project</span><div class="tbc tbc-dot"><div class="tb-dot"></div></div></div>
     <div style="display:flex;gap:4px">
       <button class="tb-btn" onclick="actions.save(event)" title="Save project to file (Ctrl+S). Hold Shift for Save As." aria-label="Save project to file (Ctrl+S, Shift for Save As)" style="position:relative"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Save<span id="tb-dirty" title="Unsaved changes" style="display:none;position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#f0c060"></span></button>
-      <button class="tb-btn" onclick="actions.newShow()" title="Start a new show (clears current)" aria-label="Start a new show (clears current)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>New</button>
+      <button class="tb-btn" onclick="actions.newShow()" title="Start a new show" aria-label="Start a new show"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>New</button>
       <button class="tb-btn" onclick="actions.load()" title="Load project from file" aria-label="Load project from file"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path d="M12 11v6"/><polyline points="9 14 12 17 15 14"/></svg>Load</button>
       <input type="file" id="load-file-input" accept=".avlb,.json" style="display:none" onchange="loadProjectFile(this)">
     </div>
@@ -18137,7 +18137,7 @@ function _fsMediaCardHTML(it){
   h+='<span class="wire-thumb-cable-chip vc-kind">'+(v?'Video':'Image')+'</span>';
   if(v) h+='<span class="vc-chip vc-br">'+_fsFmtTime(m.dur)+'</span>';
   h+='</div><div class="wire-color-row"><div class="vc-bar"'+(v?' title="'+(m.hasAudio?'The sound of the clip':'No audio in this clip')+'"':'')+'>'+(v?((m.hasAudio&&Array.isArray(m.peaks)&&m.peaks.length)?_lbvWave(m.peaks,0):(m.hasAudio?'<span class="vc-bar-na vc-bar-snd">'+_lbIcoHTML('vol')+'Audio</span>':'<span class="vc-bar-na">'+_lbIcoHTML('mute')+'No audio</span>')):'')+'</div>'
-    +'<button type="button" class="wire-color-shuffle vc-trash" draggable="false" onclick="event.stopPropagation();_fsRemoveMediaAsk(\''+a+'\')" ondragstart="event.preventDefault();event.stopPropagation()" title="Remove this file from the show…" aria-label="Remove '+e+' from the show">'+_LBV_TRASH+'</button></div></div>';
+    +'<button type="button" class="wire-color-shuffle vc-trash" draggable="false" onclick="event.stopPropagation();_fsRemoveMediaAsk(\''+a+'\')" ondragstart="event.preventDefault();event.stopPropagation()" title="Delete this file… (asks where it goes from)" aria-label="Remove '+e+' from the show">'+_LBV_TRASH+'</button></div></div>';
   h+='<div class="wire-source-info"><div class="wire-source-name iog-name"><div class="sys-name-cell iog-name-cell">'+_lbfFitCard('<span class="iog-name-text" aria-hidden="true">'+_lbuCardName(nm)+'</span>',nm,true)   /* 16lv-names */   /* 16lc-vpfinish (D8 / D11): fitted, as typed */
     +'<input class="sys-name-input" data-sys-kind="src" data-sys-id="'+e+'"'+_lbuTip(nm)+' value="'+e+'" data-sys-old-name="'+e+'" placeholder="File name" aria-label="Name of the file '+e+'" spellcheck="false" autocomplete="off">'
     +'<button type="button" class="wire-src-pen iog-pen" onclick="event.stopPropagation();_iogPen(this)" title="Rename this file everywhere: every preset, Wire and the I/O Patch" aria-label="Rename '+e+'"><svg aria-hidden="true" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4L8 20H4v-4z"/></svg></button></div></div>';
@@ -19913,7 +19913,7 @@ function _cbLayersHTML(p,s,lnums,iw,ih,sc){
   const ch=lnums.map(function(n){ return _rcChip(p,s,n,iw,ih,0,0,iw,ih,sc); }).join('');
   return ch?'<div class="cb-lay" data-pid="'+p.id+'" data-sid="'+s.id+'" style="position:absolute;left:0;top:0;width:0;height:0;overflow:visible;z-index:7">'+ch+'</div>':'';
 }
-function _cbSlaveTip(p,s,c){ const m=_cbName(p,c.g.master); return _cbName(p,s.id)+' is blended with '+m+': one combined screen. '+m+'’s BG and layers cover it; its own BG and layers are kept, hidden, and come back when the blend is broken or One combined screen is switched off (double-click the blend zone or its red %).'; }
+function _cbSlaveTip(p,s,c){ const m=_cbName(p,c.g.master); return _cbName(p,s.id)+' is blended with '+m+': one combined screen. '+m+'’s BG and layers cover it; its own BG and layers are kept, hidden, and come back when the blend is broken or One combined screen is switched off (double-click the blend zone or its % chip).'; }
 /* ══ end 16lg-blend block ══ */
 function _rcOverlapVis(pos,sc,pid){
   let html='';
@@ -20105,7 +20105,7 @@ function renderCanvas(){
       +'<div class="ob-title">No Preset Yet</div>'
       +'<div class="ob-sub">Your show canvas is empty</div>'
       +'<div class="ob-cta"><span style="font-size:15px">\uff0b</span> Click here to start</div>'
-      +'<div class="ob-alt" onclick="event.stopPropagation();openQS();" title="Quick Start has three finished example shows">or open an example show</div>'   // 16jc
+      +'<div class="ob-alt" onclick="event.stopPropagation();openQS();" title="Quick Show Setup has three finished example shows">or open an example show</div>'   // 16jc
       +'</div></div>';
     return;
   }
@@ -20545,7 +20545,7 @@ function _blendPxCap(pid,sa,sb,pa,pb,px){
   if(typeof showAlert==='function') showAlert({variant:'info',title:'Blend too big',message:'A blend can be at most '+most+' px here: the '+(y?'shorter':'narrower')+' destination is '+side+' px '+(y?'high':'wide')+'. The blend is set to '+most+' px.',onConfirm:again,onCancel:again});
   return most;
 }
-function _cbRotTip(pid,q){ return _CB_ROT_OFF+((q&&q.id!==pid)?' in '+(q.code||'another preset')+' (a rotation set on the first preset turns it in every preset without its own)':'')+'. To rotate it, switch One combined screen off or break the blend (double-click the blend zone or its red %).'; }
+function _cbRotTip(pid,q){ return _CB_ROT_OFF+((q&&q.id!==pid)?' in '+(q.code||'another preset')+' (a rotation set on the first preset turns it in every preset without its own)':'')+'. To rotate it, switch One combined screen off or break the blend (double-click the blend zone or its % chip).'; }
 /* Destination Properties' Rotation row, greyed or not as the destination stands now (pop: the window being built, else the open one) */
 function _cbRotSync(pop){
   pop=pop||document.getElementById('screen-panel'); if(!pop||!pop.dataset) return;
@@ -23323,7 +23323,7 @@ function _wireRenderDetailsMain(container){
       + '<div style="font-size:13px;font-weight:600;color:#ff8a3d;margin-bottom:8px">' + _lbuDet(name) + '</div>'
       + '<div style="color:var(--text3);font-size:10px;margin-bottom:10px">' + wireCount + ' wire' + (wireCount === 1 ? '' : 's') + ' from this source</div>'
       + '<div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin:6px 0 2px">Outputs \u00b7 cable type</div>' + _outRows
-      + '<div style="font-size:10px;color:var(--text3);font-style:italic;margin-top:8px">Drag the cyan dot to draw more wires. Press Delete to remove this instance.</div>'
+      + '<div style="font-size:10px;color:var(--text3);font-style:italic;margin-top:8px">Drag its dot to draw more wires. Press Delete to remove this instance.</div>'
       + '<button type="button" class="wire-detail-btn' + (inst && inst.portLabels ? ' on' : '') + '" onclick="_wireAdvToggleSrcPortLabels(\'' + _esc(key) + '\')" title="Show a name field next to each output dot (MAIN, BACKUP, TX-2…)">'
       +   '<span class="wire-detail-btn-dot"></span>Output labels: ' + (inst && inst.portLabels ? 'ON' : 'OFF') + '</button>'
       + '</div>';
@@ -27192,7 +27192,7 @@ function _lbxRemoveDest(sid){
   _sysConfirmModal({title:'Delete '+(info.kindLabel||'Row'),bodyHtml:_lbxDelBody('dest',info),confirmLabel:'Delete',destructive:true,onConfirm:function(){ deleteScreen(sid); }});
 }
 /* ═══ architect/video-presets/display.js ═══ Video Presets, what happens: the Display output window ═══ */
-var _DISP_NOTE='Display sends the preset that is open in Advanced to a clean second window. It is for reference playback next to your switcher, it does not replace it.\n\n• H.264 and HEVC clips (MP4 / MOV) play.\n• ProRes and HAP clips do not play in this app, they show their cover picture instead.\n\nDrag the Display window onto the second monitor and double-click it for full screen (Esc leaves full screen).\nEverything is still controlled from this window.';
+var _DISP_NOTE='Display sends the preset that is open in Advanced to a clean second window. It is for reference playback next to your switcher, it does not replace it.\n\n• H.264 and HEVC clips (MP4 / MOV) play.\n• ProRes and HAP clips do not play in this app: the picture stays black. Convert them to H.264 first.\n\nDrag the Display window onto the second monitor and double-click it for full screen (Esc leaves full screen).\nEverything is still controlled from this window.';
 /* the Display button: a second press closes the output; opening shows the format note first, and the window opens from the
    confirm button's own click (a user gesture, or the browser blocks it) */
 function _dispToggle(){

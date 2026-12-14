@@ -152,7 +152,7 @@ The status bar is on every page: Video Presets Simple and Advanced, Wire and I/O
 
 A source, a layer and a cable wear colours of their own; those are yours to choose (4.7 and 6).
 
-What still has a soft edge, on purpose: the thin strip in front of a heading, the icon and the title of the page you are on, and a tile you picked in Wire.
+What still has a soft edge, on purpose: the thin strip in front of a heading, the small dots of the bottom bar, the icon and the title of the page you are on, and in Wire a tile you picked and the cable point under the mouse.
 
 **The empty canvas** is one grey card with the launch mark, *No Preset Yet*, **Click here to start** (opens Quick Show Setup, 3.3) and *or open an example show*. Point at it and its edge turns a lighter grey, as on the Welcome window. You see it when a show has no destinations or no presets, for example after a file that could not be opened (10).
 
