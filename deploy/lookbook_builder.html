@@ -22644,13 +22644,13 @@ function _wirePortPill(conn, before){ const c = _wirePortColor(conn); return c ?
 // renders. opts: { kind, name, resolution, thumb, badge, badgeStyle,
 // pillL, pillR, isSelected, colorClass }.
 function _wireAdvGenericTileHTML(opts){
-  const safeRes  = _esc(opts.resolution || '');
+  const safeRes  = _esc(opts.resolution || ''), ink = opts.tint ? _srcInk(opts.tint) : '';   /* a dark colour's name is written lighter, as on a source tile */
   const cls = 'wire-source-card wire-adv-tile' + (opts.colorClass ? ' ' + opts.colorClass : '') + (opts.isSelected ? ' selected' : '') + (opts.cable ? ' has-cbl' : '');
-  let h = '<div xmlns="http://www.w3.org/1999/xhtml" class="' + cls + '"' + ((opts.cable || opts.tint) ? ' style="' + (opts.cable ? _cableEdge(opts.cable) : 'border-color:' + opts.tint) + '"' : '') + '>';   /* 16mb-cablering: opts.cable */   /* 16la-colour-mv (Q): opts.tint */
+  let h = '<div xmlns="http://www.w3.org/1999/xhtml" class="' + cls + '"' + ((opts.cable || opts.tint) ? ' style="' + (opts.cable ? _cableEdge(opts.cable) : 'border-color:' + ink) + '"' : '') + '>';   /* 16mb-cablering: opts.cable */   /* 16la-colour-mv (Q): opts.tint */
   // SLOT only — visible thumb drawn as native SVG (see _wireAdvThumbSvg).
   /* 16la-wire-mv (M, Omar 2026-09-29): every caller is an OUTPUT tile (a destination or AUX / DSM, the show's or a hand-made one): the info column first, the picture's slot after it; its picture is drawn at the tile's right end */
   h += '<div class="wire-source-info">';
-  h += '<div class="wire-source-name"' + (opts.tint ? ' style="color:' + opts.tint + '"' : '') + _lbuTip(opts.name || '') + '>' + _lbuCardName(opts.name || '') + '</div>';   /* 16lv-names */
+  h += '<div class="wire-source-name"' + (ink ? ' style="color:' + ink + '"' : '') + _lbuTip(opts.name || '') + '>' + _lbuCardName(opts.name || '') + '</div>';   /* 16lv-names */
   h += '<div class="wire-adv-res-text">' + (safeRes ? safeRes : '<em>No resolution set</em>') + '</div>';
   h += '<div class="wire-source-type-toggle">';
   h += '<span class="wire-type-btn' + (opts.pillL && opts.pillL.active ? ' active' : '') + '"' + (opts.pillL && opts.pillL.style ? ' style="' + opts.pillL.style + '"' : '') + '>' + ((opts.pillL && opts.pillL.icon) || '') + _esc((opts.pillL && opts.pillL.label) || '') + '</span>';

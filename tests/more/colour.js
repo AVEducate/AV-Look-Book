@@ -167,3 +167,8 @@
     const many = Array.from({ length: 200 }, (_, i) => _srcNameColour('NAME ' + i)), got = [new Set([...one, ...clips]).size, many.includes('#a4f9c8') || [...one, ...clips].includes('#a4f9c8'), _WIRE_COLOR_PALETTE.includes('#a4f9c8')]; await restore();
     return is(got, [7, false, true], 'different colours of 4 names and 3 clips / mint given by itself / mint still on the random button');
   });
+  await check('Wire 16mb-onecol LX22: the name of a destination and of an AUX with a dark colour (navy) can be read on its Wire tile, as that of a source; a bright one keeps its colour', async () => {
+    await restore(); openSystem(); await wait(300); for (const n of ['LEFT LED', 'DSM 1', 'PPT A']) await _lxBar('#sys-overlay', n, '#141e5a'); closeSystem(); await wait(100); openWireMode(); await wait(700);
+    const lum = h => { const f = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, tile = n => $$('#wire-diagram .wire-source-name').find(x => x.textContent.trim().startsWith(n)), read = n => { const e = tile(n); if (!e) return 'no tile ' + n; return (lum(_lxHex(getComputedStyle(e).color)) + .05) / (lum('#0c0f14') + .05) >= 4; };
+    const got = [...['LEFT LED', 'DSM 1', 'PPT A'].map(read), _lxHex(getComputedStyle(tile('CENTER LED')).color) === _lxSeen(_cmShowColor('dest', screens[1].id))]; closeWireMode(); await restore(); return is(got, [true, true, true, true], 'can be read: LEFT LED, DSM 1, PPT A / CENTER LED keeps its colour');
+  });
