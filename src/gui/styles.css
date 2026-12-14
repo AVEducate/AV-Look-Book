@@ -1033,7 +1033,6 @@ body:not(.is-mobile) #wire-topbar #wire-zoom-widget,body:not(.is-mobile) #wire-t
 #fs-display-btn.on{color:var(--n-cyan) !important;border-color:rgba(var(--n-cyan-rgb),.75) !important;background:linear-gradient(180deg,rgba(var(--n-cyan-rgb),.20) 0%,rgba(var(--n-cyan-rgb),.07) 100%) !important;box-shadow:inset 0 0 0 1px rgba(var(--n-cyan-rgb),.22) !important}
 /* 16hu: Video Presets → Advanced, the video-look page (Omar). All Sources left, ONE preset centre, Properties right, preset
    strip bottom. The engineer tools (lock / free move, AOI, blend, dead space, Fit Canvas, the four pods) are retired here. */
-#fs-pods,#fs-dead-bar,#fs-blend-bar{display:none !important}
 .fs-panel-hdr.fs-blue{background:linear-gradient(90deg,rgba(90,169,255,.06) 0%,transparent 60%)}
 .fs-panel-hdr.fs-blue .fs-strip{background:#5aa9ff;box-shadow:0 0 8px #5aa9ff}
 .fs-panel-hdr.fs-blue h4{color:#5aa9ff}

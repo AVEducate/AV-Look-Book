@@ -1042,7 +1042,6 @@ body:not(.is-mobile) #wire-topbar #wire-zoom-widget,body:not(.is-mobile) #wire-t
 #fs-display-btn.on{color:var(--n-cyan) !important;border-color:rgba(var(--n-cyan-rgb),.75) !important;background:linear-gradient(180deg,rgba(var(--n-cyan-rgb),.20) 0%,rgba(var(--n-cyan-rgb),.07) 100%) !important;box-shadow:inset 0 0 0 1px rgba(var(--n-cyan-rgb),.22) !important}
 /* 16hu: Video Presets → Advanced, the video-look page (Omar). All Sources left, ONE preset centre, Properties right, preset
    strip bottom. The engineer tools (lock / free move, AOI, blend, dead space, Fit Canvas, the four pods) are retired here. */
-#fs-pods,#fs-dead-bar,#fs-blend-bar{display:none !important}
 .fs-panel-hdr.fs-blue{background:linear-gradient(90deg,rgba(90,169,255,.06) 0%,transparent 60%)}
 .fs-panel-hdr.fs-blue .fs-strip{background:#5aa9ff;box-shadow:0 0 8px #5aa9ff}
 .fs-panel-hdr.fs-blue h4{color:#5aa9ff}
@@ -3897,123 +3896,6 @@ Also called DSM (Downstage Monitor) in broadcast and theater workflows, same thi
            track's overall level. Left: the cover frame Simple shows for the video. Fills in with the video build. -->
       <div id="fs-timeline" class="empty"></div>
 
-      <!-- Dead space and blend zone bars, above action bar -->
-      <div id="fs-dead-bar"  class="fs-bottom-bar" style="display:none;flex-shrink:0"></div>
-      <div id="fs-blend-bar" class="fs-bottom-bar" style="display:none;flex-shrink:0"></div>
-
-      <!-- Action bar, sits between preset list and properties panel -->
-      <div id="fs-pods" style="flex-shrink:0;display:flex;align-items:stretch;justify-content:space-evenly;background:#0a0a0c;border-top:1px solid #1e1e1e;position:relative;z-index:10;height:36px">
-    <div class="bb-pod bp-orange" id="bb-pod-screen">
-      <button class="bb-pod-btn" id="bb-btn-screen" onclick="bbTogglePod('screen')">
-        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> Destination
-      </button>
-      <div class="bb-pod-popup" id="bb-pop-screen">
-        <div class="bb-pod-title">Destination</div>
-        <div class="bb-pod-group"><div class="bb-pod-group-label">Align</div>
-          <div class="bb-pod-row">
-            <button class="bb-pod-action" onclick="bbAct('fsAlignScreens','left')">&#x22A2; Left</button>
-            <button class="bb-pod-action" onclick="bbAct('fsAlignScreens','centerH')">&#x7C;&#x7C; Ctr H</button>
-            <button class="bb-pod-action" onclick="bbAct('fsAlignScreens','right')">&#x22A3; Right</button>
-          </div>
-          <div class="bb-pod-row" style="margin-top:3px">
-            <button class="bb-pod-action" onclick="bbAct('fsAlignScreens','top')">&#x22A4; Top</button>
-            <button class="bb-pod-action" onclick="bbAct('fsAlignScreens','centerV')">=&#x3D; Ctr V</button>
-            <button class="bb-pod-action" onclick="bbAct('fsAlignScreens','bottom')">&#x22A5; Bot</button>
-          </div>
-        </div>
-        <div class="bb-pod-divider"></div>
-        <div class="bb-pod-group"><div class="bb-pod-group-label">Size</div>
-          <div class="bb-pod-row">
-            <button class="bb-pod-action wide" onclick="bbAct('fsMakeSameSize','w')">&#x2194; W</button>
-            <button class="bb-pod-action wide" onclick="bbAct('fsMakeSameSize','h')">&#x2195; H</button>
-            <button class="bb-pod-action wide" onclick="bbAct('fsMakeSameSize','both')">&#x25A1; Both</button>
-          </div>
-        </div>
-        <div class="bb-pod-divider"></div>
-        <div class="bb-pod-row">
-          <button class="bb-pod-action wide" onclick="bbAct('fsSwapScreens')">&#x21C4; Swap</button>
-          <button class="bb-pod-action wide" onclick="bbAct('repackPositions')">&#x21BA; Reset</button>
-        </div>
-      </div>
-    </div>
-    <div class="bb-pod bp-green" id="bb-pod-arrange">
-      <button class="bb-pod-btn" id="bb-btn-arrange" onclick="bbTogglePod('arrange')">
-        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="4" height="8" rx="1"/><rect x="10" y="6" width="4" height="12" rx="1"/><rect x="17" y="9" width="4" height="6" rx="1"/></svg> Arrange
-      </button>
-      <div class="bb-pod-popup" id="bb-pop-arrange">
-        <div class="bb-pod-title">Arrange</div>
-        <div class="bb-pod-group"><div class="bb-pod-group-label">Distribute H</div>
-          <div class="bb-pod-row">
-            <button class="bb-pod-action wide" onclick="bbAct('fsDistribute','h','even')">Even</button>
-            <button class="bb-pod-action wide" onclick="bbAct('fsDistribute','h','inc')">+ Gap</button>
-            <button class="bb-pod-action wide" onclick="bbAct('fsDistribute','h','dec')">&#x2212; Gap</button>
-            <button class="bb-pod-action wide" onclick="bbAct('fsDistribute','h','remove')">Flush</button>
-          </div>
-        </div>
-        <div class="bb-pod-divider"></div>
-        <div class="bb-pod-group"><div class="bb-pod-group-label">Distribute V</div>
-          <div class="bb-pod-row">
-            <button class="bb-pod-action wide" onclick="bbAct('fsDistribute','v','even')">Even</button>
-            <button class="bb-pod-action wide" onclick="bbAct('fsDistribute','v','inc')">+ Gap</button>
-            <button class="bb-pod-action wide" onclick="bbAct('fsDistribute','v','dec')">&#x2212; Gap</button>
-            <button class="bb-pod-action wide" onclick="bbAct('fsDistribute','v','remove')">Flush</button>
-          </div>
-        </div>
-        <div class="bb-pod-divider"></div>
-        <div class="bb-pod-row">
-          <button class="bb-pod-action wide" onclick="bbAct('fsFitCanvasToScreens')">&#x229E; Fit Canvas</button>
-          <button class="bb-pod-action wide" onclick="bbAct('fsCenterCanvas')">&#x2299; Centre</button>
-        </div>
-        <div class="bb-pod-divider"></div>
-        <div class="bb-pod-row">
-          <button class="bb-pod-action wide" onclick="bbAct('fsResetPositions')" style="color:#f0c060;border-color:#5a4a10" title="Reset all destinations to left-to-right strip" aria-label="Reset all destinations to left-to-right strip">&#x21BA; Reset Strip</button>
-        </div>
-      </div>
-    </div>
-    <div class="bb-pod bp-cyan" id="bb-pod-layer">
-      <button class="bb-pod-btn" id="bb-btn-layer" onclick="bbTogglePod('layer')">
-        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Layer
-      </button>
-      <div class="bb-pod-popup" id="bb-pop-layer">
-        <div class="bb-pod-title">Layer</div>
-        <div class="bb-pod-group"><div class="bb-pod-group-label">Align within destination</div>
-          <div class="bb-pod-row">
-            <button class="bb-pod-action" onclick="bbAct('fsAlignLayer','left')">&#x22A2; L</button>
-            <button class="bb-pod-action" onclick="bbAct('fsAlignLayer','centerH')">&#x7C;&#x7C; C</button>
-            <button class="bb-pod-action" onclick="bbAct('fsAlignLayer','right')">&#x22A3; R</button>
-            <button class="bb-pod-action" onclick="bbAct('fsAlignLayer','top')">&#x22A4; T</button>
-            <button class="bb-pod-action" onclick="bbAct('fsAlignLayer','centerV')">=&#x3D; C</button>
-            <button class="bb-pod-action" onclick="bbAct('fsAlignLayer','bottom')">&#x22A5; B</button>
-          </div>
-        </div>
-        <div class="bb-pod-divider"></div>
-        <div class="bb-pod-row">
-          <button class="bb-pod-action wide" onclick="bbAct('fsAlignLayer','fill')">&#x25A1; Fill Destination</button>
-        </div>
-      </div>
-    </div>
-    <div class="bb-pod bp-yellow" id="bb-pod-view">
-      <button class="bb-pod-btn" id="bb-btn-view" onclick="bbTogglePod('view')">
-        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> View
-      </button>
-      <div class="bb-pod-popup" id="bb-pop-view">
-        <div class="bb-pod-title">View</div>
-        <div class="bb-pod-group"><div class="bb-pod-group-label">Zoom</div>
-          <div class="bb-pod-row">
-            <button class="bb-pod-action" onclick="bbZoom(1.25)">+ In</button>
-            <button class="bb-pod-action" onclick="bbZoom(0.8)">&#x2212; Out</button>
-            <button class="bb-pod-action" onclick="bbZoom(0)" title="Zoom to 100%" aria-label="Zoom to 100%">1:1</button>
-          </div>
-        </div>
-        <div class="bb-pod-divider"></div>
-        <div class="bb-pod-row">
-          <button class="bb-pod-action wide" onclick="bbAct('fsToggleLabels')">&#x229E; Labels</button>
-          <button class="bb-pod-action wide" onclick="bbAct('collapseAllPresets')">&#x25BC; Collapse All</button>
-          <button class="bb-pod-action wide" onclick="bbAct('expandAllPresets')">&#x25B2; Expand All</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
     </div><!-- end centre column -->
 
@@ -4916,94 +4798,13 @@ function initStripPositions(pid){
 }
 // Get canvas boundary for a preset (bounding box of all screens)
 
-function getCanvasBounds(pid,sc){
-  const p=presets.find(x=>x.id===pid);if(!p)return{x:0,y:0,w:0,h:0};
-  if(!p.positions) initStripPositions(pid);
-  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-  screens.forEach(s=>{
-    const pos=p.positions[s.id]||{x:0,y:0};
-    const e=getEffectiveDims(s,pid);
-    minX=Math.min(minX,pos.x);minY=Math.min(minY,pos.y);
-    maxX=Math.max(maxX,pos.x+e.w);maxY=Math.max(maxY,pos.y+e.h);
-  });
-  if(minX===Infinity) return{x:0,y:0,w:0,h:0};
-  return{x:minX*sc,y:minY*sc,w:(maxX-minX)*sc,h:(maxY-minY)*sc,rw:maxX-minX,rh:maxY-minY};
-}
-
-function _getMoveDirections(pid,sid,inEng,unlocked){
-  const dirs={left:false,right:false,up:false,down:false};
-  const p=presets.find(x=>x.id===pid);if(!p)return dirs;
-  const s=screens.find(x=>x.id===sid);if(!s)return dirs;
+/* which arrows of the picked destination are live: exactly when the press would swap it with a neighbour */
+function _getMoveDirections(pid,sid){
+  if(!presets.some(function(x){ return x.id===pid; })||!screens.some(function(x){ return x.id===sid; })) return {left:false,right:false};
   initStripPositions(pid);
-
-  // 2026-06-02: helper — do this screen and another OVERLAP (i.e. are
-  // they blend partners)? If yes, the swap arrow pointing toward that
-  // partner gets suppressed — you can't swap with what you overlap with.
-  function _isBlendPartner(otherSid){
-    if(!otherSid) return false;
-    const os = screens.find(x => x.id === otherSid);
-    if(!os) return false;
-    const mp = p.positions[sid] || {x:0,y:0};
-    const op = p.positions[otherSid] || {x:0,y:0};
-    const me = (typeof getEffectiveDims === 'function') ? getEffectiveDims(s, p.id) : {w:parseInt(s.w), h:parseInt(s.h)};
-    const oe = (typeof getEffectiveDims === 'function') ? getEffectiveDims(os, p.id) : {w:parseInt(os.w), h:parseInt(os.h)};
-    const ix1 = Math.max(mp.x, op.x), iy1 = Math.max(mp.y, op.y);
-    const ix2 = Math.min(mp.x + me.w, op.x + oe.w);
-    const iy2 = Math.min(mp.y + me.h, op.y + oe.h);
-    return ix2 > ix1 && iy2 > iy1;
-  }
-
-  const leftSid  = _findNearestScreen(p,sid,'left');
-  const rightSid = _findNearestScreen(p,sid,'right');
-  dirs.left  = _lbMovePlan(pid,sid,'left').ok;    /* round 4: the arrow is live exactly when the press would swap */
-  dirs.right = _lbMovePlan(pid,sid,'right').ok;
-  if(inEng&&unlocked){
-    if(_getVertStep(p,sid)) dirs.up=dirs.down=true;
-  }
-  return dirs;
+  return {left:_lbMovePlan(pid,sid,'left').ok,right:_lbMovePlan(pid,sid,'right').ok};
 }
 
-// Find the nearest screen in left/right direction.
-// Left = screen with the largest right-edge X that is still <= my left edge.
-// Right = screen with the smallest left-edge X that is still >= my right edge.
-// Pure X-axis only — Y is irrelevant for left/right movement.
-function _findNearestScreen(p,sid,dir){
-  const s=screens.find(x=>x.id===sid);if(!s)return null;
-  const my=p.positions[sid]||{x:0,y:0};
-  const sw=parseInt(s.w),sh=parseInt(s.h);
-  const myCx=my.x+sw/2;
-
-  let best=null,bestDist=Infinity;
-
-
-  screens.forEach(os=>{
-    if(os.id===sid)return;
-    const op=p.positions[os.id]||{x:0,y:0};
-    const ow=parseInt(os.w),oh=parseInt(os.h);
-    const yOverlap=my.y<=op.y+oh && my.y+sh>=op.y;
-    const oCx=op.x+ow/2;
-    const inDir=(dir==='left'&&oCx<myCx)||(dir==='right'&&oCx>myCx);
-      if(!yOverlap)return;
-    if(!inDir)return;
-    const dist=Math.abs(oCx-myCx);
-    if(dist<bestDist){bestDist=dist;best=os.id;}
-  });
-  return best;
-}
-
-function _getVertStep(p,sid){
-  const rightSid=_findNearestScreen(p,sid,'right');
-  if(rightSid){
-    const os=screens.find(x=>x.id===rightSid);
-    if(os)return parseInt(os.h);
-  }
-  const leftSid=_findNearestScreen(p,sid,'left');
-  if(leftSid){
-    const os=screens.find(x=>x.id===leftSid);
-    if(os)return parseInt(os.h);
-  }
-  return null;
-}
 
 /* ══ Destination swap: ONE rule for the on-canvas ◀ ▶, the keyboard ← →, Simple and Advanced (round 4, Omar 2026-09-21) ══
    A press swaps the picked destination with its neighbour on that side, in EVERY preset, with everything that belongs to it
@@ -5578,187 +5379,16 @@ function _lbrCanvasNeed(){
   return {w:Math.round(W), h:Math.round(H)};
 }
 
-function calcDeadSpaces(pid){
-  // Find all pairs of screens that are NOT overlapping — measure the gap between closest edges
-  const p=presets.find(x=>x.id===pid);if(!p||!p.positions)return[];
-  const gaps=[];
-  for(let i=0;i<screens.length;i++){
-    for(let j=i+1;j<screens.length;j++){
-      const sa=screens[i],sb=screens[j];
-      const pa=p.positions[sa.id]||{x:0,y:0};
-      const pb=p.positions[sb.id]||{x:0,y:0};
-      const aw=parseInt(sa.w),ah=parseInt(sa.h);
-      const bw=parseInt(sb.w),bh=parseInt(sb.h);
-      // Check overlap — if they overlap, skip (handled by blend zone bar)
-      const ix1=Math.max(pa.x,pb.x),iy1=Math.max(pa.y,pb.y);
-      const ix2=Math.min(pa.x+aw,pb.x+bw),iy2=Math.min(pa.y+ah,pb.y+bh);
-      if(ix2>ix1&&iy2>iy1) continue; // overlapping — not dead space
-      // Horizontal gap (A is left of B or B is left of A)
-      const hGapAB=(pa.x+aw<=pb.x)?pb.x-(pa.x+aw):null;
-      const hGapBA=(pb.x+bw<=pa.x)?pa.x-(pb.x+bw):null;
-      // Vertical gap (A is above B or B is above A)
-      const vGapAB=(pa.y+ah<=pb.y)?pb.y-(pa.y+ah):null;
-      const vGapBA=(pb.y+bh<=pa.y)?pa.y-(pb.y+bh):null;
-      const hGap=hGapAB!==null?hGapAB:(hGapBA!==null?hGapBA:null);
-      const vGap=vGapAB!==null?vGapAB:(vGapBA!==null?vGapBA:null);
-      // Only report if screens are roughly aligned (share some axis overlap)
-      const hAligned=(Math.max(pa.y,pb.y)<Math.min(pa.y+ah,pb.y+bh));
-      const vAligned=(Math.max(pa.x,pb.x)<Math.min(pa.x+aw,pb.x+bw));
-      if(hGap!==null&&hGap>0&&hAligned){
-        gaps.push({a:sa.name,b:sb.name,px:hGap,axis:'H',desc:`${hGap}px horizontal gap`});
-      } else if(vGap!==null&&vGap>0&&vAligned){
-        gaps.push({a:sa.name,b:sb.name,px:vGap,axis:'V',desc:`${vGap}px vertical gap`});
-      }
-    }
-  }
-  return gaps;
-}
-
-// Internal fit — skips the lock check, used by auto-fit on unlock and on drop
-function _fsFitNow(){
-  const p=presets.find(x=>x.id===fsPresetId);if(!p)return;
-  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-  screens.forEach(s=>{
-    const pos=(p.positions&&p.positions[s.id])||{x:0,y:0};
-    minX=Math.min(minX,pos.x);minY=Math.min(minY,pos.y);
-    maxX=Math.max(maxX,pos.x+parseInt(s.w));
-    maxY=Math.max(maxY,pos.y+parseInt(s.h));
-  });
-  if(minX===Infinity)return;
-  // Normalise to 0,0
-  if(minX!==0||minY!==0){
-    screens.forEach(s=>{
-      const pos=(p.positions&&p.positions[s.id])||{x:0,y:0};
-      if(!p.positions)p.positions={};
-      setPosition(p,s.id,Math.round(pos.x-minX),Math.round(pos.y-minY));
-    });
-    maxX-=minX;maxY-=minY;
-  }
-  setShowInfo('w',Math.round(maxX));
-  setShowInfo('h',Math.round(maxY));
-  lbSay('draw Advanced now');
-}
 
 
 // Reset all positions for current preset back to strip layout
 
-function fsResetPositions(){
-  pushUndo();
-  const p=presets.find(x=>x.id===fsPresetId);
-  if(p){delete p.positions;}
-  initStripPositions(fsPresetId);
-  lbSay('draw Advanced now');
-}
-
 // ── Alignment helpers ─────────────────────────────────────────────────────────
-
-function fsGetScreenRects(){
-  const p=presets.find(x=>x.id===fsPresetId);if(!p)return[];
-  // Use per-preset EFFECTIVE dims so alignment/distribute/swap operate on
-  // the rotated bounding box (the box the user actually sees), not the
-  // pre-rotation raw resolution.
-  return screens.map(s=>{
-    const pos=(p.positions&&p.positions[s.id])||{x:0,y:0};
-    const e=getEffectiveDims(s, fsPresetId);
-    return {sid:s.id,x:pos.x,y:pos.y,w:e.w,h:e.h};
-  });
-}
-
-function fsSetPos(sid,x,y){
-  const p=presets.find(x=>x.id===fsPresetId);if(!p)return;
-  if(!p.positions)p.positions={};
-  if(!p.positions[sid])setPosition(p,sid,0,0);
-  p.positions[sid].x=Math.round(x);
-  p.positions[sid].y=Math.round(y);
-}
 
 // ── GROUP 1: Screen-level alignment ──────────────────────────────────────────
 
-function fsAlignScreens(edge){
-  pushUndo();
-  const rects=fsGetScreenRects();if(rects.length<2)return;
-  let ref;
-  if(edge==='left')   ref=Math.min(...rects.map(r=>r.x));
-  if(edge==='right')  ref=Math.max(...rects.map(r=>r.x+r.w));
-  if(edge==='top')    ref=Math.min(...rects.map(r=>r.y));
-  if(edge==='bottom') ref=Math.max(...rects.map(r=>r.y+r.h));
-  if(edge==='centerH'){
-    const l=Math.min(...rects.map(r=>r.x));
-    const r2=Math.max(...rects.map(r=>r.x+r.w));
-    ref=(l+r2)/2;
-  }
-  if(edge==='centerV'){
-    const t=Math.min(...rects.map(r=>r.y));
-    const b=Math.max(...rects.map(r=>r.y+r.h));
-    ref=(t+b)/2;
-  }
-  rects.forEach(r=>{
-    let nx=r.x,ny=r.y;
-    if(edge==='left')    nx=ref;
-    if(edge==='right')   nx=ref-r.w;
-    if(edge==='top')     ny=ref;
-    if(edge==='bottom')  ny=ref-r.h;
-    if(edge==='centerH') nx=ref-r.w/2;
-    if(edge==='centerV') ny=ref-r.h/2;
-    fsSetPos(r.sid,nx,ny);
-  });
-  scheduleRender();
-}
-
-function fsSwapScreens(){
-  pushUndo();
-  const rects=fsGetScreenRects();if(rects.length<2)return;
-  const p=presets.find(x=>x.id===fsPresetId);if(!p)return;
-  // Swap first two screens
-  const a=rects[0],b=rects[1];
-  fsSetPos(a.sid,b.x,b.y);
-  fsSetPos(b.sid,a.x,a.y);
-  // Also swap sizes
-  const sa=screens.find(s=>s.id===a.sid);
-  const sb=screens.find(s=>s.id===b.sid);
-  if(sa&&sb){
-    [sa.w,sb.w]=[sb.w,sa.w];
-    [sa.h,sb.h]=[sb.h,sa.h];
-  }
-  scheduleRender();
-}
-
 // ── GROUP 2: Distribution ─────────────────────────────────────────────────────
 
-function fsDistribute(axis,mode){
-  pushUndo();
-  const rects=fsGetScreenRects();if(rects.length<2)return;
-  if(axis==='h'){
-    const sorted=[...rects].sort((a,b)=>a.x-b.x);
-    if(mode==='remove'){
-      // Flush left-to-right with zero gap
-      let cursor=sorted[0].x;
-      sorted.forEach(r=>{fsSetPos(r.sid,cursor,r.y);cursor+=r.w;});
-    } else {
-      // Distribute centers evenly
-      const totalW=sorted.reduce((a,r)=>a+r.w,0);
-      const span=sorted[sorted.length-1].x+sorted[sorted.length-1].w-sorted[0].x;
-      const gap=(span-totalW)/(sorted.length-1);
-      const step=mode==='inc'?gap+10:mode==='dec'?Math.max(0,gap-10):gap;
-      let cursor=sorted[0].x;
-      sorted.forEach(r=>{fsSetPos(r.sid,cursor,r.y);cursor+=r.w+step;});
-    }
-  } else {
-    const sorted=[...rects].sort((a,b)=>a.y-b.y);
-    if(mode==='remove'){
-      let cursor=sorted[0].y;
-      sorted.forEach(r=>{fsSetPos(r.sid,r.x,cursor);cursor+=r.h;});
-    } else {
-      const totalH=sorted.reduce((a,r)=>a+r.h,0);
-      const span=sorted[sorted.length-1].y+sorted[sorted.length-1].h-sorted[0].y;
-      const gap=(span-totalH)/(sorted.length-1);
-      const step=mode==='inc'?gap+10:mode==='dec'?Math.max(0,gap-10):gap;
-      let cursor=sorted[0].y;
-      sorted.forEach(r=>{fsSetPos(r.sid,r.x,cursor);cursor+=r.h+step;});
-    }
-  }
-  scheduleRender();
-}
 /* destination geometry the strip layout depends on: confirmQSEdit re-lays the strip only when this changed */
 function _lbQsGeoSig(){ try{ return (screens||[]).map(function(s){ return s.id+':'+s.w+'x'+s.h; }).join('|'); }catch(e){ return ''; } }
 
@@ -7552,7 +7182,6 @@ let _copiedAOI=null;
 
 
 // ── Copy / Paste / Reset helpers for properties panel ──────────────────────
-const _cpBuf={size:null,pos:null,rot:null,crop:null,layerSize:null,layerPos:null};
 
 // Snapshot of values at the moment a preset was opened — reset targets these
 const _fsPanelSnap = {};
@@ -7634,18 +7263,6 @@ function copyAOI(pid,sid){
   lbSay('what is picked changed'); // refresh so paste button activates
 }
 
-// One-click "Fit Output Format" preset — sets AOI to the full destination
-// dimensions (x:0, y:0, w:s.w, h:s.h) and enables it. Equivalent to
-// Aquilon's "Fit Output Format" mode. User can then add overscan manually
-// by editing the W/H/X/Y fields.
-function fsFitAOIToOutput(pid, sid){
-  const s=screens.find(x=>x.id===sid); if(!s) return;
-  const p=presets.find(x=>x.id===pid); if(!p) return;
-  pushUndo();
-  if(!p.aoi) p.aoi={};
-  p.aoi[sid]={enabled:true, x:0, y:0, w:parseInt(s.w), h:parseInt(s.h)};
-  scheduleRender();
-}
 
 function pasteAOI(pid,sid){
   if(!_copiedAOI)return;
@@ -8020,32 +7637,6 @@ function _fuRot(pid,sid){ return ((Math.round((typeof getRotation==='function')?
 
 // ── GROUP 3: Layer alignment within a screen ──────────────────────────────────
 
-function fsAlignLayer(edge){
-  pushUndo();
-  if(!sel)return;
-  const s=screens.find(x=>x.id===sel.sid);if(!s)return;
-  const p=presets.find(x=>x.id===fsPresetId);if(!p)return;
-  const sw=parseInt(s.w),sh=parseInt(s.h);
-  // Apply to all layers on selected screen that have content
-  getLayerNums(p.id).forEach(n=>{
-    const v=getL(p.id,s.id,n);if(!v)return;
-    const lsz=getLayerSize(p.id,s.id,n)||{wf:0.5,hf:0.5,xf:0.25,yf:0.25};
-    let xf=lsz.xf!==undefined?lsz.xf:0.25;
-    let yf=lsz.yf!==undefined?lsz.yf:0.25;
-    const wf=lsz.wf,hf=lsz.hf;
-    const _ab=_layerPosBounds(p.id,s.id,n,wf,hf); // crop-aware edges (16fi)
-    if(edge==='left')    xf=_ab.minX;
-    if(edge==='right')   xf=_ab.maxX;
-    if(edge==='top')     yf=_ab.minY;
-    if(edge==='bottom')  yf=_ab.maxY;
-    if(edge==='centerH') xf=(_ab.minX+_ab.maxX)/2;
-    if(edge==='centerV') yf=(_ab.minY+_ab.maxY)/2;
-    if(edge==='fill'){xf=0;yf=0;setLayerSize(p.id,s.id,n,1,1,0,0);return;}
-    setLayerSize(p.id,s.id,n,wf,hf,xf,yf);
-  });
-  scheduleRender();
-}
-
 // ── Dynamic Layer Count — Progressive Disclosure (2026-05-20) ────────────────
 // Visible-column count is derived from CONTENT, not from p.layerCount.
 //   - Floor: 4 (always show L1-L4 so empty projects look like the app)
@@ -8082,16 +7673,6 @@ function getLayerNums(pid){
   return Array.from({length:n},(_,i)=>i+1);
 }
 
-// Legacy: bumps the deprecated p.layerCount field. UI no longer calls
-// this. Left for any external/saved-bookmarklet calls. Triggers a render
-// so it doesn't appear broken if invoked, even though it has no visible
-// effect under the new system (content drives reveal, not a counter).
-function addLayer(pid){
-  const p=presets.find(x=>x.id===pid);
-  if(!p)return;
-  p.layerCount=Math.min(64,((p.layerCount)||4)+1);
-  scheduleRender();
-}
 // ── per-layer playback settings (n=0 = the BG) ──────────────────────────
 function getLayerMedia(pid,sid,n){ const p=presets.find(function(x){ return x.id===pid; }); const rec=(p&&p.layerMedia&&p.layerMedia[sid]&&p.layerMedia[sid][n])||{}; return Object.assign({},_FS_LM_DEF,rec); }
 function setLayerMedia(pid,sid,n,patch){ const p=presets.find(function(x){ return x.id===pid; }); if(!p) return; if(!p.layerMedia) p.layerMedia={}; if(!p.layerMedia[sid]) p.layerMedia[sid]={}; p.layerMedia[sid][n]=Object.assign({},getLayerMedia(pid,sid,n),patch||{}); _isDirty=true; lbSay('show whether it is saved'); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }
@@ -8125,28 +7706,6 @@ function _fsMediaGeom(it,lm,lw,lh,isBg){
 }
 function _fsGeomIsDefault(lm){ return !(lm&&lm.crop&&lm.crop.w>0); }
 
-function fsCopyProp(type,pid,sid,n){
-  const s=screens.find(x=>x.id===sid);
-  const p=presets.find(x=>x.id===pid);
-  if(type==='size'&&s){_cpBuf.size={w:s.w,h:s.h};}
-  else if(type==='pos'&&p){const sp=(p.positions&&p.positions[sid])||{x:0,y:0};_cpBuf.pos={x:sp.x,y:sp.y};}
-  else if(type==='rot'&&s){_cpBuf.rot=getRotation(pid,sid);}
-  else if(type==='crop'){_cpBuf.crop=Object.assign({},getCrop(pid,sid,n));}
-  else if(type==='lsize'&&s){const lsz=getLayerSize(pid,sid,n)||{wf:.5,hf:.5};_cpBuf.layerSize={wf:lsz.wf,hf:lsz.hf};}
-  else if(type==='lpos'&&s){const lsz=getLayerSize(pid,sid,n)||{wf:.5,hf:.5,xf:.25,yf:.25};const xf=lsz.xf!==undefined?lsz.xf:(1-lsz.wf)/2;const yf=lsz.yf!==undefined?lsz.yf:(1-lsz.hf)/2;_cpBuf.layerPos={xf,yf};}
-}
-
-function fsPasteProp(type,pid,sid,n){
-  const s=screens.find(x=>x.id===sid);
-  const p=presets.find(x=>x.id===pid);
-  if(type==='size'&&_cpBuf.size&&s){s.w=_cpBuf.size.w;s.h=_cpBuf.size.h;reclampLayers(sid);scheduleRender();}
-  else if(type==='pos'&&_cpBuf.pos&&p){if(!p.positions)p.positions={};p.positions[sid]=Object.assign({},_cpBuf.pos);scheduleRender();}
-  else if(type==='rot'&&_cpBuf.rot!==null&&s){if(!_cbRotLock(pid,sid)) setRotation(pid,sid,_cpBuf.rot);scheduleRender();}   /* 16lg-blend-fix2 (R1) */
-  else if(type==='crop'&&_cpBuf.crop){setCrop(pid,sid,n,_cpBuf.crop);scheduleRender();}
-  else if(type==='lsize'&&_cpBuf.layerSize){const lsz=getLayerSize(pid,sid,n)||{xf:.25,yf:.25};setLayerSize(pid,sid,n,_cpBuf.layerSize.wf,_cpBuf.layerSize.hf,lsz.xf,lsz.yf);scheduleRender();}
-  else if(type==='lpos'&&_cpBuf.layerPos){const lsz=getLayerSize(pid,sid,n)||{wf:.5,hf:.5};setLayerSize(pid,sid,n,lsz.wf,lsz.hf,_cpBuf.layerPos.xf,_cpBuf.layerPos.yf);scheduleRender();}
-}
-
 function _fsTakeSnap(pid){
   _fsPanelSnap[pid] = {};
   const p = presets.find(x=>x.id===pid);
@@ -8175,51 +7734,6 @@ function _fsTakeSnap(pid){
   });
 }
 
-function fsResetProp(type,pid,sid,n){
-  const s  = screens.find(x=>x.id===sid);
-  const p  = presets.find(x=>x.id===pid);
-  const snap = _fsPanelSnap[pid] && _fsPanelSnap[pid][sid];
-
-  if(type==='size'&&s){
-    s.w = snap ? snap.w : s.w;
-    s.h = snap ? snap.h : s.h;
-    reclampLayers(sid);
-  }
-  else if(type==='pos'&&p){
-    if(!p.positions) p.positions={};
-    setPosition(p,sid, snap ? {x:snap.x,y:snap.y} : {x:0,y:0});
-  }
-  else if(type==='rot'&&s){
-    const _rp=sel && sel.pid ? sel.pid : (presets[0] && presets[0].id);
-    if(!_cbRotLock(_rp,s.id)) setRotation(_rp, s.id, snap ? snap.rot : 0);   /* 16lg-blend-fix2 (R1) */
-  }
-  else if(type==='crop'){
-    const snapL = snap&&snap.layers&&snap.layers[n];
-    setCrop(pid,sid,n, snapL ? Object.assign({},snapL.crop) : {t:0,b:0,l:0,r:0});
-  }
-  else if(type==='lsize'){
-    const snapL = snap&&snap.layers&&snap.layers[n];
-    if(snapL) setLayerSize(pid,sid,n,snapL.wf,snapL.hf,snapL.xf,snapL.yf);
-    else      setLayerSize(pid,sid,n,.5,.5,.25,.25);
-  }
-  else if(type==='lpos'){
-    const snapL = snap&&snap.layers&&snap.layers[n];
-    const lsz   = getLayerSize(pid,sid,n)||{wf:.5,hf:.5};
-    if(snapL) setLayerSize(pid,sid,n,lsz.wf,lsz.hf,snapL.xf,snapL.yf);
-    else      setLayerSize(pid,sid,n,lsz.wf,lsz.hf,(1-lsz.wf)/2,(1-lsz.hf)/2);
-  }
-  else if(type==='aoi'){
-    if(!s||!p) return;
-    if(!p.aoi) p.aoi={};
-    if(snap && snap.aoi){
-      p.aoi[sid] = Object.assign({},snap.aoi,{enabled:true});
-    } else {
-      // No AOI was set at open — reset to full screen but keep enabled
-      p.aoi[sid] = {enabled:true, x:0, y:0, w:parseInt(s.w), h:parseInt(s.h)};
-    }
-  }
-  scheduleRender();
-}
 /* ═══ engine/media.js ═══ picture and video files: storing, reading their details, covers, relink, trash ═══ */
 /* emptied = the list of sources on the Advanced page is drawn again at its next draw */
 var _fsSrcSig='';
@@ -8755,7 +8269,7 @@ var _KZ_ONE_SCREEN='A show needs at least one screen';
    layer carries in every preset, as ONE undo step, after one question (16kx-r3: always asked). It has no other
    option: no layer, BG, connector, resolution, rotation, AOI or note on its layers, no layer strip, no blend. It is left out
    of the Canvas size, the I/O Patch, the I/O Excel and Wire; the cue sheet keeps its column, greyed, reading BACKDROP. ══ */
-var _BD_TYPE='Backdrop', _BD_MIN_FT=0.25, _BD_MAX_FT=500, _BD_IMG_MAX=1600, _BD_IMG_Q=0.85, _BD_SHADE='#4a525c';
+var _BD_TYPE='Backdrop', _BD_IMG_MAX=1600, _BD_IMG_Q=0.85, _BD_SHADE='#4a525c';
 /* ══ 16kx-r2 (Omar 2026-09-27, his four answers to the round-1 questions) ═══════════════════════════════════════════════
    1. AUTO-NAME: a destination that becomes a backdrop is named BACKDROP (then BACKDROP 2, BACKDROP 3 ..., never a name
       the show already uses for a destination, an AUX / DSM, an I/O-only destination or a multiviewer). A backdrop that
@@ -9657,18 +9171,6 @@ function _wireRandomizeNodeColor(kind, id){
   _wireSetNodeColor(kind, id, next);
 }
 
-function fsMakeSameSize(dim){
-  pushUndo();
-  const rects=fsGetScreenRects();if(rects.length<2)return;
-  // Use the first screen as reference
-  const ref=rects[0];
-  screens.forEach(s=>{
-    if(dim==='w'||dim==='both') s.w=ref.w;
-    if(dim==='h'||dim==='both') s.h=ref.h;
-  });
-  scheduleRender();
-}
-
 // ── Duplicate screen ─────────────────────────────────────────────────────────
 function duplicateScreen(sid){
   pushUndo();
@@ -10393,17 +9895,6 @@ function getScreenName(pid, sid){
   if(p&&p.screenName&&p.screenName[sid]) return p.screenName[sid];
   const s=screens.find(x=>x.id===sid);
   return s?s.name:'Destination';
-}
-function setScreenName(pid, sid, name){
-  const p=presets.find(x=>x.id===pid);if(!p)return;
-  const s=screens.find(x=>x.id===sid);if(!s)return;
-  if(!p.screenName)p.screenName={};
-  const trimmed=name.trim();
-  if(trimmed&&trimmed!==s.name){
-    p.screenName[sid]=trimmed;
-  } else {
-    delete p.screenName[sid]; // revert to global
-  }
 }
 
 // Deep-copy Global Preset 00 into a new preset (mirrors addPreset's inherit
@@ -11527,7 +11018,6 @@ const _LP_COMMON_CONTENT = [
 // field has text — creates the layer with that custom label in grey.
 // Mirrors lpPickCommonContent but with no preset color, just a neutral
 // grey to distinguish from the named common types.
-const _LP_CUSTOM_GREY = '#6b7280'; // medium slate grey
 // Muted palette for custom labels
 const CUSTOM_COLORS=['#7a5c3a','#3a5c6e','#4a3a6e','#3a6e4a','#6e3a4a','#5c6e3a','#3a5a5a','#6e5a3a'];
 const _LBN_KINDS=['src','dst','aux'], _LBN_L={src:'S',dst:'D',aux:'A'};
@@ -11586,7 +11076,7 @@ function _ccOf(entry){
 }
 /* 16lw-typedlib (Omar 2026-10-30, "Yes, like Custom Name"): a name typed straight into a table layer cell that is nobody's (no
    library item, built-in type, show colour, source, Wire card or file of that name) was grey with no way to colour it. It becomes a
-   grey library item exactly as the layer panel's Custom Name makes one (_LP_CUSTOM_GREY), so the panel lists it with its colour
+   grey library item exactly as the layer panel's Custom Name makes one, so the panel lists it with its colour
    swatch and ×. Called by homeSetL after its pushUndo, so Undo takes the name and the item back together. Desktop only. */
 function _lbwTypedLib(v){
   if(!v||typeof v!=='string'||typeof customLibrary==='undefined'||!Array.isArray(customLibrary)) return false;
@@ -12103,7 +11593,6 @@ const _WTL_HDR = 88, _WTL_HDR_D = 44, _WTL_RT_TOP = _WTL_HDR + 44 + 44, _WTL_PW 
    converter / network switch; never smaller): in full on one line, or on two where one is too short; a name longer than two lines is
    cut with ... at the end of the second and the WHOLE name is the tooltip of the name (o.tip is added to it). 16ld-fix's _wtlNameFit
    (three lines, letters down to 9 px) is gone. */
-const _WTL_RIGHT = _WTL_PW + _WTL_IN + 14;   /* the bar's right padding (_wtlBarStyle): the picture box and the gap before it */
 const _SLB = { TW: 260, TH: 110, GAP: 20, STEP: 130, HUB_GAP: 180, PAD: 30, SEC: 44, RW: 820, TOP: _WTL_RT_TOP, ROW: 44 };   /* 16ld-tools: TOP was 144 (a 56 px title) */
 var _LBF_WC_DEF={wcdst:'#0e7490',wcaux:'#2d8a5e'};   /* the colour a hand-made destination / AUX card and its tiles had before one was picked */
 const _WTL_HEX = /^#[0-9a-f]{6}$/i;
@@ -17433,7 +16922,6 @@ function _lbEscTop(){
   for(var i=0;i<list.length;i++){ if(_lbEscShown(list[i][0])) return list[i]; }
   return null;
 }
-function _lbEscBusy(e){ return _lbEscIsField(e&&e.target) || !!_lbEscTop(); }
 function _lbEscIsText(t){ return _lbEscIsField(t)&&t.tagName!=='SELECT'; }
 function _lbEscRead(t){ return t.isContentEditable?t.textContent:t.value; }
 function _lbEscNote(t){
@@ -18617,13 +18105,10 @@ var _lbwAwSig=null;
 let _fsBoundWheel,_fsBoundKeyDown,_fsBoundKeyUp,_fsBoundMouseDown,_fsBoundMouseMove,_fsBoundMouseUp;
 
 // ── Screen labels toggle ─────────────────────────────────────────────────────
-let _fsLabelsHidden=false;
 let fsPanX=0,fsPanY=0,fsZoom=1;
 
 // ── Bottom Action Bar ─────────────────────────────────────────────────────────
-const BB_PODS=['screen','arrange','layer','view'];
 // ── Layer card collapse state ─────────────────────────────────────────────────
-const _fsLayerCollapsed = {};
 var _FS_TOOLS_SVG={
   copy:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   paste:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><polyline points="9 14 11 16 15 12"/></svg>',
@@ -18713,13 +18198,11 @@ function openFullscreen(pid){
   fsPanX=0;fsPanY=0;fsZoom=1;
   // Always start Engineer mode LOCKED — the advanced "free-move" mode
   // requires an explicit unlock. Sync the lock-button UI to match.
-  fsCanvasLocked=true;
   _fsTakeSnap(pid);
   document.getElementById('fs-overlay').style.display='flex';
   _fsApplyPanelCollapse();   // 16jt: this machine's collapsed sides, before the first fit
   fsApplyTransform();
   fsBindEvents();
-  _fsSyncLockUI();
   // Render first so canvas has content, then fit on next frame
   renderFullscreen();
   renderFsPresetList();
@@ -18828,105 +18311,8 @@ function fsUnbindEvents(){
 // ── renderFsPanel helpers ─────────────────────────────────────────────────────
 // Each helper has ONE job. renderFsPanel() just assembles them.
 
-// 1. C / P / R buttons — used on every property row
-function _fsCPR(type,pid,sid,n){
-  const nn=n==null?'null':n;
-  return '<div style="display:flex;gap:3px;flex-shrink:0">'
-    +'<button class="cpr-btn" onclick="event.stopPropagation();fsCopyProp(\''+type+'\',\''+pid+'\',\''+sid+'\','+nn+')" title="Copy" aria-label="Copy">C</button>'
-    +'<button class="cpr-btn" onclick="event.stopPropagation();fsPasteProp(\''+type+'\',\''+pid+'\',\''+sid+'\','+nn+')" title="Paste" aria-label="Paste">P</button>'
-    +'<button class="cpr-btn cpr-reset" onclick="event.stopPropagation();fsResetProp(\''+type+'\',\''+pid+'\',\''+sid+'\','+nn+')" title="Reset" aria-label="Reset">R</button>'
-    +'</div>';
-}
 
 
-// 3. One screen card
-function _fsScreenCard(s,p,isSel,isOverlap){
-  const spos=(p.positions&&p.positions[s.id])||{x:0,y:0};
-  const rot=getRotation(p.id,s.id);
-  const chk=checkRes(s);
-  const warn=chk.ok===true||chk.approved?'':'<span style="color:var(--n-amber);font-size:11px" title="'+chk.warning+'">⚠</span>';
-  const RS='display:flex;align-items:center;justify-content:space-between;margin-bottom:4px';
-  const aoi=getAOI(p.id,s.id);
-  const _copiedAOI=window._copiedAOI||null;
-
-  return '<div class="fs-sub s-orange'+(isSel?' is-selected':'')+'" onclick="fsPanelSelectScreen(\''+s.id+'\')">'
-    // Header — Option C sub-panel (orange = Screen)
-    +'<div class="fs-sub-hdr">'
-      +'<div class="fs-sub-strip"></div>'
-      +'<div style="width:8px;height:8px;border-radius:2px;flex-shrink:0;background:'+(s.bg?'#555':s.color)+'"></div>'
-      +'<h5 style="color:'+(isSel?'var(--n-orange)':isOverlap?'#ff8c42':'var(--text2)')+'">'
-        +s.name+(isOverlap?'<span style="font-size:11px;font-weight:800;letter-spacing:.1em;color:#ff8c42;margin-left:6px;display:inline-flex;align-items:center;gap:3px;vertical-align:middle"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="1.5"/><rect x="9" y="6" width="13" height="12" rx="1.5" fill="currentColor" fill-opacity="0.2"/></svg>BLEND</span>':'')
-      +'</h5>'+warn
-      +'<div class="fs-sub-dot"></div>'
-    +'</div>'
-    // Body wrapper
-    +'<div class="fs-sub-body" style="gap:4px">'
-    // W H
-    +'<div style="'+RS+'">'
-      +'<div style="display:flex;align-items:center;gap:3px">'
-        +'<span class="fs-num-lbl">W</span>'
-        +'<input type="number" value="'+s.w+'" min="67" max="7680" data-sid="'+s.id+'" data-dim="w" class="fs-num-inp wh" onchange="fsPanelScreenSize(this)" onclick="event.stopPropagation()">'
-        +'<span class="fs-num-lbl">H</span>'
-        +'<input type="number" value="'+s.h+'" min="67" max="4320" data-sid="'+s.id+'" data-dim="h" class="fs-num-inp wh" onchange="fsPanelScreenSize(this)" onclick="event.stopPropagation()">'
-      +'</div>'+_fsCPR('size',p.id,s.id,null)
-    +'</div>'
-    // X Y
-    +'<div style="'+RS+'">'
-      +'<div style="display:flex;align-items:center;gap:3px">'
-        +'<span class="fs-num-lbl">X</span>'
-        +'<input type="number" value="'+spos.x+'" step="1" data-pid="'+p.id+'" data-sid="'+s.id+'" data-dim="x" class="fs-num-inp xy" onchange="fsPanelPosition(this)" onclick="event.stopPropagation()">'
-        +'<span class="fs-num-lbl">Y</span>'
-        +'<input type="number" value="'+spos.y+'" step="1" data-pid="'+p.id+'" data-sid="'+s.id+'" data-dim="y" class="fs-num-inp xy" onchange="fsPanelPosition(this)" onclick="event.stopPropagation()">'
-      +'</div>'+_fsCPR('pos',p.id,s.id,null)
-    +'</div>'
-    // Rotation
-    +'<div style="'+RS+'">'
-      +'<div style="display:flex;align-items:center;gap:3px">'
-        +'<span class="fs-num-lbl">↻</span>'
-        +'<input type="number" value="'+rot+'" min="-360" max="360" step="1" data-sid="'+s.id+'" class="fs-num-inp rot" oninput="fsPanelRotation(this)" onblur="scheduleRender();renderFullscreen()" onclick="event.stopPropagation()">'
-        +'<span style="font-size:10px;color:var(--text3)">°</span>'
-      +'</div>'+_fsCPR('rot',p.id,s.id,null)
-    +'</div>'
-    // Aspect + EDID
-    +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">'
-      +'<span class="fs-num-lbl">⊞</span>'
-      +'<span style="font-size:10px;color:var(--text2);font-family:var(--font-mono)">'+(()=>{const g=(a,b)=>b?g(b,a%b):a;const d=g(parseInt(s.w),parseInt(s.h));return(parseInt(s.w)/d)+'\u2236'+(parseInt(s.h)/d);})()+'</span>'
-      +'<span style="font-size:10px;color:var(--text3);margin-left:4px">@ 60Hz</span>'
-    +'</div>'
-    +'<div style="display:flex;align-items:center;gap:4px;margin-bottom:2px">'
-      +'<span class="fs-num-lbl">E</span>'
-      +'<input type="text" placeholder="EDID note\u2026" value="'+_esc((p.edidNotes&&p.edidNotes[s.id])||'')+'" data-pid="'+p.id+'" data-sid="'+s.id+'" class="fs-edid-inp" onchange="const _p=presets.find(x=>x.id===this.dataset.pid);if(!_p.edidNotes)_p.edidNotes={};_p.edidNotes[this.dataset.sid]=this.value" onclick="event.stopPropagation()">'
-    +'</div>'
-    // AOI toggle row
-    +'<div class="fs-aoi-section" style="display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(240,192,96,.18)">'
-      +'<span style="font-size:10px;color:var(--n-amber);flex:1;font-weight:800;letter-spacing:.12em;text-transform:uppercase">AOI</span>'
-      +'<button class="cpr-btn" onclick="event.stopPropagation();fsFitAOIToOutput(\''+p.id+'\',\''+s.id+'\')" title="Fit AOI to full output (Aquilon-style Fit Output Format)" aria-label="Fit AOI to full output (Aquilon-style Fit Output Format)">FIT</button>'
-      +'<button class="cpr-btn" onclick="event.stopPropagation();copyAOI(\''+p.id+'\',\''+s.id+'\')" title="Copy AOI" aria-label="Copy AOI">CPY</button>'
-      +'<button class="cpr-btn" onclick="event.stopPropagation();pasteAOI(\''+p.id+'\',\''+s.id+'\')" '+(_copiedAOI?'':'disabled style="opacity:.35;cursor:not-allowed;pointer-events:none"')+' title="Paste AOI" aria-label="Paste AOI">PST</button>'
-      +'<button class="cpr-btn cpr-reset" onclick="event.stopPropagation();fsResetProp(\'aoi\',\''+p.id+'\',\''+s.id+'\',null)" title="Reset AOI" aria-label="Reset AOI">RST</button>'
-      +'<div onclick="event.stopPropagation();toggleAOI(\''+p.id+'\',\''+s.id+'\')" style="width:36px;height:18px;border-radius:999px;background:var(--n-track);border:1px solid '+(aoi?'rgba(77,220,138,.5)':'rgba(255,77,90,.5)')+';box-shadow:var(--n-shadow-inset), inset 0 0 6px '+(aoi?'rgba(77,220,138,.15)':'rgba(255,77,90,.12)')+';cursor:pointer;position:relative;transition:all .22s;flex-shrink:0">'
-        +'<div style="position:absolute;top:50%;left:'+(aoi?'21px':'2px')+';width:12px;height:12px;border-radius:50%;background:'+(aoi?'radial-gradient(circle at 30% 30%,#7ff5a8 0%,#4ddc8a 60%,#2bb56b 100%)':'radial-gradient(circle at 30% 30%,#ff8a96 0%,#ff4d5a 60%,#c1212f 100%)')+';box-shadow:0 0 8px '+(aoi?'rgba(77,220,138,.55)':'rgba(255,77,90,.5)')+',1px 1px 3px rgba(0,0,0,.5);transform:translateY(-50%);transition:all .22s cubic-bezier(.4,.2,.2,1.2)"></div>'
-      +'</div>'
-    +'</div>'
-    // AOI region fields (if enabled)
-    +(aoi?'<div style="margin-top:5px">'
-      +'<div style="font-size:10px;color:var(--n-amber);letter-spacing:.12em;margin-bottom:4px;font-weight:800;text-transform:uppercase">AOI Region</div>'
-      +'<div style="display:flex;align-items:center;gap:3px;margin-bottom:2px">'
-        +'<span class="fs-num-lbl amber">W</span>'
-        +'<input type="number" value="'+aoi.w+'" min="1" max="'+parseInt(s.w)+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-dim="w" class="fs-num-inp amber" onchange="setAOIField(this)" onclick="event.stopPropagation()">'
-        +'<span class="fs-num-lbl amber">H</span>'
-        +'<input type="number" value="'+aoi.h+'" min="1" max="'+parseInt(s.h)+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-dim="h" class="fs-num-inp amber" onchange="setAOIField(this)" onclick="event.stopPropagation()">'
-      +'</div>'
-      +'<div style="display:flex;align-items:center;gap:3px">'
-        +'<span class="fs-num-lbl amber">X</span>'
-        +'<input type="number" value="'+aoi.x+'" min="0" max="'+(parseInt(s.w)-aoi.w)+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-dim="x" class="fs-num-inp amber" onchange="setAOIField(this)" onclick="event.stopPropagation()">'
-        +'<span class="fs-num-lbl amber">Y</span>'
-        +'<input type="number" value="'+aoi.y+'" min="0" max="'+(parseInt(s.h)-aoi.h)+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-dim="y" class="fs-num-inp amber" onchange="setAOIField(this)" onclick="event.stopPropagation()">'
-      +'</div>'
-    +'</div>':'')
-  +'</div>'   // close fs-sub-body
-  +'</div>';  // close fs-sub
-}
 
 
 // 5. renderFsPanel — now just 30 lines that assemble the helpers
@@ -19010,29 +18396,6 @@ function renderFsPanel(force){
   panel.scrollTop=keepScroll;
 }
 
-function renderFsDeadBar(){
-  const bar=document.getElementById('fs-dead-bar');
-  if(!bar||!fsPresetId)return;
-  const gaps=calcDeadSpaces(fsPresetId);
-  if(!gaps.length){bar.style.display='none';return;}
-  bar.style.display='flex';
-  bar.innerHTML=`
-    <span style="font-size:11px;font-weight:800;color:#6488c0;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;margin-right:8px">☰ DEAD SPACE</span>
-    <div style="display:flex;gap:8px;align-items:center;overflow-x:auto">
-      ${gaps.map(g=>{
-        // Flag if gap is suspiciously large (possible alignment error)
-        const warn=g.px>500;
-        return `<div style="display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid rgba(100,140,200,.3);border-radius:5px;background:rgba(100,140,200,.06);white-space:nowrap">
-          <span style="font-size:10px;color:var(--text3)">${g.axis==='H'?'↔':'↕'}</span>
-          <span style="font-size:11px;color:var(--text2)">${g.a} ↔ ${g.b}</span>
-          <span style="font-size:11px;font-weight:700;color:#6488c0">${g.px}px</span>
-          ${warn?`<span style="font-size:10px;color:var(--n-amber)" title="Large gap, check alignment">⚠</span>`:''}
-        </div>`;
-      }).join('')}
-      <span style="font-size:11px;color:var(--text3);white-space:nowrap;margin-left:6px;font-style:italic">Dead space = physical gap between destinations · not part of usable canvas</span>
-    </div>`;
-}
-
 
 
 
@@ -19040,86 +18403,8 @@ function renderFsDeadBar(){
 
 // ── renderFullscreen helpers ──────────────────────────────────────────────────
 
-// 1. One layer chip in engineer canvas
-function _rfChip(p,s,n,sc,aoiVX,aoiVY,aoiVW,aoiVH){
-  const v=getL(p.id,s.id,n); if(!v)return '';
-  const ct=findContent(v);
-  const lsz=getLayerSize(p.id,s.id,n)||{wf:0.5,hf:0.5,xf:0.25,yf:0.25};
-  const wf=lsz.wf,hf=lsz.hf;
-  const xf=lsz.xf!==undefined?lsz.xf:(1-wf)/2;
-  const yf=lsz.yf!==undefined?lsz.yf:(1-hf)/2;
-  const cw=Math.round(aoiVW*wf),ch=Math.round(aoiVH*hf);
-  const bnd=_layerPosBounds(p.id,s.id,n,wf,hf);
-  const cx=aoiVX+Math.round(aoiVW*Math.max(bnd.minX,Math.min(bnd.maxX,xf)));
-  const cy=aoiVY+Math.round(aoiVH*Math.max(bnd.minY,Math.min(bnd.maxY,yf)));
-  const isSelL=selLayer&&selLayer.pid===p.id&&selLayer.sid===s.id&&selLayer.n===n;
-  const vw=Math.round(parseInt(s.w)*sc),vh=Math.round(parseInt(s.h)*sc);
-  const cr=getCrop(p.id,s.id,n)||{t:0,b:0,l:0,r:0};
-  const cpTop=Math.round(ch*cr.t/100),cpBot=Math.round(ch*cr.b/100);
-  const cpL=Math.round(cw*cr.l/100),cpR=Math.round(cw*cr.r/100);
-  const _chipBgF=ct.img?('url('+ct.img+') center/cover no-repeat'):ct.c;
-  const fxc=_lfxChipParts(p,s,n,_chipBgF,cx,cy,cw,ch,cpTop,cpBot,cpL,cpR,sc,getShowMode(p.id,s.id)==='show',vh);
-  // 16fo: bottom inset is cpBot (it was the visible height — a pre-existing slip
-  // that clipped cropped layers in the fullscreen view).
-  const clipPath=(cr.t||cr.b||cr.l||cr.r)
-    ?'clip-path:inset('+cpTop+'px '+cpR+'px '+cpBot+'px '+cpL+'px'+fxc.round+');':'';
-  const pid=p.id,sid=s.id;
-  const handles=isSelL
-    ?'<div class="lrh lrh-tl" onmousedown="startLayerResize(event,\''+pid+'\',\''+sid+'\','+n+',\'tl\','+vw+','+vh+')"></div>'
-     +'<div class="lrh lrh-tr" onmousedown="startLayerResize(event,\''+pid+'\',\''+sid+'\','+n+',\'tr\','+vw+','+vh+')"></div>'
-     +'<div class="lrh lrh-bl" onmousedown="startLayerResize(event,\''+pid+'\',\''+sid+'\','+n+',\'bl\','+vw+','+vh+')"></div>'
-     +'<div class="lrh lrh-br" onmousedown="startLayerResize(event,\''+pid+'\',\''+sid+'\','+n+',\'br\','+vw+','+vh+')"></div>':'';
-  return '<div class="layer-chip'+(isSelL?' lsel':'')+'" data-lid="'+n+'" data-pid="'+pid+'" data-sid="'+sid+'"'
-    +' style="position:absolute;left:'+cx+'px;top:'+cy+'px;width:'+cw+'px;height:'+ch+'px;'+clipPath+'opacity:1"'
-    +' onclick="layerChipClick(event,\''+pid+'\',\''+sid+'\','+n+')"'
-    +' ondblclick="openLayerPanelWithMode(event,\''+pid+'\',\''+sid+'\','+n+',\'crop\')"'
-    +' onmousedown="startLayerDrag(event,\''+pid+'\',\''+sid+'\','+n+','+vw+','+vh+')">'
-    +'<div class="chip-inner" style="background:'+(fxc.bg?'none':_chipBgF)+fxc.innerCss+'">'+fxc.bg+'</div>'
-    +handles+'</div>'+fxc.overlay;
-}
 
 
-// 3. Overlap indicators in engineer canvas
-function _rfOverlapHtml(p,sc,bounds,pad){
-  let html='';
-  const pos=p.positions||{};
-  for(let i=0;i<screens.length;i++){
-    for(let j=i+1;j<screens.length;j++){
-      const sa=screens[i],sb=screens[j];
-      const pa=pos[sa.id]||{x:0,y:0},pb=pos[sb.id]||{x:0,y:0};
-      const ea=getEffectiveDims(sa,p.id),eb=getEffectiveDims(sb,p.id);
-      const aw=ea.w,ah=ea.h,bw=eb.w,bh=eb.h;
-      const ix1=Math.max(pa.x,pb.x),iy1=Math.max(pa.y,pb.y);
-      const ix2=Math.min(pa.x+aw,pb.x+bw),iy2=Math.min(pa.y+ah,pb.y+bh);
-      if(ix2<=ix1||iy2<=iy1)continue;
-      const overlapW=ix2-ix1,overlapH=iy2-iy1;
-      const vox=Math.round((ix1-(bounds.x/sc))*sc)+pad;
-      const voy=Math.round((iy1-(bounds.y/sc))*sc)+pad;
-      const vow=Math.round(overlapW*sc),voh=Math.round(overlapH*sc);
-      const isH=overlapW<overlapH;
-      const blendPx=isH?overlapW:overlapH;
-      const smallerDim=isH?Math.min(aw,bw):Math.min(ah,bh);
-      const pct=Math.round(blendPx/smallerDim*100);
-      const moveSid=isH?(pa.x<pb.x?sb.id:sa.id):(pa.y<pb.y?sb.id:sa.id);
-      const anchorSid=isH?(pa.x<pb.x?sa.id:sb.id):(pa.y<pb.y?sa.id:sb.id);
-      const blendAxis=isH?'x':'y';
-      const pctColor=pct>=15&&pct<=25?'#2d8a5e':pct<15?'#c47d14':'#e03333';
-      html+='<div style="position:absolute;left:'+vox+'px;top:'+voy+'px;width:'+vow+'px;height:'+voh+'px;z-index:20;pointer-events:none;overflow:hidden">'
-        +'<div class="overlap-hatch" style="opacity:.5"></div>'
-        +'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">'
-          +'<div style="background:rgba(0,0,0,.75);border:1px solid '+pctColor+';border-radius:4px;padding:2px 4px 2px 6px;font-size:10px;font-weight:700;color:'+pctColor+';white-space:nowrap;pointer-events:auto;display:inline-flex;align-items:center;gap:2px" title="Edit overlap %">'
-            +'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="'+pct+'"'
-            +' data-movepid="'+p.id+'" data-movesid="'+moveSid+'" data-anchorsid="'+anchorSid+'" data-axis="'+blendAxis+'" data-smallerdim="'+smallerDim+'" data-ispx="0"'
-            +' onchange="fsSetBlendOverlap(this)" onblur="fsSetBlendOverlap(this)" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur()"'
-            +' style="width:28px;background:transparent;border:none;color:'+pctColor+';font:inherit;text-align:right;outline:none;padding:0">'
-            +'<span>%'+(pct>=15&&pct<=25?' \u2713':pct<15?' \u2191':' \u2193')+'</span>'
-          +'</div>'
-        +'</div>'
-      +'</div>';
-    }
-  }
-  return html;
-}
 
 /* 16lm-cvtitle (the full test's minor 13, Omar 2026-10-14 "build it"): the Advanced title line reads the canvas size the top bar
    and the status bar show (CANVAS W x H), as it already did with a backdrop. totalW() adds every destination's width, so a 3240 px
@@ -19159,24 +18444,6 @@ function renderFullscreen(){
   renderFsPanel();
 }
 
-// Sync the lock-toggle UI (button class, knob icon, label, fit-canvas
-// button visibility) to the current fsCanvasLocked state. Called from
-// fsToggleLock and from openFullscreen so the static HTML doesn't drift
-// out of sync with the actual lock state across Engineer sessions.
-function _fsSyncLockUI(){
-  const btn=document.getElementById('fs-lock-btn');
-  if(btn){
-    btn.classList.toggle('locked',fsCanvasLocked);
-    const knob=btn.querySelector('.n-lock-knob');
-    if(knob) knob.innerHTML=fsCanvasLocked
-      ?'<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
-      :'<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
-    const lbl=btn.querySelector('.n-lock-label');
-    if(lbl) lbl.textContent=fsCanvasLocked?'Lock':'Free';
-  }
-  const fitBtn=document.getElementById('fs-fit-canvas-btn');
-  if(fitBtn) fitBtn.style.display=fsCanvasLocked?'none':'';
-}
 
 // ── Preset prev/next navigation ───────────────────────────────────────────────
 function fsNavPreset(dir){
@@ -19190,29 +18457,6 @@ function fsNavPreset(dir){
   renderFullscreen();
   renderFsPanel();
   fsFitScreen();
-}
-function fsToggleLabels(){
-  _fsLabelsHidden=!_fsLabelsHidden;
-  const btn=document.getElementById('fs-labels-btn');
-  if(btn){
-    btn.style.color=_fsLabelsHidden?'#555':'#9aa0aa';
-    btn.style.borderColor=_fsLabelsHidden?'#222':'#2a2a2a';
-  }
-  // Toggle visibility of all .screen-lbl and .screen-res elements
-  const canvas=document.getElementById('fs-canvas');
-  if(!canvas)return;
-  canvas.querySelectorAll('.screen-lbl,.screen-res,.screen-coord').forEach(el=>{
-    el.style.opacity=_fsLabelsHidden?'0':'';
-  });
-}
-
-function bbClosePods(){
-  BB_PODS.forEach(n=>{
-    const pop=document.getElementById('bb-pop-'+n);
-    const btn=document.getElementById('bb-btn-'+n);
-    if(pop) pop.classList.remove('open');
-    if(btn) btn.classList.remove('active');
-  });
 }
 
 // ── Engineer mode right panel ─────────────────────────────────────────────────
@@ -19963,7 +19207,6 @@ function _renderMoveSymbol(){
   if(!_moveSel)return;
   const {pid,sid}=_moveSel;
   const inEng=!!fsPresetId;
-  const unlocked=!fsCanvasLocked;
 
   // In engineer mode, search within #fs-canvas only to avoid finding Video Presets box
   const scope=inEng?document.getElementById('fs-canvas'):document;
@@ -19972,7 +19215,7 @@ function _renderMoveSymbol(){
   if(!box)return;
 
   // Determine available directions
-  const dirs=_getMoveDirections(pid,sid,inEng,unlocked);
+  const dirs=_getMoveDirections(pid,sid);
 
   /* blend-arrows (2026-09-21, Omar): a blended group moves as ONE block (_lbMvBlocks / _lbMovePlan), so its ◀ ▶ sit on the
      block's OUTER edges: ◀ on the left edge of the left-most member, ▶ on the right edge of the right-most member,
@@ -20024,12 +19267,12 @@ function _renderMoveSymbol(){
       b.addEventListener('mouseover',()=>{
         b.style.color='#fff';
         b.style.textShadow='none';
-        b.style.transform=({left:'translateY(-50%) scale(1.15)',right:'translateY(-50%) scale(1.15)',up:'translateX(-50%) scale(1.15)',down:'translateX(-50%) scale(1.15)'})[dir];
+        b.style.transform='translateY(-50%) scale(1.15)';
       });
       b.addEventListener('mouseout',()=>{
         b.style.color=baseColor;
         b.style.textShadow=baseShadow;
-        b.style.transform=({left:'translateY(-50%)',right:'translateY(-50%)',up:'translateX(-50%)',down:'translateX(-50%)'})[dir];
+        b.style.transform='translateY(-50%)';
       });
     }
     return b;
@@ -20038,17 +19281,10 @@ function _renderMoveSymbol(){
   // Position each arrow at the appropriate edge, vertically/horizontally centered
   const left =mkEdgeBtn('left', '◀',dirs.left, _mvPosL);
   const right=mkEdgeBtn('right','▶',dirs.right,_mvPosR);
-  const up   =mkEdgeBtn('up',   '▲',dirs.up,   'top:6px;left:50%;transform:translateX(-50%)');
-  const down =mkEdgeBtn('down', '▼',dirs.down, 'bottom:6px;left:50%;transform:translateX(-50%)');
 
   const _mvOverlay=function(host){ if(host===box) return sym; const o=document.createElement('div'); o.className='move-symbol'; o.style.cssText=sym.style.cssText; host.appendChild(o); return o; };
   _mvOverlay(_mvHostL).appendChild(left);
   _mvOverlay(_mvHostR).appendChild(right);
-  // Up/Down only in engineer mode with unlocked canvas
-  if(inEng&&unlocked){
-    sym.appendChild(up);
-    sym.appendChild(down);
-  }
   box.appendChild(sym);
 }
 function _lbMoveTip(pid,sid,dir,active){
@@ -22067,44 +21303,6 @@ function qsUpdatePreview(){
     (_qs.dsms>0?` · ${_qs.dsms} DSM/AUX`:'');
 }
 
-function qsResChange(i,val){
-  if(val==='custom'){
-    document.getElementById('qs-custom-row-'+i).style.display='flex';
-    return;
-  }
-  document.getElementById('qs-custom-row-'+i).style.display='none';
-  const [w,h]=val.split('|').map(Number);
-  _qsScreenRes[i]={w,h};
-  // Cascade to all screens if toggle ON and this is screen 0
-  if(i===0&&_qsSetDefaultForAll){
-    for(let j=1;j<_qs.screens;j++){
-      _qsScreenRes[j]={w,h};
-      const lbl=document.getElementById('qs-sr-lbl-'+j);
-      if(lbl) lbl.textContent=w+'×'+h;
-      const sel=document.querySelector('#qs-sr-'+j+' .qs-res-sel');
-      if(sel){sel.value=w+'|'+h; if(sel.value!==w+'|'+h)sel.value='custom';}
-    }
-  }
-  const lbl=document.getElementById('qs-sr-lbl-'+i);
-  if(lbl) lbl.textContent=w+'×'+h;
-  qsUpdatePreview();
-}
-
-function qsCustomRes(i){
-  const w=parseInt(document.getElementById('qs-cw-'+i).value)||1920;
-  const h=parseInt(document.getElementById('qs-ch-'+i).value)||1080;
-  _qsScreenRes[i]={w,h};
-  if(i===0&&_qsSetDefaultForAll){
-    for(let j=1;j<_qs.screens;j++){
-      _qsScreenRes[j]={w,h};
-      const lbl2=document.getElementById('qs-sr-lbl-'+j);
-      if(lbl2) lbl2.textContent=w+'×'+h;
-    }
-  }
-  const lbl=document.getElementById('qs-sr-lbl-'+i);
-  if(lbl) lbl.textContent=w+'×'+h;
-  qsUpdatePreview();
-}
 function _qsRequireName(){
   const el=document.getElementById('qs-show');
   showAlert({variant:'warning',title:'Show name needed',message:'To save this build we need a show name.\nEnter one in the Show Name field, then click '+(((document.getElementById('qs-confirm-btn')||{}).textContent||'').trim()||'Build My Show')+'.'});
@@ -25888,8 +25086,6 @@ function _fsEnrichMedia(it,blob){
 /* ═══ architect/video-presets/advanced.js ═══ Video Presets, what happens: the Advanced page: opening, its canvas, its side panels and properties ═══ */
 let _fsSpaceDown=false;
 
-let _fsDraggingScreen=false;
-let fsCanvasLocked=true; // lock=screens must stay inside canvas boundary
 // 16hw: the side panels carry a small Simple / Advanced-style pill. Sources: Images | Video. Properties: Preset | Layers.
 var _fsSrcTab='images', _fsPropTab='preset';
 // ── 16ia: Source block, Media Info, General, per-section tools; Filters / Color / Video / Transition in Omar's order ──
@@ -26025,214 +25221,12 @@ function fsFitScreen(){
 
 // Panel interaction helpers
 
-function fsPanelSelectScreen(sid){
-  const p=presets.find(x=>x.id===fsPresetId);
-  if(!p)return;
-  if(sel&&sel.sid===sid) doSelect(null,null);
-  else doSelect(fsPresetId,sid);
-  renderFullscreen();
-}
-
-function fsPanelPosition(inp){
-  const pid=inp.dataset.pid,sid=inp.dataset.sid,dim=inp.dataset.dim;
-  const p=presets.find(x=>x.id===pid);if(!p)return;
-  if(!p.positions)p.positions={};
-  if(!p.positions[sid])setPosition(p,sid,0,0);
-  const val=parseInt(inp.value)||0;
-  p.positions[sid][dim]=val;
-  scheduleRender();
-}
-
-function fsPanelScreenSize(inp){
-  if(inp&&inp.dataset&&_bdIsId(inp.dataset.sid)) return;   /* 16kx-backdrop */
-  inp.blur&&inp.blur();
-  const sid=inp.dataset.sid,dim=inp.dataset.dim;
-  const n=parseInt(inp.value);
-  const minV=67,maxV=dim==='w'?7680:4320;
-  if(!isNaN(n)&&n>=minV&&n<=maxV){
-    const s=screens.find(x=>x.id===sid);
-    if(s){
-      if(dim==='w'){
-        const oldW=parseInt(s.w);
-        s.w=n;
-        const deltaW=n-oldW;
-        // Shift screens to the right across all presets
-        if(deltaW!==0) presets.forEach(p=>{
-          if(!p.positions) return;
-          const tp=p.positions[sid]; if(!tp) return;
-          screens.forEach(other=>{
-            if(other.id===sid) return;
-            const op=p.positions[other.id];
-            if(op&&op.x>=tp.x+oldW) op.x+=deltaW;
-          });
-        });
-      } else {
-        s.h=n;
-        // Re-center all screens vertically
-        const maxH=screens.reduce((a,ss)=>Math.max(a,parseInt(ss.h)),1);
-        presets.forEach(p=>{
-          if(!p.positions) return;
-          screens.forEach(ss=>{
-            const pos=p.positions[ss.id];
-            if(pos) pos.y=Math.round((maxH-parseInt(ss.h))/2);
-          });
-        });
-      }
-      reclampLayers(sid);
-    }
-  }
-  scheduleRender();
-}
-
-function fsPanelRotation(inp){
-  const sid=inp.dataset.sid;
-  const s=screens.find(x=>x.id===sid);if(!s)return;
-  const deg=parseFloat(inp.value)||0;
-  setRotationSmart(fsPresetId, sid, deg);
-  const liveRot=getRotation(fsPresetId, sid);
-  document.querySelectorAll(`.screen-box[data-sid="${sid}"]`).forEach(b=>{
-    const hasTranslate=(b.style.transform||'').indexOf('translate')>=0;
-    if(hasTranslate) b.style.transform='translate(-50%,-50%)'+(liveRot?' rotate('+liveRot+'deg)':'');
-    else b.style.transform=liveRot?'rotate('+liveRot+'deg)':'';
-  });
-  const inp2=document.getElementById('fs-rot-input');
-  if(inp2&&sel&&sel.sid===sid) inp2.value=getRotation(fsPresetId,sid);
-}
-
-function fsBoxClick(e,pid,sid){
-  e.stopPropagation();
-  if(_fsPanning||_fsSpaceDown||_fsDraggingScreen) return;
-  if(e.target.closest('.move-symbol')) return;
-
-  if(sel&&sel.pid===pid&&sel.sid===sid){
-    if(_moveSel&&_moveSel.sid===sid&&_moveSel.pid===pid){
-      hideMoveSymbol();
-      doSelect(null,null);
-    } else {
-      showMoveSymbol(pid,sid);
-    }
-  } else {
-    hideMoveSymbol();
-    doSelect(pid,sid);
-    showMoveSymbol(pid,sid);
-  }
-  selLayer=null;
-  renderFsPanel();
-}
-
-function fsSetBlendOverlap(inp){
-  const pid=inp.dataset.movepid;
-  const sid=inp.dataset.movesid;       // screen being moved
-  const anchorSid=inp.dataset.anchorsid; // screen staying fixed
-  const axis=inp.dataset.axis;          // 'x' or 'y'
-  const smallerDim=parseInt(inp.dataset.smallerdim);
-  const isPx=inp.dataset.ispx==='1';
-  const p=presets.find(x=>x.id===pid);if(!p||!p.positions)return;
-  const anchorPos=p.positions[anchorSid]||{x:0,y:0};
-  const anchorScreen=screens.find(s=>s.id===anchorSid);
-  const moveScreen=screens.find(s=>s.id===sid);
-  if(!anchorScreen||!moveScreen)return;
-
-  // Calculate desired overlap in pixels
-  let targetPx=parseInt(inp.value)||0;
-  if(!isPx) targetPx=Math.round(parseFloat(inp.value)/100*smallerDim);
-  targetPx=Math.max(0,Math.min(smallerDim-1,targetPx));
-
-  // Move the "right" or "bottom" screen so overlap = targetPx.
-  // 2026-08-20 (16dq): rotation-aware anchor edge (effective dims, not raw
-  // w/h) + downstream cascade mirroring setBlendPx — every screen past the
-  // anchor's far edge shifts by the same delta, so blending pulls the rest
-  // of the strip in and never opens a gap further down the row. pushUndo
-  // only on a real change (this handler fires on change AND blur).
-  const aDims=getEffectiveDims(anchorScreen,pid);
-  if(!p.positions[sid]) setPosition(p,sid,0,0);
-  const mp=p.positions[sid];
-  if(axis==='x'){
-    const anchorRight=anchorPos.x+aDims.w;
-    const newX=anchorRight-targetPx;
-    const deltaX=newX-mp.x;
-    if(deltaX!==0){
-      pushUndo();
-      mp.x=newX;
-      screens.forEach(other=>{
-        if(other.id===sid||other.id===anchorSid)return;
-        const op=p.positions[other.id];
-        if(op&&op.x>=anchorRight)op.x+=deltaX;
-      });
-    }
-  } else {
-    const anchorBottom=anchorPos.y+aDims.h;
-    const newY=anchorBottom-targetPx;
-    const deltaY=newY-mp.y;
-    if(deltaY!==0){
-      pushUndo();
-      mp.y=newY;
-      screens.forEach(other=>{
-        if(other.id===sid||other.id===anchorSid)return;
-        const op=p.positions[other.id];
-        if(op&&op.y>=anchorBottom)op.y+=deltaY;
-      });
-    }
-  }
-  scheduleRender();
-}
-
-function fsToggleLock(){
-  fsCanvasLocked=!fsCanvasLocked;
-  _fsSyncLockUI();
-  // When switching to Free, immediately fit canvas to actual screen positions
-  if(!fsCanvasLocked) _fsFitNow();
-  else renderFullscreen();
-}
-
-// ── Canvas fit to screens ─────────────────────────────────────────────────────
-function fsFitCanvasToScreens(){
-  if(fsCanvasLocked){showAlert({variant:'info',title:'Canvas is locked',message:'Unlock the canvas first (🔓 Free) to resize it.'});return;}
-  _fsFitNow();
-  scheduleRender(); // also update Video Presets canvas view
-}
 
 
 
 // Keep old fsScreenClick/fsApplySize for backward compat (no-op now)
 
-function fsScreenClick(){}
 
-function fsApplySize(){}
-
-
-function bbTogglePod(name){
-  const isOpen=document.getElementById('bb-pop-'+name).classList.contains('open');
-  bbClosePods();
-  if(!isOpen){
-    document.getElementById('bb-pop-'+name).classList.add('open');
-    const btn=document.getElementById('bb-btn-'+name);
-    if(btn) btn.classList.add('active');
-  }
-}
-function bbAct(fn,...args){
-  bbClosePods();
-  const map={fsAlignScreens,fsMakeSameSize,fsSwapScreens,repackPositions,
-    fsDistribute,fsFitCanvasToScreens,fsCenterCanvas,fsAlignLayer,
-    fsResetPositions,fsToggleLabels,collapseAllPresets,expandAllPresets};
-  // Mutation operations require unlocked canvas. View-only operations
-  // (label toggle, collapse/expand, pan-center, fit-canvas) pass through.
-  const _LOCK_GATED=new Set([
-    'fsAlignScreens','fsMakeSameSize','fsSwapScreens','fsDistribute',
-    'fsAlignLayer','fsResetPositions','repackPositions'
-  ]);
-  if(_LOCK_GATED.has(fn) && fsCanvasLocked){
-    showAlert({variant:'info', title:'Canvas is locked',
-      message:'Unlock the canvas first (🔓 Free) to rearrange destinations.'});
-    return;
-  }
-  if(map[fn]) map[fn](...args);
-}
-function bbZoom(factor){
-  if(factor===0){fsZoom=1;fsPanX=0;fsPanY=0;fsApplyTransform();}
-  else fsZoomBy(Math.log(factor));
-  bbClosePods();
-}
 /* ══ end 16kt-way ══ */
 function fsSwitchPreset(pid){
   fsPresetId=pid;
@@ -26962,7 +25956,6 @@ function _fsAssignBg(pid,sid,name){
 }
 /* ═══ architect/video-presets/canvas.js ═══ Video Presets, what happens: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows ═══ */
 
-var _LB_ENG_FREE_STEP=false;   /* 16ko: see _execMove */
 
 // ---- Chip interactions ----
 let _layerClickTimer=null;
@@ -27018,154 +26011,7 @@ function _lbSwapMove(pid,sid,dir){
   requestAnimationFrame(function(){ showMoveSymbol(pid,sid); });
   return true;
 }
-function _execMove(pid,sid,dir){
-  if((dir==='left'||dir==='right')&&!_LB_ENG_FREE_STEP&&typeof _lbSwapMove==='function'){ _lbSwapMove(pid,sid,dir); return; }   /* round 4: one swap rule, see _lbMovePlan */
-  pushUndo();
-  const p=presets.find(x=>x.id===pid);if(!p)return;
-  initStripPositions(pid);
-  const s=screens.find(x=>x.id===sid);if(!s)return;
-  const myPos={...(p.positions[sid]||{x:0,y:0})};
-  const sh=parseInt(s.h);
-  const inEng=!!fsPresetId;
-
-  if(dir==='up'||dir==='down'){
-    // Up/down only available in engineer mode — move pixel position vertically
-    const step=_getVertStep(p,sid);
-    if(!step){hideMoveSymbol();return;}
-    const delta=dir==='up'?-step:step;
-    const newY=Math.round(myPos.y+delta);
-    setPosition(p,sid,myPos.x,newY);
-    if(newY<0){
-      const shift=-newY;
-      screens.forEach(os=>{
-        const pos=p.positions[os.id]||{x:0,y:0};
-        setPosition(p,os.id,pos.x,Math.round(pos.y+shift));
-      });
-      setShowInfo('h',Math.round(parseInt(showInfo('h')||0)+shift));
-    } else {
-      if(newY+sh>parseInt(showInfo('h')||0)) setShowInfo('h',newY+sh);
-    }
-
-  } else if(inEng && _LB_ENG_FREE_STEP){
-    /* 16ko (Omar): RETIRED. On the old engineer canvas a left / right arrow slid the destination one full width sideways. Advanced now draws the same tile as Simple, where that step parks the destination exactly on top of its neighbour (it looked deleted). The arrows re-order in Advanced exactly as they do in Simple: the swap branch below. */
-    // Engineer mode left/right: move by one effective-width step.
-    // (Previously this was a swap-with-neighbour which made D2 "replace"
-    // D1 when you tried to push D2 leftward — fixed to a free 2D move.)
-    const eff=getEffectiveDims(s, p.id);
-    const sw=eff.w;
-    const step=sw;
-    const delta=dir==='left'?-step:step;
-    const newX=Math.round(myPos.x+delta);
-    setPosition(p,sid,newX,myPos.y);
-    if(newX<0){
-      // Shift everything right by the overflow + grow cv-w so positions stay
-      // non-negative and the Video Presets can still render correctly.
-      const shift=-newX;
-      screens.forEach(os=>{
-        const pos=p.positions[os.id]||{x:0,y:0};
-        setPosition(p,os.id,Math.round(pos.x+shift),pos.y);
-      });
-      setShowInfo('w',Math.round(parseInt(showInfo('w')||0)+shift));
-    } else {
-      if(newX+sw>parseInt(showInfo('w')||0)) setShowInfo('w',newX+sw);
-    }
-
-  } else {
-    // 2026-06-03: Video Presets left/right swap — blend-aware version.
-    // Old behavior: swap array entries + repackPositions (which RESET
-    // every screen's position across all presets, destroying blend
-    // overlaps). New behavior: detect blend groups for the moving
-    // screen + swap target, then shift positions so the two blocks
-    // exchange places while each group preserves its internal offset
-    // (= blend amount is preserved).
-    const idx = screens.findIndex(x => x.id === sid);
-    if(idx < 0){ hideMoveSymbol(); return; }
-    // 2026-06-03: determine sid's blend group from the first preset
-    // with positions, then walk past any group members to find the
-    // first NON-group neighbor in the direction of travel. This makes
-    // D2's ▶ correctly target D3 (not D1) when D2 is the right edge of
-    // a [D1, D2] blend group, and prevents the degenerate same-group
-    // swap that was leaving the group half-moved.
-    const _refP = presets.find(pr => pr.positions);
-    let _sidGroup = [sid];
-    if(_refP && typeof _bgGroups === 'function'){
-      const _grps = _bgGroups(_refP.positions, _refP.id);
-      for(const g of _grps){
-        if(g.length > 1 && g.includes(sid)){ _sidGroup = g.slice(); break; }
-      }
-    }
-    let targetIdx = dir === 'left' ? idx - 1 : idx + 1;
-    while(targetIdx >= 0 && targetIdx < screens.length && _sidGroup.includes(screens[targetIdx].id)){
-      targetIdx += dir === 'left' ? -1 : 1;
-    }
-    if(targetIdx < 0 || targetIdx >= screens.length){ hideMoveSymbol(); return; }
-    const targetSid = screens[targetIdx].id;
-
-    // Per-preset blend-aware shift. Each block (= screen + its blend
-    // group siblings) translates by a single delta so internal offsets
-    // are preserved.
-    presets.forEach(pr => {
-      if(!pr.positions) return;
-      const pos = pr.positions;
-      const groups = (typeof _bgGroups === 'function') ? _bgGroups(pos, pr.id) : [];
-      function findGroup(id){
-        for(const g of groups){
-          if(g.length > 1 && g.includes(id)) return g.slice();
-        }
-        return [id];
-      }
-      function bbox(ids){
-        let minX = Infinity, maxX = -Infinity;
-        ids.forEach(id => {
-          const sp = pos[id];
-          const sc = screens.find(x => x.id === id);
-          if(!sp || !sc) return;
-          const e = getEffectiveDims(sc, pr.id);
-          if(sp.x < minX) minX = sp.x;
-          if(sp.x + e.w > maxX) maxX = sp.x + e.w;
-        });
-        return { left: minX, right: maxX, width: maxX - minX };
-      }
-      const movingBlock = findGroup(sid);
-      const targetBlock = findGroup(targetSid);
-      const m = bbox(movingBlock);
-      const t = bbox(targetBlock);
-      if(!isFinite(m.left) || !isFinite(t.left)) return;
-      let movingDelta, targetDelta;
-      if(dir === 'left'){
-        // moving block goes to target block's old left edge
-        movingDelta = t.left - m.left;
-        // target block shifts right by the moving block's width
-        targetDelta = m.width;
-      } else {
-        // moving block goes past target block's right edge
-        movingDelta = t.right - m.right;
-        // target block shifts left by the moving block's width
-        targetDelta = -m.width;
-      }
-      movingBlock.forEach(id => { if(pos[id]) pos[id].x += movingDelta; });
-      targetBlock.forEach(id => { if(pos[id]) pos[id].x += targetDelta; });
-    });
-
-    // Re-sort the global screens array by the first preset's new
-    // positions so array order matches the visual order. Stable for
-    // typical blend layouts (overlap → distinct left edges).
-    const refP = presets.find(pr => pr.positions);
-    if(refP){
-      screens.sort((a, b) => {
-        const ax = (refP.positions[a.id] || {x:0}).x;
-        const bx = (refP.positions[b.id] || {x:0}).x;
-        return ax - bx;
-      });
-    }
-    scheduleAutoSave();
-  }
-
-  hideMoveSymbol();
-  if(fsPresetId){scheduleRender();}
-  else scheduleRender();
-  requestAnimationFrame(()=>showMoveSymbol(pid,sid));
-}
+function _execMove(pid,sid,dir){ _lbSwapMove(pid,sid,dir); }   /* an arrow on the picked destination: one swap rule, see _lbMovePlan */
 function canvasBgClick(e){
   hideMoveSymbol();
   if(e.target===e.currentTarget||e.target.classList.contains('screens-visual')||e.target.classList.contains('preset-row')){
@@ -28894,184 +27740,6 @@ function startHomeScreenDrag(e,pid,sid,sc){
   window.addEventListener('mouseup',up);
 }
 function _fsPointerZoom(e){ return _fsInTile(e)?(fsZoom||1):1; }
-
-function fsStartScreenDrag(e,pid,sid,sc){
-  if(e.button!==0) return;
-  // Locked canvas = destinations are frozen. Only allow drag when unlocked.
-  if(fsCanvasLocked) return;
-  if(e.target.classList.contains('rh')||e.target.classList.contains('layer-chip')||
-     e.target.closest('.layer-chip')||e.target.closest('.lrh')) return;
-  e.stopPropagation();
-  const p=presets.find(x=>x.id===pid);if(!p)return;
-  if(!p.positions) initStripPositions(pid);
-  const startPos={...(p.positions[sid]||{x:0,y:0})};
-  const sx=e.clientX,sy=e.clientY;
-  const s=screens.find(x=>x.id===sid);
-  const sw=parseInt(s.w),sh=parseInt(s.h);
-  // Render scale used by renderFullscreen (engineer-mode canvas projection).
-  // Screen pixel = canvas_coord * FS_SC * fsZoom, so drag-delta in canvas
-  // coords = mouse_delta / (fsZoom * FS_SC).
-  const FS_SC = 0.12;
-  const wrapper=document.querySelector(`.fs-box-wrapper[data-sid="${sid}"][data-pid="${pid}"]`);
-  // Snapshot the canvas bounds at drag-start so the live visual update
-  // doesn't shift as bounds.x changes with the dragged screen's own
-  // position. Use FS_SC consistently — the original code used `sc` which
-  // was undefined (never passed by the onmousedown handler).
-  const _startBounds=getCanvasBounds(pid, FS_SC);
-  const _startWrapperLeft = wrapper ? (parseFloat(wrapper.style.left)||0) : 0;
-  const _startWrapperTop  = wrapper ? (parseFloat(wrapper.style.top) ||0) : 0;
-  let didDrag=false;
-  const SNAP_THRESH=16; // visual pixels
-
-  // ── Snap guide lines (red dashed, viewport-relative) ─────────────────────────
-  function showGuides(guideX,guideY){
-    clearGuides();
-    const vp=document.getElementById('fs-viewport');
-    if(!vp)return;
-    const vpRect=vp.getBoundingClientRect();
-    // Convert real-pixel canvas coord → screen pixel inside viewport
-    // canvas padding is 40px inside fs-canvas, which is inside fs-world
-    const pad=40;
-    if(guideX!==null){
-      const screenX=vpRect.left+(guideX*FS_SC*fsZoom+fsPanX)+pad*fsZoom;
-      const g=document.createElement('div');
-      g.className='fs-snap-guide-v';
-      g.style.cssText=`position:fixed;top:${vpRect.top}px;height:${vpRect.height}px;`+
-        `left:${screenX}px;width:1px;pointer-events:none;z-index:9999;`+
-        `background:rgba(220,60,60,.85);border-left:1px dashed rgba(255,100,100,1)`;
-      document.body.appendChild(g);
-    }
-    if(guideY!==null){
-      const screenY=vpRect.top+(guideY*FS_SC*fsZoom+fsPanY)+pad*fsZoom;
-      const g=document.createElement('div');
-      g.className='fs-snap-guide-h';
-      g.style.cssText=`position:fixed;left:${vpRect.left}px;width:${vpRect.width}px;`+
-        `top:${screenY}px;height:1px;pointer-events:none;z-index:9999;`+
-        `background:rgba(220,60,60,.85);border-top:1px dashed rgba(255,100,100,1)`;
-      document.body.appendChild(g);
-    }
-  }
-  function clearGuides(){
-    document.querySelectorAll('.fs-snap-guide-v,.fs-snap-guide-h').forEach(g=>g.remove());
-  }
-
-  // ── Axis snap: edges + centers of other screens ───────────────────────────────
-  function trySnap(nx,ny){
-    if(e.shiftKey) return {x:Math.round(nx),y:Math.round(ny),guideX:null,guideY:null};
-    const snapR=SNAP_THRESH/(fsZoom*FS_SC); // SNAP_THRESH in screen pixels → canvas coords
-    let snappedX=nx,snappedY=ny,guideX=null,guideY=null;
-    let bestX=snapR+1,bestY=snapR+1;
-
-    screens.forEach(os=>{
-      if(os.id===sid)return;
-      const op=p.positions[os.id]||{x:0,y:0};
-      const ow=parseInt(os.w),oh=parseInt(os.h);
-
-      // X axis targets on other screen: left edge, right edge, center
-      const oxTargets=[op.x, op.x+ow, op.x+ow/2];
-      // My X edges: left, right, center
-      const mxEdges=[
-        {v:nx,      snap:v=>v},
-        {v:nx+sw,   snap:v=>v-sw},
-        {v:nx+sw/2, snap:v=>v-sw/2},
-      ];
-      for(const t of oxTargets){
-        for(const m of mxEdges){
-          const d=Math.abs(m.v-t);
-          if(d<bestX){bestX=d;snappedX=m.snap(t);guideX=t;}
-        }
-      }
-
-      // Y axis targets on other screen: top edge, bottom edge, center
-      const oyTargets=[op.y, op.y+oh, op.y+oh/2];
-      // My Y edges: top, bottom, center
-      const myEdges=[
-        {v:ny,      snap:v=>v},
-        {v:ny+sh,   snap:v=>v-sh},
-        {v:ny+sh/2, snap:v=>v-sh/2},
-      ];
-      for(const t of oyTargets){
-        for(const m of myEdges){
-          const d=Math.abs(m.v-t);
-          if(d<bestY){bestY=d;snappedY=m.snap(t);guideY=t;}
-        }
-      }
-    });
-    return {x:Math.round(snappedX),y:Math.round(snappedY),guideX,guideY};
-  }
-
-  function mv(ev){
-    // 1:1 mouse tracking — divide by combined screen→canvas scale.
-    const dx=(ev.clientX-sx)/(fsZoom*FS_SC);
-    const dy=(ev.clientY-sy)/(fsZoom*FS_SC);
-    if(!didDrag&&Math.abs(ev.clientX-sx)<4&&Math.abs(ev.clientY-sy)<4) return;
-    if(!didDrag){
-      didDrag=true;
-      _fsDraggingScreen=true;
-      hideMoveSymbol();
-      e.preventDefault();
-    }
-    let nx=startPos.x+dx;
-    let ny=startPos.y+dy;
-
-    // Snap + guides
-    const snapped=trySnap(nx,ny);
-    nx=snapped.x; ny=snapped.y;
-    showGuides(snapped.guideX,snapped.guideY);
-
-    // Update ONLY the dragged screen's position
-    setPosition(p,sid,nx,ny);
-
-    // Move the DOM wrapper directly — no full re-render during drag.
-    // Compute the visual position delta from the START position so the
-    // wrapper follows the mouse 1:1 without bounds-shift cancellation.
-    if(wrapper){
-      const dxCanvas = nx - startPos.x;
-      const dyCanvas = ny - startPos.y;
-      wrapper.style.left = (_startWrapperLeft + dxCanvas*FS_SC) + 'px';
-      wrapper.style.top  = (_startWrapperTop  + dyCanvas*FS_SC) + 'px';
-    }
-
-    // Update panel X/Y inputs live
-    renderFsPanel();
-  }
-
-  function up(){
-    clearGuides();
-    window.removeEventListener('mousemove',mv);
-    window.removeEventListener('mouseup',up);
-    if(didDrag){
-      _fsDraggingScreen=false;
-      pushUndo();
-      if(!fsCanvasLocked){
-        _fsFitNow();
-        scheduleRender();
-      } else {
-        scheduleRender();
-      }
-    }
-    // Tear down safety listeners every up() — keeps things idempotent
-    // even if up() got triggered via the safety path.
-    try{
-      window.removeEventListener('blur', safetyUp);
-      window.removeEventListener('contextmenu', safetyUp);
-      window.removeEventListener('mousemove', buttonGuard);
-    }catch(_){}
-    _fsDraggingScreen=false;
-  }
-  // Safety net: alt-tab / right-click / losing focus mid-drag can prevent
-  // mouseup from firing. Without this, _fsDraggingScreen stays true and
-  // fsBoxClick early-returns — selection appears dead until reload.
-  function safetyUp(){ try{ up(); }catch(_){} }
-  function buttonGuard(ev){
-    if(ev.buttons===0){ safetyUp(); }
-  }
-  window.addEventListener('mousemove',mv);
-  window.addEventListener('mouseup',up);
-  window.addEventListener('blur', safetyUp, {once:true});
-  window.addEventListener('contextmenu', safetyUp, {once:true});
-  window.addEventListener('mousemove', buttonGuard);
-}
 
 // [MISSING: getSnapTargets]
 
@@ -32141,7 +30809,6 @@ function _wireAutoRoute(x1, y1, x2, y2, style, rects, midX, midY){
   return _wireRoutedPathString(x1, y1, [[sx, y1]].concat(verts, [[ex, y2]]), x2, y2, style);
 }
 /* ═══ architect/wire/cards.js ═══ Wire, what happens: the left panel, its cards, hand-made cards, uploaded pictures ═══ */
-const MIN_DIM=67, MAX_W=7680, MAX_H=4320;
 function _wireConnCommit(inp,next){
   if(!inp||inp.dataset.sysDone) return; inp.dataset.sysDone='1';
   const pill=inp._sysPill, wrap=inp.parentNode, cell=wrap&&wrap.parentNode;
@@ -33157,76 +31824,6 @@ function _wireRenderStyleBar(container){
     html += '<button id="wire-router-menu-btn" onclick="_wireToggleRouterMenu(event)" title="Add a router, a switcher, a converter, a network switch or an I/O Patch page tile" aria-label="Router I/O menu" aria-haspopup="true">' + routerIcon + 'I/O Tools <svg width="9" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="margin-left:2px"><path d="M1 5l4-4 4 4"/></svg></button>';
   }
   container.innerHTML = html;
-}
-/* ═══ exports/excel.js ═══ the cue sheet Excel and the Excel file writer ═══ */
-function _doExportCSV(){
-  try{
-    const show=showInfo('name')||'Show';
-    const activeDSMs=dsms.filter(d=>presets.some(p=>getDSMOn(p.id,d.id)));
-    const rows=[];
-    // Header block
-    rows.push([show]);
-    rows.push(['Exported:',new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})]);
-    rows.push([]);
-    // Column headers — row 1: grouping
-    rows.push(['P#','Show Moment','Notes','Resolution',
-      ...screens.map(s=>s.name),
-      ...activeDSMs.map(d=>d.name)]);
-    // Column headers — row 2: resolution per screen
-    rows.push(['','','','Canvas: '+showInfo('w')+'x'+showInfo('h'),
-      ...screens.map(s=>{
-        const chk=checkRes(s);
-        if(_bdIs(s)) return _bdSizeTxt(s);   /* 16kx-backdrop */
-        return s.w+'x'+s.h+(chk.ok===true||chk.approved?'':' ⚠');
-      }),
-      ...activeDSMs.map(d=>d.w+'x'+d.h)]);
-    rows.push([]);
-    // Preset rows
-    presets.forEach(p=>{
-      rows.push([
-        p.code,
-        p.name,
-        p.notes||'',
-        '',
-        ...screens.map(s=>{
-          if(_bdIs(s)) return 'BACKDROP';   /* 16kx-backdrop */
-          const lnums=getLayerNums(p.id).filter(n=>getL(p.id,s.id,n));
-          const bgName=getBgName(p.id,s.id);
-          const aoi=getAOI(p.id,s.id);
-          const parts=[];
-          // Lead with the content typed in the NAME column (BG name).
-          if(bgName) parts.push(bgName);
-          lnums.forEach(n=>{
-            const v=getL(p.id,s.id,n);
-            const lsz=getLayerSize(p.id,s.id,n);
-            const crop=getCrop(p.id,s.id,n);
-            let entry='L'+n+':'+v;
-            const _sw=parseInt(s.w)||1,_sh=parseInt(s.h)||1;
-            const _vs=_layerVisibleSize(p.id,s.id,n,_sw,_sh,lsz?lsz.wf:0.5,lsz?lsz.hf:0.5);
-            if(lsz) entry+=' ('+Math.round(_vs.w/_sw*100)+'%×'+Math.round(_vs.h/_sh*100)+'%)';
-            const hasCrop=crop&&(crop.t||crop.b||crop.l||crop.r);
-            if(hasCrop){
-              const _lw=Math.round(_sw*(lsz?lsz.wf:0.5)),_lh=Math.round(_sh*(lsz?lsz.hf:0.5));
-              entry+=' [crop T'+Math.round((crop.t||0)*_lh/100)+' B'+Math.round((crop.b||0)*_lh/100)+' L'+Math.round((crop.l||0)*_lw/100)+' R'+Math.round((crop.r||0)*_lw/100)+'px → '+_vs.w+'x'+_vs.h+']';
-            }
-            const _fxC=_lfxSummary(p.id,s.id,n); if(_fxC) entry+=' {'+_fxC+'}';
-            parts.push(entry);
-          });
-          if(aoi) parts.push('AOI:'+aoi.w+'x'+aoi.h+'@'+aoi.x+','+aoi.y);
-          // Empty cell = show the screen name (its default state), not a placeholder dash
-          return parts.join(' | ')||s.name;
-        }),
-        ...activeDSMs.map(d=>{
-          if(!getDSMOn(p.id,d.id)) return '';
-          const content=getDSMContent(p.id,d.id);
-          return content?content:'ON';
-        })
-      ]);
-    });
-    const csv=rows.map(r=>r.map(cell=>{const q='"';return q+String(cell).replace(/"/g,q+q)+q;}).join(',')).join('\r\n');
-    const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-    dl(blob,showFileName('destination_combinations')+'.csv');
-  }catch(err){showAlert({variant:'error',title:'Couldn’t finish the export',message:'Something went wrong while building the file. Try again, the console has the details if it keeps happening.\n\n'+err.message});}
 }
 
 function _xmlEsc(s){
@@ -35800,10 +34397,6 @@ function runExportWithValidation(exportFn,exportLabel,validator){
   panel.style.display='block';
 }
 
-// ── Improved exportCSV ────────────────────────────────────────────────────────
-function exportCSV(){
-  runExportWithValidation(_doExportCSV,'_doExportCSV');
-}
 function exportExcel(){
   runExportWithValidation(_doExportExcel,'_doExportExcel');
 }
@@ -36595,7 +35188,6 @@ window.addEventListener('click',function(e){
   _lsSoon();
 },true);
 window.addEventListener('keyup',function(){ _lsHold=null; _lsSoon(); },true);
-let _layerLastClick={pid:null,sid:null,n:null};
 document.getElementById('modal').addEventListener('keydown',e=>{
   if(e.key==='Enter'){e.preventDefault();confirmScreen();}
   if(e.key==='Escape') closeModal();
@@ -37335,7 +35927,6 @@ window.addEventListener('mouseup',_lbBlurUp,true);
   ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n&&n.nodeType===1&&n.classList&&n.classList.contains('sys-modal-overlay')) setTimeout(function(){ _sysModalFocus(n); },40); }); });   /* after the window's own focus code (the Backup window's 30 ms) */
 }).observe(document.body,{ childList: true }); }; if(document.body) go(); else document.addEventListener('DOMContentLoaded',go); })();
 window.addEventListener('click',_dlgClickGuard,true);
-document.addEventListener('click',e=>{ if(!e.target.closest('.bb-pod')) bbClosePods(); },true);
 // 2026-06-22 StyleSeed: press "squish" on buttons (replaces the ripple) — quick
 // scale-down + spring-back on click. Respects reduced-motion; primary pointer only.
 (function(){

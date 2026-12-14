@@ -1,5 +1,4 @@
 /* ═══ architect/wire/cards.js ═══ Wire, what happens: the left panel, its cards, hand-made cards, uploaded pictures ═══ */
-const MIN_DIM=67, MAX_W=7680, MAX_H=4320;
 function _wireConnCommit(inp,next){
   if(!inp||inp.dataset.sysDone) return; inp.dataset.sysDone='1';
   const pill=inp._sysPill, wrap=inp.parentNode, cell=wrap&&wrap.parentNode;

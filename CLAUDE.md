@@ -5,7 +5,7 @@ AV Look Book (the window title still ends in "— Look Book Builder" on purpose,
 pre-production, wrapped in an Electron desktop shell for Mac and Windows. Target users: video engineers, show callers
 and producers. Three tools share one show file (`.avlb`, JSON): **Video Presets** (Simple + Advanced), **Wire**
 (Simple + Advanced signal flow) and **I/O Patch** (Simple + Advanced). Exports a user can reach: the Look Book PDF,
-the Excel cue sheet, the I/O Excel, the Wire drawing, and Send. (A CSV exporter exists in the code but has no button.)
+the Excel cue sheet, the I/O Excel, the Wire drawing, and Send. (The old CSV exporter, which never had a button, is gone since 2026-12-14.)
 
 ## File layout
 - `src/` — **the program, in files** (since the rebuild of 2026-12-13). Three layers, in the owner's words: `src/engine/` = "all the rules and

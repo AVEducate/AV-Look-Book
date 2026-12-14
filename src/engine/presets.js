@@ -174,17 +174,6 @@ function getScreenName(pid, sid){
   const s=screens.find(x=>x.id===sid);
   return s?s.name:'Destination';
 }
-function setScreenName(pid, sid, name){
-  const p=presets.find(x=>x.id===pid);if(!p)return;
-  const s=screens.find(x=>x.id===sid);if(!s)return;
-  if(!p.screenName)p.screenName={};
-  const trimmed=name.trim();
-  if(trimmed&&trimmed!==s.name){
-    p.screenName[sid]=trimmed;
-  } else {
-    delete p.screenName[sid]; // revert to global
-  }
-}
 
 // Deep-copy Global Preset 00 into a new preset (mirrors addPreset's inherit
 // logic) WITHOUT its own pushUndo/render — used by the edit-mode reconciler

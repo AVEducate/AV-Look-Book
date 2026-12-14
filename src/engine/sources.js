@@ -16,7 +16,6 @@ const _LP_COMMON_CONTENT = [
 // field has text — creates the layer with that custom label in grey.
 // Mirrors lpPickCommonContent but with no preset color, just a neutral
 // grey to distinguish from the named common types.
-const _LP_CUSTOM_GREY = '#6b7280'; // medium slate grey
 // Muted palette for custom labels
 const CUSTOM_COLORS=['#7a5c3a','#3a5c6e','#4a3a6e','#3a6e4a','#6e3a4a','#5c6e3a','#3a5a5a','#6e5a3a'];
 const _LBN_KINDS=['src','dst','aux'], _LBN_L={src:'S',dst:'D',aux:'A'};
@@ -75,7 +74,7 @@ function _ccOf(entry){
 }
 /* 16lw-typedlib (Omar 2026-10-30, "Yes, like Custom Name"): a name typed straight into a table layer cell that is nobody's (no
    library item, built-in type, show colour, source, Wire card or file of that name) was grey with no way to colour it. It becomes a
-   grey library item exactly as the layer panel's Custom Name makes one (_LP_CUSTOM_GREY), so the panel lists it with its colour
+   grey library item exactly as the layer panel's Custom Name makes one, so the panel lists it with its colour
    swatch and ×. Called by homeSetL after its pushUndo, so Undo takes the name and the item back together. Desktop only. */
 function _lbwTypedLib(v){
   if(!v||typeof v!=='string'||typeof customLibrary==='undefined'||!Array.isArray(customLibrary)) return false;

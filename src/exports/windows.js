@@ -101,10 +101,6 @@ function runExportWithValidation(exportFn,exportLabel,validator){
   panel.style.display='block';
 }
 
-// ── Improved exportCSV ────────────────────────────────────────────────────────
-function exportCSV(){
-  runExportWithValidation(_doExportCSV,'_doExportCSV');
-}
 function exportExcel(){
   runExportWithValidation(_doExportExcel,'_doExportExcel');
 }

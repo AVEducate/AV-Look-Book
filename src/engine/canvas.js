@@ -193,94 +193,13 @@ function initStripPositions(pid){
 }
 // Get canvas boundary for a preset (bounding box of all screens)
 
-function getCanvasBounds(pid,sc){
-  const p=presets.find(x=>x.id===pid);if(!p)return{x:0,y:0,w:0,h:0};
-  if(!p.positions) initStripPositions(pid);
-  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-  screens.forEach(s=>{
-    const pos=p.positions[s.id]||{x:0,y:0};
-    const e=getEffectiveDims(s,pid);
-    minX=Math.min(minX,pos.x);minY=Math.min(minY,pos.y);
-    maxX=Math.max(maxX,pos.x+e.w);maxY=Math.max(maxY,pos.y+e.h);
-  });
-  if(minX===Infinity) return{x:0,y:0,w:0,h:0};
-  return{x:minX*sc,y:minY*sc,w:(maxX-minX)*sc,h:(maxY-minY)*sc,rw:maxX-minX,rh:maxY-minY};
-}
-
-function _getMoveDirections(pid,sid,inEng,unlocked){
-  const dirs={left:false,right:false,up:false,down:false};
-  const p=presets.find(x=>x.id===pid);if(!p)return dirs;
-  const s=screens.find(x=>x.id===sid);if(!s)return dirs;
+/* which arrows of the picked destination are live: exactly when the press would swap it with a neighbour */
+function _getMoveDirections(pid,sid){
+  if(!presets.some(function(x){ return x.id===pid; })||!screens.some(function(x){ return x.id===sid; })) return {left:false,right:false};
   initStripPositions(pid);
-
-  // 2026-06-02: helper — do this screen and another OVERLAP (i.e. are
-  // they blend partners)? If yes, the swap arrow pointing toward that
-  // partner gets suppressed — you can't swap with what you overlap with.
-  function _isBlendPartner(otherSid){
-    if(!otherSid) return false;
-    const os = screens.find(x => x.id === otherSid);
-    if(!os) return false;
-    const mp = p.positions[sid] || {x:0,y:0};
-    const op = p.positions[otherSid] || {x:0,y:0};
-    const me = (typeof getEffectiveDims === 'function') ? getEffectiveDims(s, p.id) : {w:parseInt(s.w), h:parseInt(s.h)};
-    const oe = (typeof getEffectiveDims === 'function') ? getEffectiveDims(os, p.id) : {w:parseInt(os.w), h:parseInt(os.h)};
-    const ix1 = Math.max(mp.x, op.x), iy1 = Math.max(mp.y, op.y);
-    const ix2 = Math.min(mp.x + me.w, op.x + oe.w);
-    const iy2 = Math.min(mp.y + me.h, op.y + oe.h);
-    return ix2 > ix1 && iy2 > iy1;
-  }
-
-  const leftSid  = _findNearestScreen(p,sid,'left');
-  const rightSid = _findNearestScreen(p,sid,'right');
-  dirs.left  = _lbMovePlan(pid,sid,'left').ok;    /* round 4: the arrow is live exactly when the press would swap */
-  dirs.right = _lbMovePlan(pid,sid,'right').ok;
-  if(inEng&&unlocked){
-    if(_getVertStep(p,sid)) dirs.up=dirs.down=true;
-  }
-  return dirs;
+  return {left:_lbMovePlan(pid,sid,'left').ok,right:_lbMovePlan(pid,sid,'right').ok};
 }
 
-// Find the nearest screen in left/right direction.
-// Left = screen with the largest right-edge X that is still <= my left edge.
-// Right = screen with the smallest left-edge X that is still >= my right edge.
-// Pure X-axis only — Y is irrelevant for left/right movement.
-function _findNearestScreen(p,sid,dir){
-  const s=screens.find(x=>x.id===sid);if(!s)return null;
-  const my=p.positions[sid]||{x:0,y:0};
-  const sw=parseInt(s.w),sh=parseInt(s.h);
-  const myCx=my.x+sw/2;
-
-  let best=null,bestDist=Infinity;
-
-
-  screens.forEach(os=>{
-    if(os.id===sid)return;
-    const op=p.positions[os.id]||{x:0,y:0};
-    const ow=parseInt(os.w),oh=parseInt(os.h);
-    const yOverlap=my.y<=op.y+oh && my.y+sh>=op.y;
-    const oCx=op.x+ow/2;
-    const inDir=(dir==='left'&&oCx<myCx)||(dir==='right'&&oCx>myCx);
-      if(!yOverlap)return;
-    if(!inDir)return;
-    const dist=Math.abs(oCx-myCx);
-    if(dist<bestDist){bestDist=dist;best=os.id;}
-  });
-  return best;
-}
-
-function _getVertStep(p,sid){
-  const rightSid=_findNearestScreen(p,sid,'right');
-  if(rightSid){
-    const os=screens.find(x=>x.id===rightSid);
-    if(os)return parseInt(os.h);
-  }
-  const leftSid=_findNearestScreen(p,sid,'left');
-  if(leftSid){
-    const os=screens.find(x=>x.id===leftSid);
-    if(os)return parseInt(os.h);
-  }
-  return null;
-}
 
 /* ══ Destination swap: ONE rule for the on-canvas ◀ ▶, the keyboard ← →, Simple and Advanced (round 4, Omar 2026-09-21) ══
    A press swaps the picked destination with its neighbour on that side, in EVERY preset, with everything that belongs to it
@@ -855,187 +774,16 @@ function _lbrCanvasNeed(){
   return {w:Math.round(W), h:Math.round(H)};
 }
 
-function calcDeadSpaces(pid){
-  // Find all pairs of screens that are NOT overlapping — measure the gap between closest edges
-  const p=presets.find(x=>x.id===pid);if(!p||!p.positions)return[];
-  const gaps=[];
-  for(let i=0;i<screens.length;i++){
-    for(let j=i+1;j<screens.length;j++){
-      const sa=screens[i],sb=screens[j];
-      const pa=p.positions[sa.id]||{x:0,y:0};
-      const pb=p.positions[sb.id]||{x:0,y:0};
-      const aw=parseInt(sa.w),ah=parseInt(sa.h);
-      const bw=parseInt(sb.w),bh=parseInt(sb.h);
-      // Check overlap — if they overlap, skip (handled by blend zone bar)
-      const ix1=Math.max(pa.x,pb.x),iy1=Math.max(pa.y,pb.y);
-      const ix2=Math.min(pa.x+aw,pb.x+bw),iy2=Math.min(pa.y+ah,pb.y+bh);
-      if(ix2>ix1&&iy2>iy1) continue; // overlapping — not dead space
-      // Horizontal gap (A is left of B or B is left of A)
-      const hGapAB=(pa.x+aw<=pb.x)?pb.x-(pa.x+aw):null;
-      const hGapBA=(pb.x+bw<=pa.x)?pa.x-(pb.x+bw):null;
-      // Vertical gap (A is above B or B is above A)
-      const vGapAB=(pa.y+ah<=pb.y)?pb.y-(pa.y+ah):null;
-      const vGapBA=(pb.y+bh<=pa.y)?pa.y-(pb.y+bh):null;
-      const hGap=hGapAB!==null?hGapAB:(hGapBA!==null?hGapBA:null);
-      const vGap=vGapAB!==null?vGapAB:(vGapBA!==null?vGapBA:null);
-      // Only report if screens are roughly aligned (share some axis overlap)
-      const hAligned=(Math.max(pa.y,pb.y)<Math.min(pa.y+ah,pb.y+bh));
-      const vAligned=(Math.max(pa.x,pb.x)<Math.min(pa.x+aw,pb.x+bw));
-      if(hGap!==null&&hGap>0&&hAligned){
-        gaps.push({a:sa.name,b:sb.name,px:hGap,axis:'H',desc:`${hGap}px horizontal gap`});
-      } else if(vGap!==null&&vGap>0&&vAligned){
-        gaps.push({a:sa.name,b:sb.name,px:vGap,axis:'V',desc:`${vGap}px vertical gap`});
-      }
-    }
-  }
-  return gaps;
-}
-
-// Internal fit — skips the lock check, used by auto-fit on unlock and on drop
-function _fsFitNow(){
-  const p=presets.find(x=>x.id===fsPresetId);if(!p)return;
-  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-  screens.forEach(s=>{
-    const pos=(p.positions&&p.positions[s.id])||{x:0,y:0};
-    minX=Math.min(minX,pos.x);minY=Math.min(minY,pos.y);
-    maxX=Math.max(maxX,pos.x+parseInt(s.w));
-    maxY=Math.max(maxY,pos.y+parseInt(s.h));
-  });
-  if(minX===Infinity)return;
-  // Normalise to 0,0
-  if(minX!==0||minY!==0){
-    screens.forEach(s=>{
-      const pos=(p.positions&&p.positions[s.id])||{x:0,y:0};
-      if(!p.positions)p.positions={};
-      setPosition(p,s.id,Math.round(pos.x-minX),Math.round(pos.y-minY));
-    });
-    maxX-=minX;maxY-=minY;
-  }
-  setShowInfo('w',Math.round(maxX));
-  setShowInfo('h',Math.round(maxY));
-  lbSay('draw Advanced now');
-}
 
 
 // Reset all positions for current preset back to strip layout
 
-function fsResetPositions(){
-  pushUndo();
-  const p=presets.find(x=>x.id===fsPresetId);
-  if(p){delete p.positions;}
-  initStripPositions(fsPresetId);
-  lbSay('draw Advanced now');
-}
-
 // ── Alignment helpers ─────────────────────────────────────────────────────────
-
-function fsGetScreenRects(){
-  const p=presets.find(x=>x.id===fsPresetId);if(!p)return[];
-  // Use per-preset EFFECTIVE dims so alignment/distribute/swap operate on
-  // the rotated bounding box (the box the user actually sees), not the
-  // pre-rotation raw resolution.
-  return screens.map(s=>{
-    const pos=(p.positions&&p.positions[s.id])||{x:0,y:0};
-    const e=getEffectiveDims(s, fsPresetId);
-    return {sid:s.id,x:pos.x,y:pos.y,w:e.w,h:e.h};
-  });
-}
-
-function fsSetPos(sid,x,y){
-  const p=presets.find(x=>x.id===fsPresetId);if(!p)return;
-  if(!p.positions)p.positions={};
-  if(!p.positions[sid])setPosition(p,sid,0,0);
-  p.positions[sid].x=Math.round(x);
-  p.positions[sid].y=Math.round(y);
-}
 
 // ── GROUP 1: Screen-level alignment ──────────────────────────────────────────
 
-function fsAlignScreens(edge){
-  pushUndo();
-  const rects=fsGetScreenRects();if(rects.length<2)return;
-  let ref;
-  if(edge==='left')   ref=Math.min(...rects.map(r=>r.x));
-  if(edge==='right')  ref=Math.max(...rects.map(r=>r.x+r.w));
-  if(edge==='top')    ref=Math.min(...rects.map(r=>r.y));
-  if(edge==='bottom') ref=Math.max(...rects.map(r=>r.y+r.h));
-  if(edge==='centerH'){
-    const l=Math.min(...rects.map(r=>r.x));
-    const r2=Math.max(...rects.map(r=>r.x+r.w));
-    ref=(l+r2)/2;
-  }
-  if(edge==='centerV'){
-    const t=Math.min(...rects.map(r=>r.y));
-    const b=Math.max(...rects.map(r=>r.y+r.h));
-    ref=(t+b)/2;
-  }
-  rects.forEach(r=>{
-    let nx=r.x,ny=r.y;
-    if(edge==='left')    nx=ref;
-    if(edge==='right')   nx=ref-r.w;
-    if(edge==='top')     ny=ref;
-    if(edge==='bottom')  ny=ref-r.h;
-    if(edge==='centerH') nx=ref-r.w/2;
-    if(edge==='centerV') ny=ref-r.h/2;
-    fsSetPos(r.sid,nx,ny);
-  });
-  scheduleRender();
-}
-
-function fsSwapScreens(){
-  pushUndo();
-  const rects=fsGetScreenRects();if(rects.length<2)return;
-  const p=presets.find(x=>x.id===fsPresetId);if(!p)return;
-  // Swap first two screens
-  const a=rects[0],b=rects[1];
-  fsSetPos(a.sid,b.x,b.y);
-  fsSetPos(b.sid,a.x,a.y);
-  // Also swap sizes
-  const sa=screens.find(s=>s.id===a.sid);
-  const sb=screens.find(s=>s.id===b.sid);
-  if(sa&&sb){
-    [sa.w,sb.w]=[sb.w,sa.w];
-    [sa.h,sb.h]=[sb.h,sa.h];
-  }
-  scheduleRender();
-}
-
 // ── GROUP 2: Distribution ─────────────────────────────────────────────────────
 
-function fsDistribute(axis,mode){
-  pushUndo();
-  const rects=fsGetScreenRects();if(rects.length<2)return;
-  if(axis==='h'){
-    const sorted=[...rects].sort((a,b)=>a.x-b.x);
-    if(mode==='remove'){
-      // Flush left-to-right with zero gap
-      let cursor=sorted[0].x;
-      sorted.forEach(r=>{fsSetPos(r.sid,cursor,r.y);cursor+=r.w;});
-    } else {
-      // Distribute centers evenly
-      const totalW=sorted.reduce((a,r)=>a+r.w,0);
-      const span=sorted[sorted.length-1].x+sorted[sorted.length-1].w-sorted[0].x;
-      const gap=(span-totalW)/(sorted.length-1);
-      const step=mode==='inc'?gap+10:mode==='dec'?Math.max(0,gap-10):gap;
-      let cursor=sorted[0].x;
-      sorted.forEach(r=>{fsSetPos(r.sid,cursor,r.y);cursor+=r.w+step;});
-    }
-  } else {
-    const sorted=[...rects].sort((a,b)=>a.y-b.y);
-    if(mode==='remove'){
-      let cursor=sorted[0].y;
-      sorted.forEach(r=>{fsSetPos(r.sid,r.x,cursor);cursor+=r.h;});
-    } else {
-      const totalH=sorted.reduce((a,r)=>a+r.h,0);
-      const span=sorted[sorted.length-1].y+sorted[sorted.length-1].h-sorted[0].y;
-      const gap=(span-totalH)/(sorted.length-1);
-      const step=mode==='inc'?gap+10:mode==='dec'?Math.max(0,gap-10):gap;
-      let cursor=sorted[0].y;
-      sorted.forEach(r=>{fsSetPos(r.sid,r.x,cursor);cursor+=r.h+step;});
-    }
-  }
-  scheduleRender();
-}
 /* destination geometry the strip layout depends on: confirmQSEdit re-lays the strip only when this changed */
 function _lbQsGeoSig(){ try{ return (screens||[]).map(function(s){ return s.id+':'+s.w+'x'+s.h; }).join('|'); }catch(e){ return ''; } }
 

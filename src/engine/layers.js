@@ -21,7 +21,6 @@ let _copiedAOI=null;
 
 
 // ── Copy / Paste / Reset helpers for properties panel ──────────────────────
-const _cpBuf={size:null,pos:null,rot:null,crop:null,layerSize:null,layerPos:null};
 
 // Snapshot of values at the moment a preset was opened — reset targets these
 const _fsPanelSnap = {};
@@ -103,18 +102,6 @@ function copyAOI(pid,sid){
   lbSay('what is picked changed'); // refresh so paste button activates
 }
 
-// One-click "Fit Output Format" preset — sets AOI to the full destination
-// dimensions (x:0, y:0, w:s.w, h:s.h) and enables it. Equivalent to
-// Aquilon's "Fit Output Format" mode. User can then add overscan manually
-// by editing the W/H/X/Y fields.
-function fsFitAOIToOutput(pid, sid){
-  const s=screens.find(x=>x.id===sid); if(!s) return;
-  const p=presets.find(x=>x.id===pid); if(!p) return;
-  pushUndo();
-  if(!p.aoi) p.aoi={};
-  p.aoi[sid]={enabled:true, x:0, y:0, w:parseInt(s.w), h:parseInt(s.h)};
-  scheduleRender();
-}
 
 function pasteAOI(pid,sid){
   if(!_copiedAOI)return;
@@ -489,32 +476,6 @@ function _fuRot(pid,sid){ return ((Math.round((typeof getRotation==='function')?
 
 // ── GROUP 3: Layer alignment within a screen ──────────────────────────────────
 
-function fsAlignLayer(edge){
-  pushUndo();
-  if(!sel)return;
-  const s=screens.find(x=>x.id===sel.sid);if(!s)return;
-  const p=presets.find(x=>x.id===fsPresetId);if(!p)return;
-  const sw=parseInt(s.w),sh=parseInt(s.h);
-  // Apply to all layers on selected screen that have content
-  getLayerNums(p.id).forEach(n=>{
-    const v=getL(p.id,s.id,n);if(!v)return;
-    const lsz=getLayerSize(p.id,s.id,n)||{wf:0.5,hf:0.5,xf:0.25,yf:0.25};
-    let xf=lsz.xf!==undefined?lsz.xf:0.25;
-    let yf=lsz.yf!==undefined?lsz.yf:0.25;
-    const wf=lsz.wf,hf=lsz.hf;
-    const _ab=_layerPosBounds(p.id,s.id,n,wf,hf); // crop-aware edges (16fi)
-    if(edge==='left')    xf=_ab.minX;
-    if(edge==='right')   xf=_ab.maxX;
-    if(edge==='top')     yf=_ab.minY;
-    if(edge==='bottom')  yf=_ab.maxY;
-    if(edge==='centerH') xf=(_ab.minX+_ab.maxX)/2;
-    if(edge==='centerV') yf=(_ab.minY+_ab.maxY)/2;
-    if(edge==='fill'){xf=0;yf=0;setLayerSize(p.id,s.id,n,1,1,0,0);return;}
-    setLayerSize(p.id,s.id,n,wf,hf,xf,yf);
-  });
-  scheduleRender();
-}
-
 // ── Dynamic Layer Count — Progressive Disclosure (2026-05-20) ────────────────
 // Visible-column count is derived from CONTENT, not from p.layerCount.
 //   - Floor: 4 (always show L1-L4 so empty projects look like the app)
@@ -551,16 +512,6 @@ function getLayerNums(pid){
   return Array.from({length:n},(_,i)=>i+1);
 }
 
-// Legacy: bumps the deprecated p.layerCount field. UI no longer calls
-// this. Left for any external/saved-bookmarklet calls. Triggers a render
-// so it doesn't appear broken if invoked, even though it has no visible
-// effect under the new system (content drives reveal, not a counter).
-function addLayer(pid){
-  const p=presets.find(x=>x.id===pid);
-  if(!p)return;
-  p.layerCount=Math.min(64,((p.layerCount)||4)+1);
-  scheduleRender();
-}
 // ── per-layer playback settings (n=0 = the BG) ──────────────────────────
 function getLayerMedia(pid,sid,n){ const p=presets.find(function(x){ return x.id===pid; }); const rec=(p&&p.layerMedia&&p.layerMedia[sid]&&p.layerMedia[sid][n])||{}; return Object.assign({},_FS_LM_DEF,rec); }
 function setLayerMedia(pid,sid,n,patch){ const p=presets.find(function(x){ return x.id===pid; }); if(!p) return; if(!p.layerMedia) p.layerMedia={}; if(!p.layerMedia[sid]) p.layerMedia[sid]={}; p.layerMedia[sid][n]=Object.assign({},getLayerMedia(pid,sid,n),patch||{}); _isDirty=true; lbSay('show whether it is saved'); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }
@@ -594,28 +545,6 @@ function _fsMediaGeom(it,lm,lw,lh,isBg){
 }
 function _fsGeomIsDefault(lm){ return !(lm&&lm.crop&&lm.crop.w>0); }
 
-function fsCopyProp(type,pid,sid,n){
-  const s=screens.find(x=>x.id===sid);
-  const p=presets.find(x=>x.id===pid);
-  if(type==='size'&&s){_cpBuf.size={w:s.w,h:s.h};}
-  else if(type==='pos'&&p){const sp=(p.positions&&p.positions[sid])||{x:0,y:0};_cpBuf.pos={x:sp.x,y:sp.y};}
-  else if(type==='rot'&&s){_cpBuf.rot=getRotation(pid,sid);}
-  else if(type==='crop'){_cpBuf.crop=Object.assign({},getCrop(pid,sid,n));}
-  else if(type==='lsize'&&s){const lsz=getLayerSize(pid,sid,n)||{wf:.5,hf:.5};_cpBuf.layerSize={wf:lsz.wf,hf:lsz.hf};}
-  else if(type==='lpos'&&s){const lsz=getLayerSize(pid,sid,n)||{wf:.5,hf:.5,xf:.25,yf:.25};const xf=lsz.xf!==undefined?lsz.xf:(1-lsz.wf)/2;const yf=lsz.yf!==undefined?lsz.yf:(1-lsz.hf)/2;_cpBuf.layerPos={xf,yf};}
-}
-
-function fsPasteProp(type,pid,sid,n){
-  const s=screens.find(x=>x.id===sid);
-  const p=presets.find(x=>x.id===pid);
-  if(type==='size'&&_cpBuf.size&&s){s.w=_cpBuf.size.w;s.h=_cpBuf.size.h;reclampLayers(sid);scheduleRender();}
-  else if(type==='pos'&&_cpBuf.pos&&p){if(!p.positions)p.positions={};p.positions[sid]=Object.assign({},_cpBuf.pos);scheduleRender();}
-  else if(type==='rot'&&_cpBuf.rot!==null&&s){if(!_cbRotLock(pid,sid)) setRotation(pid,sid,_cpBuf.rot);scheduleRender();}   /* 16lg-blend-fix2 (R1) */
-  else if(type==='crop'&&_cpBuf.crop){setCrop(pid,sid,n,_cpBuf.crop);scheduleRender();}
-  else if(type==='lsize'&&_cpBuf.layerSize){const lsz=getLayerSize(pid,sid,n)||{xf:.25,yf:.25};setLayerSize(pid,sid,n,_cpBuf.layerSize.wf,_cpBuf.layerSize.hf,lsz.xf,lsz.yf);scheduleRender();}
-  else if(type==='lpos'&&_cpBuf.layerPos){const lsz=getLayerSize(pid,sid,n)||{wf:.5,hf:.5};setLayerSize(pid,sid,n,lsz.wf,lsz.hf,_cpBuf.layerPos.xf,_cpBuf.layerPos.yf);scheduleRender();}
-}
-
 function _fsTakeSnap(pid){
   _fsPanelSnap[pid] = {};
   const p = presets.find(x=>x.id===pid);
@@ -644,48 +573,3 @@ function _fsTakeSnap(pid){
   });
 }
 
-function fsResetProp(type,pid,sid,n){
-  const s  = screens.find(x=>x.id===sid);
-  const p  = presets.find(x=>x.id===pid);
-  const snap = _fsPanelSnap[pid] && _fsPanelSnap[pid][sid];
-
-  if(type==='size'&&s){
-    s.w = snap ? snap.w : s.w;
-    s.h = snap ? snap.h : s.h;
-    reclampLayers(sid);
-  }
-  else if(type==='pos'&&p){
-    if(!p.positions) p.positions={};
-    setPosition(p,sid, snap ? {x:snap.x,y:snap.y} : {x:0,y:0});
-  }
-  else if(type==='rot'&&s){
-    const _rp=sel && sel.pid ? sel.pid : (presets[0] && presets[0].id);
-    if(!_cbRotLock(_rp,s.id)) setRotation(_rp, s.id, snap ? snap.rot : 0);   /* 16lg-blend-fix2 (R1) */
-  }
-  else if(type==='crop'){
-    const snapL = snap&&snap.layers&&snap.layers[n];
-    setCrop(pid,sid,n, snapL ? Object.assign({},snapL.crop) : {t:0,b:0,l:0,r:0});
-  }
-  else if(type==='lsize'){
-    const snapL = snap&&snap.layers&&snap.layers[n];
-    if(snapL) setLayerSize(pid,sid,n,snapL.wf,snapL.hf,snapL.xf,snapL.yf);
-    else      setLayerSize(pid,sid,n,.5,.5,.25,.25);
-  }
-  else if(type==='lpos'){
-    const snapL = snap&&snap.layers&&snap.layers[n];
-    const lsz   = getLayerSize(pid,sid,n)||{wf:.5,hf:.5};
-    if(snapL) setLayerSize(pid,sid,n,lsz.wf,lsz.hf,snapL.xf,snapL.yf);
-    else      setLayerSize(pid,sid,n,lsz.wf,lsz.hf,(1-lsz.wf)/2,(1-lsz.hf)/2);
-  }
-  else if(type==='aoi'){
-    if(!s||!p) return;
-    if(!p.aoi) p.aoi={};
-    if(snap && snap.aoi){
-      p.aoi[sid] = Object.assign({},snap.aoi,{enabled:true});
-    } else {
-      // No AOI was set at open — reset to full screen but keep enabled
-      p.aoi[sid] = {enabled:true, x:0, y:0, w:parseInt(s.w), h:parseInt(s.h)};
-    }
-  }
-  scheduleRender();
-}

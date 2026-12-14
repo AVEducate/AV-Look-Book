@@ -33,7 +33,7 @@ var _KZ_ONE_SCREEN='A show needs at least one screen';
    layer carries in every preset, as ONE undo step, after one question (16kx-r3: always asked). It has no other
    option: no layer, BG, connector, resolution, rotation, AOI or note on its layers, no layer strip, no blend. It is left out
    of the Canvas size, the I/O Patch, the I/O Excel and Wire; the cue sheet keeps its column, greyed, reading BACKDROP. ══ */
-var _BD_TYPE='Backdrop', _BD_MIN_FT=0.25, _BD_MAX_FT=500, _BD_IMG_MAX=1600, _BD_IMG_Q=0.85, _BD_SHADE='#4a525c';
+var _BD_TYPE='Backdrop', _BD_IMG_MAX=1600, _BD_IMG_Q=0.85, _BD_SHADE='#4a525c';
 /* ══ 16kx-r2 (Omar 2026-09-27, his four answers to the round-1 questions) ═══════════════════════════════════════════════
    1. AUTO-NAME: a destination that becomes a backdrop is named BACKDROP (then BACKDROP 2, BACKDROP 3 ..., never a name
       the show already uses for a destination, an AUX / DSM, an I/O-only destination or a multiviewer). A backdrop that
@@ -933,18 +933,6 @@ function _wireRandomizeNodeColor(kind, id){
   let next = _wireRandomPaletteColor();
   for(let t = 0; t < 6 && next === cur; t++) next = _wireRandomPaletteColor();
   _wireSetNodeColor(kind, id, next);
-}
-
-function fsMakeSameSize(dim){
-  pushUndo();
-  const rects=fsGetScreenRects();if(rects.length<2)return;
-  // Use the first screen as reference
-  const ref=rects[0];
-  screens.forEach(s=>{
-    if(dim==='w'||dim==='both') s.w=ref.w;
-    if(dim==='h'||dim==='both') s.h=ref.h;
-  });
-  scheduleRender();
 }
 
 // ── Duplicate screen ─────────────────────────────────────────────────────────

@@ -54,7 +54,6 @@ const _WTL_HDR = 88, _WTL_HDR_D = 44, _WTL_RT_TOP = _WTL_HDR + 44 + 44, _WTL_PW 
    converter / network switch; never smaller): in full on one line, or on two where one is too short; a name longer than two lines is
    cut with ... at the end of the second and the WHOLE name is the tooltip of the name (o.tip is added to it). 16ld-fix's _wtlNameFit
    (three lines, letters down to 9 px) is gone. */
-const _WTL_RIGHT = _WTL_PW + _WTL_IN + 14;   /* the bar's right padding (_wtlBarStyle): the picture box and the gap before it */
 const _SLB = { TW: 260, TH: 110, GAP: 20, STEP: 130, HUB_GAP: 180, PAD: 30, SEC: 44, RW: 820, TOP: _WTL_RT_TOP, ROW: 44 };   /* 16ld-tools: TOP was 144 (a 56 px title) */
 var _LBF_WC_DEF={wcdst:'#0e7490',wcaux:'#2d8a5e'};   /* the colour a hand-made destination / AUX card and its tiles had before one was picked */
 const _WTL_HEX = /^#[0-9a-f]{6}$/i;

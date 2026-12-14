@@ -283,7 +283,6 @@ function _renderMoveSymbol(){
   if(!_moveSel)return;
   const {pid,sid}=_moveSel;
   const inEng=!!fsPresetId;
-  const unlocked=!fsCanvasLocked;
 
   // In engineer mode, search within #fs-canvas only to avoid finding Video Presets box
   const scope=inEng?document.getElementById('fs-canvas'):document;
@@ -292,7 +291,7 @@ function _renderMoveSymbol(){
   if(!box)return;
 
   // Determine available directions
-  const dirs=_getMoveDirections(pid,sid,inEng,unlocked);
+  const dirs=_getMoveDirections(pid,sid);
 
   /* blend-arrows (2026-09-21, Omar): a blended group moves as ONE block (_lbMvBlocks / _lbMovePlan), so its ◀ ▶ sit on the
      block's OUTER edges: ◀ on the left edge of the left-most member, ▶ on the right edge of the right-most member,
@@ -344,12 +343,12 @@ function _renderMoveSymbol(){
       b.addEventListener('mouseover',()=>{
         b.style.color='#fff';
         b.style.textShadow='none';
-        b.style.transform=({left:'translateY(-50%) scale(1.15)',right:'translateY(-50%) scale(1.15)',up:'translateX(-50%) scale(1.15)',down:'translateX(-50%) scale(1.15)'})[dir];
+        b.style.transform='translateY(-50%) scale(1.15)';
       });
       b.addEventListener('mouseout',()=>{
         b.style.color=baseColor;
         b.style.textShadow=baseShadow;
-        b.style.transform=({left:'translateY(-50%)',right:'translateY(-50%)',up:'translateX(-50%)',down:'translateX(-50%)'})[dir];
+        b.style.transform='translateY(-50%)';
       });
     }
     return b;
@@ -358,17 +357,10 @@ function _renderMoveSymbol(){
   // Position each arrow at the appropriate edge, vertically/horizontally centered
   const left =mkEdgeBtn('left', '◀',dirs.left, _mvPosL);
   const right=mkEdgeBtn('right','▶',dirs.right,_mvPosR);
-  const up   =mkEdgeBtn('up',   '▲',dirs.up,   'top:6px;left:50%;transform:translateX(-50%)');
-  const down =mkEdgeBtn('down', '▼',dirs.down, 'bottom:6px;left:50%;transform:translateX(-50%)');
 
   const _mvOverlay=function(host){ if(host===box) return sym; const o=document.createElement('div'); o.className='move-symbol'; o.style.cssText=sym.style.cssText; host.appendChild(o); return o; };
   _mvOverlay(_mvHostL).appendChild(left);
   _mvOverlay(_mvHostR).appendChild(right);
-  // Up/Down only in engineer mode with unlocked canvas
-  if(inEng&&unlocked){
-    sym.appendChild(up);
-    sym.appendChild(down);
-  }
   box.appendChild(sym);
 }
 function _lbMoveTip(pid,sid,dir,active){

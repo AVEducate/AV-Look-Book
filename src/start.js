@@ -45,7 +45,6 @@ window.addEventListener('click',function(e){
   _lsSoon();
 },true);
 window.addEventListener('keyup',function(){ _lsHold=null; _lsSoon(); },true);
-let _layerLastClick={pid:null,sid:null,n:null};
 document.getElementById('modal').addEventListener('keydown',e=>{
   if(e.key==='Enter'){e.preventDefault();confirmScreen();}
   if(e.key==='Escape') closeModal();
@@ -785,7 +784,6 @@ window.addEventListener('mouseup',_lbBlurUp,true);
   ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n&&n.nodeType===1&&n.classList&&n.classList.contains('sys-modal-overlay')) setTimeout(function(){ _sysModalFocus(n); },40); }); });   /* after the window's own focus code (the Backup window's 30 ms) */
 }).observe(document.body,{ childList: true }); }; if(document.body) go(); else document.addEventListener('DOMContentLoaded',go); })();
 window.addEventListener('click',_dlgClickGuard,true);
-document.addEventListener('click',e=>{ if(!e.target.closest('.bb-pod')) bbClosePods(); },true);
 // 2026-06-22 StyleSeed: press "squish" on buttons (replaces the ripple) — quick
 // scale-down + spring-back on click. Respects reduced-motion; primary pointer only.
 (function(){

@@ -24,7 +24,7 @@ primary / backup pairs (15 functions, 40 lines)
 - `_sysEnsureAutoPairs`: Switched off, does nothing: once made backup pairs in Simple
 
 ## engine/canvas.js
-where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (73 functions, 884 lines)
+where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (62 functions, 644 lines)
 
 - `_bdCanvasReport`: Works out the canvas size without the backdrops
 - `_bdDrawH`: Gives the canvas height to draw, backdrops included
@@ -55,14 +55,11 @@ where destinations sit: positions, packing, canvas size, overlaps, blends, combi
 - `_cbRotLock`: Finds the preset where a combined screen blocks rotating a destination
 - `_cbToggle` ✎: Switches One combined screen on or off, one undo step
 - `_effDimsAt` ≈ getEffectiveDims: Works out a destination's footprint at a given rotation
-- `_findNearestScreen` ≈ _lbMvNeighbour: Finds the nearest destination on one side in the same row
 - `_fitCanvasAfterDrop`: Fits the canvas again after a Free Position drag
 - `_fitCanvasApply`: Moves a preset's destinations to remove that empty space
 - `_fitCanvasPlan`: Works out the empty space left of and above the destinations
-- `_fsFitNow` ✎: Fits the canvas size tightly around the destinations
 - `_ftToPx`: Turns feet into pixels
 - `_getMoveDirections`: Works out which ways a destination can move
-- `_getVertStep`: Works out how far an up or down move goes
 - `_isAutoStripLayout`: Says whether a preset still has its automatic row layout
 - `_lbMovePlan`: Plans a swap in every preset, or says why not
 - `_lbMvBlocks`: Groups destinations so a blend moves as one block
@@ -81,17 +78,9 @@ where destinations sit: positions, packing, canvas size, overlaps, blends, combi
 - `_rotKeepInPlace`: Refits a row after a rotation, keeping every gap and blend
 - `_setBlendPxY`: Sets a top / bottom blend by moving the lower destinations
 - `_sysReflowAfterResize` ✎: Shifts the other destinations after one changes size
-- `calcDeadSpaces`: Measures the gaps between destinations that don't overlap
 - `effH` ≈ getEffectiveDims: Gives a destination's height after it is turned.
 - `effW` ≈ getEffectiveDims: Gives a destination's width after it is turned.
 - `fitCanvasTrim`: Fits the canvas of one or every preset, one undo step
-- `fsAlignScreens`: Lines up all destinations on an edge or centre
-- `fsDistribute`: Spaces the destinations evenly, or removes the gaps
-- `fsGetScreenRects`: Lists every destination's place and size in a preset
-- `fsResetPositions` ✎: Puts a preset's destinations back side by side
-- `fsSetPos` ✎: Sets where one destination sits in a preset
-- `fsSwapScreens`: Swaps the place and size of the first two destinations
-- `getCanvasBounds`: Finds the box around all destinations in a preset
 - `getEffectiveDims`: Works out a destination's footprint after its rotation
 - `initStripPositions` ✎: Places destinations that have no position yet, side by side
 - `repackPositions` ✎: Lines a preset's destinations up left to right without gaps
@@ -263,7 +252,7 @@ tiny helpers with no rule of the app in them and no screen: an id, escaping text
 - `uid`: Makes a random id for a new item
 
 ## engine/layers.js
-a layer's record: content, size, place, crop, mask, AOI, effects, rotation, order, name (56 functions, 543 lines)
+a layer's record: content, size, place, crop, mask, AOI, effects, rotation, order, name (50 functions, 439 lines)
 
 - `_cbClampOwn` ✎: Pulls a destination's layers back inside its own edges
 - `_clampLayerPos`: Keeps a layer's place inside its limits
@@ -288,14 +277,8 @@ a layer's record: content, size, place, crop, mask, AOI, effects, rotation, orde
 - `_lsAnyLayer`: Says if a destination has any layer in a preset
 - `_lsLayerOff`: Says if a layer is switched off (no switch exists yet)
 - `_moveSelLayer`: Moves the picked layer by a few pixels (arrow keys)
-- `addLayer` ✎: Old add-a-layer counter; nothing uses it now.
 - `aoiTurnOff`: Switches a destination's AOI off, one undo step
 - `copyAOI`: Copies a destination's AOI, ready to paste
-- `fsAlignLayer`: Lines up all layers of the picked destination on an edge
-- `fsCopyProp` ≈ _spTool: Old copy button for size, place, rotation and crop; unused.
-- `fsFitAOIToOutput` ✎: Sets the AOI to the whole destination
-- `fsPasteProp` ✎ ≈ _spTool: Old paste button for size, place, rotation and crop; unused.
-- `fsResetProp` ✎ ≈ _spTool: Old reset button for size, place, rotation and crop; unused.
 - `getAOI`: Reads a destination's AOI when it is on
 - `getCrop`: Reads a layer's crop in a preset
 - `getL`: Reads what a layer shows in a preset
@@ -384,7 +367,7 @@ rules for any name: next free default name, clashes, capitals, length, refusing 
 - `homeSetScreenName` ✎: Renames a destination everywhere, refusing a name already used
 
 ## engine/outputs.js
-destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (110 functions, 769 lines)
+destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (109 functions, 758 lines)
 
 - `_auxSizeOk`: Checks an AUX is no bigger than 3840 x 2160
 - `_auxSizeRefused`: Refuses a size too big for an AUX, with a message
@@ -492,7 +475,6 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `destNotesSet` ✎: The notes of a destination, one Undo step
 - `dsmGone` ✎: An AUX / DSM leaves every preset, one Undo step
 - `duplicateScreen` ✎: Copies a destination with its layers and settings in every preset
-- `fsMakeSameSize` ✎: Gives every destination the first one's size
 - `screenNew` ✎: A new destination at the end of the strip, one Undo step
 - `setScreenApproved` ✎: Records the engineer's approval of a destination's resolution
 - `updateScreenSize` ✎: Changes a destination's width or height and moves its neighbours
@@ -571,7 +553,7 @@ I/O Patch Advanced pages as data: pages, rows, keeping page 1 and the show in st
 - `_lbnRowSlot`: Gives a patch row's long label, like Source 3
 
 ## engine/presets.js
-presets: add, copy, paste, reset, delete, order, codes, and the getters / setters of per-preset values (59 functions, 398 lines)
+presets: add, copy, paste, reset, delete, order, codes, and the getters / setters of per-preset values (58 functions, 387 lines)
 
 - `_bgsBase`: Gives the destination colour that shows around a SOURCE background
 - `_bgsClamp`: Keeps a background box's size and place within limits
@@ -628,7 +610,6 @@ presets: add, copy, paste, reset, delete, order, codes, and the getters / setter
 - `setDSMContent` ✎: Sets what an AUX shows in a preset
 - `setEdidNote` ✎: Saves a destination's EDID note in one preset
 - `setPColor` ✎: Sets a destination's background colour or picture in a preset
-- `setScreenName` ✎: Gives a destination its own name in one preset (nothing calls it)
 - `setShowMode` ✎: A destination shown with its name and layers, or as a plain shape
 - `toggleDSM` ✎: Turns an AUX on or off in a preset
 - `toggleMinimize` ✎: Folds or unfolds a preset
@@ -1154,7 +1135,7 @@ Video Presets, what happens: the Video tab, importing files, playback, fades, le
 - `_lbvPlay`: Plays or pauses a clip in its card's picture
 
 ## architect/video-presets/advanced.js
-Video Presets, what happens: the Advanced page: opening, its canvas, its side panels and properties (45 functions, 424 lines)
+Video Presets, what happens: the Advanced page: opening, its canvas, its side panels and properties (32 functions, 232 lines)
 
 - `_fsApplyLook`: Shows the picked picture's colour settings on the canvas.
 - `_fsAssignLayer`: Puts a source on a layer and picks that layer.
@@ -1182,23 +1163,10 @@ Video Presets, what happens: the Advanced page: opening, its canvas, its side pa
 - `_fsTogglePane`: Opens or folds a section of the Advanced left panel
 - `_fsTogglePanel`: Folds or unfolds a side panel on the Advanced page.
 - `_vpSetView`: Switches Video Presets between Simple and Advanced
-- `bbAct`: Runs a button of Advanced's hidden action bar.
-- `bbTogglePod`: Opens one menu of Advanced's action bar, which is hidden now.
-- `bbZoom`: Zoom buttons of Advanced's hidden action bar.
 - `closeFullscreen`: Closes the Advanced page and goes back to Simple
-- `fsApplySize`: Empty leftover, does nothing
-- `fsBoxClick`: Old Advanced canvas: a click picks a destination
-- `fsFitCanvasToScreens`: The Advanced Fit Canvas button; says to unlock first when locked
 - `fsFitScreen`: Fits the Advanced canvas to the window's width
-- `fsPanelPosition` ✎ ✂: Old side panel: moves a destination to a typed X or Y
 - `fsPanelResizeStart`: Drags a side panel wider or narrower.
-- `fsPanelRotation`: Old side panel: turns a destination to the typed degrees
-- `fsPanelScreenSize` ✎ ✂: Old side panel: changes a destination's typed width or height
-- `fsPanelSelectScreen`: Old side panel: picks or unpicks a destination
-- `fsScreenClick`: Empty leftover, does nothing
-- `fsSetBlendOverlap` ✎ ✂: Old Advanced canvas: a typed overlap moves the next destinations
 - `fsSwitchPreset`: Opens another preset on the Advanced page.
-- `fsToggleLock`: Locks or frees the destinations on the Advanced canvas
 - `fsZoomBy`: Zooms the Advanced canvas in or out at the pointer
 - `fsZoomReset`: Puts the Advanced canvas back to 100%, centred
 
@@ -1234,12 +1202,12 @@ Video Presets, what happens: BG colours, pictures, clips and a SOURCE as BG (16 
 - `triggerScreenImageUpload`: Asks for a picture and makes it the background or logo
 
 ## architect/video-presets/canvas.js
-Video Presets, what happens: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows (18 functions, 460 lines)
+Video Presets, what happens: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows (18 functions, 313 lines)
 
 - `_copiedNameNow`: The name a copied preset's source has in the show today
 - `_copiedNamesNow`: Gives a preset about to be pasted the names of today
 - `_cycleSelLayer`: Picks the next or previous filled layer (Tab key)
-- `_execMove` ✎: Moves a destination when a move arrow is clicked
+- `_execMove`: Moves a destination when a move arrow is clicked
 - `_lbSwapMove`: Does the swap when a move arrow is clicked
 - `_presetResetRun`: Runs the preset reset as one Undo step, closes open panels
 - `_rcBlendGroups` ≈ _bgGroups: Draws each blend's total size on the canvas
@@ -1290,7 +1258,7 @@ Video Presets, what happens: the Display output window (1 functions, 4 lines)
 - `_dispToggle`: The Display button: opens or closes the output window
 
 ## architect/video-presets/drag.js
-Video Presets, what happens: dragging, resizing and rotating destinations, layers and AOI with the pointer, snap guides (18 functions, 919 lines)
+Video Presets, what happens: dragging, resizing and rotating destinations, layers and AOI with the pointer, snap guides (17 functions, 742 lines)
 
 - `_bdDragBlocked`: Puts a drag back when it would overlap a backdrop
 - `_fsCanvasDragOver`: Highlights where a dragged source would land on the canvas.
@@ -1299,7 +1267,6 @@ Video Presets, what happens: dragging, resizing and rotating destinations, layer
 - `_fsPointerZoom`: Gives the zoom a drag on the Advanced canvas must use
 - `_fsSrcDragStart`: Starts dragging a source card out of the left panel.
 - `_homeTrySnap`: Works out where a dragged destination snaps to its neighbours
-- `fsStartScreenDrag`: Old Advanced canvas: drags a destination with snap guides
 - `presetDragEnd`: Tidies up after a preset row is dragged
 - `presetDragOver`: Shows where a dragged preset row will land
 - `presetDragStart`: Starts dragging a preset row and dims it
@@ -1781,7 +1748,7 @@ I/O Patch, what is drawn: the card grid (10 functions, 85 lines)
 - `_sysGlobalRowHtml`: Draws the Set for all row of the Simple table
 
 ## gui/keys.js
-Escape, shortcut keys, focus, leaving a text box (30 functions, 218 lines)
+Escape, shortcut keys, focus, leaving a text box (29 functions, 217 lines)
 
 - `_fsEscBusy`: Says whether Escape is already taken by a window or box.
 - `_fsEscProbe`: Checks whether Escape belongs to an open window or a box.
@@ -1791,7 +1758,6 @@ Escape, shortcut keys, focus, leaving a text box (30 functions, 218 lines)
 - `_lbBlurKey`: Sends a quick key press to the page, not the box.
 - `_lbBlurNow`: Leaves the text box that was being typed in.
 - `_lbBlurUp`: Leaves the text box once the mouse button is let go.
-- `_lbEscBusy`: Says if Escape belongs to a box or open window
 - `_lbEscIsField`: Says if something is a box you type or choose in
 - `_lbEscIsText`: Says if something is a box you type in
 - `_lbEscLeaveBox`: Escape in a box: old text and old show come back
@@ -1913,13 +1879,12 @@ Video Presets, what is drawn: the Video tab, importing files, playback, fades, l
 - `_lbvWave`: Draws a clip's sound as bars on its card
 
 ## gui/video-presets/advanced.js
-Video Presets, what is drawn: the Advanced page: opening, its canvas, its side panels and properties (43 functions, 705 lines)
+Video Presets, what is drawn: the Advanced page: opening, its canvas, its side panels and properties (35 functions, 474 lines)
 
 - `_bdFsRow`: Draws a backdrop's row in the Advanced page's right list
 - `_cbFsRow`: Draws a blended destination's greyed row in the Advanced layer list
 - `_fsAccHTML`: Builds one folding section of Advanced's properties panel.
 - `_fsApplyPanelCollapse`: Shows the side panels folded or open, as last left.
-- `_fsCPR`: Old side panel: draws the Copy, Paste and Reset buttons
 - `_fsCropRectHTML`: Draws the crop window over the source picture.
 - `_fsCrumb`: Draws the preset, destination and layer line above the properties
 - `_fsCvShown`: Says whether the canvas size boxes hold a size
@@ -1934,27 +1899,20 @@ Video Presets, what is drawn: the Advanced page: opening, its canvas, its side p
 - `_fsPaneHdr`: Builds a section title of the Advanced left panel
 - `_fsPanelHTML`: Builds the Advanced left panel: sources, destinations and AUX
 - `_fsRenderSources`: Draws the source cards in Advanced's left panel.
-- `_fsScreenCard`: Old side panel: draws one destination's card, not used now
 - `_fsSizeCropPreview`: Sizes the mask preview in Advanced's properties panel.
 - `_fsSourceBlockHTML`: Builds the Source section: its picture and the source menu.
 - `_fsSwatchStyle`: Gives the picture or colour for a small swatch
-- `_fsSyncLockUI`: Shows the Advanced canvas lock as Lock or Free
 - `_lbcAfterWire`: Redraws the Advanced panel after a card's colour or picture changed
 - `_lbfPanelMin`: The narrowest the Advanced left panel can be dragged
-- `_rfChip`: Old Advanced canvas: draws one layer, not used now
-- `_rfOverlapHtml`: Old Advanced canvas: draws blend zones with their percent box
 - `_vpSyncTabs`: Lights the right Simple or Advanced button in Video Presets
 - `_wayCardIntoView`: Scrolls the Advanced preset list to one preset's card.
 - `_wayPresetKey`: Keys 1 to 9 open that preset on the Advanced page.
-- `bbClosePods`: Closes the menus of Advanced's hidden action bar.
 - `fsApplyTransform`: Draws the Advanced canvas at the current zoom and position
 - `fsBindEvents`: Turns on mouse, wheel and keys for the Advanced page
 - `fsCenterCanvas`: Centres the Advanced canvas in its window
 - `fsNavPreset`: Goes to the next or previous preset in Advanced
-- `fsToggleLabels`: Shows or hides names and sizes on the Advanced canvas
 - `fsUnbindEvents`: Turns off mouse, wheel and keys when Advanced closes
 - `openFullscreen`: Opens the Video Presets Advanced page on a preset
-- `renderFsDeadBar`: Old bar listing the gaps between destinations
 - `renderFsPanel`: Draws the Advanced page's right-hand properties panel
 - `renderFsPresetList`: Draws the preset cards on the Advanced page.
 - `renderFullscreen`: Draws the whole Advanced page: canvas, sources, presets, properties
@@ -1990,7 +1948,7 @@ Video Presets, what is drawn: BG colours, pictures, clips and a SOURCE as BG (18
 - `_fuWcRows`: Builds the Made in Wire part of the source list
 
 ## gui/video-presets/canvas.js
-Video Presets, what is drawn: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows (52 functions, 916 lines)
+Video Presets, what is drawn: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows (52 functions, 908 lines)
 
 - `_bdBox`: Draws a backdrop on the canvas
 - `_cbBadge`: Spreads the background's name tag over the combined screen
@@ -2140,7 +2098,7 @@ Video Presets, what is drawn: the Layer panel, the layer strip and the see-throu
 - `syncLayerPanel`: Updates the size boxes of an open layer panel
 
 ## gui/video-presets/quick-setup.js
-Video Presets, what is drawn: Quick Show Setup and Edit Show Info (26 functions, 278 lines)
+Video Presets, what is drawn: Quick Show Setup and Edit Show Info (24 functions, 241 lines)
 
 - `_bdQsAutoName`: Puts the next free BACKDROP name in a row's box
 - `_bdQsBdN`: Counts the backdrop rows in Quick Setup
@@ -2163,10 +2121,8 @@ Video Presets, what is drawn: Quick Show Setup and Edit Show Info (26 functions,
 - `_qsRequireName`: Asks for a show name before Quick Setup builds
 - `_r4fQsAria`: Words a Quick Setup row's name for screen readers
 - `openQSEdit`: Opens Edit Show Info filled in from the show
-- `qsCustomRes` ≈ qsApplyRes: Old way to type a Quick Setup row's resolution, since replaced
 - `qsRebuildScreenRows`: Draws the destination rows of Quick Setup
 - `qsRefreshAllResBtns`: Updates the resolution shown on every Quick Setup row
-- `qsResChange` ≈ qsApplyRes: Old way to pick a Quick Setup row's resolution, since replaced
 - `qsUpdatePreview`: Updates the canvas size and summary in Quick Setup
 
 ## gui/video-presets/table.js
@@ -2362,12 +2318,11 @@ Wire, what is drawn: routers, switchers, converters, network switches, the I/O p
 - `_wtlRefreshPic`: Updates a tool's picture box and name after a rename
 
 ## exports/excel.js
-the cue sheet Excel and the Excel file writer (16 functions, 369 lines)
+ (15 functions, 300 lines)
 
 - `_buildXlsx`: Builds an Excel file with one sheet, plus a cover
 - `_buildXlsxMulti` ≈ _buildXlsx: Builds an Excel file with several sheets
 - `_colLetter`: Turns a column number into its Excel letter
-- `_doExportCSV`: Writes the cue sheet as a CSV file
 - `_doExportExcel`: Builds the cue sheet Excel
 - `_xlsxContentTypes`: Excel file part: the list of its pieces
 - `_xlsxCoverInfo`: Gathers show name, venue, dates and designer for the cover
@@ -2430,7 +2385,7 @@ the Asset Pack and the ZIP writer (4 functions, 294 lines)
 - `_zipBuild`: Packs text files into a ZIP, used for Excel files
 
 ## exports/windows.js
-the export windows and running an export (15 functions, 223 lines)
+the export windows and running an export (14 functions, 220 lines)
 
 - `_pdfConfirmExport`: Reads the Look Book window's ticks and starts the book
 - `_setPdfTheme`: Marks the light or dark choice in the Look Book window
@@ -2440,7 +2395,6 @@ the export windows and running an export (15 functions, 223 lines)
 - `_wireExportConfirm`: Runs the Wire export in the chosen format and look
 - `closePdfExportModal`: Closes the Look Book window
 - `closeWireExportModal`: Closes the Wire export window
-- `exportCSV`: Starts the CSV cue sheet after the check; has no button
 - `exportExcel`: Starts the cue sheet Excel after the check
 - `exportLookBook`: Starts the Look Book: the check, then its window
 - `lbConfetti`: Throws confetti when you click the Look Book export button.

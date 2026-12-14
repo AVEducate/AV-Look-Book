@@ -8,13 +8,10 @@ var _lbwAwSig=null;
 let _fsBoundWheel,_fsBoundKeyDown,_fsBoundKeyUp,_fsBoundMouseDown,_fsBoundMouseMove,_fsBoundMouseUp;
 
 // ── Screen labels toggle ─────────────────────────────────────────────────────
-let _fsLabelsHidden=false;
 let fsPanX=0,fsPanY=0,fsZoom=1;
 
 // ── Bottom Action Bar ─────────────────────────────────────────────────────────
-const BB_PODS=['screen','arrange','layer','view'];
 // ── Layer card collapse state ─────────────────────────────────────────────────
-const _fsLayerCollapsed = {};
 var _FS_TOOLS_SVG={
   copy:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   paste:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><polyline points="9 14 11 16 15 12"/></svg>',
@@ -104,13 +101,11 @@ function openFullscreen(pid){
   fsPanX=0;fsPanY=0;fsZoom=1;
   // Always start Engineer mode LOCKED — the advanced "free-move" mode
   // requires an explicit unlock. Sync the lock-button UI to match.
-  fsCanvasLocked=true;
   _fsTakeSnap(pid);
   document.getElementById('fs-overlay').style.display='flex';
   _fsApplyPanelCollapse();   // 16jt: this machine's collapsed sides, before the first fit
   fsApplyTransform();
   fsBindEvents();
-  _fsSyncLockUI();
   // Render first so canvas has content, then fit on next frame
   renderFullscreen();
   renderFsPresetList();
@@ -219,105 +214,8 @@ function fsUnbindEvents(){
 // ── renderFsPanel helpers ─────────────────────────────────────────────────────
 // Each helper has ONE job. renderFsPanel() just assembles them.
 
-// 1. C / P / R buttons — used on every property row
-function _fsCPR(type,pid,sid,n){
-  const nn=n==null?'null':n;
-  return '<div style="display:flex;gap:3px;flex-shrink:0">'
-    +'<button class="cpr-btn" onclick="event.stopPropagation();fsCopyProp(\''+type+'\',\''+pid+'\',\''+sid+'\','+nn+')" title="Copy" aria-label="Copy">C</button>'
-    +'<button class="cpr-btn" onclick="event.stopPropagation();fsPasteProp(\''+type+'\',\''+pid+'\',\''+sid+'\','+nn+')" title="Paste" aria-label="Paste">P</button>'
-    +'<button class="cpr-btn cpr-reset" onclick="event.stopPropagation();fsResetProp(\''+type+'\',\''+pid+'\',\''+sid+'\','+nn+')" title="Reset" aria-label="Reset">R</button>'
-    +'</div>';
-}
 
 
-// 3. One screen card
-function _fsScreenCard(s,p,isSel,isOverlap){
-  const spos=(p.positions&&p.positions[s.id])||{x:0,y:0};
-  const rot=getRotation(p.id,s.id);
-  const chk=checkRes(s);
-  const warn=chk.ok===true||chk.approved?'':'<span style="color:var(--n-amber);font-size:11px" title="'+chk.warning+'">⚠</span>';
-  const RS='display:flex;align-items:center;justify-content:space-between;margin-bottom:4px';
-  const aoi=getAOI(p.id,s.id);
-  const _copiedAOI=window._copiedAOI||null;
-
-  return '<div class="fs-sub s-orange'+(isSel?' is-selected':'')+'" onclick="fsPanelSelectScreen(\''+s.id+'\')">'
-    // Header — Option C sub-panel (orange = Screen)
-    +'<div class="fs-sub-hdr">'
-      +'<div class="fs-sub-strip"></div>'
-      +'<div style="width:8px;height:8px;border-radius:2px;flex-shrink:0;background:'+(s.bg?'#555':s.color)+'"></div>'
-      +'<h5 style="color:'+(isSel?'var(--n-orange)':isOverlap?'#ff8c42':'var(--text2)')+'">'
-        +s.name+(isOverlap?'<span style="font-size:11px;font-weight:800;letter-spacing:.1em;color:#ff8c42;margin-left:6px;display:inline-flex;align-items:center;gap:3px;vertical-align:middle"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="1.5"/><rect x="9" y="6" width="13" height="12" rx="1.5" fill="currentColor" fill-opacity="0.2"/></svg>BLEND</span>':'')
-      +'</h5>'+warn
-      +'<div class="fs-sub-dot"></div>'
-    +'</div>'
-    // Body wrapper
-    +'<div class="fs-sub-body" style="gap:4px">'
-    // W H
-    +'<div style="'+RS+'">'
-      +'<div style="display:flex;align-items:center;gap:3px">'
-        +'<span class="fs-num-lbl">W</span>'
-        +'<input type="number" value="'+s.w+'" min="67" max="7680" data-sid="'+s.id+'" data-dim="w" class="fs-num-inp wh" onchange="fsPanelScreenSize(this)" onclick="event.stopPropagation()">'
-        +'<span class="fs-num-lbl">H</span>'
-        +'<input type="number" value="'+s.h+'" min="67" max="4320" data-sid="'+s.id+'" data-dim="h" class="fs-num-inp wh" onchange="fsPanelScreenSize(this)" onclick="event.stopPropagation()">'
-      +'</div>'+_fsCPR('size',p.id,s.id,null)
-    +'</div>'
-    // X Y
-    +'<div style="'+RS+'">'
-      +'<div style="display:flex;align-items:center;gap:3px">'
-        +'<span class="fs-num-lbl">X</span>'
-        +'<input type="number" value="'+spos.x+'" step="1" data-pid="'+p.id+'" data-sid="'+s.id+'" data-dim="x" class="fs-num-inp xy" onchange="fsPanelPosition(this)" onclick="event.stopPropagation()">'
-        +'<span class="fs-num-lbl">Y</span>'
-        +'<input type="number" value="'+spos.y+'" step="1" data-pid="'+p.id+'" data-sid="'+s.id+'" data-dim="y" class="fs-num-inp xy" onchange="fsPanelPosition(this)" onclick="event.stopPropagation()">'
-      +'</div>'+_fsCPR('pos',p.id,s.id,null)
-    +'</div>'
-    // Rotation
-    +'<div style="'+RS+'">'
-      +'<div style="display:flex;align-items:center;gap:3px">'
-        +'<span class="fs-num-lbl">↻</span>'
-        +'<input type="number" value="'+rot+'" min="-360" max="360" step="1" data-sid="'+s.id+'" class="fs-num-inp rot" oninput="fsPanelRotation(this)" onblur="scheduleRender();renderFullscreen()" onclick="event.stopPropagation()">'
-        +'<span style="font-size:10px;color:var(--text3)">°</span>'
-      +'</div>'+_fsCPR('rot',p.id,s.id,null)
-    +'</div>'
-    // Aspect + EDID
-    +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">'
-      +'<span class="fs-num-lbl">⊞</span>'
-      +'<span style="font-size:10px;color:var(--text2);font-family:var(--font-mono)">'+(()=>{const g=(a,b)=>b?g(b,a%b):a;const d=g(parseInt(s.w),parseInt(s.h));return(parseInt(s.w)/d)+'\u2236'+(parseInt(s.h)/d);})()+'</span>'
-      +'<span style="font-size:10px;color:var(--text3);margin-left:4px">@ 60Hz</span>'
-    +'</div>'
-    +'<div style="display:flex;align-items:center;gap:4px;margin-bottom:2px">'
-      +'<span class="fs-num-lbl">E</span>'
-      +'<input type="text" placeholder="EDID note\u2026" value="'+_esc((p.edidNotes&&p.edidNotes[s.id])||'')+'" data-pid="'+p.id+'" data-sid="'+s.id+'" class="fs-edid-inp" onchange="const _p=presets.find(x=>x.id===this.dataset.pid);if(!_p.edidNotes)_p.edidNotes={};_p.edidNotes[this.dataset.sid]=this.value" onclick="event.stopPropagation()">'
-    +'</div>'
-    // AOI toggle row
-    +'<div class="fs-aoi-section" style="display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(240,192,96,.18)">'
-      +'<span style="font-size:10px;color:var(--n-amber);flex:1;font-weight:800;letter-spacing:.12em;text-transform:uppercase">AOI</span>'
-      +'<button class="cpr-btn" onclick="event.stopPropagation();fsFitAOIToOutput(\''+p.id+'\',\''+s.id+'\')" title="Fit AOI to full output (Aquilon-style Fit Output Format)" aria-label="Fit AOI to full output (Aquilon-style Fit Output Format)">FIT</button>'
-      +'<button class="cpr-btn" onclick="event.stopPropagation();copyAOI(\''+p.id+'\',\''+s.id+'\')" title="Copy AOI" aria-label="Copy AOI">CPY</button>'
-      +'<button class="cpr-btn" onclick="event.stopPropagation();pasteAOI(\''+p.id+'\',\''+s.id+'\')" '+(_copiedAOI?'':'disabled style="opacity:.35;cursor:not-allowed;pointer-events:none"')+' title="Paste AOI" aria-label="Paste AOI">PST</button>'
-      +'<button class="cpr-btn cpr-reset" onclick="event.stopPropagation();fsResetProp(\'aoi\',\''+p.id+'\',\''+s.id+'\',null)" title="Reset AOI" aria-label="Reset AOI">RST</button>'
-      +'<div onclick="event.stopPropagation();toggleAOI(\''+p.id+'\',\''+s.id+'\')" style="width:36px;height:18px;border-radius:999px;background:var(--n-track);border:1px solid '+(aoi?'rgba(77,220,138,.5)':'rgba(255,77,90,.5)')+';box-shadow:var(--n-shadow-inset), inset 0 0 6px '+(aoi?'rgba(77,220,138,.15)':'rgba(255,77,90,.12)')+';cursor:pointer;position:relative;transition:all .22s;flex-shrink:0">'
-        +'<div style="position:absolute;top:50%;left:'+(aoi?'21px':'2px')+';width:12px;height:12px;border-radius:50%;background:'+(aoi?'radial-gradient(circle at 30% 30%,#7ff5a8 0%,#4ddc8a 60%,#2bb56b 100%)':'radial-gradient(circle at 30% 30%,#ff8a96 0%,#ff4d5a 60%,#c1212f 100%)')+';box-shadow:0 0 8px '+(aoi?'rgba(77,220,138,.55)':'rgba(255,77,90,.5)')+',1px 1px 3px rgba(0,0,0,.5);transform:translateY(-50%);transition:all .22s cubic-bezier(.4,.2,.2,1.2)"></div>'
-      +'</div>'
-    +'</div>'
-    // AOI region fields (if enabled)
-    +(aoi?'<div style="margin-top:5px">'
-      +'<div style="font-size:10px;color:var(--n-amber);letter-spacing:.12em;margin-bottom:4px;font-weight:800;text-transform:uppercase">AOI Region</div>'
-      +'<div style="display:flex;align-items:center;gap:3px;margin-bottom:2px">'
-        +'<span class="fs-num-lbl amber">W</span>'
-        +'<input type="number" value="'+aoi.w+'" min="1" max="'+parseInt(s.w)+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-dim="w" class="fs-num-inp amber" onchange="setAOIField(this)" onclick="event.stopPropagation()">'
-        +'<span class="fs-num-lbl amber">H</span>'
-        +'<input type="number" value="'+aoi.h+'" min="1" max="'+parseInt(s.h)+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-dim="h" class="fs-num-inp amber" onchange="setAOIField(this)" onclick="event.stopPropagation()">'
-      +'</div>'
-      +'<div style="display:flex;align-items:center;gap:3px">'
-        +'<span class="fs-num-lbl amber">X</span>'
-        +'<input type="number" value="'+aoi.x+'" min="0" max="'+(parseInt(s.w)-aoi.w)+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-dim="x" class="fs-num-inp amber" onchange="setAOIField(this)" onclick="event.stopPropagation()">'
-        +'<span class="fs-num-lbl amber">Y</span>'
-        +'<input type="number" value="'+aoi.y+'" min="0" max="'+(parseInt(s.h)-aoi.h)+'" data-pid="'+p.id+'" data-sid="'+s.id+'" data-dim="y" class="fs-num-inp amber" onchange="setAOIField(this)" onclick="event.stopPropagation()">'
-      +'</div>'
-    +'</div>':'')
-  +'</div>'   // close fs-sub-body
-  +'</div>';  // close fs-sub
-}
 
 
 // 5. renderFsPanel — now just 30 lines that assemble the helpers
@@ -401,29 +299,6 @@ function renderFsPanel(force){
   panel.scrollTop=keepScroll;
 }
 
-function renderFsDeadBar(){
-  const bar=document.getElementById('fs-dead-bar');
-  if(!bar||!fsPresetId)return;
-  const gaps=calcDeadSpaces(fsPresetId);
-  if(!gaps.length){bar.style.display='none';return;}
-  bar.style.display='flex';
-  bar.innerHTML=`
-    <span style="font-size:11px;font-weight:800;color:#6488c0;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;margin-right:8px">☰ DEAD SPACE</span>
-    <div style="display:flex;gap:8px;align-items:center;overflow-x:auto">
-      ${gaps.map(g=>{
-        // Flag if gap is suspiciously large (possible alignment error)
-        const warn=g.px>500;
-        return `<div style="display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid rgba(100,140,200,.3);border-radius:5px;background:rgba(100,140,200,.06);white-space:nowrap">
-          <span style="font-size:10px;color:var(--text3)">${g.axis==='H'?'↔':'↕'}</span>
-          <span style="font-size:11px;color:var(--text2)">${g.a} ↔ ${g.b}</span>
-          <span style="font-size:11px;font-weight:700;color:#6488c0">${g.px}px</span>
-          ${warn?`<span style="font-size:10px;color:var(--n-amber)" title="Large gap, check alignment">⚠</span>`:''}
-        </div>`;
-      }).join('')}
-      <span style="font-size:11px;color:var(--text3);white-space:nowrap;margin-left:6px;font-style:italic">Dead space = physical gap between destinations · not part of usable canvas</span>
-    </div>`;
-}
-
 
 
 
@@ -431,86 +306,8 @@ function renderFsDeadBar(){
 
 // ── renderFullscreen helpers ──────────────────────────────────────────────────
 
-// 1. One layer chip in engineer canvas
-function _rfChip(p,s,n,sc,aoiVX,aoiVY,aoiVW,aoiVH){
-  const v=getL(p.id,s.id,n); if(!v)return '';
-  const ct=findContent(v);
-  const lsz=getLayerSize(p.id,s.id,n)||{wf:0.5,hf:0.5,xf:0.25,yf:0.25};
-  const wf=lsz.wf,hf=lsz.hf;
-  const xf=lsz.xf!==undefined?lsz.xf:(1-wf)/2;
-  const yf=lsz.yf!==undefined?lsz.yf:(1-hf)/2;
-  const cw=Math.round(aoiVW*wf),ch=Math.round(aoiVH*hf);
-  const bnd=_layerPosBounds(p.id,s.id,n,wf,hf);
-  const cx=aoiVX+Math.round(aoiVW*Math.max(bnd.minX,Math.min(bnd.maxX,xf)));
-  const cy=aoiVY+Math.round(aoiVH*Math.max(bnd.minY,Math.min(bnd.maxY,yf)));
-  const isSelL=selLayer&&selLayer.pid===p.id&&selLayer.sid===s.id&&selLayer.n===n;
-  const vw=Math.round(parseInt(s.w)*sc),vh=Math.round(parseInt(s.h)*sc);
-  const cr=getCrop(p.id,s.id,n)||{t:0,b:0,l:0,r:0};
-  const cpTop=Math.round(ch*cr.t/100),cpBot=Math.round(ch*cr.b/100);
-  const cpL=Math.round(cw*cr.l/100),cpR=Math.round(cw*cr.r/100);
-  const _chipBgF=ct.img?('url('+ct.img+') center/cover no-repeat'):ct.c;
-  const fxc=_lfxChipParts(p,s,n,_chipBgF,cx,cy,cw,ch,cpTop,cpBot,cpL,cpR,sc,getShowMode(p.id,s.id)==='show',vh);
-  // 16fo: bottom inset is cpBot (it was the visible height — a pre-existing slip
-  // that clipped cropped layers in the fullscreen view).
-  const clipPath=(cr.t||cr.b||cr.l||cr.r)
-    ?'clip-path:inset('+cpTop+'px '+cpR+'px '+cpBot+'px '+cpL+'px'+fxc.round+');':'';
-  const pid=p.id,sid=s.id;
-  const handles=isSelL
-    ?'<div class="lrh lrh-tl" onmousedown="startLayerResize(event,\''+pid+'\',\''+sid+'\','+n+',\'tl\','+vw+','+vh+')"></div>'
-     +'<div class="lrh lrh-tr" onmousedown="startLayerResize(event,\''+pid+'\',\''+sid+'\','+n+',\'tr\','+vw+','+vh+')"></div>'
-     +'<div class="lrh lrh-bl" onmousedown="startLayerResize(event,\''+pid+'\',\''+sid+'\','+n+',\'bl\','+vw+','+vh+')"></div>'
-     +'<div class="lrh lrh-br" onmousedown="startLayerResize(event,\''+pid+'\',\''+sid+'\','+n+',\'br\','+vw+','+vh+')"></div>':'';
-  return '<div class="layer-chip'+(isSelL?' lsel':'')+'" data-lid="'+n+'" data-pid="'+pid+'" data-sid="'+sid+'"'
-    +' style="position:absolute;left:'+cx+'px;top:'+cy+'px;width:'+cw+'px;height:'+ch+'px;'+clipPath+'opacity:1"'
-    +' onclick="layerChipClick(event,\''+pid+'\',\''+sid+'\','+n+')"'
-    +' ondblclick="openLayerPanelWithMode(event,\''+pid+'\',\''+sid+'\','+n+',\'crop\')"'
-    +' onmousedown="startLayerDrag(event,\''+pid+'\',\''+sid+'\','+n+','+vw+','+vh+')">'
-    +'<div class="chip-inner" style="background:'+(fxc.bg?'none':_chipBgF)+fxc.innerCss+'">'+fxc.bg+'</div>'
-    +handles+'</div>'+fxc.overlay;
-}
 
 
-// 3. Overlap indicators in engineer canvas
-function _rfOverlapHtml(p,sc,bounds,pad){
-  let html='';
-  const pos=p.positions||{};
-  for(let i=0;i<screens.length;i++){
-    for(let j=i+1;j<screens.length;j++){
-      const sa=screens[i],sb=screens[j];
-      const pa=pos[sa.id]||{x:0,y:0},pb=pos[sb.id]||{x:0,y:0};
-      const ea=getEffectiveDims(sa,p.id),eb=getEffectiveDims(sb,p.id);
-      const aw=ea.w,ah=ea.h,bw=eb.w,bh=eb.h;
-      const ix1=Math.max(pa.x,pb.x),iy1=Math.max(pa.y,pb.y);
-      const ix2=Math.min(pa.x+aw,pb.x+bw),iy2=Math.min(pa.y+ah,pb.y+bh);
-      if(ix2<=ix1||iy2<=iy1)continue;
-      const overlapW=ix2-ix1,overlapH=iy2-iy1;
-      const vox=Math.round((ix1-(bounds.x/sc))*sc)+pad;
-      const voy=Math.round((iy1-(bounds.y/sc))*sc)+pad;
-      const vow=Math.round(overlapW*sc),voh=Math.round(overlapH*sc);
-      const isH=overlapW<overlapH;
-      const blendPx=isH?overlapW:overlapH;
-      const smallerDim=isH?Math.min(aw,bw):Math.min(ah,bh);
-      const pct=Math.round(blendPx/smallerDim*100);
-      const moveSid=isH?(pa.x<pb.x?sb.id:sa.id):(pa.y<pb.y?sb.id:sa.id);
-      const anchorSid=isH?(pa.x<pb.x?sa.id:sb.id):(pa.y<pb.y?sa.id:sb.id);
-      const blendAxis=isH?'x':'y';
-      const pctColor=pct>=15&&pct<=25?'#2d8a5e':pct<15?'#c47d14':'#e03333';
-      html+='<div style="position:absolute;left:'+vox+'px;top:'+voy+'px;width:'+vow+'px;height:'+voh+'px;z-index:20;pointer-events:none;overflow:hidden">'
-        +'<div class="overlap-hatch" style="opacity:.5"></div>'
-        +'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">'
-          +'<div style="background:rgba(0,0,0,.75);border:1px solid '+pctColor+';border-radius:4px;padding:2px 4px 2px 6px;font-size:10px;font-weight:700;color:'+pctColor+';white-space:nowrap;pointer-events:auto;display:inline-flex;align-items:center;gap:2px" title="Edit overlap %">'
-            +'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="'+pct+'"'
-            +' data-movepid="'+p.id+'" data-movesid="'+moveSid+'" data-anchorsid="'+anchorSid+'" data-axis="'+blendAxis+'" data-smallerdim="'+smallerDim+'" data-ispx="0"'
-            +' onchange="fsSetBlendOverlap(this)" onblur="fsSetBlendOverlap(this)" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur()"'
-            +' style="width:28px;background:transparent;border:none;color:'+pctColor+';font:inherit;text-align:right;outline:none;padding:0">'
-            +'<span>%'+(pct>=15&&pct<=25?' \u2713':pct<15?' \u2191':' \u2193')+'</span>'
-          +'</div>'
-        +'</div>'
-      +'</div>';
-    }
-  }
-  return html;
-}
 
 /* 16lm-cvtitle (the full test's minor 13, Omar 2026-10-14 "build it"): the Advanced title line reads the canvas size the top bar
    and the status bar show (CANVAS W x H), as it already did with a backdrop. totalW() adds every destination's width, so a 3240 px
@@ -550,24 +347,6 @@ function renderFullscreen(){
   renderFsPanel();
 }
 
-// Sync the lock-toggle UI (button class, knob icon, label, fit-canvas
-// button visibility) to the current fsCanvasLocked state. Called from
-// fsToggleLock and from openFullscreen so the static HTML doesn't drift
-// out of sync with the actual lock state across Engineer sessions.
-function _fsSyncLockUI(){
-  const btn=document.getElementById('fs-lock-btn');
-  if(btn){
-    btn.classList.toggle('locked',fsCanvasLocked);
-    const knob=btn.querySelector('.n-lock-knob');
-    if(knob) knob.innerHTML=fsCanvasLocked
-      ?'<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
-      :'<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
-    const lbl=btn.querySelector('.n-lock-label');
-    if(lbl) lbl.textContent=fsCanvasLocked?'Lock':'Free';
-  }
-  const fitBtn=document.getElementById('fs-fit-canvas-btn');
-  if(fitBtn) fitBtn.style.display=fsCanvasLocked?'none':'';
-}
 
 // ── Preset prev/next navigation ───────────────────────────────────────────────
 function fsNavPreset(dir){
@@ -581,29 +360,6 @@ function fsNavPreset(dir){
   renderFullscreen();
   renderFsPanel();
   fsFitScreen();
-}
-function fsToggleLabels(){
-  _fsLabelsHidden=!_fsLabelsHidden;
-  const btn=document.getElementById('fs-labels-btn');
-  if(btn){
-    btn.style.color=_fsLabelsHidden?'#555':'#9aa0aa';
-    btn.style.borderColor=_fsLabelsHidden?'#222':'#2a2a2a';
-  }
-  // Toggle visibility of all .screen-lbl and .screen-res elements
-  const canvas=document.getElementById('fs-canvas');
-  if(!canvas)return;
-  canvas.querySelectorAll('.screen-lbl,.screen-res,.screen-coord').forEach(el=>{
-    el.style.opacity=_fsLabelsHidden?'0':'';
-  });
-}
-
-function bbClosePods(){
-  BB_PODS.forEach(n=>{
-    const pop=document.getElementById('bb-pop-'+n);
-    const btn=document.getElementById('bb-btn-'+n);
-    if(pop) pop.classList.remove('open');
-    if(btn) btn.classList.remove('active');
-  });
 }
 
 // ── Engineer mode right panel ─────────────────────────────────────────────────

@@ -249,44 +249,6 @@ function qsUpdatePreview(){
     (_qs.dsms>0?` · ${_qs.dsms} DSM/AUX`:'');
 }
 
-function qsResChange(i,val){
-  if(val==='custom'){
-    document.getElementById('qs-custom-row-'+i).style.display='flex';
-    return;
-  }
-  document.getElementById('qs-custom-row-'+i).style.display='none';
-  const [w,h]=val.split('|').map(Number);
-  _qsScreenRes[i]={w,h};
-  // Cascade to all screens if toggle ON and this is screen 0
-  if(i===0&&_qsSetDefaultForAll){
-    for(let j=1;j<_qs.screens;j++){
-      _qsScreenRes[j]={w,h};
-      const lbl=document.getElementById('qs-sr-lbl-'+j);
-      if(lbl) lbl.textContent=w+'×'+h;
-      const sel=document.querySelector('#qs-sr-'+j+' .qs-res-sel');
-      if(sel){sel.value=w+'|'+h; if(sel.value!==w+'|'+h)sel.value='custom';}
-    }
-  }
-  const lbl=document.getElementById('qs-sr-lbl-'+i);
-  if(lbl) lbl.textContent=w+'×'+h;
-  qsUpdatePreview();
-}
-
-function qsCustomRes(i){
-  const w=parseInt(document.getElementById('qs-cw-'+i).value)||1920;
-  const h=parseInt(document.getElementById('qs-ch-'+i).value)||1080;
-  _qsScreenRes[i]={w,h};
-  if(i===0&&_qsSetDefaultForAll){
-    for(let j=1;j<_qs.screens;j++){
-      _qsScreenRes[j]={w,h};
-      const lbl2=document.getElementById('qs-sr-lbl-'+j);
-      if(lbl2) lbl2.textContent=w+'×'+h;
-    }
-  }
-  const lbl=document.getElementById('qs-sr-lbl-'+i);
-  if(lbl) lbl.textContent=w+'×'+h;
-  qsUpdatePreview();
-}
 function _qsRequireName(){
   const el=document.getElementById('qs-show');
   showAlert({variant:'warning',title:'Show name needed',message:'To save this build we need a show name.\nEnter one in the Show Name field, then click '+(((document.getElementById('qs-confirm-btn')||{}).textContent||'').trim()||'Build My Show')+'.'});

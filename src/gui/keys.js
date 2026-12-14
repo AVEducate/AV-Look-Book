@@ -84,7 +84,6 @@ function _lbEscTop(){
   for(var i=0;i<list.length;i++){ if(_lbEscShown(list[i][0])) return list[i]; }
   return null;
 }
-function _lbEscBusy(e){ return _lbEscIsField(e&&e.target) || !!_lbEscTop(); }
 function _lbEscIsText(t){ return _lbEscIsField(t)&&t.tagName!=='SELECT'; }
 function _lbEscRead(t){ return t.isContentEditable?t.textContent:t.value; }
 function _lbEscNote(t){
