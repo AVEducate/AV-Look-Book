@@ -61,35 +61,8 @@ const _WIRE_COLOR_PALETTE = [
 
 function allContent(){return [...CONTENT,...customLibrary];}
 
-function findContent(label){
-  /* 16kt-colours: a colour this SHOW gives a built-in type wins over the per-computer one. A custom
-     library item of the same name owns its colour itself, so it is never overridden here. */
-  const _showC=(typeof contentColors!=='undefined'&&contentColors&&label)?contentColors[label]:null;
-  if(_showC&&!(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)&&!!_srcLib(label))) return {l:label, c:_showC};
-  // Common content types (LOGO/GFX A/GFX B/PBP A/PBP B/IMAG) own their
-  // colors — checked first so they override any conflicting CONTENT /
-  // customLibrary entry. _LP_COMMON_CONTENT is defined later in the
-  // file (in the layer-panel section); the typeof guard lets findContent
-  // run safely during early init before that constant exists.
-  if(typeof _LP_COMMON_CONTENT !== 'undefined' && Array.isArray(_LP_COMMON_CONTENT)){
-    const common = _LP_COMMON_CONTENT.find(c => c && c.label === label);
-    if(common) return {l: label, c: common.color};
-  }
-  return allContent().find(c=>c.l===label)||_lbwCardCol(label)||{c:'#636870'};   /* 16lw-cardcol: before grey, the source card's colour */
-}
-/* 16lw-cardcol (a user's report 2026-10-22: "All Layers will be grey when I choose a selfmade input" / "Even when i did choose the
-   color, it still was grey"; Omar 2026-10-30: "Yes, follow the card"): a source made with + Add source is I/O-only and never a library
-   item, so its layers fell to grey and nothing could colour them. Such a name (and a Wire hand-made source card's) is drawn in its
-   card's colour, READ here on every draw (never written: _wireGetSourceColor writes), so the layer follows CABLE COLOR, the random
-   button and a picture. Same shape as the grey answer ({c} only). Library items, built-in types, show colours and Custom Names are
-   found before this and keep their own colour. Desktop only. */
-function _lbwCardCol(label){
-  if(!label) return null;
-  const s=(typeof sources!=='undefined'&&Array.isArray(sources))?sources.find(function(x){ return x&&x.ioOnly&&x.name===label; }):null;
-  if(s&&s.wireColor) return {c:s.wireColor};
-  const w=(typeof wireAdvanced!=='undefined'&&wireAdvanced&&Array.isArray(wireAdvanced.customSources))?wireAdvanced.customSources.find(function(x){ return x&&x.name===label; }):null;
-  return (w&&w.wireColor)?{c:w.wireColor}:null;
-}
+/* what a name is drawn with on a layer, a background and an AUX: its colour and its picture. srcGet says who owns the colour. */
+function findContent(label){ const r=srcGet(label); return {l:label, c:r.colour, img:r.img}; }
 /* 16ku-colours (Omar decision 18): the colour a content type is drawn in RIGHT NOW. findContent already
    knows whether the show has given that type a colour of its own, so every place that used to read the
    colour straight off a CONTENT / customLibrary entry asks here instead: the layer panel's dot and its ✎
@@ -570,19 +543,11 @@ function _wireRandomPaletteColor(){
 // Note: Advanced custom sources are checked FIRST so we don't accidentally
 // create a pollute-the-home-view entry in sources[] just to fetch a colour.
 function _wireGetSourceColor(name){
-  if(wireAdvanced && Array.isArray(wireAdvanced.customSources)){
-    const custom = _srcWc(name);
-    if(custom){
-      if(!custom.wireColor){
-        _lbNotAChange(function(){ _srcPut(custom,{wireColor:_wireRandomPaletteColor()}); });
-        if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-      }
-      return custom.wireColor;
-    }
-  }
+  const r=srcGet(name), has=r.wire?r.wireCard:r.card; if(has) return has;
+  /* nobody gave it one yet: it gets one now, in the list its card is in. This is the one place where looking still writes (step 7 of the plan) */
+  if(r.wire){ const c=_srcWc(name); _lbNotAChange(function(){ _srcPut(c,{wireColor:_wireRandomPaletteColor()}); }); if(typeof scheduleAutoSave === 'function') scheduleAutoSave(); return c.wireColor; }
   if(!Array.isArray(sources)) sources = [];
-  let entry = _srcIo(name);
-  if(!entry){
+  if(!r.io){
     // In Advanced, NEVER auto-create a sources[] entry for an unknown
     // name — Advanced canvas instances reference custom-library names
     // that may have been renamed, and silently pushing a phantom entry
@@ -591,50 +556,24 @@ function _wireGetSourceColor(name){
     if(typeof wireSettings === 'object' && wireSettings && wireSettings.wireView === 'advanced'){
       return _lbnFileCol(name) || _wireRandomPaletteColor();   /* 16lc-vpcards-fix (C) */
     }
-    entry = { name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' };
-    _lbNotAChange(function(){ _srcBorn(entry); _srcPut(entry,{wireColor:_lbnFileCol(name) || _wireRandomPaletteColor()}); });   /* 16lc-vpcards-fix (C) */
+    const born = { name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' };
+    _lbNotAChange(function(){ _srcBorn(born); _srcPut(born,{wireColor:_lbnFileCol(name) || _wireRandomPaletteColor()}); });   /* 16lc-vpcards-fix (C) */
+    return born.wireColor;
   }
-  if(!entry.wireColor){
-    _lbNotAChange(function(){ _srcPut(entry,{wireColor:_lbnFileCol(name) || _wireRandomPaletteColor()}); });   /* 16lc-vpcards-fix (C) */
-    if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  }
+  const entry = _srcIo(name);
+  _lbNotAChange(function(){ _srcPut(entry,{wireColor:_lbnFileCol(name) || _wireRandomPaletteColor()}); });   /* 16lc-vpcards-fix (C) */
+  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   return entry.wireColor;
 }
 
 function _wireGetSourceMeta(name){
-  // Look up sources[] entry by name. Also falls back to the Advanced
-  // custom library so canvas instances of custom sources resolve the
-  // right name/colour/resolution. Returns {name, resolution, type,
-  // connectorType, wireColor} with sensible defaults.
-  if(Array.isArray(sources)){
-    const entry = _srcIo(name);
-    if(entry){
-      return {
-        name: entry.name,
-        resolution: entry.resolution || '',
-        type: entry.type || 'Primary',
-        connectorType: entry.connectorType || '',
-        wireColor: entry.wireColor || _wireGetSourceColor(name),
-        ip: entry.ip || ''
-      };
-    }
-  }
-  // Fall back to the Advanced custom library.
-  if(wireAdvanced && Array.isArray(wireAdvanced.customSources)){
-    const custom = _srcWc(name);
-    if(custom){
-      return {
-        name: custom.name,
-        resolution: custom.resolution || '',
-        type: 'Primary',
-        connectorType: custom.connectorType || '',
-        wireColor: custom.wireColor || _WIRE_COLOR_PALETTE[0],
-        ip: custom.ip || ''
-      };
-    }
-  }
-  if(typeof _fsMediaItem === 'function'){ const _lbfIt = _fsMediaItem(name); if(_lbfIt) return { name: name, resolution: '', type: 'Primary', connectorType: '', wireColor: _lbfFileCable(_lbfIt), ip: '' }; }   /* 16lc-vpfinish (D12, Omar: "Each imported file gets its own cable colour"): a file's own (all were the palette's first, pink) */
-  return { name: name, resolution: '', type: 'Primary', connectorType: '', wireColor: _WIRE_COLOR_PALETTE[0], ip: '' };
+  // what a source's card and tile in Wire show: {name, resolution, type, connectorType, wireColor, ip}, with sensible defaults. Its I/O card
+  // first, then a card made by hand in Wire, then a file's own cable colour (16lc-vpfinish D12, Omar: "Each imported file gets its own cable
+  // colour"; all were the palette's first, pink).
+  const r = srcGet(name);
+  return { name: name, resolution: r.resolution, type: (r.io && r.type) || 'Primary', connectorType: r.connector,
+    wireColor: r.io ? (r.card || _wireGetSourceColor(name)) : r.wire ? (r.wireCard || _WIRE_COLOR_PALETTE[0]) : r.kind ? _lbfFileCable(_fsMediaItem(name)) : _WIRE_COLOR_PALETTE[0],
+    ip: r.ip };
 }
 
 function _wireSetSourceField(name, field, value){
