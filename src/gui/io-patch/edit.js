@@ -300,7 +300,7 @@ function _sysOpenRemoveDestModal(only){   /* 16ky-r2b: only==='dst' = the Destin
         +'<div class="picker-arrow"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>'
         +'</div>';
     }).join('');
-    body='<p class="muted">'+(only==='dst'?'Pick a destination to remove.':'Pick a destination or AUX to remove.')+' Removal is permanent and scrubs preset references (positions, layers, backgrounds, AUX/DSM content).</p>'
+    body='<p class="muted">'+(only==='dst'?'Pick a destination to remove.':'Pick a destination or AUX to remove.')+' The next window asks where it goes from. Undo brings it back.</p>'
       +'<div class="sys-src-picker">'+list+'</div>';
   }
   const html=
@@ -357,7 +357,7 @@ function _sysOpenRemoveAUXModal(){
         +'<div class="picker-arrow"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>'
         +'</div>';
     }).join('');
-    body='<p class="muted">Pick an AUX / DSM to remove. Removal is permanent and scrubs its content, per-preset names, and enable flags from every preset.</p>'
+    body='<p class="muted">Pick an AUX / DSM to remove. The next window asks where it goes from. Undo brings it back.</p>'
       +'<div class="sys-src-picker">'+list+'</div>';
   }
   const html=
@@ -443,7 +443,7 @@ function _sysOpenRemoveSourceModal(){
   const sourceNames=((typeof _sysDiscoverSources==='function')?_sysDiscoverSources():[]).filter(function(nm){ const m=_sysGetSourceMeta(nm); return !!(m&&m.ioOnly)&&!_lbvInPresets(nm)&&!_srcIoOff(nm); });   /* 16lc-vpvideo: one a preset uses leaves with the presets; 16lo-delwin: not one off the patch */   // 16jh: only I/O-only sources leave from here; a preset source leaves with the presets
   let body;
   if(sourceNames.length===0){
-    body='<div class="sys-picker-empty">Nothing to remove here. Only sources added on this patch (I/O-only) can be removed; a source that lives in the presets leaves when it leaves the presets.</div>';
+    body='<div class="sys-picker-empty">Nothing to remove here. This list is for I/O-only sources that no preset uses; every other source has a trash on its own card.</div>';
   } else {
     const items=sourceNames.map(function(nm,i){
       const meta=(typeof _sysGetSourceMeta==='function')?_sysGetSourceMeta(nm):{};
@@ -457,7 +457,7 @@ function _sysOpenRemoveSourceModal(){
         +'<div class="picker-arrow"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>'
         +'</div>';
     }).join('');
-    body='<p class="muted">Pick an I/O-only source to remove. It leaves this patch, Wire and Advanced page 1. Undo brings it back.</p>'
+    body='<p class="muted">Pick an I/O-only source to remove. It leaves this patch and Advanced page 1, and stays in Wire’s list unless you tick Everywhere in the next window. Undo brings it back.</p>'
       +'<div class="sys-src-picker">'+items+'</div>';
   }
   const html=

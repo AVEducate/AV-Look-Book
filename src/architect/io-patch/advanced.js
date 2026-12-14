@@ -55,7 +55,7 @@ function _ioRenderAdvanced(){
   _ioAdvReady(pg);
   const _isP1=(ioAdvanced&&Array.isArray(ioAdvanced.pages)&&ioAdvanced.pages.indexOf(pg)===0);   /* 16kf (Omar): say what the page really does */
   let h='<div class="io-adv-bar"><div class="hint">'+(_isP1
-    ?'Page 1 starts as a copy of this show\u2019s patch. A Type or note set here for a show item is that item\u2019s own: the Look Book and the Excel show it. A source you name here also appears in Simple and in Wire. A destination or multiviewer you name here appears in Simple. Rows added or removed here never change the Video Presets. Each page with rows prints as its own sheet in Export I/O.'
+    ?'Page 1 starts as a copy of this show\u2019s patch. A Type or note set here for a show item is that item\u2019s own: the Look Book and the Excel show it. A source you name here also appears in Simple and in Wire. A destination or multiviewer you name here appears in Simple. Rows you add here never change the Video Presets; trash on a row they use asks where it goes from. Each page with rows prints as its own sheet in Export I/O.'
     :'A standalone page. Nothing here reads from or changes the Video Presets, Simple or Wire. Each page with rows prints as its own sheet in Export I/O.')+'</div></div>';
   _ioAdvEnsurePages();
   h+=_ioAdvTable('src', pg.sources, 'Sources');

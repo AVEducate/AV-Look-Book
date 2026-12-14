@@ -265,7 +265,7 @@ function _wireSwitchToAdvanced(){
     showConfirm({
       variant: 'info',
       title: 'Advanced Wire Builder',
-      message: 'Page 1 opens as this show: a copy of the Simple drawing under the show name, ready to customise. Advanced is a free-form wire builder. Drag sources, destinations, and AUX/DSM from the left panel onto the canvas, and add routers, switchers, converters or network switches from I/O Tools, then draw wires by dragging from the connector dots on a tile\'s edge.\n\nWhat you draw here stays here: tiles, cables and pages never change layers, presets or DSM content. One thing does write back to the show: the rename pencil on a tile renames that source, destination or AUX everywhere. Use Advanced when you want a hand-drawn, comprehensive wiring diagram of your own.\n\nSwitch to Advanced now?',
+      message: 'Page 1 opens as this show: a copy of the Simple drawing under the show name, ready to customise. Advanced is a free-form wire builder. Drag sources, destinations, and AUX/DSM from the left panel onto the canvas, and add routers, switchers, converters or network switches from I/O Tools, then draw wires by dragging from the connector dots on a tile\'s edge.\n\nWhat you draw here stays here: tiles, cables and pages never change layers, presets or DSM content. What does write back to the show: the rename pencil on a tile renames that source, destination or AUX everywhere, a change on a card on the left shows on every page, and a new card (the + on a list heading) can go to the I/O Patch too. Use Advanced when you want a hand-drawn, comprehensive wiring diagram of your own.\n\nSwitch to Advanced now?',
       confirmLabel: 'Switch to Advanced',
       cancelLabel: 'Stay in Simple',
       onConfirm: doSwitch
