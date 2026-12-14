@@ -40,19 +40,27 @@ the Excel cue sheet, the I/O Excel, the Wire drawing, and Send. (A CSV exporter 
 To test: `node tools/build.mjs`, then serve `deploy/` (`python3 -m http.server 8090 --directory deploy`) and open the page in Chrome.
 
 ## Where the code lives (rebuild 2026-12-13): three layers, and a guard that holds them
-1. **Find the owner of the thing** in `MAP.md` (or `grep -rn name src/`). A rule of the show = `src/engine/`. What a click does = `src/architect/<tool>/`.
+1. **Find the owner of the thing** in `MAP.md` (every function with one plain line; `node tools/build/mapmd.mjs` keeps it true) or `grep -rn name src/`. A rule of the show = `src/engine/`. What a click does = `src/architect/<tool>/`.
    What it looks like = `src/gui/`.
 2. **Change that one file**, then `node tools/build.mjs`. It joins the files into the one page and STOPS when: a used name exists nowhere, a
-   function is written twice, an Engine function newly touches the screen or calls a tool, or something outside the Engine newly changes the show.
+   function is written twice, an Engine function touches the screen, calls a tool or looks at a tool's variable, something outside the Engine
+   newly changes the show, a sentence of the Engine has no answer, or the Engine no longer runs by itself (`tools/build/alone.mjs`: only the files
+   of `src/engine/`, no page: it opens, changes, undoes, checks and saves a show).
 3. `src/layers.json` lists the places that broke those rules on the day of the split. The list may only get SHORTER (`node tools/build/layers.mjs
    src <map.json> --tidy` takes mended names off). Never add a name to it to get a build through: put the change where it belongs.
 4. **A source has one door: `src/engine/source-door.js`.** Only it looks in the lists a source is kept in (`sources`, `customLibrary`, `contentColors`,
    `wireAdvanced.customSources`). Never write `sources.find(...)` again: ask `_srcIo(name)`, `_srcLib(name)`, `_srcWc(name)`. The build counts the
-   functions that still reach past it (`reachesSourceLists`).
-5. One copy of every rule. `COPIES.md` lists the rules that are still written more than once; mend one family per build. Before writing a new
+   functions that still reach past it (`reachesSourceLists`). To READ a source ask `srcGet(name)`: a copy with its colours, picture, cable type,
+   resolution, notes, address. To write: `_srcBorn` / `_srcLibBorn` / `_srcWcBorn` (a new entry), `_srcPut` (a field), `_srcGone` / `_srcLibGone`.
+5. **The Engine never calls a tool or the GUI by name. It says what happened: `lbSay('a layer is gone')`** (or asks: `lbSay('is a question open?')`),
+   and `src/architect/listens.js` answers, one line per sentence: redraw this, close that window, show an alert. A new reaction is a line there.
+   The sentence is written out in the call; what it hands over must be used by its answer (the build checks both).
+6. **The show holds its own name, date, venue and canvas size:** `showInfo('name')`, `setShowInfo('w', 5760)`. The boxes of the toolbar only show
+   them; only `gui/bars.js` and `start.js` know those boxes. Data the Engine uses is declared in `src/engine/`.
+7. One copy of every rule. `COPIES.md` lists the rules that are still written more than once; mend one family per build. Before writing a new
    function look for the one that exists.
-6. A build either MOVES code or CHANGES what the app does, never both. A move is proven by `node tools/build/same.mjs <before> <after>`.
-7. The order in `src/start.js` matters (which key listener is asked first, what is set up before what): add to it only what must run at the start.
+8. A build either MOVES code or CHANGES what the app does, never both. A move is proven by `node tools/build/same.mjs <before> <after>`.
+9. The order in `src/start.js` matters (which key listener is asked first, what is set up before what): add to it only what must run at the start.
 The older names for the layers further down: DATA = engine, CONTROLLER (`actions.*`) = architect, VIEW = gui.
 
 ## Top priority: avoid regressions

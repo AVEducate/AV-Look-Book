@@ -3,6 +3,7 @@
 // The page is never edited by hand: change the file in src/ that owns the thing, then run this (about one second).
 // It STOPS when: there is not exactly one build stamp - the script does not read - a used name exists nowhere - a function is written
 // twice - the Engine newly touches the screen or calls a tool - something outside the Engine newly changes the show (src/layers.json)
+// - (--check, so also every test run) MAP.md does not name every function in the file it lives in: node tools/build/mapmd.mjs
 // - the Engine does not run by itself (tools/build/alone.mjs: the files of src/engine/ alone open, change, undo, check and save a show).
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -36,9 +37,11 @@ if (!miss || miss[1].trim() !== '[]') die('used names that exist nowhere: ' + (m
 run('the map of the functions did not run', join(B, 'map.mjs'), P, M);
 const layers = run('a layer rule is newly broken (src/layers.json may only get shorter: put the change where it belongs)', join(B, 'layers.mjs'), SRC, M);
 const alone = run('the Engine does not run on its own any more (no page, no tools): something in src/engine/ needs the screen', join(B, 'alone.mjs'), SRC);
+const map = spawnSync(process.execPath, [join(B, 'mapmd.mjs'), '--check'], { encoding: 'utf8' }); if (check && map.status !== 0) die(map.stdout.trim());
 rmSync(tmp, { recursive: true, force: true }); tmp = null;
 
 if (!check) writeFileSync(PAGE, page);
 console.log((check ? 'checked ' : 'joined ') + parts.length + ' files, ' + (page.split('\n').length - 1) + ' lines, ' + stamps[0] + ', ' + createHash('sha1').update(page).digest('hex').slice(0, 8) + ', ' + Math.round(performance.now() - t0) + ' ms');
 console.log(layers.trimEnd());
+if (map.status !== 0) console.log('    BEFORE THE NEXT TEST RUN: ' + map.stdout.trim());
 console.log('    ' + alone.trimEnd().split('\n').pop().replace('the Engine runs on its own', 'the Engine runs on its own: opens, changes, undoes, checks and saves a show without a screen'));
