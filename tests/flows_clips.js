@@ -15,8 +15,11 @@
     getOwnPropertyDescriptor: (t, n) => { const k = typeof n === 'string' && key(n); return k && _files[what][k] ? { configurable: true, enumerable: true, value: _files[what][k] } : undefined; },
   });
   window._fsMediaURL = by('url'); window._fsMediaBlob = by('blob');
-  window._fsAttachBlob = (n, blob) => { const k = key(n); if (k) _filePut(_files, k, blob); else early[n] = blob; };
+  const put = (k, blob) => { _filePut(_files, k, blob); _mdbAdd(k, blob); };   /* as an import leaves it: in memory and kept */
+  window._fsAttachBlob = (n, blob) => { const k = key(n); if (k) put(k, blob); else early[n] = blob; };
   window._mdbPut = (n, blob) => _mdbAdd(key(n) || n, blob);
-  setInterval(() => { for (const n of Object.keys(early)) if (key(n)) { const b = early[n]; delete early[n]; if (!window._fsMediaURL[n]) _filePut(_files, key(n), b); } }, 15);
+  setInterval(() => { for (const n of Object.keys(early)) if (key(n)) { const b = early[n]; delete early[n]; if (!window._fsMediaURL[n]) put(key(n), b); } }, 15);
+  const get = _mdbGet; window._mdbGet = n => get(n).then(b => { const it = b ? null : _fsMediaItem(n); return it && _fileKey(it) ? get(_fileKey(it)) : b; });   /* "stored under its name" */
+  const gone = _fsMediaGone; window._fsMediaGone = n => { const it = _fsMediaItem(n); return gone(n) || (!!it && !_fileKey(it)); };   /* an entry a check makes by hand, with no file: missing (in the app every entry was looked for when its show opened) */
   return 'ready';
 })()
