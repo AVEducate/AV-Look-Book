@@ -146,9 +146,8 @@ the picture and video files of the open show: their keys, the store, finding one
 - `_mdbOpen`: Opens this computer's store of picture and video files.
 
 ## engine/connectors.js
-connector, cable and device types and their colours, resolution lists and parsing, refresh rates, IP addresses (53 functions, 351 lines)
+connector, cable and device types and their colours, resolution lists and parsing, refresh rates, IP addresses (52 functions, 350 lines)
 
-- `_cmSpecColor`: Gives the colour that belongs to a cable type
 - `_fxCustomTileIp`: Gives the IP address of a hand-made destination or AUX
 - `_ioAdvTwinWH`: Reads width and height from a resolution text
 - `_ipCell`: Works out a router ID cell's text: typed, automatic, plus IP
@@ -379,7 +378,7 @@ rules for any name: next free default name, clashes, capitals, length, refusing 
 - `homeSetScreenName` ✎: Renames a destination everywhere, refusing a name already used
 
 ## engine/outputs.js
-destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (110 functions, 722 lines)
+destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (108 functions, 719 lines)
 
 - `_auxSizeOk`: Checks an AUX is no bigger than 3840 x 2160
 - `_auxSizeRefused`: Refuses a size too big for an AUX, with a message
@@ -414,9 +413,6 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `_bdSyncPx` ✎: Refreshes backdrop pixels before a draw without lighting Save
 - `_bdUnmake` ✎: Turns a backdrop back into a screen with its old resolution
 - `_bgsScr`: Looks up one destination of the show
-- `_cmCable` ✎: Gives a destination or AUX its newly picked cable type's colour
-- `_cmCableAll`: Set for all: gives every listed output the cable type's colour
-- `_cmCableRows` ≈ _cmCable: Set for all on page 1: colours the rows' own outputs
 - `_cmMvById`: Finds one multiviewer of the show
 - `_cmMvC`: Gives the yellow used for every multiviewer
 - `_cmMvList`: Lists the show's multiviewers
@@ -485,6 +481,7 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `addDSM` ✎: Adds an AUX or DSM, turned on in every preset
 - `deleteScreen` ✎: Deletes a destination from the whole show, never the last one
 - `destNotesSet` ✎: The notes of a destination, one Undo step
+- `destsSetAll` ✎: Set for all in the Destinations title: cable type, resolution or type for every destination on the patch
 - `dsmGone` ✎: An AUX / DSM leaves every preset, one Undo step
 - `dsmSizeSet` ✎: The size of an AUX / DSM
 - `duplicateScreen` ✎: Copies a destination with its layers and settings in every preset
@@ -1049,7 +1046,7 @@ I/O Patch, what happens: the Backup window (8 functions, 35 lines)
 - `_ioBkRemove`: Removes a pair from the Backup window's list
 
 ## architect/io-patch/edit.js
-I/O Patch, what happens: picking and typing on cards and rows, Set for all, reset, renaming boxes (29 functions, 350 lines)
+I/O Patch, what happens: picking and typing on cards and rows, Set for all, reset, renaming boxes (29 functions, 328 lines)
 
 - `_bdAskMake`: Asks before the Type menu turns a destination into a backdrop
 - `_ioAdvApplyToAll`: Set for all in Advanced: gives one pick to every row

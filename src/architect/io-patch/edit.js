@@ -93,29 +93,7 @@ function _sysApplyToAll(allKind, field, opt){
       }
     });
     if(field==='connector') _ipGiveAll(names.map(function(nm){ return ['src',nm]; }));   /* 16la-ip (P): each source its own address, same undo step */
-  } else {
-    var apply=function(fn){
-      if(typeof screens!=='undefined'&&Array.isArray(screens)) _bdNoBd(screens).filter(function(s){ return !_outIoOff(s); }).forEach(fn);   /* 16kx-backdrop: Set for all never reaches a backdrop; 16lo-delwin: nor one off the patch */
-      /* 16ky-r2b (Omar): D0 no longer reaches the AUX / DSM outputs; A0 in the AUX / DSM title does */
-      _lbhcIoOuts(false).forEach(fn);   /* 16lp-wirecards: the I/O-only AUX take A0 */
-    };
-    if(field==='connector'){ apply(function(o){ o.connectorType=opt.value; });
-      _cmCableAll((typeof screens!=='undefined'&&Array.isArray(screens))?_bdNoBd(screens).filter(function(s){ return !_outIoOff(s); }):[],opt.value);   /* 16la-colour-mv (Q): each destination the cable's colour, same undo step */
-      const _ipL=[]; apply(function(o){ _ipL.push([(typeof ioDests!=='undefined'&&Array.isArray(ioDests)&&ioDests.indexOf(o)>=0)?'iodest':'dest',o.id]); }); _ipGiveAll(_ipL); }   /* 16la-ip (P): each row its own address */
-    else if(field==='resolution'){
-      var parts=String(opt.value||'').split('x').map(function(n){return parseInt(n)||0;});
-      if(parts[0]&&parts[1]){
-        apply(function(o){ o.w=parts[0]; o.h=parts[1]; });
-        if(typeof repackPositions==='function'&&typeof presets!=='undefined'&&Array.isArray(presets)) presets.forEach(function(pr){ repackPositions(pr.id); });
-        if(typeof render==='function') scheduleRender();
-      }
-    }
-    else if(field==='dst-type'){
-      if(opt.value==='Custom') apply(function(o){ o.deviceType='Custom'; if(opt.customName) o.customType=opt.customName; });
-      else apply(function(o){ o.deviceType=opt.value; o.customType=''; });
-    }
-    if(typeof ioDests!=='undefined'&&Array.isArray(ioDests)) ioDests.forEach(function(o){ _ioAdvFollowTwinDest(o,(field==='connector')?['connectorType']:(field==='resolution')?['resolution']:['deviceType','customType']); });   /* excel-tab-fix (16kt): same edit on page 1 */
-  }
+  } else destsSetAll(field,opt);
   _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
   if(typeof renderTable==='function') renderTable();
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();

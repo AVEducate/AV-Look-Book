@@ -6351,15 +6351,12 @@ function _wirePortColor(conn){ const sp = conn ? _wireCableSpec(conn) : null, c 
    since the work flow between both should match?"). A DESTINATION / AUX / DSM now works like a source: ONE stored colour
    (screens[].wireColor / dsms[].wireColor, _wireNodeColor; default orange / yellow) shown by its I/O Patch card, its Wire
    side-panel card and its Wire drawing tile; the last of (a) an uploaded picture (its dominant colour, as a source upload:
-   _cmUploadColour), (b) a cable type picked by any path (that cable's colour, the same table as a source: _cmCable after
-   _sysSetMetaNow's connector write, the D0 / A0 Set for all rows each their own, Advanced page 1 and its Set for all rows through
-   the item the row stands for; the phone and Wire's cards come through _sysSetMeta), (c) the colour bar / shuffle, wins. The
-   cable LINE keeps the cable type's own colour. WHY THE DRAWING DIFFERED: Wire Advanced drew a destination / AUX tile's colour
+   _cmUploadColour), (b) the colour bar / shuffle, wins. (Until 16mb-cablering a cable type set it too; now a cable type is the
+   line around the tile.) The cable LINE keeps the cable type's own colour. WHY THE DRAWING DIFFERED: Wire Advanced drew a destination / AUX tile's colour
    tile in the fixed #0e7490 (blue) / #2d8a5e (green) and its border and name in the fixed lane orange / amber; they now read the
    item's colour (_cmTileColor / _cmShowColor), on every page and so in the Advanced export and the Look Book's Advanced Wire
    page, which copy the drawing. A hand-made destination / AUX tile draws its own card's colour (that card's fixed blue / green,
    as its card shows it). Wire Simple drew the item's colour already. Nothing is changed as a show opens. ══ */
-function _cmSpecColor(v){ return ''; }   /* 16mb-cablering: a cable type gives an output no colour either (it did since 16la-colour-mv) */
 function _wireCustomConnInUse(){
   const is = c => !!c && _sysClassifyConnector(c) === 'custom';
   const any = (arr, get) => Array.isArray(arr) && arr.some(o => !!o && is(get(o)));
@@ -8826,7 +8823,6 @@ function _sysSetMetaNow(kind,id,field,value){
     _isDirty=true; lbSay('show whether it is saved');
     if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   }
-  if(field==='connectorType'&&(kind==='dest'||kind==='aux'||kind==='adv-dst')) _cmCable(kind,id,value);   /* 16la-colour-mv (Q): a destination / AUX takes its cable's colour, same edit (a page-1 row: its item) */
   if(field==='connectorType') _ipGive(kind,id);   /* 16la-ip (P): set to NDI / ST-2110 / Dante / Ethernet, the row's note gets the next free address, same edit */
 }
 function _mvPicNo(m){ const n=Number(m&&m.mvPic); return (Number.isInteger(n)&&n>=1&&n<=4)?n:0; }   /* 0 = no choice stored */
@@ -9060,6 +9056,18 @@ function _iogApplyOut(allKind,field,opt){
   list.filter(Boolean).slice().forEach(function(o){ _sysSetMeta(k,o.id,f,v); });
   if(k==='aux') _lbhcIoOuts(true).slice().forEach(function(o){ _sysSetMeta('iodest',o.id,f,v); });   /* 16lp-wirecards */
 }
+/* D0 (the Destinations title): every destination on the patch and every I/O-only one takes the pick. A backdrop never does (16kx-backdrop), nor one taken off the patch (16lo-delwin);
+   the AUX / DSM outputs have A0 (16ky-r2b). _sysApplyToAll made the Undo step and lights Save after. */
+function destsSetAll(field,opt){
+  const shown=_bdNoBd(screens).filter(function(s){ return !_outIoOff(s); }), io=_lbhcIoOuts(false), all=shown.concat(io);
+  if(field==='connector'){ all.forEach(function(o){ o.connectorType=opt.value; }); _ipGiveAll(shown.map(function(o){ return ['dest',o.id]; }).concat(io.map(function(o){ return ['iodest',o.id]; }))); }   /* 16la-ip (P): each row its own address */
+  else if(field==='resolution'){
+    const wh=String(opt.value||'').split('x').map(function(n){ return parseInt(n)||0; });
+    if(wh[0]&&wh[1]){ all.forEach(function(o){ o.w=wh[0]; o.h=wh[1]; }); presets.forEach(function(p){ repackPositions(p.id); }); scheduleRender(); }
+  }
+  else if(field==='dst-type') all.forEach(function(o){ o.deviceType=opt.value; if(opt.value!=='Custom') o.customType=''; else if(opt.customName) o.customType=opt.customName; });
+  if(Array.isArray(ioDests)) ioDests.forEach(function(o){ _ioAdvFollowTwinDest(o,field==='connector'?['connectorType']:field==='resolution'?['resolution']:['deviceType','customType']); });   /* excel-tab-fix (16kt): same edit on page 1 */
+}
 function _sysResClearOff(kind){ return /^(dest|aux|mv|iodest|dst-all|aux-all|mv-all|adv-dst|adv-mv|advdst-all|advaux-all|advmv-all|wcdst|wcaux)$/.test(String(kind||'')); }   /* 16lc-vpfinish (D4): a hand-made destination / AUX card's too */
 function _ioAdvTwinRes(d){ const w=parseInt(d&&d.w,10)||0, h=parseInt(d&&d.h,10)||0; return (w&&h)?(w+'x'+h):''; }
 function _sysAddDestination(){
@@ -9150,18 +9158,6 @@ function _cmOut(kind,id){   /* the show's destination (screen) or AUX / DSM of t
   return list.find(function(o){ return o&&String(o.id)===String(id); })||null;
 }
 function _cmShowColor(kind,refId){ const o=_cmOut(kind,refId); return (o&&!(kind==='dest'&&typeof _bdIs==='function'&&_bdIs(o)))?_wireNodeColor(kind==='dest'?'dest':'dsm',o.id):''; }
-function _cmCable(kind,id,value){   /* one row's connector was just written: its destination / AUX takes the cable's colour, same edit */
-  const col=_cmSpecColor(value); if(!col) return;
-  let o=null;
-  if(kind==='dest') o=_cmOut('dest',id); else if(kind==='aux') o=_cmOut('aux',id);
-  else if(kind==='adv-dst'&&typeof _ioP1Map==='function'){ const r=(typeof _ioAdvRow==='function')?_ioAdvRow('adv-dst',id):null, it=r?_ioP1Map(_ioP1Page()).get(r):null; if(it&&(it.t==='dest'||it.t==='aux')) o=it.o; }
-  if(o) o.wireColor=col;
-}
-function _cmCableAll(list,value){ const col=_cmSpecColor(value); if(col) (list||[]).forEach(function(o){ if(o) o.wireColor=col; }); }
-function _cmCableRows(rows,value){   /* an Advanced page's Set for all: page 1's rows of show destinations / AUX, each its item */
-  const col=_cmSpecColor(value); if(!col||typeof _ioP1Map!=='function') return;
-  const mp=_ioP1Map(_ioP1Page()); (rows||[]).forEach(function(r){ const it=mp.get(r); if(it&&(it.t==='dest'||it.t==='aux')) it.o.wireColor=col; });
-}
 function _cmUploadColour(key,col){   /* a picture uploaded on a destination / AUX card: its dominant colour, in the upload's own undo step */
   const k=String(key||''), o=(k.indexOf('dst:')===0)?_cmOut('dest',k.slice(4)):((k.indexOf('dsm:')===0)?_cmOut('aux',k.slice(4)):null);
   if(o&&col) o.wireColor=col;
@@ -9749,14 +9745,14 @@ function _ioAdvRowNew(kind,name){
   const arr=_ioAdvArr(_ioAdvPage(),kind); pushUndo(); const r=_ioAdvBlank(kind); if(name!==undefined) r.name=name||('SOURCE '+(arr.length+1)); arr.push(r);
   _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave(); return r;
 }
-/* a heading's Set for all: one Undo step. Page 1's show items take it too (type, refresh), a cable type gives each row its address and an output its colour */
+/* a heading's Set for all: one Undo step. Page 1's show items take it too (type, refresh), a cable type gives each row its address */
 function _ioAdvSetAll(allKind,kind,field,opt){
   pushUndo(); const rows=_kzAdvRowsFor(allKind,_ioAdvArr(_ioAdvPage(),kind));   /* D0 the destination rows, A0 the AUX / DSM rows */
   rows.forEach(function(r){
     if(field==='connector') r.connectorType=opt.value; else if(field==='resolution') r.resolution=opt.value; else if(field==='refresh') r.refresh=opt.value;
     else if(field==='src-type'||field==='dst-type'){ r[field==='src-type'?'type':'deviceType']=opt.value; if(opt.value!=='Custom') r.customType=''; else if(opt.customName) r.customType=opt.customName; }
   });
-  if(field==='connector'){ _cmCableRows(rows,opt.value); _ipGiveAll(rows.map(function(r){ return [(kind==='adv-aux')?'adv-dst':kind,r.id]; })); }
+  if(field==='connector'){ _ipGiveAll(rows.map(function(r){ return [(kind==='adv-aux')?'adv-dst':kind,r.id]; })); }
   if(field==='refresh') rows.forEach(function(r){ _ioP1ToShow(r,['refresh']); if(_ioAdvTwinOf(r)) _ioAdvTwinWrite(function(){ _ioAdvTwinFollowRow(r,'refresh'); }); });
   if(field==='src-type'||field==='dst-type') rows.forEach(function(r){ _ioP1ToShow(r,[field==='src-type'?'type':'deviceType','customType']); });
   _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave();
@@ -24447,29 +24443,7 @@ function _sysApplyToAll(allKind, field, opt){
       }
     });
     if(field==='connector') _ipGiveAll(names.map(function(nm){ return ['src',nm]; }));   /* 16la-ip (P): each source its own address, same undo step */
-  } else {
-    var apply=function(fn){
-      if(typeof screens!=='undefined'&&Array.isArray(screens)) _bdNoBd(screens).filter(function(s){ return !_outIoOff(s); }).forEach(fn);   /* 16kx-backdrop: Set for all never reaches a backdrop; 16lo-delwin: nor one off the patch */
-      /* 16ky-r2b (Omar): D0 no longer reaches the AUX / DSM outputs; A0 in the AUX / DSM title does */
-      _lbhcIoOuts(false).forEach(fn);   /* 16lp-wirecards: the I/O-only AUX take A0 */
-    };
-    if(field==='connector'){ apply(function(o){ o.connectorType=opt.value; });
-      _cmCableAll((typeof screens!=='undefined'&&Array.isArray(screens))?_bdNoBd(screens).filter(function(s){ return !_outIoOff(s); }):[],opt.value);   /* 16la-colour-mv (Q): each destination the cable's colour, same undo step */
-      const _ipL=[]; apply(function(o){ _ipL.push([(typeof ioDests!=='undefined'&&Array.isArray(ioDests)&&ioDests.indexOf(o)>=0)?'iodest':'dest',o.id]); }); _ipGiveAll(_ipL); }   /* 16la-ip (P): each row its own address */
-    else if(field==='resolution'){
-      var parts=String(opt.value||'').split('x').map(function(n){return parseInt(n)||0;});
-      if(parts[0]&&parts[1]){
-        apply(function(o){ o.w=parts[0]; o.h=parts[1]; });
-        if(typeof repackPositions==='function'&&typeof presets!=='undefined'&&Array.isArray(presets)) presets.forEach(function(pr){ repackPositions(pr.id); });
-        if(typeof render==='function') scheduleRender();
-      }
-    }
-    else if(field==='dst-type'){
-      if(opt.value==='Custom') apply(function(o){ o.deviceType='Custom'; if(opt.customName) o.customType=opt.customName; });
-      else apply(function(o){ o.deviceType=opt.value; o.customType=''; });
-    }
-    if(typeof ioDests!=='undefined'&&Array.isArray(ioDests)) ioDests.forEach(function(o){ _ioAdvFollowTwinDest(o,(field==='connector')?['connectorType']:(field==='resolution')?['resolution']:['deviceType','customType']); });   /* excel-tab-fix (16kt): same edit on page 1 */
-  }
+  } else destsSetAll(field,opt);
   _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
   if(typeof renderTable==='function') renderTable();
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();

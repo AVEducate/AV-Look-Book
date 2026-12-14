@@ -490,14 +490,14 @@ function _ioAdvRowNew(kind,name){
   const arr=_ioAdvArr(_ioAdvPage(),kind); pushUndo(); const r=_ioAdvBlank(kind); if(name!==undefined) r.name=name||('SOURCE '+(arr.length+1)); arr.push(r);
   _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave(); return r;
 }
-/* a heading's Set for all: one Undo step. Page 1's show items take it too (type, refresh), a cable type gives each row its address and an output its colour */
+/* a heading's Set for all: one Undo step. Page 1's show items take it too (type, refresh), a cable type gives each row its address */
 function _ioAdvSetAll(allKind,kind,field,opt){
   pushUndo(); const rows=_kzAdvRowsFor(allKind,_ioAdvArr(_ioAdvPage(),kind));   /* D0 the destination rows, A0 the AUX / DSM rows */
   rows.forEach(function(r){
     if(field==='connector') r.connectorType=opt.value; else if(field==='resolution') r.resolution=opt.value; else if(field==='refresh') r.refresh=opt.value;
     else if(field==='src-type'||field==='dst-type'){ r[field==='src-type'?'type':'deviceType']=opt.value; if(opt.value!=='Custom') r.customType=''; else if(opt.customName) r.customType=opt.customName; }
   });
-  if(field==='connector'){ _cmCableRows(rows,opt.value); _ipGiveAll(rows.map(function(r){ return [(kind==='adv-aux')?'adv-dst':kind,r.id]; })); }
+  if(field==='connector'){ _ipGiveAll(rows.map(function(r){ return [(kind==='adv-aux')?'adv-dst':kind,r.id]; })); }
   if(field==='refresh') rows.forEach(function(r){ _ioP1ToShow(r,['refresh']); if(_ioAdvTwinOf(r)) _ioAdvTwinWrite(function(){ _ioAdvTwinFollowRow(r,'refresh'); }); });
   if(field==='src-type'||field==='dst-type') rows.forEach(function(r){ _ioP1ToShow(r,[field==='src-type'?'type':'deviceType','customType']); });
   _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave();

@@ -527,15 +527,12 @@ function _wirePortColor(conn){ const sp = conn ? _wireCableSpec(conn) : null, c 
    since the work flow between both should match?"). A DESTINATION / AUX / DSM now works like a source: ONE stored colour
    (screens[].wireColor / dsms[].wireColor, _wireNodeColor; default orange / yellow) shown by its I/O Patch card, its Wire
    side-panel card and its Wire drawing tile; the last of (a) an uploaded picture (its dominant colour, as a source upload:
-   _cmUploadColour), (b) a cable type picked by any path (that cable's colour, the same table as a source: _cmCable after
-   _sysSetMetaNow's connector write, the D0 / A0 Set for all rows each their own, Advanced page 1 and its Set for all rows through
-   the item the row stands for; the phone and Wire's cards come through _sysSetMeta), (c) the colour bar / shuffle, wins. The
-   cable LINE keeps the cable type's own colour. WHY THE DRAWING DIFFERED: Wire Advanced drew a destination / AUX tile's colour
+   _cmUploadColour), (b) the colour bar / shuffle, wins. (Until 16mb-cablering a cable type set it too; now a cable type is the
+   line around the tile.) The cable LINE keeps the cable type's own colour. WHY THE DRAWING DIFFERED: Wire Advanced drew a destination / AUX tile's colour
    tile in the fixed #0e7490 (blue) / #2d8a5e (green) and its border and name in the fixed lane orange / amber; they now read the
    item's colour (_cmTileColor / _cmShowColor), on every page and so in the Advanced export and the Look Book's Advanced Wire
    page, which copy the drawing. A hand-made destination / AUX tile draws its own card's colour (that card's fixed blue / green,
    as its card shows it). Wire Simple drew the item's colour already. Nothing is changed as a show opens. ══ */
-function _cmSpecColor(v){ return ''; }   /* 16mb-cablering: a cable type gives an output no colour either (it did since 16la-colour-mv) */
 function _wireCustomConnInUse(){
   const is = c => !!c && _sysClassifyConnector(c) === 'custom';
   const any = (arr, get) => Array.isArray(arr) && arr.some(o => !!o && is(get(o)));
