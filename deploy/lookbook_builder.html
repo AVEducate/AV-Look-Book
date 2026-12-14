@@ -5174,7 +5174,7 @@ function _ovlRevert(tok){
     while(_undoStack.length>tok.n) _undoStack.pop();
     if(_undoStack.length&&_undoStack[_undoStack.length-1]===_snapshot()) _undoStack.pop();
     if(tok.redo){ _redoStack.length=0; Array.prototype.push.apply(_redoStack,tok.redo); }   /* "nothing was changed" includes Redo */
-    _syncUndoButtons();
+    lbSay('show whether there is an Undo');
     if(typeof _scheduleDirtyCheck==='function') _scheduleDirtyCheck();
   }catch(e){}
 }
@@ -5653,7 +5653,7 @@ function _fsFitNow(){
   }
   setShowInfo('w',Math.round(maxX));
   setShowInfo('h',Math.round(maxY));
-  renderFullscreen();
+  lbSay('draw Advanced now');
 }
 
 // ── Arrow key nudge ───────────────────────────────────────────────────────────
@@ -5664,7 +5664,7 @@ function fsNudge(dx,dy){
   if(!p.positions)p.positions={};
   const pos=p.positions[sel.sid]||{x:0,y:0};
   setPosition(p,sel.sid,Math.round(pos.x+dx),Math.round(pos.y+dy));
-  renderFullscreen();
+  lbSay('draw Advanced now');
   lbSay('what is picked changed');
 }
 
@@ -5675,7 +5675,7 @@ function fsResetPositions(){
   const p=presets.find(x=>x.id===fsPresetId);
   if(p){delete p.positions;}
   initStripPositions(fsPresetId);
-  renderFullscreen();
+  lbSay('draw Advanced now');
 }
 
 // ── Alignment helpers ─────────────────────────────────────────────────────────
@@ -6237,7 +6237,7 @@ function _rfTip(conn,res,hz){
 function _sysMachineRaw(meta){ return (meta&&_SYS_MACHINE_TYPES.includes(meta.type))?meta.type:''; }
 function _sysDeviceRaw(obj){ return (obj&&_SYS_DEVICE_TYPES.includes(obj.deviceType))?obj.deviceType:''; }
 function _sysCustomTypeList(isSrc){ if(!customTypes||typeof customTypes!=='object') customTypes={machines:[],devices:[]}; const key=isSrc?'machines':'devices'; if(!Array.isArray(customTypes[key])) customTypes[key]=[]; return customTypes[key]; }
-function _sysRememberType(isSrc,name){ name=String(name||'').trim(); if(!name) return; const low=name.toLowerCase(); const sys=isSrc?_SYS_MACHINE_TYPES:_SYS_DEVICE_TYPES; if(sys.some(function(t){ return t.toLowerCase()===low; })) return; const list=_sysCustomTypeList(isSrc); if(list.some(function(t){ return String(t).toLowerCase()===low; })) return; list.push(name); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }
+function _sysRememberType(isSrc,name){ name=String(name||'').trim(); if(!name) return; const low=name.toLowerCase(); const sys=isSrc?_SYS_MACHINE_TYPES:_SYS_DEVICE_TYPES; if(sys.some(function(t){ return t.toLowerCase()===low; })) return; const list=_sysCustomTypeList(isSrc); if(list.some(function(t){ return String(t).toLowerCase()===low; })) return; list.push(name); _isDirty=true; lbSay('show whether it is saved'); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }
 function _sysInUseTypes(isSrc){ const out=[]; const add=function(o){ if(!o||typeof o!=='object') return; const t=isSrc?o.type:o.deviceType; if(t==='Custom'&&o.customType) out.push(String(o.customType).trim()); }; const each=function(x){ if(Array.isArray(x)) x.forEach(add); else if(x&&typeof x==='object') Object.keys(x).forEach(function(k){ add(x[k]); }); }; try{ const adv=(typeof ioAdvanced!=='undefined'&&ioAdvanced)||{}; const pages=Array.isArray(adv.pages)?adv.pages:[]; if(isSrc){ each(typeof sources!=='undefined'?sources:null); pages.forEach(function(pg){ each(pg&&pg.sources); }); } else { each(typeof ioDests!=='undefined'?ioDests:null); each(typeof multiviewers!=='undefined'?multiviewers:null); each(typeof screens!=='undefined'?screens:null); each(typeof dsms!=='undefined'?dsms:null); pages.forEach(function(pg){ each(pg&&pg.dests); each(pg&&pg.mvs); }); } }catch(e){} /* 16jb: Advanced pages count too */ return out; }
 function _sysTypeOptions(isSrc){
   const base=isSrc?[
@@ -6438,13 +6438,13 @@ function _ipGive(kind,id,used,conn){
   const u=used||_ipUsed(), a=_ipNextFree(u); if(!a) return '';
   u.add(a);
   _sysSetMetaNow(kind,id,'notes',_ipNoteWith(e.notes,a));
-  if(kind==='dest'){ if(_ipBatch) _ipBatch.dest=true; else if(typeof renderTable==='function') renderTable(); }
+  if(kind==='dest'){ if(_ipBatch) _ipBatch.dest=true; else lbSay('draw the table now'); }
   return a;
 }
 function _ipGiveAll(list){   /* a Set for all: [[kind, id], …] in row order, each row its own address */
   const u=_ipUsed(), got=[]; _ipBatch={dest:false};
   try{ (list||[]).forEach(function(x){ const a=_ipGive(x[0],x[1],u); if(a) got.push(a); }); }
-  finally{ const b=_ipBatch; _ipBatch=null; if(b&&b.dest&&typeof renderTable==='function') renderTable(); }
+  finally{ const b=_ipBatch; _ipBatch=null; if(b&&b.dest) lbSay('draw the table now'); }
   return got;
 }
 function _ipGiveCustom(item,conn){   /* a Wire custom source (no note): its own IP, 16el's customSources[].ip */
@@ -6585,7 +6585,7 @@ function _wireSetSourceIp(name, ip){
   else _sysSetSourceMeta(name, { ip: ip });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   if(typeof _scheduleDirtyCheck === 'function') _scheduleDirtyCheck();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _fxCustomTileIp(kind,refId){ const it=_fxCustomOut(kind,refId); return it?String(it.ip||'').trim():''; }
 /* ═══ engine/files.js ═══ open, save, autosave, drafts, the desktop app's file link, example shows, new show, conversions of older files on opening ═══ */
@@ -6796,9 +6796,9 @@ function _lbExampleOpenMsg(ex){
 }
 function lbOpenExample(id){
   const ex=_LB_EXAMPLES.find(function(x){ return x.id===id; }); if(!ex) return;
-  const go=function(){ lbSay('another show is coming'); _fileHandle=null; if(typeof _desktopPath!=='undefined') _desktopPath=null; _applyProjectText(JSON.stringify(ex.state)); if(typeof showAlert==='function') showAlert({variant:'info',title:ex.name+' is open',message:_lbExampleOpenMsg(ex)}); };
+  const go=function(){ lbSay('another show is coming'); _fileHandle=null; if(typeof _desktopPath!=='undefined') _desktopPath=null; _applyProjectText(JSON.stringify(ex.state)); lbSay('tell the user',{variant:'info',title:ex.name+' is open',message:_lbExampleOpenMsg(ex)}); };
   try{ _recomputeDirty(); }catch(e){}
-  if((_isDirty||_lbFromDraft)&&typeof showConfirm==='function'){ showConfirm({variant:'warning',title:_lbFromDraft?'Restored draft':'Unsaved changes',message:_lbFromDraft?_lbDraftAsk('Open the example'):'You have unsaved changes.\nOpen the example and discard them?',confirmLabel:'Open example',onConfirm:go}); return; }   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
+  if((_isDirty||_lbFromDraft)){ lbSay('ask the user',{variant:'warning',title:_lbFromDraft?'Restored draft':'Unsaved changes',message:_lbFromDraft?_lbDraftAsk('Open the example'):'You have unsaved changes.\nOpen the example and discard them?',confirmLabel:'Open example',onConfirm:go}); return; }   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
   go();
 }
 function getProjectState(){
@@ -6913,7 +6913,7 @@ async function loadProjectPicker(){
       if(!_loadProjectFileOnLoad({target:{result:text}})) _fileHandle = _was;   /* 16lx-openguard: a refused file never */
     };
     _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
-      showConfirm({
+      lbSay('ask the user',{
         variant:'warning',
         title:_lbFromDraft?'Restored draft':'Unsaved changes',
         message:_lbFromDraft?_lbDraftAsk('Open the file'):'You have unsaved changes.\nLoad this file and discard them?',
@@ -6942,7 +6942,7 @@ function loadProjectFile(input){
     input.value='';
   };
   _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
-    showConfirm({
+    lbSay('ask the user',{
       variant:'warning',
       title:_lbFromDraft?'Restored draft':'Unsaved changes',
       message:_lbFromDraft?_lbDraftAsk('Open the file'):'You have unsaved changes.\nLoad this file and discard them?',
@@ -6966,7 +6966,7 @@ function _lbOpenKeep(){
   return function(){
     [screens,presets,customLibrary,customTypes,contentColors,dsms,wireLayout,wireThumbnails,wireSettings,wireAdvanced,ioAdvanced,multiviewers,sources,ioDests,showMeta,_dsmLabel,srcOrder,ioNums,sel,selLayer,_isDirty,_lbFromDraft]=g;
     Object.keys(info).forEach(function(k){ setShowInfo(k,info[k]); }); lbSay('the window is called',t);
-    try{ _updateDirtyIndicator(); scheduleRender(); }catch(e){}
+    try{ lbSay('show whether it is saved'); scheduleRender(); }catch(e){}
   };
 }
 function _applyProjectText(text){
@@ -7071,14 +7071,14 @@ function _applyProjectText(text){
     ioNums=_lbnNorm(s.ioNums); _lbnOpen(!!(s.ioNums&&typeof s.ioNums==='object'));   /* 16lc-vpcards-fix (E2, main session 2026-10-07: "opening an older show must NOT renumber anything it already shows"): the numbers kept, a file's colour, before the baseline */
     _isDirty=false; _captureCleanBaseline(); _lbFromDraft=false;   /* 16kt-canvas-draft-fix: a loaded show is not a restored draft */
     if(typeof _mvPicFill==='function'&&_mvPicFill()) _recomputeDirty();   /* 16la-wire-mv (N): a multiviewer saved without a picture gets one at random now, after the baseline: the show reads as changed and asks to be saved */
-    _updateDirtyIndicator();
+    lbSay('show whether it is saved');
     _undoStack=[];_redoStack=[];
-    _syncUndoButtons();
+    lbSay('show whether there is an Undo');
     scheduleRender();
     lbSay('a show was opened');
-    _sysRefreshIfOpen();   // refresh I/O Patch rows if the overlay is open during load
+    lbSay('draw the I/O Patch if it is open');   // refresh I/O Patch rows if the overlay is open during load
     return true;
-  }catch(err){ if(_back) _back(); showAlert({variant:'error',title:'Couldn’t open that file',message:'That file didn’t open, it may be damaged or not a Look Book project.\nThe file was not changed.\n\n'+err.message});}
+  }catch(err){ if(_back) _back(); lbSay('tell the user',{variant:'error',title:'Couldn’t open that file',message:'That file didn’t open, it may be damaged or not a Look Book project.\nThe file was not changed.\n\n'+err.message});}
   return false;
 }
 function _lbNative(){ return (window.lookbookNative && window.lookbookNative.project) || null; }
@@ -7104,8 +7104,8 @@ async function _desktopCreateFile(name){
   try{
     const _json=JSON.stringify(getProjectState(),null,2); _sv=_lbSaveBegin();
     const r=await n.create(name, _json);
-    if(!_desktopAfterWrite(r,'Saved as '+((r&&r.file)||'file'),_sv)) showAlert({variant:'error',title:'Couldn\u2019t create the project file',message:(r&&r.error)||'Unknown error'});
-  }catch(e){ _lbSaveEnd(_sv,false); showAlert({variant:'error',title:'Couldn\u2019t create the project file',message:String(e&&e.message||e)}); }
+    if(!_desktopAfterWrite(r,'Saved as '+((r&&r.file)||'file'),_sv)) lbSay('tell the user',{variant:'error',title:'Couldn\u2019t create the project file',message:(r&&r.error)||'Unknown error'});
+  }catch(e){ _lbSaveEnd(_sv,false); lbSay('tell the user',{variant:'error',title:'Couldn\u2019t create the project file',message:String(e&&e.message||e)}); }
 }
 async function _desktopSave(forceAs){
   const n=_lbNative(); if(!n) return;
@@ -7116,8 +7116,8 @@ async function _desktopSave(forceAs){
   try{
     const r=(!forceAs&&_desktopPath)? await n.save(json,false) : await n.saveAs(json,(state.showName||'Untitled Show'));
     if(r&&r.cancelled){ _lbSaveEnd(_sv,false); return; }
-    if(!_desktopAfterWrite(r,'Saved',_sv)) showAlert({variant:'error',title:'Save failed',message:(r&&r.error)||'Unknown error'});
-  }catch(e){ _lbSaveEnd(_sv,false); showAlert({variant:'error',title:'Save failed',message:String(e&&e.message||e)}); }
+    if(!_desktopAfterWrite(r,'Saved',_sv)) lbSay('tell the user',{variant:'error',title:'Save failed',message:(r&&r.error)||'Unknown error'});
+  }catch(e){ _lbSaveEnd(_sv,false); lbSay('tell the user',{variant:'error',title:'Save failed',message:String(e&&e.message||e)}); }
 }
 function _desktopAutoSave(){
   const n=_lbNative(); if(!n||!_desktopPath) return Promise.resolve(false);
@@ -7181,7 +7181,7 @@ function restoreAutoSave(){
     const mins=Math.round(age/60000);
     const msg=mins<1?'just now':mins===1?'1 min ago':mins+' mins ago';
     window._lbDraftPending=true;
-    showConfirm({
+    lbSay('ask the user',{
       variant:'info',
       title:'Restore Draft',
       message:'A draft was auto-saved '+msg+'. Restore it, or start fresh?',
@@ -7241,9 +7241,9 @@ function restoreAutoSave(){
         srcOrder=_srcOrderOpen(s.srcOrder);   /* 16lo-srcorder */
         _resApproveSweep(true);   /* 16lq-approval */
         ioNums=_lbnNorm(s.ioNums); _lbnOpen(!!(s.ioNums&&typeof s.ioNums==='object'));   /* 16lc-vpcards-fix (E2): so do its numbers */
-        _isDirty=false; _captureCleanBaseline(); if(typeof _mvPicFill==='function'&&_mvPicFill()) _recomputeDirty(); _updateDirtyIndicator();   /* 16la-wire-mv (N): as a file opened */
+        _isDirty=false; _captureCleanBaseline(); if(typeof _mvPicFill==='function'&&_mvPicFill()) _recomputeDirty(); lbSay('show whether it is saved');   /* 16la-wire-mv (N): as a file opened */
         _lbFromDraft=true;   /* 16kt-canvas-draft-fix: clean, but not a file until it is saved */
-        _undoStack=[];_redoStack=[];_syncUndoButtons();
+        _undoStack=[];_redoStack=[];lbSay('show whether there is an Undo');
         scheduleRender();
       }
     });
@@ -7282,7 +7282,7 @@ function newShow(){
     srcOrder=[];   /* 16lo-srcorder */
     sel=null;selLayer=null;
     _isDirty=false; _lbFromDraft=false;   /* baseline captured at the END of _doNew, after the DOM resets; 16kt-canvas-draft-fix: a new show is not a restored draft */
-    _updateDirtyIndicator();
+    lbSay('show whether it is saved');
     _fileHandle=null; // Next Save will prompt for a fresh file location.
     _dsmRemoveConfirmed=false; // fresh project re-asks before first removal
     setShowInfo('name','');
@@ -7296,13 +7296,13 @@ function newShow(){
     /* 16lh-mods (Omar 2026-10-08 "Remember all Modifiers"): a new show keeps the Modifiers switches as they are. The phone keeps
        the 2026-06-02 reset (every switch off, the stored value cleared) exactly as before. */
     lbSay('the modifiers are set');
-    _undoStack=[];_redoStack=[];_syncUndoButtons();
+    _undoStack=[];_redoStack=[];lbSay('show whether there is an Undo');
     _captureCleanBaseline();   // AFTER all resets — a fresh show must compare clean
     scheduleRender();
     lbSay('an empty show is ready');
   };
   _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too; the draft is removed only in _doNew, after the answer */
-    showConfirm({
+    lbSay('ask the user',{
       variant:'warning',
       title:_lbFromDraft?'Restored draft':'Unsaved changes',
       message:_lbFromDraft?_lbDraftAsk('Start a new show'):'You have unsaved changes.\nStart a new show and discard them?',
@@ -7316,7 +7316,7 @@ function newShow(){
   // If the show isn't empty, confirm anyway so a populated (already-saved) show
   // is never cleared by an accidental tap. Skip the prompt only when blank.
   if((typeof screens!=='undefined'&&screens.length)||(typeof presets!=='undefined'&&presets.length)){
-    showConfirm({
+    lbSay('ask the user',{
       variant:'warning',
       title:'Start a new show?',
       message:'This clears the current show and opens Quick Setup.\nYour saved file is not affected.',
@@ -7452,7 +7452,7 @@ const _fsPanelSnap = {};
 // Table-cell commit for layer content: one blur-with-change = one undo step.
 // (Direct setL stays snapshot-free — bulk ops like paste push their own.)
 function homeSetL(pid,sid,n,v){
-  if(v&&_lbsSrcNameRefused(v)){ if(typeof renderTable==='function') renderTable(); return; }   /* 16ls-onename */
+  if(v&&_lbsSrcNameRefused(v)){ lbSay('draw the table now'); return; }   /* 16ls-onename */
   const _lbwChg=(getL(pid,sid,n)||'')!==(v||'');   /* 16lw-typedlib */
   if(typeof pushUndo==='function' && _lbwChg) pushUndo();
   setL(pid,sid,n,v);
@@ -7727,7 +7727,7 @@ function resetLayerPosition(pid,sid,n){
   // stays tidy (matches the shape of an untouched screen).
   if(Object.keys(p.layerSizes[sid]).length===0) delete p.layerSizes[sid];
   scheduleRender();
-  if(fsPresetId) renderFullscreen();
+  if(fsPresetId) lbSay('draw Advanced now');
 }
 function resetAllLayerPositions(pid,sid){
   const p=presets.find(x=>x.id===pid);if(!p||!p.layerSizes||!p.layerSizes[sid])return;
@@ -7744,7 +7744,7 @@ function resetAllLayerPositions(pid,sid){
   });
   if(Object.keys(p.layerSizes[sid]).length===0) delete p.layerSizes[sid];
   scheduleRender();
-  if(fsPresetId) renderFullscreen();
+  if(fsPresetId) lbSay('draw Advanced now');
 }
 function getRotation(pid, sid){
   const p=pid?presets.find(x=>x.id===pid):null;
@@ -7844,7 +7844,7 @@ function _moveSelLayer(dxPx, dyPx){
   _vpNudgeUndo(pid+'|'+sid+'|'+n);
   setLayerSize(pid, sid, n, lsz.wf, lsz.hf, newXf, newYf);
   scheduleRender();
-  if(typeof fsPresetId !== 'undefined' && fsPresetId && typeof renderFullscreen === 'function') renderFullscreen();
+  if(typeof fsPresetId !== 'undefined' && fsPresetId ) lbSay('draw Advanced now');
 }
 
 /* ── R3-DEST-FEATURES (destination-level merge-back). Reference implementation: the old _fsScreenCard / _fsCPR /
@@ -7984,7 +7984,7 @@ function addLayer(pid){
 }
 // ── per-layer playback settings (n=0 = the BG) ──────────────────────────
 function getLayerMedia(pid,sid,n){ const p=presets.find(function(x){ return x.id===pid; }); const rec=(p&&p.layerMedia&&p.layerMedia[sid]&&p.layerMedia[sid][n])||{}; return Object.assign({},_FS_LM_DEF,rec); }
-function setLayerMedia(pid,sid,n,patch){ const p=presets.find(function(x){ return x.id===pid; }); if(!p) return; if(!p.layerMedia) p.layerMedia={}; if(!p.layerMedia[sid]) p.layerMedia[sid]={}; p.layerMedia[sid][n]=Object.assign({},getLayerMedia(pid,sid,n),patch||{}); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }
+function setLayerMedia(pid,sid,n,patch){ const p=presets.find(function(x){ return x.id===pid; }); if(!p) return; if(!p.layerMedia) p.layerMedia={}; if(!p.layerMedia[sid]) p.layerMedia[sid]={}; p.layerMedia[sid][n]=Object.assign({},getLayerMedia(pid,sid,n),patch||{}); _isDirty=true; lbSay('show whether it is saved'); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }
 // fit: contain / cover / stretch / 1:1 in destination pixels; bands mark what falls outside the box
 // ── 16jq: the scaler, the way an E2 / Aquilon layer does it ─────────────
 // Source crop (a window on the input, in source pixels) → scale per fit mode → zoom → pan. Everything in destination
@@ -8132,7 +8132,7 @@ function _lbvMoveFile(old,nn){
   if(_fsMediaURL[old]){ _fsMediaURL[nn]=_fsMediaURL[old]; delete _fsMediaURL[old]; }
   const b=_fsMediaBlob[old];
   if(b){ _fsMediaBlob[nn]=b; delete _fsMediaBlob[old]; _mdbPut(nn,b); }
-  else _mdbGet(old).then(function(x){ if(!x) return; if(_fsMediaURL[nn]) _fsMediaBlob[nn]=x; else _fsAttachBlob(nn,x); _mdbPut(nn,x); _fsSrcSig=''; if(typeof fsPresetId!=='undefined'&&fsPresetId){ lbSay('the source list changed'); renderFullscreen(); } });
+  else _mdbGet(old).then(function(x){ if(!x) return; if(_fsMediaURL[nn]) _fsMediaBlob[nn]=x; else _fsAttachBlob(nn,x); _mdbPut(nn,x); _fsSrcSig=''; if(typeof fsPresetId!=='undefined'&&fsPresetId){ lbSay('the source list changed'); lbSay('draw Advanced now'); } });
 }
 /* a file whose name lost its URL (a rename Undone or Redone) is the same file under another name: found in memory by what the show knows of it */
 function _lbvFind(name){
@@ -8225,7 +8225,7 @@ function _fsMediaRehydrate(){   // after a load: pull the files back from Indexe
       const have=_fsMediaBlob[it.l]?Promise.resolve(_fsMediaBlob[it.l]):_mdbGet(it.l);
       return have.then(function(b){ if(!b) return; if(!_fsMediaURL[it.l]) _fsAttachBlob(it.l,b); if(_fsMediaLacksInfo(it)) return _fsEnrichMedia(it,b); });
     }); },Promise.resolve())
-    .then(function(){ _fsRehydrating=false; _fsSrcSig=''; if(fsPresetId){ lbSay('the source list changed'); renderFullscreen(); } })
+    .then(function(){ _fsRehydrating=false; _fsSrcSig=''; if(fsPresetId){ lbSay('the source list changed'); lbSay('draw Advanced now'); } })
     .catch(function(){ _fsRehydrating=false; });
 }
 function _fsProbeAudio(v){ return new Promise(function(res){ try{ if(typeof v.mozHasAudio==='boolean') return res(v.mozHasAudio); if(v.audioTracks&&typeof v.audioTracks.length==='number') return res(v.audioTracks.length>0); if(typeof v.webkitAudioDecodedByteCount==='number'){ v.muted=true; const p=v.play(); Promise.resolve(p).catch(function(){}).then(function(){ setTimeout(function(){ try{ v.pause(); }catch(e){} res(v.webkitAudioDecodedByteCount>0); },400); }); return; } }catch(e){} res(false); }); }
@@ -8349,7 +8349,7 @@ function _fsSnapFrame(t,fps){ fps=fps||30; return Math.round(t*fps)/fps+0.0005; 
 function _fsPathFor(f){ try{ const nat=window.lookbookNative; if(nat&&typeof nat.pathForFile==='function') return nat.pathForFile(f)||''; }catch(e){} return ''; }
 function _fsMediaLacksInfo(it){ const m=it.media||{}; if(!m.fileName) return true; if(it.kind==='video'&&(m.vcodec===undefined||m.bitDepth===undefined||!m.fps)) return true; if(it.kind==='video'&&m.vcodec&&!(m.w>0)&&!_lbtSizeTried[it.l]) return true; if(it.kind==='video'&&!(m.dur>0)&&!_lbqDurTried[it.l]) return true; return false; }   /* 16lq-webmdur */
 /* ═══ engine/names.js ═══ rules for any name: next free default name, clashes, capitals, length, refusing a used name, a rename that reaches everywhere ═══ */
-function _kzNameInUse(n,what){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+n+'" is already '+what+'. Pick another name, or rename that one first.'}); }
+function _kzNameInUse(n,what){ lbSay('tell the user',{variant:'warning',title:'Name in use',message:'"'+n+'" is already '+what+'. Pick another name, or rename that one first.'}); }
 /* may this destination / AUX / multiviewer take that name? true = refused, and the alert is up */
 function _kzOutNameWho(self,newName){ var n=String(newName==null?'':newName).trim(); if(!n||!self||_kzLow(self.name)===n.toLowerCase()) return ''; return _kzOutTaken(self)[n.toLowerCase()]||''; }   /* its own name, in any capitals, is free */
 function _kzOutNameRefused(self,newName){ var w=_kzOutNameWho(self,newName); if(!w) return false; _kzNameInUse(String(newName).trim(),w); return true; }
@@ -8411,7 +8411,7 @@ function _kzWireNameRefused(item,value){   /* a rename: true = refused (the aler
   var n=String(value==null?'':value).trim(); if(!n||!item) return false;
   if(_kzLow(item.name)===n.toLowerCase()) return false;
   var w=_kzOutTaken(null)[n.toLowerCase()]; if(!w) return false;
-  if(typeof _wireRender==='function'){ try{ _wireRender(); }catch(e){} }
+  try{ lbSay('draw Wire now'); }catch(e){}
   _kzNameInUse(n,w);
   return true;
 }
@@ -8491,7 +8491,7 @@ function _lbwWcClash(kd,it,v){
   const lists=(kd==='src')?['customSources']:['customDests','customDsms'];
   const hit=lists.some(function(k){ return ((typeof wireAdvanced==='object'&&wireAdvanced&&wireAdvanced[k])||[]).some(function(c){ return c&&c!==it&&c.id!==(it&&it.id)&&String(c.name||'').trim().toLowerCase()===lo; }); });
   if(!hit) return false;
-  if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+String(v).trim()+'" is already a hand-made card in Wire. Pick another name, or rename that one first.'});
+  lbSay('tell the user',{variant:'warning',title:'Name in use',message:'"'+String(v).trim()+'" is already a hand-made card in Wire. Pick another name, or rename that one first.'});
   return true;
 }
 /* ── 16ls-onename (Omar: "in testing I created the same word in AUX and in SOURCES, TEST 05 and both got added with zero issue on the
@@ -8572,7 +8572,7 @@ function _lbwSrcClash(it,v){
   if(!lo) return false;
   const hit=(typeof _sysDiscoverSources==='function'?_sysDiscoverSources():[]).some(function(x){ return x!==own&&String(x).trim().toLowerCase()===lo; });
   if(!hit) return _lbsSrcNameRefused(n,own);   /* 16ls-onename */
-  if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+n+'" is already a source in this show. Pick another name, or rename that one first.'});
+  lbSay('tell the user',{variant:'warning',title:'Name in use',message:'"'+n+'" is already a source in this show. Pick another name, or rename that one first.'});
   return true;
 }
 
@@ -8621,9 +8621,9 @@ function _sysApplyGlobalRename(oldName,newName){
     });
   }
   _srcKeepAfter(_soK,oldName,newName);   /* 16lo-srcorder */
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  if(typeof render==='function') scheduleRender();
-  if(typeof renderTable==='function') renderTable();
+  _isDirty=true; lbSay('show whether it is saved');
+  scheduleRender();
+  lbSay('draw the table now');
 }
 function _sysApplyLocalRename(oldName,newName){
   // Just update the sources[] entry — preset references stay as oldName
@@ -8631,7 +8631,7 @@ function _sysApplyLocalRename(oldName,newName){
   let entry=_srcIo(oldName);
   if(entry){ entry.name=newName; }
   else { sources.push({name:newName}); }
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  _isDirty=true; lbSay('show whether it is saved');
 }
 
 // ── Custom Advanced library — sources, destinations, AUX/DSM the user
@@ -8678,8 +8678,8 @@ function _fsRenameContent(old,nn){
   if(typeof _ioAdvRenameTwin==='function') _ioAdvRenameTwin('src',old,nn);   /* ghost-rows (16kt): the page-1 row follows the name with its mark and notes, as the I/O Patch Simple and Wire renames do */
   if(it.kind) _lbvMoveFile(old,nn);   /* 16lc-vpvideo: the move every rename makes (the copy under the old name is kept, so an Undo and a reopen find it) */
   _srcKeepAfter(_soK,old,nn);   /* 16lo-srcorder */
-  _fsSrcSig=''; _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  scheduleRender(); renderFullscreen();
+  _fsSrcSig=''; _isDirty=true; lbSay('show whether it is saved');
+  scheduleRender(); lbSay('draw Advanced now');
 }
 /* ═══ engine/outputs.js ═══ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches ═══ */
 /* ── 16lq-auxsize (#2, "should stop at a 4k resolution 3840x2160" / "continue that then"): an AUX is at most 3840 x 2160, wherever its
@@ -8954,7 +8954,7 @@ function _kzLastScreen(s){ return !!s&&!_bdIs(s)&&_kzOutLists().scr.filter(funct
 function _kzScreenOf(sid){ var a=_kzOutLists().scr; for(var i=0;i<a.length;i++){ if(a[i]&&a[i].id===sid) return a[i]; } return null; }
 function _kzDelRefused(s){   /* true = refused, the alert is up: s is the only screen left (_kzLastScreen, 16kz-answers (F)) */
   if(!_kzLastScreen(s)) return false;
-  if(typeof showAlert==='function') showAlert({variant:'warning',title:'Cannot delete it',message:_KZ_ONE_SCREEN+'. '+(s.name?'"'+s.name+'" is':'This is')+' the only screen left: add another screen, or turn a backdrop back into a screen, first.'});
+  lbSay('tell the user',{variant:'warning',title:'Cannot delete it',message:_KZ_ONE_SCREEN+'. '+(s.name?'"'+s.name+'" is':'This is')+' the only screen left: add another screen, or turn a backdrop back into a screen, first.'});
   return true;
 }
 
@@ -8988,7 +8988,7 @@ function _unhideScreen(pid,sid){
   if(Object.keys(pr.hiddenScreens).length===0) delete pr.hiddenScreens;
   lbSay('destinations moved',_ovlT);
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  if(typeof renderTable==='function') renderTable();
+  lbSay('draw the table now');
   scheduleRender();
 }
 
@@ -9083,13 +9083,13 @@ function _resizeSelDest(dw, dh){
   if(dh) updateScreenSize(s.id, 'h', parseInt(s.h) + dh);
   if(_ovlT) lbSay('destinations moved',_ovlT);
   scheduleRender();
-  if(typeof fsPresetId !== 'undefined' && fsPresetId && typeof renderFullscreen === 'function') renderFullscreen();
+  if(typeof fsPresetId !== 'undefined' && fsPresetId ) lbSay('draw Advanced now');
 }
 
 // ---- Export ----
 
 function deleteScreen(sid){
-  if(screens.length<=1){showAlert({variant:'warning',title:'Cannot remove',message:'At least one destination is required.'});return;}
+  if(screens.length<=1){lbSay('tell the user',{variant:'warning',title:'Cannot remove',message:'At least one destination is required.'});return;}
   if(_kzDelRefused(_kzScreenOf(sid))) return;   /* 16kz-refresh (L1): the last screen is never deleted (the Video Presets table, Destination Properties, the phone) */
   pushUndo();
   screens=screens.filter(s=>s.id!==sid);
@@ -9185,8 +9185,8 @@ function _sysSetMetaNow(kind,id,field,value){
     } else {
       s[field]=value;
     }
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-    if(field==='resolution'){ scheduleRender(); if(typeof renderTable==='function') renderTable(); }
+    _isDirty=true; lbSay('show whether it is saved');
+    if(field==='resolution'){ scheduleRender(); lbSay('draw the table now'); }
   } else if(kind==='aux'){
     const d=dsms.find(x=>x.id===id);
     if(!d) return;
@@ -9196,14 +9196,14 @@ function _sysSetMetaNow(kind,id,field,value){
     } else {
       d[field]=value;
     }
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-    if(field==='resolution'){ scheduleRender(); if(typeof renderTable==='function') renderTable(); }
+    _isDirty=true; lbSay('show whether it is saved');
+    if(field==='resolution'){ scheduleRender(); lbSay('draw the table now'); }
   } else if(kind==='mv'){
     const m=multiviewers.find(x=>x.id===id);
     if(!m) return;
     m[field]=value;
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-    if(field==='resolution'){ scheduleRender(); if(typeof renderTable==='function') renderTable(); }
+    _isDirty=true; lbSay('show whether it is saved');
+    if(field==='resolution'){ scheduleRender(); lbSay('draw the table now'); }
   } else if(kind==='iodest'){
     // I/O-Patch-only destination (lives in ioDests[], never on canvas).
     const d=(typeof ioDests!=='undefined'&&Array.isArray(ioDests))?ioDests.find(x=>x.id===id):null;
@@ -9211,7 +9211,7 @@ function _sysSetMetaNow(kind,id,field,value){
     if(field==='resolution'){ const parts=String(value||'').split('x').map(n=>parseInt(n)||0); if(parts[0]&&parts[1]){ if(d.aux&&(parts[0]!==parseInt(d.w,10)||parts[1]!==parseInt(d.h,10))&&_auxSizeRefused(parts[0],parts[1])) return; d.w=parts[0];d.h=parts[1];} }   /* 16lq-auxsize */
     else { d[field]=value; }
     if(field!=='name') _ioAdvFollowTwinDest(d,[field]);   /* excel-tab-fix (16kt): page 1's row takes the same value, same edit */
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+    _isDirty=true; lbSay('show whether it is saved');
   } else if(kind==='adv-src'||kind==='adv-dst'||kind==='adv-mv'){
     // 16hm: standalone Advanced I/O row (ioAdvanced.pages[n].sources / .dests)
     const r=_ioAdvRow(kind,id); if(!r) return;
@@ -9219,7 +9219,7 @@ function _sysSetMetaNow(kind,id,field,value){
     r[field]=value;
     if(field==='type'||field==='deviceType'||field==='customType'||field==='notes'||field==='refresh') _ioP1ToShow(r,[field]);   /* 16kz-refresh (R4): the refresh rate too */   /* 16ky-r3 (F): page 1's Type / note of a show item is that item's own, same edit */
     if(field!=='name'&&(kind==='adv-dst'||kind==='adv-mv')&&_ioAdvTwinOf(r)) _ioAdvTwinWrite(function(){ _ioAdvTwinFollowRow(r,field); });   /* excel-tab-fix (16kt): the twin takes it with the edit; the draw would only catch up on its next pass */
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+    _isDirty=true; lbSay('show whether it is saved');
     if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   }
   if(field==='connectorType'&&(kind==='dest'||kind==='aux'||kind==='adv-dst')) _cmCable(kind,id,value);   /* 16la-colour-mv (Q): a destination / AUX takes its cable's colour, same edit (a page-1 row: its item) */
@@ -9237,7 +9237,7 @@ function _mvPicCycle(id){
   const next=((_mvPicNo(m)||1)%4)+1;
   _sysWithUndo(function(){ _sysSetMeta('mv',m.id,'mvPic',next); });   /* one undo step, Save lit (the card edit's own setter) */
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  _sysRender();   /* the grid's redraw gives the focus back to the same picture */
+  lbSay('draw the I/O Patch now');   /* the grid's redraw gives the focus back to the same picture */
 }
 /* every screens[] entry the grid shows: the ONE place a kind of destination is left out of the grid. Rebase note (16kx):
    a Backdrop is not in the I/O Patch there (_bdIs), so it is left out here too once that build is under this one; on a
@@ -9249,7 +9249,7 @@ function _iogAddItem(sec){
   else if(sec==='dst') _sysWithUndo(function(){ if(!_sysScope) _sysScope={src:'global',dst:'global'}; const was=_sysScope.dst; _sysScope.dst='global'; try{ _sysAddDestination(); } finally{ _sysScope.dst=was; } });
   else if(sec==='aux') _sysWithUndo(function(){ _sysAddAUX(); });
   else if(sec==='mv') _sysAddMV();
-  if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen();
+  lbSay('draw Wire if it is open');
 }
 function _outIoOff(o){ return !!o&&!!o.ioOff; }                               /* a destination / AUX taken off it */
 function _lbDelOut(kind,id){ const L=(kind==='dest')?screens:dsms; return (Array.isArray(L)?L:[]).find(function(x){ return x&&x.id===id; })||null; }
@@ -9280,13 +9280,13 @@ function _lbDelDo(kind,id,t){
       else { if(t.io) _lbDelOutIO(kind,id); if(t.wire) _lbDelWire(kind==='dest'?'dst':'dsm',id,false); }
     }
   });
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  _isDirty=true; lbSay('show whether it is saved');
   if(sel&&kind==='dest'&&sel.sid===id) sel=null;
   if(typeof scheduleRender==='function') scheduleRender();
-  if(typeof renderTable==='function') renderTable();
-  _sysRender();
-  if(typeof fsPresetId!=='undefined'&&fsPresetId&&typeof renderFullscreen==='function') renderFullscreen();
-  if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen();
+  lbSay('draw the table now');
+  lbSay('draw the I/O Patch now');
+  if(typeof fsPresetId!=='undefined'&&fsPresetId) lbSay('draw Advanced now');
+  lbSay('draw Wire if it is open');
 }
 /* a destination / AUX off the I/O Patch: it keeps its number; its page-1 row goes */
 function _lbDelOutIO(kind,id){ const o=_lbDelOut(kind,id); if(!o) return; o.ioOff=true; _ioAdvDropTwin('dest',o.name); }   /* page 1's destination / AUX rows ('dest': not a multiviewer's) */
@@ -9307,9 +9307,9 @@ function _lbDelOutAll(kind,id){
 function _lbMvDelete(id){
   const m=(Array.isArray(multiviewers)?multiviewers:[]).find(function(x){ return x&&x.id===id; }); if(!m) return;
   _sysWithUndo(function(){ _ioAdvDropTwin('mv',m.name); multiviewers=multiviewers.filter(function(x){ return !(x&&x.id===id); }); if(typeof _cmMvDropTiles==='function') _cmMvDropTiles(id); });
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  _isDirty=true; lbSay('show whether it is saved');
   if(typeof scheduleRender==='function') scheduleRender();
-  _sysRender(); if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen();
+  lbSay('draw the I/O Patch now'); lbSay('draw Wire if it is open');
 }
 function _lbMvPush(name){ multiviewers.push({id:uid(),name:name,connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor · not on canvas',mvPic:_mvPicRandom()}); }
 function _lbhcIoOuts(aux){ return ((typeof ioDests!=='undefined'&&Array.isArray(ioDests))?ioDests:[]).filter(function(d){ return !!d&&!!d.aux===!!aux; }); }
@@ -9326,10 +9326,10 @@ function _lbhcMakeIo(kd){
     if(aux) o.aux=true;
     ioDests.push(o);
   }
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  _isDirty=true; lbSay('show whether it is saved');
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  if(typeof _wireRender==='function') _wireRender();
-  _sysRender();
+  lbSay('draw Wire now');
+  lbSay('draw the I/O Patch now');
 }
 /* ══ end 16lp-wirecards ══ */
 /* ══ 16lq (Round 2, the fixes; Omar 2026-10-17, backups/rounds/sources-names/OMAR_ANSWERS_2026-10-17.md). Desktop only (_lbcOn):
@@ -9349,7 +9349,7 @@ function _resApproveSweep(open){
 function _auxSizeOk(w,h){ return ((parseInt(w,10)||0)<=_AUX_MAX_W&&(parseInt(h,10)||0)<=_AUX_MAX_H); }
 function _auxSizeRefused(w,h){
   if(_auxSizeOk(w,h)) return false;
-  if(typeof showAlert==='function') showAlert({variant:'warning',title:'Too big for an AUX',message:'An AUX can be up to 3840 × 2160 (a 4K resolution). It keeps its size.'});
+  lbSay('tell the user',{variant:'warning',title:'Too big for an AUX',message:'An AUX can be up to 3840 × 2160 (a 4K resolution). It keeps its size.'});
   return true;
 }
 /* ══ end 16lr ══ */
@@ -9435,8 +9435,8 @@ function _sysAddDestination(){
     // I/O-Patch-only destination: reference row, never on canvas / in presets.
     if(typeof ioDests==='undefined'||!Array.isArray(ioDests)) ioDests=[];
     ioDests.push({id:uid(),name:'I/O Dest '+(ioDests.length+1),connectorType:'',deviceType:'',customType:'',w:1920,h:1080,notes:''});
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-    _sysRender();
+    _isDirty=true; lbSay('show whether it is saved');
+    lbSay('draw the I/O Patch now');
     return;
   }
   if(typeof screens==='undefined') screens=[];
@@ -9448,10 +9448,10 @@ function _sysAddDestination(){
       if(typeof initStripPositions==='function') initStripPositions(p.id);
     });
   }
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  if(typeof render==='function') scheduleRender();
-  if(typeof renderTable==='function') renderTable();
-  _sysRender();
+  _isDirty=true; lbSay('show whether it is saved');
+  scheduleRender();
+  lbSay('draw the table now');
+  lbSay('draw the I/O Patch now');
 }
 function _sysAddAUX(){
   if(typeof dsms==='undefined') dsms=[];
@@ -9459,10 +9459,10 @@ function _sysAddAUX(){
   const lbl=(typeof _dsmLabel!=='undefined'&&_dsmLabel)?_dsmLabel:'AUX';
   const _nd={id:uid(),name:_kzAuxName(),w:1920,h:1080}; dsms.push(_nd);   /* 16kz-answers (D) */
   if(Array.isArray(presets)) presets.forEach(function(p){ if(!p.dsmOn) p.dsmOn={}; p.dsmOn[_nd.id]=true; });   /* 16lc-vpcards (Omar 2026-10-06: "New AUX: ON in every preset"): as the band's + (addDSM, 2026-05-21) and the Video Presets > Advanced + Add AUX card; it was off in every preset */
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  if(typeof render==='function') scheduleRender();
-  if(typeof renderTable==='function') renderTable();
-  _sysRender();
+  _isDirty=true; lbSay('show whether it is saved');
+  scheduleRender();
+  lbSay('draw the table now');
+  lbSay('draw the I/O Patch now');
 }
 
 // ── Destination ↔ AUX type conversion ──────────────────────────────────
@@ -9510,8 +9510,8 @@ function _sysAddMV(){
   if(lbSay('a new multiviewer takes a used name?',nm)) return;   /* 16lp-nameclash: the window adds it */
   if(typeof pushUndo==='function') pushUndo();
   multiviewers.push({id:uid(),name:nm,connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor · not on canvas',mvPic:_mvPicRandom()});
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  _sysRender();
+  _isDirty=true; lbSay('show whether it is saved');
+  lbSay('draw the I/O Patch now');
 }
 function _cmOut(kind,id){   /* the show's destination (screen) or AUX / DSM of that id, else null */
   const list=(kind==='dsm'||kind==='aux')?((typeof dsms!=='undefined'&&Array.isArray(dsms))?dsms:[]):((typeof screens!=='undefined'&&Array.isArray(screens))?screens:[]);
@@ -9563,13 +9563,13 @@ function _wireDsmRes(d)   { return (d && d.w && d.h) ? (d.w + 'x' + d.h) : ''; }
 function _wireSetDestField(kind, id, field, value){
   if(field === 'resolution'){
     value = String(value || '').replace(/[×X]/g, 'x').replace(/\s+/g, '');
-    if(!/^\d+x\d+$/.test(value)){ _wireRender(); return; }   // not a size \u2014 put the card back
+    if(!/^\d+x\d+$/.test(value)){ lbSay('draw Wire now'); return; }   // not a size \u2014 put the card back
   }
   if(typeof pushUndo === 'function') pushUndo();
   _sysSetMeta(kind, id, field, value);
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  if(typeof _sysRefreshIfOpen === 'function') _sysRefreshIfOpen();
-  _wireRender();
+  lbSay('draw the I/O Patch if it is open');
+  lbSay('draw Wire now');
 }
 // ── 16hf: destination / AUX node colours — same treatment as the source cards (Omar). The pick lives on
 // screens[].wireColor / dsms[].wireColor (saved with the project); the default is the lane colour of the
@@ -9587,9 +9587,9 @@ function _wireSetNodeColor(kind, id, value){
   if(!o) return;
   if(typeof pushUndo === 'function') pushUndo();
   o.wireColor = value;
-  _isDirty = true; if(typeof _updateDirtyIndicator === 'function') _updateDirtyIndicator();
+  _isDirty = true; lbSay('show whether it is saved');
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireRandomizeNodeColor(kind, id){
   const cur = _wireNodeColor(kind, id);
@@ -9792,7 +9792,7 @@ function _ioAdvSeedFromSimple(noUndo){
   _ioAdvEnsureAutoPairs(p0);   // 16jh: an A without its B gets one
   _ioBkAutoPair(p0);   // 16ix: PBP A / PBP B style names pair on their own
   _ioAdvEnsurePages();
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); if(typeof scheduleAutoSave==='function') scheduleAutoSave();
+  _isDirty=true; lbSay('show whether it is saved'); if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   return true;
 }
 function _ioAdvArr(pg,kind){ if(!pg.mvs) pg.mvs=[]; return (kind==='adv-src'||kind==='src')?pg.sources:(kind==='adv-mv'||kind==='mv')?pg.mvs:pg.dests; }
@@ -9851,7 +9851,7 @@ function _ioCopyPage(i){
   const ps=ioAdvanced.pages; const src=ps[i]; if(!src||!_ioAdvPageUsed(src)) return;
   let idx=ps.length-1;
   if(_ioAdvPageUsed(ps[idx])){
-    if(ps.length>=_IO_ADV_MAX_PAGES){ if(typeof showAlert==='function') showAlert({ variant:'warning', title:'Page limit', message:'The patch holds '+_IO_ADV_MAX_PAGES+' pages. Close one to copy another.' }); return; }
+    if(ps.length>=_IO_ADV_MAX_PAGES){ lbSay('tell the user',{ variant:'warning', title:'Page limit', message:'The patch holds '+_IO_ADV_MAX_PAGES+' pages. Close one to copy another.' }); return; }
     idx=-1;
   }
   if(typeof pushUndo==='function') pushUndo();
@@ -9859,19 +9859,19 @@ function _ioCopyPage(i){
   if(idx<0){ ps.push(cp); idx=ps.length-1; } else ps[idx]=cp;
   ps.forEach(function(x,k){ x.id='p'+(k+1); });
   _ioAdvEnsurePages(); ioAdvanced.page=idx; lbSay('an I/O page was copied');
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  _sysRender();
+  _isDirty=true; lbSay('show whether it is saved'); if(typeof scheduleAutoSave==='function') scheduleAutoSave();
+  lbSay('draw the I/O Patch now');
 }
 function _ioAdvSetCount(kind, n){
   n=Math.max(0, Math.min(999, n|0));
   const arr=_ioAdvArr(_ioAdvPage(), kind);
-  if(n===arr.length){ _sysRender(); return; }
+  if(n===arr.length){ lbSay('draw the I/O Patch now'); return; }
   if(typeof pushUndo==='function') pushUndo();
   while(arr.length<n) arr.push(_ioAdvBlank(kind));
   while(arr.length>n && !_ioAdvRowUsed(arr[arr.length-1])) arr.pop();   // trims only blank rows from the end
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  _isDirty=true; lbSay('show whether it is saved');
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  _sysRender();
+  lbSay('draw the I/O Patch now');
 }
 /* page 1 of the I/O Patch's Advanced view is the show: a row that stands for a show source / destination / AUX shows that item's number
    (S / D / A), in the page, its backup window and its sheet of the I/O Excel; other rows and pages 2 and up keep their own row numbers */
@@ -9987,7 +9987,7 @@ function _ioP1ToShow(r,fields){
     if(it.t==='src'){ const p={}; fs.forEach(function(f){ p[f]=(r[f]==null)?'':r[f]; }); _sysSetSourceMeta(it.name,p); }
     else fs.forEach(function(f){ it.o[f]=(r[f]==null)?'':r[f]; });
   });
-  if(it.t==='dest'&&fs.indexOf('notes')>=0&&typeof renderTable==='function') renderTable();   /* the Video Presets table's Notes column reads it */
+  if(it.t==='dest'&&fs.indexOf('notes')>=0) lbSay('draw the table now');   /* the Video Presets table's Notes column reads it */
   return true;
 }
 /* the item -> page 1: what the draw writes (the show's own value wins) */
@@ -10170,7 +10170,7 @@ function getDSMContent(pid,dsmId){
 function setDSMContent(pid,dsmId,label){
   const p=presets.find(x=>x.id===pid);if(!p)return;
   if(((p.dsmContent&&p.dsmContent[dsmId])||'')===(label||'')) return;   /* unsaved-16ks3: clicked in and left, nothing typed: no write (p.dsmContent is not even created), no undo step, no redraw */
-  if(label&&_lbsSrcNameRefused(label)){ if(typeof renderTable==='function') renderTable(); return; }   /* 16ls-onename */
+  if(label&&_lbsSrcNameRefused(label)){ lbSay('draw the table now'); return; }   /* 16ls-onename */
   // Snapshot only on a real change (blur fires even when nothing was typed).
   // dsmPanelSelContent's follow-up setDSMColor rides this same snapshot.
   if(typeof pushUndo==='function') pushUndo();   /* taken BEFORE the content object is created, so Undo gives back the show exactly as it was saved */
@@ -10322,7 +10322,7 @@ function setEdidNote(pid,sid,text){
 // ══════════════════════════════════════════════════════════════════════
 
 function addPreset(){
-  if(screens.length===0){showAlert({variant:'warning',title:'No destinations yet',message:'Add at least one destination first before creating a preset.'});return;}
+  if(screens.length===0){lbSay('tell the user',{variant:'warning',title:'No destinations yet',message:'Add at least one destination first before creating a preset.'});return;}
   pushUndo();
   const n=presets.length+1;
   const code=n<10?'P0'+n:'P'+n;
@@ -10464,7 +10464,7 @@ function _bgsPick(pid,sid,name,noStep){
     if(!p.bgBox) p.bgBox={};
     p.bgBox[sid]={src:name,x:f.x,y:f.y,w:res.w,h:res.h};
   }
-  if(typeof _isDirty!=='undefined'){ _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
+  if(typeof _isDirty!=='undefined'){ _isDirty=true; lbSay('show whether it is saved'); }
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   lbSay('a source background changed');
   return true;
@@ -10493,7 +10493,7 @@ function _bgsSetBox(pid,sid,patch){
   r.x=nx.x; r.y=nx.y; r.w=nx.w; r.h=nx.h;
   if(sized) _bgsResWrite(r.src,r.w,r.h);   /* 16li-fix (A4): the source's resolution is the BG's new W x H, same undo step */
   if(typeof _vpPush==='function') _vpPush(u);
-  if(typeof _isDirty!=='undefined'){ _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
+  if(typeof _isDirty!=='undefined'){ _isDirty=true; lbSay('show whether it is saved'); }
   lbSay('a source background changed');
   return true;
 }
@@ -10505,7 +10505,7 @@ function _bgsResFollow(name){
   const R=_bgsRes(name); if(!R) return 0;
   let n=0;
   presets.forEach(function(p){ if(p&&p.bgBox&&typeof p.bgBox==='object') Object.keys(p.bgBox).forEach(function(sid){ const b=p.bgBox[sid]; if(b&&b.src===name&&(b.w!==R.w||b.h!==R.h)&&!lbSay('is this background in the hand?',b)){ b.w=R.w; b.h=R.h; n++; } }); });
-  if(n){ lbSay('a source background has a new size'); if(typeof scheduleRender==='function') scheduleRender(); if(typeof fsPresetId!=='undefined'&&fsPresetId&&typeof renderFullscreen==='function') setTimeout(renderFullscreen,0); }   /* every canvas draws the new size (a resolution changed in I/O Patch or Wire does not redraw Video Presets by itself) */
+  if(n){ lbSay('a source background has a new size'); if(typeof scheduleRender==='function') scheduleRender(); if(typeof fsPresetId!=='undefined'&&fsPresetId) setTimeout(function(){ lbSay('draw Advanced now'); },0); }   /* every canvas draws the new size (a resolution changed in I/O Patch or Wire does not redraw Video Presets by itself) */
   return n;
 }
 /* D6: the cover P01 draws for destination sid when its BG there is a clip and preset pid follows it; '' otherwise */
@@ -10521,7 +10521,7 @@ function _fuClip(pid,sid){
 function _lbxPillBack(r){
   const p=presets.find(function(x){ return x.id===r.pid; }); if(!p||!p.dsmOn) return;
   p.dsmOn[r.dsmId]=!p.dsmOn[r.dsmId];
-  if(r.pushed&&_undoStack.length&&_lbSameShow(_undoStack[_undoStack.length-1],_snapshot())){ _undoStack.pop(); _syncUndoButtons(true); }
+  if(r.pushed&&_undoStack.length&&_lbSameShow(_undoStack[_undoStack.length-1],_snapshot())){ _undoStack.pop(); lbSay('show whether there is an Undo',true); }
   if(typeof _scheduleDirtyCheck==='function') _scheduleDirtyCheck();
   scheduleRender();
 }
@@ -10812,7 +10812,7 @@ function _kzStepNoScreen(d){   /* Undo / Redo: true = refused, the step would gi
   if(!_kzOutLists().scr.some(function(o){ return o&&!_bdIs(o); })) return false;
   if(!d.screens.length&&!(Array.isArray(d.presets)&&d.presets.length)) return false;   /* no show yet (before Quick Setup) */
   if(d.screens.some(function(o){ return o&&!_bdIs(o); })) return false;
-  if(typeof showAlert==='function') showAlert({variant:'warning',title:_KZ_ONE_SCREEN,message:'That step would leave the show with no screen (every destination a backdrop). '+_KZ_ONE_SCREEN+', so Undo / Redo stops here.'});
+  lbSay('tell the user',{variant:'warning',title:_KZ_ONE_SCREEN,message:'That step would leave the show with no screen (every destination a backdrop). '+_KZ_ONE_SCREEN+', so Undo / Redo stops here.'});
   return true;
 }
 // 16hx: ONE preset tile (header, canvas, AUX band, DSM strip) — Simple draws every preset with it, the Advanced page
@@ -10873,7 +10873,7 @@ function _spUndoBegin(){ const n=_undoStack.length; return {snap:_snapshot(), n:
 function _spUndoEnd(t){
   if(!t) return;
   const n=_undoStack.length, top=n?_undoStack[n-1]:null;
-  if(n>t.n){ _undoStack.length=t.n; _undoStack.push(t.snap); _redoStack=[]; _syncUndoButtons(); }
+  if(n>t.n){ _undoStack.length=t.n; _undoStack.push(t.snap); _redoStack=[]; lbSay('show whether there is an Undo'); }
   else if(top!==t.top){ _undoStack[n-1]=t.snap; }   /* the stack was full, the inner push shifted it */
   else pushUndoFrom(t.snap);
 }
@@ -10881,7 +10881,7 @@ function _lfxFocus(){ _lfxSnap=_snapshot(); }   // live handlers also snapshot o
 function _lfxCommit(){ if(_lfxSnap){ pushUndoFrom(_lfxSnap); _lfxSnap=null; } }
 function scheduleRender(){
   if(_renderQueued) return; _renderQueued=true;
-  requestAnimationFrame(function(){ _renderQueued=false; render(); _sysRefreshIfOpen(); _wireRefreshIfOpen(); });
+  requestAnimationFrame(function(){ _renderQueued=false; lbSay('draw it all now'); lbSay('draw the I/O Patch if it is open'); lbSay('draw Wire if it is open'); });
 }
 /* ── 16lr-exportundo (#34, Omar: "remove the hidden undo step."): a Look Book export draws Wire's Simple sheet, and that drawing fills
    in what opening Wire fills in (cable colours, the sources the drawing needs). The undo safety net saw the show change during the
@@ -10893,12 +10893,12 @@ function _lbUNLookAt(fn){
   try{ return fn(); }
   finally{ if(open.length){ try{ const after=_snapshot(); if(after!==before) open.forEach(function(t){ if(t.snap===before) t.snap=after; }); }catch(e){} } }
 }
-function _lbfWcAfter(){ setTimeout(function(){ if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen(); },0); }
+function _lbfWcAfter(){ setTimeout(function(){ lbSay('draw Wire if it is open'); },0); }
 function _lbnRedraw(){
-  if(typeof _sysRefreshIfOpen==='function') _sysRefreshIfOpen();
-  if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen();
+  lbSay('draw the I/O Patch if it is open');
+  lbSay('draw Wire if it is open');
   if(typeof fsPresetId!=='undefined'&&fsPresetId) lbSay('the source list changed');
-  if(typeof renderTable==='function') renderTable();
+  lbSay('draw the table now');
   if(typeof scheduleRender==='function') scheduleRender();
 }
 
@@ -11081,7 +11081,7 @@ function pushUndo(){
   if(typeof _lbCleanLook!=='undefined'&&_lbCleanLook>0){ try{ _lbKeepAlso(); }catch(e){} }   /* unsaved-16kr: a step recorded inside a first look on a clean show */
   if(_undoStack.length>50){ _undoStack.shift(); _lbRedoKept=null; }
   _redoStack=[];
-  _syncUndoButtons(true);
+  lbSay('show whether there is an Undo',true);
 }
 // 16fo: push a PRE-mutation snapshot only if the state actually changed — lets
 // live inputs (opacity slider, border fields) make ONE undo step per edit
@@ -11090,7 +11090,7 @@ function pushUndoFrom(snap){
   if(!snap||_lbSameShow(snap,_snapshot())) return;
   if(!_undoStack.length||!_lbSameShow(_undoStack[_undoStack.length-1],snap)){ _undoStack.push(snap); if(_undoStack.length>50)_undoStack.shift(); }   /* 16ks: never the same step twice */
   _redoStack=[]; _lbRedoKept=null;
-  _syncUndoButtons(true);
+  lbSay('show whether there is an Undo',true);
 }
 /* 16ks: Undo / Redo restore DATA only (see _lbViewStateGet) and a press never does nothing: steps equal to the show as
    it stands are dropped on the way. */
@@ -11117,7 +11117,7 @@ function _lbRestoreData(s){
   /* Close open property panels / pickers: they hold references to the pre-undo objects and would silently edit dead state. */
   lbSay('the show was put back');
   scheduleRender();
-  _syncUndoButtons();
+  lbSay('show whether there is an Undo');
 }
 /* steps on top that equal the show as it stands would undo nothing: they go. When the step that cleared Redo goes this
    way (the click changed nothing after all) and nothing else happened since, Redo comes back with it. */
@@ -11129,8 +11129,8 @@ function _lbDropEmptySteps(cur){
 function doUndo(){
   const cur=_snapshot();
   _lbDropEmptySteps(cur);
-  if(!_undoStack.length){ _syncUndoButtons(cur); return; }
-  const _kzS=JSON.parse(_undoStack[_undoStack.length-1]); if(_kzStepNoScreen(_kzS)){ _syncUndoButtons(cur); return; }   /* 16kz-refresh (L1): never a show with no screen */
+  if(!_undoStack.length){ lbSay('show whether there is an Undo',cur); return; }
+  const _kzS=JSON.parse(_undoStack[_undoStack.length-1]); if(_kzStepNoScreen(_kzS)){ lbSay('show whether there is an Undo',cur); return; }   /* 16kz-refresh (L1): never a show with no screen */
   _redoStack.push(cur);
   _undoStack.pop(); _lbRestoreData(_kzS);
 }
@@ -11138,8 +11138,8 @@ function doRedo(){
   const cur=_snapshot();
   _lbDropEmptySteps(cur);
   while(_redoStack.length&&_lbSameShow(_redoStack[_redoStack.length-1],cur)) _redoStack.pop();
-  if(!_redoStack.length){ _syncUndoButtons(cur); return; }
-  const _kzS=JSON.parse(_redoStack[_redoStack.length-1]); if(_kzStepNoScreen(_kzS)){ _syncUndoButtons(cur); return; }   /* 16kz-refresh (L1) */
+  if(!_redoStack.length){ lbSay('show whether there is an Undo',cur); return; }
+  const _kzS=JSON.parse(_redoStack[_redoStack.length-1]); if(_kzStepNoScreen(_kzS)){ lbSay('show whether there is an Undo',cur); return; }   /* 16kz-refresh (L1) */
   if(!_undoStack.length||!_lbSameShow(_undoStack[_undoStack.length-1],cur)) _undoStack.push(cur);
   _redoStack.pop(); _lbRestoreData(_kzS);
 }
@@ -11150,7 +11150,7 @@ function _lbUndoTidy(){
     if((!_undoStack.length&&!_lbRedoKept)||_lbUN.down||lbSay('is a question open?')) return;
     const cur=_snapshot();
     _lbDropEmptySteps(cur);
-    _syncUndoButtons(cur);
+    lbSay('show whether there is an Undo',cur);
   }catch(e){}
 }
 function _lbUNStrip(o){ (o.presets||[]).forEach(function(p){ if(p) _LB_VIEW_KEYS.eachPreset.forEach(function(k){ delete p[k]; }); }); if(o.wireSettings) _LB_UN_VIEW_KEYS.forEach(function(k){ delete o.wireSettings[k]; }); if(o.ioAdvanced) _LB_VIEW_KEYS.ioAdvanced.forEach(function(k){ delete o.ioAdvanced[k]; }); return JSON.stringify(o); }   /* 16ks: reads the ONE list */
@@ -11185,7 +11185,7 @@ function _lbUNFieldTx(el){ if(_lbUN.fld&&_lbUN.fld.el===el) return; if(_lbUN.fld
 function _markDirty(){
   if(!_isDirty){
     _isDirty=true;
-    _updateDirtyIndicator();
+    lbSay('show whether it is saved');
     scheduleAutoSave();
   }
 }
@@ -11212,7 +11212,7 @@ function _lbStillClean(){
     /* the undo net reads _savedState to notice a show being opened or saved in the middle of a gesture: this is neither */
     try{ [_lbUN.ptr,_lbUN.fld,_lbUN.key].forEach(function(t){ if(t&&t.saved===old) t.saved=now; }); }catch(e){}
   }
-  if(_isDirty){ _isDirty=false; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
+  if(_isDirty){ _isDirty=false; lbSay('show whether it is saved'); }
 }
 /* an undo step recorded INSIDE a first look on a clean show (page 1 is built under its own undo step) is still the saved show */
 function _lbKeepAlso(){ var now=_dirtyStateString(); if(now===null) return;
@@ -11228,7 +11228,7 @@ function _lbSaveEnd(t,ok){ /* 16ks-merge-u4 */
     try{ [_lbUN.ptr,_lbUN.fld,_lbUN.key].forEach(function(g){ if(g&&g.saved===_old) g.saved=_savedState; }); }catch(e){} }
   else { _isDirty=false; _captureCleanBaseline(); }
   _recomputeDirty();
-  if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  lbSay('show whether it is saved');
 }
 function _lbSavingAt(){ if(!_lbSaving.length) return []; var now=_dirtyStateString(); if(now===null) return []; return _lbSaving.filter(function(t){ return now===t.base||t.also.indexOf(now)>=0; }); }
 function _lbSavingMove(list){
@@ -11268,7 +11268,7 @@ function _recomputeDirty(){
   if(_savedState===null) return;            // no baseline yet → leave _isDirty as-is
   var now=_dirtyStateString(); if(now===null) return;
   var d=(now!==_savedState&&_savedAlso.indexOf(now)<0);
-  if(d!==_isDirty){ _isDirty=d; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
+  if(d!==_isDirty){ _isDirty=d; lbSay('show whether it is saved'); }
 }
 function _scheduleDirtyCheck(){ clearTimeout(_dirtyCheckTimer); _dirtyCheckTimer=setTimeout(_recomputeDirty,350); }
 /* ═══ engine/source-door.js ═══ the one door to a source: the only code that looks in the lists a source is kept in ═══ */
@@ -11558,7 +11558,7 @@ function _sysSetSourceMeta(name,patch){
   _srcPut(entry,patch);
   if(patch&&Object.prototype.hasOwnProperty.call(patch,'resolution')&&typeof _bgsResFollow==='function') _bgsResFollow(name);   /* 16li-fix (A4): its SOURCE BGs take the new resolution */
   if(typeof _markDirty==='function') _markDirty();
-  else { _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
+  else { _isDirty=true; lbSay('show whether it is saved'); }
 }
 function _lbcSrcNo(){ const m={}; _lbnSrcMap().forEach(function(v,n){ m[n]=v-1; }); return m; }   /* each source's I/O number - 1 (16lc-vpcards-fix: its S number, E2) */
 function _lbwCardSig(){
@@ -11630,8 +11630,8 @@ function _lbAddPick(sec,opt){
     if(v.indexOf('n:')===0){ const e=_srcIo(v.slice(2)); if(e) delete e.ioOff; }
     else { const o=_lbDelOut(v.indexOf('d:')===0?'dest':'aux',v.slice(2)); if(o) delete o.ioOff; }
   });
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  _sysRender(); if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen();
+  _isDirty=true; lbSay('show whether it is saved');
+  lbSay('draw the I/O Patch now'); lbSay('draw Wire if it is open');
 }
 /* (D9, Omar: "Imported files are numbered after all the show's own sources") the shared source order puts the video / picture files after every
    other source, so a source's S number never moves when a file is added and the Images tab has no gaps */
@@ -11722,7 +11722,7 @@ function _lbnSet(k,id,n){
   _lbnPin(k,id,n);
   if(st&&k==='src') _lbnMoveRow(id,n);
   if(st) try{ _slbTidy(); }catch(e){}
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  _isDirty=true; lbSay('show whether it is saved');
   if(typeof scheduleAutoSave==='function') scheduleAutoSave(); if(typeof _scheduleDirtyCheck==='function') _scheduleDirtyCheck();
   _lbnRedraw();
 }
@@ -11767,10 +11767,10 @@ function _sysRemoveSourceScoped(nm){
       });
     }
   }
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  if(typeof render==='function') scheduleRender();
-  if(typeof renderTable==='function') renderTable();
-  _sysRender();
+  _isDirty=true; lbSay('show whether it is saved');
+  scheduleRender();
+  lbSay('draw the table now');
+  lbSay('draw the I/O Patch now');
 }
 function _sysAddSource(){
   if(typeof sources==='undefined') sources=[];
@@ -11785,8 +11785,8 @@ function _sysAddSource(){
     if(typeof pushUndo==='function') pushUndo();
     _srcBorn({name:nm,connectorType:'',resolution:'',notes:'',type:'PC',ioOnly:true});
     if(_lbnNew) _lbnPin('src',nm,_lbnNew.no);   /* 16lc-vpcards-fix (E2, F1): in the same Undo step */
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-    _sysRender();
+    _isDirty=true; lbSay('show whether it is saved');
+    lbSay('draw the I/O Patch now');
     return;
   }
   sources.push({name:nm,connectorType:'',resolution:'',notes:'',type:'Primary'});
@@ -11797,10 +11797,10 @@ function _sysAddSource(){
   // a freshly-created source actually appears on the canvas instead of
   // sitting invisibly in the library.
   _sysAutoAssignBGForSource(nm);
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  if(typeof render==='function') scheduleRender();
-  if(typeof renderTable==='function') renderTable();
-  _sysRender();
+  _isDirty=true; lbSay('show whether it is saved');
+  scheduleRender();
+  lbSay('draw the table now');
+  lbSay('draw the I/O Patch now');
 }
 // Mirror a source name into customLibrary so the existing content
 // picker on the Video Presets can offer it. Color cycles through
@@ -11912,7 +11912,7 @@ function _wireSetSourceField(name, field, value){
   }
   _srcPut(entry,{[field]:value});
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 
 // Resolve the legacy lookup that the SVG render uses (by source NAME) to
@@ -11936,7 +11936,7 @@ function _fsSourceNames(){
   return names.filter(n=>n&&String(n).trim());
 }
 function _fsPickedSrcName(){ if(!selLayer) return ''; return (selLayer.n?getL(selLayer.pid,selLayer.sid,selLayer.n):getBgName(selLayer.pid,selLayer.sid))||''; }
-function _fsSetContentNotes(val){ if(!selLayer) return; const v=_fsPickedSrcName(); const it=_srcLib(v); if(!it) return; if(typeof pushUndo==='function') pushUndo(); _srcPut(it,{notes:(val||'').slice(0,200)}); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
+function _fsSetContentNotes(val){ if(!selLayer) return; const v=_fsPickedSrcName(); const it=_srcLib(v); if(!it) return; if(typeof pushUndo==='function') pushUndo(); _srcPut(it,{notes:(val||'').slice(0,200)}); _isDirty=true; lbSay('show whether it is saved'); }
 /* ═══ engine/wire-data.js ═══ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's layout, hand-made cards, clean-ups ═══ */
 // 16iu: the last page is always a spare — once it holds anything, the next one appears (up to 25), the I/O Patch rule.
 const _WIRE_ADV_MAX_PAGES = 25;
@@ -12182,7 +12182,7 @@ function _lbfWcSet(k,id,field,value){
     if(kd==='src'&&typeof _wireCableSpec==='function'){ const sp=_wireCableSpec(v); if(sp) _srcPut(it,{wireColor:sp.color}); }
     if(typeof _ipGiveCustom==='function') _ipGiveCustom(it);
   } else return false;
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  _isDirty=true; lbSay('show whether it is saved');
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   return true;
 }
@@ -12339,7 +12339,7 @@ function _wireResetEdgeRoute(edgeKey){
   if(typeof pushUndo === 'function') pushUndo();
   _wireSetEdgeRoute(edgeKey, null);
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 
 function _wireBuildEdges(pidFilter){
@@ -12677,7 +12677,7 @@ function _slbEdit(fn, redraw){
   _slbTidy();
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   if(typeof _scheduleDirtyCheck === 'function') _scheduleDirtyCheck();
-  if(redraw === 'later') setTimeout(function(){ _wireRender(); }, 0); else if(redraw !== 'none') _wireRender();
+  if(redraw === 'later') setTimeout(function(){ lbSay('draw Wire now'); }, 0); else if(redraw !== 'none') lbSay('draw Wire now');
 }
 function _slbForgetCable(k){   /* a cable's hand moves go with it (a re-plugged cable takes a fresh path, as in Advanced) */
   if(!k) return;
@@ -12776,7 +12776,7 @@ function _slbSetTitle(value, now){
   const v = String(value || '').trim().slice(0, 40), cur = _wireHubName();
   if(v === cur || (!cur && v.toUpperCase() === _SLB_TITLE.toUpperCase())) return;   /* nothing typed (the default left as it is) */
   _wireSetHubName(v);
-  if(!now) setTimeout(function(){ _wireRender(); }, 0);
+  if(!now) setTimeout(function(){ lbSay('draw Wire now'); }, 0);
 }
 /* (4) a side-panel card dropped on Simple: its tile comes back (cabled to the next free row) or, when it is there, moves */
 function _slbDropCard(kind, id, x, y){
@@ -12990,7 +12990,7 @@ function _wireSwitchPageNow(pid){
   wireAdvanced._activePageId = pid;
   lbSay('another Wire page is open');
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvAddCustomSource(){
   _wireAdvHelpers();
@@ -13002,7 +13002,7 @@ function _wireAdvAddCustomSource(){
     wireColor: _wireRandomPaletteColor()
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvAddCustomDest(){
   _wireAdvHelpers();
@@ -13013,7 +13013,7 @@ function _wireAdvAddCustomDest(){
     w: 1920, h: 1080
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvAddCustomDsm(){
   _wireAdvHelpers();
@@ -13024,7 +13024,7 @@ function _wireAdvAddCustomDsm(){
     w: 1920, h: 1080
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 
 function _wireAdvSetCustomField(kind, id, field, value){
@@ -13054,7 +13054,7 @@ function _wireAdvSetCustomField(kind, id, field, value){
   item[field] = value;
   if(field === 'connectorType') _ipGiveCustom(item);   /* 16la-ip (P): a custom source has no note: its own IP takes the address; 16la-fix (U3): a hand-made destination / AUX card too */
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 
 function _wireAdvDeleteCustom(kind, id){
@@ -13077,7 +13077,7 @@ function _wireAdvDeleteCustom(kind, id){
     wireAdvanced.wires = wireAdvanced.wires.filter(w => !orphanedInstIds.includes(w.fromId) && !orphanedInstIds.includes(w.toId));
   }
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 
 // Look up a destination/DSM template by refId from BOTH the home-canvas
@@ -13185,7 +13185,7 @@ function _wireAdvAddRouter(n){
     outputs: outputs,
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
   // Auto-fit so the user immediately sees the newly-added router —
   // especially helpful for 30x40 matrices that wouldn't otherwise fit on
   // screen at the current zoom. requestAnimationFrame waits for the SVG
@@ -13220,7 +13220,7 @@ function _wireAdvAddRouterAsym(nIn, nOut){
     x: cx, y: cy, inputs: inputs, outputs: outputs,
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
   requestAnimationFrame(function(){ lbSay('Wire: bring it into view',id); });
 }
 
@@ -13256,7 +13256,7 @@ function _wireAdvAddSwitcher(model, nIn, nOut){
     x: cx, y: cy, inputs: inputs, outputs: outputs,
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
   requestAnimationFrame(function(){ lbSay('Wire: bring it into view',id); });
 }
 // 16ix: a tile built from an Advanced I/O Patch page — inputs = its sources (backup right under its primary),
@@ -13275,7 +13275,7 @@ function _wireAdvAddPatchTile(pageIdx){
   if(typeof pushUndo==='function') pushUndo();
   wireAdvanced.routers.push({ id: 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), kind: 'switcher', color: _wireRandomPaletteColor(), hdr: _WTL_HDR, title: String(pg.name||'PATCH').toUpperCase(), label: inC+' IN \u00b7 '+outC+' OUT', size: size, inC: inC, outC: outC, x: cx, y: cy, inputs: inputs, outputs: outputs, patchPage: pg.id, patchUid: pg.uid || '' });
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
   requestAnimationFrame(function(){ lbSay('Wire: bring it into view',(wireAdvanced.routers[wireAdvanced.routers.length - 1] || {}).id); });
 }
 // 16ja (Omar): a tile built from a patch page keeps that page's name — the tile's name box is locked and a rename on the
@@ -13305,15 +13305,15 @@ function _wireAdvRouterAddPort(id, side){
   _wireAdvRouterPad(r); _wireAdvRouterRelabel(r);
   _wireAdvPushBelow('router:' + id, _ob);   /* 16kf: a taller tile pushes the tiles stacked under it down */
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvRouterRemovePort(id, side, idx){
   _wireAdvHelpers();
   const r = wireAdvanced.routers.find(x => x.id === id); if(!r || !_wireRouterEditable(r)) return;
   const cnt = (side === 'in') ? (r.inC || r.size) : (r.outC || r.size); if(idx < 0 || idx >= cnt) return;
-  if(cnt <= 1){ if(typeof showAlert === 'function') showAlert({ variant: 'warning', title: 'Last row', message: 'A tile keeps at least one ' + (side === 'in' ? 'input' : 'output') + '.' }); return; }
+  if(cnt <= 1){ lbSay('tell the user',{ variant: 'warning', title: 'Last row', message: 'A tile keeps at least one ' + (side === 'in' ? 'input' : 'output') + '.' }); return; }
   const tag = (side === 'in') ? 'rip' : 'rop'; const pid = tag + ':' + id + ':' + idx;
-  if((wireAdvanced.wires || []).some(w => w.fromId === pid || w.toId === pid)){ if(typeof showAlert === 'function') showAlert({ variant: 'warning', title: 'Port in use', message: 'That row still has a cable on it. Delete the cable first, then remove the row.' }); return; }
+  if((wireAdvanced.wires || []).some(w => w.fromId === pid || w.toId === pid)){ lbSay('tell the user',{ variant: 'warning', title: 'Port in use', message: 'That row still has a cable on it. Delete the cable first, then remove the row.' }); return; }
   if(typeof pushUndo === 'function') pushUndo();
   const arr = (side === 'in') ? r.inputs : r.outputs; arr.splice(idx, 1);
   if(side === 'in') r.inC = cnt - 1; else r.outC = cnt - 1;
@@ -13322,7 +13322,7 @@ function _wireAdvRouterRemovePort(id, side, idx){
   (wireAdvanced.wires || []).forEach(w => { w.fromId = remap(w.fromId); w.toId = remap(w.toId); });
   if(side === 'in') r.outputs.forEach(o => { if(o && o.assignedInput != null){ if(o.assignedInput === idx) o.assignedInput = null; else if(o.assignedInput > idx) o.assignedInput--; } });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvSwitcherSlot(routerId, side, idx, value){
   _wireAdvHelpers();
@@ -13356,14 +13356,14 @@ function _wireAdvDeviceField(id, field, value){
   if(typeof pushUndo === 'function') pushUndo();
   d[field] = String(value || '').trim();
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();   // onchange fires on blur / Enter, so nothing loses focus; router cells fed by this device pick up the name
+  lbSay('draw Wire now');   // onchange fires on blur / Enter, so nothing loses focus; router cells fed by this device pick up the name
 }
 function _wireAdvDevicePortName(id, side, i, value){
   const d = _wireAdvDeviceById(id); const p = _wireAdvDevPort(d, side, i); if(!p) return;
   if(typeof pushUndo === 'function') pushUndo();
   p.name = String(value || '').trim();
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 // key = '<devId>:<side>:<i>' — what the shared connector dropdown carries in data-sys-id.
 function _wireAdvDevicePortConn(key, value){
@@ -13373,7 +13373,7 @@ function _wireAdvDevicePortConn(key, value){
   if(typeof pushUndo === 'function') pushUndo();
   p.conn = value || '';
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvDeviceAddPort(id, side){
   const d = _wireAdvDeviceById(id); if(!d) return;
@@ -13385,7 +13385,7 @@ function _wireAdvDeviceAddPort(id, side){
   arr.push({ conn: last ? (last.conn || '') : (d.kind === 'switch' ? 'Ethernet' : ''), name: '' });   // a new port copies the cable type above it
   _wireAdvPushBelow('device:' + id, _ob);
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvDeviceRemovePort(id, side, i){
   const d = _wireAdvDeviceById(id); if(!d) return;
@@ -13398,7 +13398,7 @@ function _wireAdvDeviceRemovePort(id, side, i){
     if(isSw) return w.fromId === pout || w.toId === pin || w.fromId === pin || w.toId === pout;
     return side === 'in' ? (w.toId === pin || w.fromId === pin) : (w.fromId === pout || w.toId === pout);
   });
-  if(used){ if(typeof showAlert === 'function') showAlert({ title: 'Port in use', message: 'That port still has a cable on it. Delete the cable first, then remove the port.' }); return; }
+  if(used){ lbSay('tell the user',{ title: 'Port in use', message: 'That port still has a cable on it. Delete the cable first, then remove the port.' }); return; }
   if(typeof pushUndo === 'function') pushUndo();
   arr.splice(i, 1);
   // The ports below move up one row — their wires follow.
@@ -13410,7 +13410,7 @@ function _wireAdvDeviceRemovePort(id, side, i){
   };
   (wireAdvanced.wires || []).forEach(w => { w.fromId = remap(w.fromId); w.toId = remap(w.toId); });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvAddDevice(kind, nIn, nOut){
   _wireAdvHelpers();
@@ -13429,7 +13429,7 @@ function _wireAdvAddDevice(kind, nIn, nOut){
   const id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   wireAdvanced.devices.push({ id: id, kind: isSw ? 'switch' : 'converter', color: _wireRandomPaletteColor(), hdr: isSw ? _WTL_HDR : _WTL_HDR_D, name: '', x: 80, y: (all.length ? bottom + 60 : 80), ins: mk(inC, isSw ? 'Ethernet' : ''), outs: mk(outC, '') });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
   requestAnimationFrame(function(){ lbSay('Wire: bring it into view',id); });
 }
 
@@ -13453,7 +13453,7 @@ function _wireAdvRouterInputName(routerId, idx, value){
   r.inputs[idx].name = value;
   r.inputs[idx].auto = !String(value || '').trim();   // 16et: typed = yours; cleared = back to auto
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender(); // re-render so the Assigned-Source dropdown labels refresh
+  lbSay('draw Wire now'); // re-render so the Assigned-Source dropdown labels refresh
 }
 function _wireAdvRouterOutputName(routerId, idx, value){
   _wireAdvHelpers();
@@ -13463,7 +13463,7 @@ function _wireAdvRouterOutputName(routerId, idx, value){
   r.outputs[idx].name = value;
   r.outputs[idx].auto = !String(value || '').trim();   // 16et
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _cmTileColor(kind,refId){
   const c=_cmShowColor(kind,refId); if(c) return c;
@@ -13588,7 +13588,7 @@ function _wireAdvSwitcherPt(routerId, side, idx, value){
   arr[idx].pt = String(value || '').trim();
   arr[idx].ptAuto = !arr[idx].pt;   // typed = yours; cleared = back to auto
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvSyncRouterCells(){
   _wireAdvHelpers();
@@ -13640,7 +13640,7 @@ function _wireAdvDeleteWire(wireId){
   if(typeof pushUndo === 'function') pushUndo();
   wireAdvanced.wires.splice(idx, 1);
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 // key = '<instId>:<k>' (what the shared connector dropdown carries in data-sys-id); '' clears back to inherit.
 function _wireAdvSetSrcPortConn(key, value){
@@ -13653,7 +13653,7 @@ function _wireAdvSetSrcPortConn(key, value){
   s.portConns[k] = value || '';
   _ipGiveInst(s, value || '');   /* 16la-ip (P): the tile's source gets the next free address, same undo step */
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvToggleSrcPortLabels(srcId){
   _wireAdvHelpers();
@@ -13662,7 +13662,7 @@ function _wireAdvToggleSrcPortLabels(srcId){
   s.portLabels = !s.portLabels;
   if(s.portLabels && !Array.isArray(s.portNames)) s.portNames = [];
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 // 16ez: destination / AUX instance lookup by any of its ids ('adst:x' / 'adsm:x' / 'adp:x:1').
 function _wireAdvInstOf(id){
@@ -13696,14 +13696,14 @@ function _wireAdvDstInBtn(nodeId, act){
     if(cur <= 1) return;
     const bk = 'adp:' + o.inst.id + ':1';
     if((wireAdvanced.wires || []).some(w => w.toId === bk || w.fromId === bk)){
-      if(typeof showAlert === 'function') showAlert({ variant: 'warning', title: 'Backup input in use', message: 'The backup input still has a cable, delete it first, then remove the point.' });
+      lbSay('tell the user',{ variant: 'warning', title: 'Backup input in use', message: 'The backup input still has a cable, delete it first, then remove the point.' });
       return;
     }
     if(typeof pushUndo === 'function') pushUndo();
     o.inst.inC = 1;
   }
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 /* A cable whose tile is gone is never drawn but still counted as "in use". Drop those. Unknown id shapes are kept. */
 function _wireAdvDropDeadWires(){
@@ -13826,7 +13826,7 @@ function _wireAdvDeleteTiles(sel){
     sel.clear();
     if(typeof _wireAdvDropDeadWires === 'function') _wireAdvDropDeadWires();
     if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-    _wireRender();
+    lbSay('draw Wire now');
   }
 }
 
@@ -13836,7 +13836,7 @@ function _wireSetSetting(key, value){
   /* 16ks: a view setting is not an undo step and keeps Redo. The first switch to Advanced records its step in _wireAdvSeedFromSimple (it builds page 1). */
   wireSettings[key] = value;
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _fxCustomOut(kind,refId){   /* a hand-made destination (kind 'dst') / AUX ('dsm') card of Wire Advanced, else null */
   const wa=(typeof wireAdvanced!=='undefined'&&wireAdvanced)||{};
@@ -13941,22 +13941,22 @@ function _wireCleanUp(){
   dsts.forEach(d => { d.x = x; d.y = y; y += TILE_H + GAP_Y; });
   dsmz.forEach(d => { d.x = x; d.y = y; y += TILE_H + GAP_Y; });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
   requestAnimationFrame(function(){ lbSay('Wire: bring it into view'); });
 }
 function _wireResetLayout(){
   if(wireSettings && wireSettings.wireView === 'advanced'){ _wireCleanUp(); return; }   /* Advanced: the three columns (undoable); the Simple layout is left alone */
   // Clear all node-position overrides so the diagram snaps back to the
   // default 3-column auto-layout. Undoable.
-  if(typeof wireLayout === 'undefined' || wireLayout === null){ _wireRender(); return; }
+  if(typeof wireLayout === 'undefined' || wireLayout === null){ lbSay('draw Wire now'); return; }
   const _cableMoves = _wireSimpleCableMovesCount();
-  if(Object.keys(wireLayout).length === 0 && !_cableMoves){ _wireRender(); return; }
+  if(Object.keys(wireLayout).length === 0 && !_cableMoves){ lbSay('draw Wire now'); return; }
   if(typeof pushUndo === 'function') pushUndo();
   if(_cableMoves) _wireSimpleClearCableMoves();
   wireLayout = {};
   if(wireSettings && wireSettings.simple && typeof wireSettings.simple === 'object') delete wireSettings.simple.lay;   /* 16lb-simple: back to the columns */
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 /* what _wireSwitchPage does to the data (park the open page under _pageData, bring the other one up), without its
    redraw, autosave and selection reset */
@@ -25030,6 +25030,18 @@ function _fxSlotStyle(router,text){
    A new reaction is a line here, never a call from the Engine. */
 function _lbHears(what,a,b,c,d,e){
   switch(what){
+    /* what is asked for all the time: drawing, the lights, a word to the user. scheduleRender (engine/show.js) bundles the first three */
+    case 'draw it all now':                   return render();
+    case 'draw the I/O Patch if it is open':  return _sysRefreshIfOpen();
+    case 'draw Wire if it is open':           return _wireRefreshIfOpen();
+    case 'draw the table now':                return renderTable();
+    case 'draw Advanced now':                 return renderFullscreen();
+    case 'draw the I/O Patch now':            return _sysRender();
+    case 'draw Wire now':                     return _wireRender();
+    case 'show whether it is saved':          return _updateDirtyIndicator();
+    case 'show whether there is an Undo':     return _syncUndoButtons(a);             /* a: the show as it stands, or true = a step was recorded this instant */
+    case 'tell the user':                     return showAlert(a);
+    case 'ask the user':                      return showConfirm(a);
     /* the show and its file */
     case 'an empty show is ready':            return openQS();
     case 'another show is coming':            return closeQS();

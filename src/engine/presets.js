@@ -60,7 +60,7 @@ function getDSMContent(pid,dsmId){
 function setDSMContent(pid,dsmId,label){
   const p=presets.find(x=>x.id===pid);if(!p)return;
   if(((p.dsmContent&&p.dsmContent[dsmId])||'')===(label||'')) return;   /* unsaved-16ks3: clicked in and left, nothing typed: no write (p.dsmContent is not even created), no undo step, no redraw */
-  if(label&&_lbsSrcNameRefused(label)){ if(typeof renderTable==='function') renderTable(); return; }   /* 16ls-onename */
+  if(label&&_lbsSrcNameRefused(label)){ lbSay('draw the table now'); return; }   /* 16ls-onename */
   // Snapshot only on a real change (blur fires even when nothing was typed).
   // dsmPanelSelContent's follow-up setDSMColor rides this same snapshot.
   if(typeof pushUndo==='function') pushUndo();   /* taken BEFORE the content object is created, so Undo gives back the show exactly as it was saved */
@@ -212,7 +212,7 @@ function setEdidNote(pid,sid,text){
 // ══════════════════════════════════════════════════════════════════════
 
 function addPreset(){
-  if(screens.length===0){showAlert({variant:'warning',title:'No destinations yet',message:'Add at least one destination first before creating a preset.'});return;}
+  if(screens.length===0){lbSay('tell the user',{variant:'warning',title:'No destinations yet',message:'Add at least one destination first before creating a preset.'});return;}
   pushUndo();
   const n=presets.length+1;
   const code=n<10?'P0'+n:'P'+n;
@@ -354,7 +354,7 @@ function _bgsPick(pid,sid,name,noStep){
     if(!p.bgBox) p.bgBox={};
     p.bgBox[sid]={src:name,x:f.x,y:f.y,w:res.w,h:res.h};
   }
-  if(typeof _isDirty!=='undefined'){ _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
+  if(typeof _isDirty!=='undefined'){ _isDirty=true; lbSay('show whether it is saved'); }
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   lbSay('a source background changed');
   return true;
@@ -383,7 +383,7 @@ function _bgsSetBox(pid,sid,patch){
   r.x=nx.x; r.y=nx.y; r.w=nx.w; r.h=nx.h;
   if(sized) _bgsResWrite(r.src,r.w,r.h);   /* 16li-fix (A4): the source's resolution is the BG's new W x H, same undo step */
   if(typeof _vpPush==='function') _vpPush(u);
-  if(typeof _isDirty!=='undefined'){ _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
+  if(typeof _isDirty!=='undefined'){ _isDirty=true; lbSay('show whether it is saved'); }
   lbSay('a source background changed');
   return true;
 }
@@ -395,7 +395,7 @@ function _bgsResFollow(name){
   const R=_bgsRes(name); if(!R) return 0;
   let n=0;
   presets.forEach(function(p){ if(p&&p.bgBox&&typeof p.bgBox==='object') Object.keys(p.bgBox).forEach(function(sid){ const b=p.bgBox[sid]; if(b&&b.src===name&&(b.w!==R.w||b.h!==R.h)&&!lbSay('is this background in the hand?',b)){ b.w=R.w; b.h=R.h; n++; } }); });
-  if(n){ lbSay('a source background has a new size'); if(typeof scheduleRender==='function') scheduleRender(); if(typeof fsPresetId!=='undefined'&&fsPresetId&&typeof renderFullscreen==='function') setTimeout(renderFullscreen,0); }   /* every canvas draws the new size (a resolution changed in I/O Patch or Wire does not redraw Video Presets by itself) */
+  if(n){ lbSay('a source background has a new size'); if(typeof scheduleRender==='function') scheduleRender(); if(typeof fsPresetId!=='undefined'&&fsPresetId) setTimeout(function(){ lbSay('draw Advanced now'); },0); }   /* every canvas draws the new size (a resolution changed in I/O Patch or Wire does not redraw Video Presets by itself) */
   return n;
 }
 /* D6: the cover P01 draws for destination sid when its BG there is a clip and preset pid follows it; '' otherwise */
@@ -411,7 +411,7 @@ function _fuClip(pid,sid){
 function _lbxPillBack(r){
   const p=presets.find(function(x){ return x.id===r.pid; }); if(!p||!p.dsmOn) return;
   p.dsmOn[r.dsmId]=!p.dsmOn[r.dsmId];
-  if(r.pushed&&_undoStack.length&&_lbSameShow(_undoStack[_undoStack.length-1],_snapshot())){ _undoStack.pop(); _syncUndoButtons(true); }
+  if(r.pushed&&_undoStack.length&&_lbSameShow(_undoStack[_undoStack.length-1],_snapshot())){ _undoStack.pop(); lbSay('show whether there is an Undo',true); }
   if(typeof _scheduleDirtyCheck==='function') _scheduleDirtyCheck();
   scheduleRender();
 }

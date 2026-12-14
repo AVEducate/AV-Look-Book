@@ -29,7 +29,7 @@ const _fsPanelSnap = {};
 // Table-cell commit for layer content: one blur-with-change = one undo step.
 // (Direct setL stays snapshot-free — bulk ops like paste push their own.)
 function homeSetL(pid,sid,n,v){
-  if(v&&_lbsSrcNameRefused(v)){ if(typeof renderTable==='function') renderTable(); return; }   /* 16ls-onename */
+  if(v&&_lbsSrcNameRefused(v)){ lbSay('draw the table now'); return; }   /* 16ls-onename */
   const _lbwChg=(getL(pid,sid,n)||'')!==(v||'');   /* 16lw-typedlib */
   if(typeof pushUndo==='function' && _lbwChg) pushUndo();
   setL(pid,sid,n,v);
@@ -304,7 +304,7 @@ function resetLayerPosition(pid,sid,n){
   // stays tidy (matches the shape of an untouched screen).
   if(Object.keys(p.layerSizes[sid]).length===0) delete p.layerSizes[sid];
   scheduleRender();
-  if(fsPresetId) renderFullscreen();
+  if(fsPresetId) lbSay('draw Advanced now');
 }
 function resetAllLayerPositions(pid,sid){
   const p=presets.find(x=>x.id===pid);if(!p||!p.layerSizes||!p.layerSizes[sid])return;
@@ -321,7 +321,7 @@ function resetAllLayerPositions(pid,sid){
   });
   if(Object.keys(p.layerSizes[sid]).length===0) delete p.layerSizes[sid];
   scheduleRender();
-  if(fsPresetId) renderFullscreen();
+  if(fsPresetId) lbSay('draw Advanced now');
 }
 function getRotation(pid, sid){
   const p=pid?presets.find(x=>x.id===pid):null;
@@ -421,7 +421,7 @@ function _moveSelLayer(dxPx, dyPx){
   _vpNudgeUndo(pid+'|'+sid+'|'+n);
   setLayerSize(pid, sid, n, lsz.wf, lsz.hf, newXf, newYf);
   scheduleRender();
-  if(typeof fsPresetId !== 'undefined' && fsPresetId && typeof renderFullscreen === 'function') renderFullscreen();
+  if(typeof fsPresetId !== 'undefined' && fsPresetId ) lbSay('draw Advanced now');
 }
 
 /* ── R3-DEST-FEATURES (destination-level merge-back). Reference implementation: the old _fsScreenCard / _fsCPR /
@@ -561,7 +561,7 @@ function addLayer(pid){
 }
 // ── per-layer playback settings (n=0 = the BG) ──────────────────────────
 function getLayerMedia(pid,sid,n){ const p=presets.find(function(x){ return x.id===pid; }); const rec=(p&&p.layerMedia&&p.layerMedia[sid]&&p.layerMedia[sid][n])||{}; return Object.assign({},_FS_LM_DEF,rec); }
-function setLayerMedia(pid,sid,n,patch){ const p=presets.find(function(x){ return x.id===pid; }); if(!p) return; if(!p.layerMedia) p.layerMedia={}; if(!p.layerMedia[sid]) p.layerMedia[sid]={}; p.layerMedia[sid][n]=Object.assign({},getLayerMedia(pid,sid,n),patch||{}); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }
+function setLayerMedia(pid,sid,n,patch){ const p=presets.find(function(x){ return x.id===pid; }); if(!p) return; if(!p.layerMedia) p.layerMedia={}; if(!p.layerMedia[sid]) p.layerMedia[sid]={}; p.layerMedia[sid][n]=Object.assign({},getLayerMedia(pid,sid,n),patch||{}); _isDirty=true; lbSay('show whether it is saved'); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }
 // fit: contain / cover / stretch / 1:1 in destination pixels; bands mark what falls outside the box
 // ── 16jq: the scaler, the way an E2 / Aquilon layer does it ─────────────
 // Source crop (a window on the input, in source pixels) → scale per fit mode → zoom → pan. Everything in destination

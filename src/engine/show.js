@@ -224,7 +224,7 @@ function _kzStepNoScreen(d){   /* Undo / Redo: true = refused, the step would gi
   if(!_kzOutLists().scr.some(function(o){ return o&&!_bdIs(o); })) return false;
   if(!d.screens.length&&!(Array.isArray(d.presets)&&d.presets.length)) return false;   /* no show yet (before Quick Setup) */
   if(d.screens.some(function(o){ return o&&!_bdIs(o); })) return false;
-  if(typeof showAlert==='function') showAlert({variant:'warning',title:_KZ_ONE_SCREEN,message:'That step would leave the show with no screen (every destination a backdrop). '+_KZ_ONE_SCREEN+', so Undo / Redo stops here.'});
+  lbSay('tell the user',{variant:'warning',title:_KZ_ONE_SCREEN,message:'That step would leave the show with no screen (every destination a backdrop). '+_KZ_ONE_SCREEN+', so Undo / Redo stops here.'});
   return true;
 }
 // 16hx: ONE preset tile (header, canvas, AUX band, DSM strip) — Simple draws every preset with it, the Advanced page
@@ -285,7 +285,7 @@ function _spUndoBegin(){ const n=_undoStack.length; return {snap:_snapshot(), n:
 function _spUndoEnd(t){
   if(!t) return;
   const n=_undoStack.length, top=n?_undoStack[n-1]:null;
-  if(n>t.n){ _undoStack.length=t.n; _undoStack.push(t.snap); _redoStack=[]; _syncUndoButtons(); }
+  if(n>t.n){ _undoStack.length=t.n; _undoStack.push(t.snap); _redoStack=[]; lbSay('show whether there is an Undo'); }
   else if(top!==t.top){ _undoStack[n-1]=t.snap; }   /* the stack was full, the inner push shifted it */
   else pushUndoFrom(t.snap);
 }
@@ -293,7 +293,7 @@ function _lfxFocus(){ _lfxSnap=_snapshot(); }   // live handlers also snapshot o
 function _lfxCommit(){ if(_lfxSnap){ pushUndoFrom(_lfxSnap); _lfxSnap=null; } }
 function scheduleRender(){
   if(_renderQueued) return; _renderQueued=true;
-  requestAnimationFrame(function(){ _renderQueued=false; render(); _sysRefreshIfOpen(); _wireRefreshIfOpen(); });
+  requestAnimationFrame(function(){ _renderQueued=false; lbSay('draw it all now'); lbSay('draw the I/O Patch if it is open'); lbSay('draw Wire if it is open'); });
 }
 /* ── 16lr-exportundo (#34, Omar: "remove the hidden undo step."): a Look Book export draws Wire's Simple sheet, and that drawing fills
    in what opening Wire fills in (cable colours, the sources the drawing needs). The undo safety net saw the show change during the
@@ -305,12 +305,12 @@ function _lbUNLookAt(fn){
   try{ return fn(); }
   finally{ if(open.length){ try{ const after=_snapshot(); if(after!==before) open.forEach(function(t){ if(t.snap===before) t.snap=after; }); }catch(e){} } }
 }
-function _lbfWcAfter(){ setTimeout(function(){ if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen(); },0); }
+function _lbfWcAfter(){ setTimeout(function(){ lbSay('draw Wire if it is open'); },0); }
 function _lbnRedraw(){
-  if(typeof _sysRefreshIfOpen==='function') _sysRefreshIfOpen();
-  if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen();
+  lbSay('draw the I/O Patch if it is open');
+  lbSay('draw Wire if it is open');
   if(typeof fsPresetId!=='undefined'&&fsPresetId) lbSay('the source list changed');
-  if(typeof renderTable==='function') renderTable();
+  lbSay('draw the table now');
   if(typeof scheduleRender==='function') scheduleRender();
 }
 
@@ -493,7 +493,7 @@ function pushUndo(){
   if(typeof _lbCleanLook!=='undefined'&&_lbCleanLook>0){ try{ _lbKeepAlso(); }catch(e){} }   /* unsaved-16kr: a step recorded inside a first look on a clean show */
   if(_undoStack.length>50){ _undoStack.shift(); _lbRedoKept=null; }
   _redoStack=[];
-  _syncUndoButtons(true);
+  lbSay('show whether there is an Undo',true);
 }
 // 16fo: push a PRE-mutation snapshot only if the state actually changed — lets
 // live inputs (opacity slider, border fields) make ONE undo step per edit
@@ -502,7 +502,7 @@ function pushUndoFrom(snap){
   if(!snap||_lbSameShow(snap,_snapshot())) return;
   if(!_undoStack.length||!_lbSameShow(_undoStack[_undoStack.length-1],snap)){ _undoStack.push(snap); if(_undoStack.length>50)_undoStack.shift(); }   /* 16ks: never the same step twice */
   _redoStack=[]; _lbRedoKept=null;
-  _syncUndoButtons(true);
+  lbSay('show whether there is an Undo',true);
 }
 /* 16ks: Undo / Redo restore DATA only (see _lbViewStateGet) and a press never does nothing: steps equal to the show as
    it stands are dropped on the way. */
@@ -529,7 +529,7 @@ function _lbRestoreData(s){
   /* Close open property panels / pickers: they hold references to the pre-undo objects and would silently edit dead state. */
   lbSay('the show was put back');
   scheduleRender();
-  _syncUndoButtons();
+  lbSay('show whether there is an Undo');
 }
 /* steps on top that equal the show as it stands would undo nothing: they go. When the step that cleared Redo goes this
    way (the click changed nothing after all) and nothing else happened since, Redo comes back with it. */
@@ -541,8 +541,8 @@ function _lbDropEmptySteps(cur){
 function doUndo(){
   const cur=_snapshot();
   _lbDropEmptySteps(cur);
-  if(!_undoStack.length){ _syncUndoButtons(cur); return; }
-  const _kzS=JSON.parse(_undoStack[_undoStack.length-1]); if(_kzStepNoScreen(_kzS)){ _syncUndoButtons(cur); return; }   /* 16kz-refresh (L1): never a show with no screen */
+  if(!_undoStack.length){ lbSay('show whether there is an Undo',cur); return; }
+  const _kzS=JSON.parse(_undoStack[_undoStack.length-1]); if(_kzStepNoScreen(_kzS)){ lbSay('show whether there is an Undo',cur); return; }   /* 16kz-refresh (L1): never a show with no screen */
   _redoStack.push(cur);
   _undoStack.pop(); _lbRestoreData(_kzS);
 }
@@ -550,8 +550,8 @@ function doRedo(){
   const cur=_snapshot();
   _lbDropEmptySteps(cur);
   while(_redoStack.length&&_lbSameShow(_redoStack[_redoStack.length-1],cur)) _redoStack.pop();
-  if(!_redoStack.length){ _syncUndoButtons(cur); return; }
-  const _kzS=JSON.parse(_redoStack[_redoStack.length-1]); if(_kzStepNoScreen(_kzS)){ _syncUndoButtons(cur); return; }   /* 16kz-refresh (L1) */
+  if(!_redoStack.length){ lbSay('show whether there is an Undo',cur); return; }
+  const _kzS=JSON.parse(_redoStack[_redoStack.length-1]); if(_kzStepNoScreen(_kzS)){ lbSay('show whether there is an Undo',cur); return; }   /* 16kz-refresh (L1) */
   if(!_undoStack.length||!_lbSameShow(_undoStack[_undoStack.length-1],cur)) _undoStack.push(cur);
   _redoStack.pop(); _lbRestoreData(_kzS);
 }
@@ -562,7 +562,7 @@ function _lbUndoTidy(){
     if((!_undoStack.length&&!_lbRedoKept)||_lbUN.down||lbSay('is a question open?')) return;
     const cur=_snapshot();
     _lbDropEmptySteps(cur);
-    _syncUndoButtons(cur);
+    lbSay('show whether there is an Undo',cur);
   }catch(e){}
 }
 function _lbUNStrip(o){ (o.presets||[]).forEach(function(p){ if(p) _LB_VIEW_KEYS.eachPreset.forEach(function(k){ delete p[k]; }); }); if(o.wireSettings) _LB_UN_VIEW_KEYS.forEach(function(k){ delete o.wireSettings[k]; }); if(o.ioAdvanced) _LB_VIEW_KEYS.ioAdvanced.forEach(function(k){ delete o.ioAdvanced[k]; }); return JSON.stringify(o); }   /* 16ks: reads the ONE list */
@@ -597,7 +597,7 @@ function _lbUNFieldTx(el){ if(_lbUN.fld&&_lbUN.fld.el===el) return; if(_lbUN.fld
 function _markDirty(){
   if(!_isDirty){
     _isDirty=true;
-    _updateDirtyIndicator();
+    lbSay('show whether it is saved');
     scheduleAutoSave();
   }
 }
@@ -624,7 +624,7 @@ function _lbStillClean(){
     /* the undo net reads _savedState to notice a show being opened or saved in the middle of a gesture: this is neither */
     try{ [_lbUN.ptr,_lbUN.fld,_lbUN.key].forEach(function(t){ if(t&&t.saved===old) t.saved=now; }); }catch(e){}
   }
-  if(_isDirty){ _isDirty=false; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
+  if(_isDirty){ _isDirty=false; lbSay('show whether it is saved'); }
 }
 /* an undo step recorded INSIDE a first look on a clean show (page 1 is built under its own undo step) is still the saved show */
 function _lbKeepAlso(){ var now=_dirtyStateString(); if(now===null) return;
@@ -640,7 +640,7 @@ function _lbSaveEnd(t,ok){ /* 16ks-merge-u4 */
     try{ [_lbUN.ptr,_lbUN.fld,_lbUN.key].forEach(function(g){ if(g&&g.saved===_old) g.saved=_savedState; }); }catch(e){} }
   else { _isDirty=false; _captureCleanBaseline(); }
   _recomputeDirty();
-  if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  lbSay('show whether it is saved');
 }
 function _lbSavingAt(){ if(!_lbSaving.length) return []; var now=_dirtyStateString(); if(now===null) return []; return _lbSaving.filter(function(t){ return now===t.base||t.also.indexOf(now)>=0; }); }
 function _lbSavingMove(list){
@@ -680,6 +680,6 @@ function _recomputeDirty(){
   if(_savedState===null) return;            // no baseline yet → leave _isDirty as-is
   var now=_dirtyStateString(); if(now===null) return;
   var d=(now!==_savedState&&_savedAlso.indexOf(now)<0);
-  if(d!==_isDirty){ _isDirty=d; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
+  if(d!==_isDirty){ _isDirty=d; lbSay('show whether it is saved'); }
 }
 function _scheduleDirtyCheck(){ clearTimeout(_dirtyCheckTimer); _dirtyCheckTimer=setTimeout(_recomputeDirty,350); }

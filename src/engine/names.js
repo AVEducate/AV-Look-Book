@@ -1,5 +1,5 @@
 /* ═══ engine/names.js ═══ rules for any name: next free default name, clashes, capitals, length, refusing a used name, a rename that reaches everywhere ═══ */
-function _kzNameInUse(n,what){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+n+'" is already '+what+'. Pick another name, or rename that one first.'}); }
+function _kzNameInUse(n,what){ lbSay('tell the user',{variant:'warning',title:'Name in use',message:'"'+n+'" is already '+what+'. Pick another name, or rename that one first.'}); }
 /* may this destination / AUX / multiviewer take that name? true = refused, and the alert is up */
 function _kzOutNameWho(self,newName){ var n=String(newName==null?'':newName).trim(); if(!n||!self||_kzLow(self.name)===n.toLowerCase()) return ''; return _kzOutTaken(self)[n.toLowerCase()]||''; }   /* its own name, in any capitals, is free */
 function _kzOutNameRefused(self,newName){ var w=_kzOutNameWho(self,newName); if(!w) return false; _kzNameInUse(String(newName).trim(),w); return true; }
@@ -61,7 +61,7 @@ function _kzWireNameRefused(item,value){   /* a rename: true = refused (the aler
   var n=String(value==null?'':value).trim(); if(!n||!item) return false;
   if(_kzLow(item.name)===n.toLowerCase()) return false;
   var w=_kzOutTaken(null)[n.toLowerCase()]; if(!w) return false;
-  if(typeof _wireRender==='function'){ try{ _wireRender(); }catch(e){} }
+  try{ lbSay('draw Wire now'); }catch(e){}
   _kzNameInUse(n,w);
   return true;
 }
@@ -141,7 +141,7 @@ function _lbwWcClash(kd,it,v){
   const lists=(kd==='src')?['customSources']:['customDests','customDsms'];
   const hit=lists.some(function(k){ return ((typeof wireAdvanced==='object'&&wireAdvanced&&wireAdvanced[k])||[]).some(function(c){ return c&&c!==it&&c.id!==(it&&it.id)&&String(c.name||'').trim().toLowerCase()===lo; }); });
   if(!hit) return false;
-  if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+String(v).trim()+'" is already a hand-made card in Wire. Pick another name, or rename that one first.'});
+  lbSay('tell the user',{variant:'warning',title:'Name in use',message:'"'+String(v).trim()+'" is already a hand-made card in Wire. Pick another name, or rename that one first.'});
   return true;
 }
 /* ── 16ls-onename (Omar: "in testing I created the same word in AUX and in SOURCES, TEST 05 and both got added with zero issue on the
@@ -222,7 +222,7 @@ function _lbwSrcClash(it,v){
   if(!lo) return false;
   const hit=(typeof _sysDiscoverSources==='function'?_sysDiscoverSources():[]).some(function(x){ return x!==own&&String(x).trim().toLowerCase()===lo; });
   if(!hit) return _lbsSrcNameRefused(n,own);   /* 16ls-onename */
-  if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+n+'" is already a source in this show. Pick another name, or rename that one first.'});
+  lbSay('tell the user',{variant:'warning',title:'Name in use',message:'"'+n+'" is already a source in this show. Pick another name, or rename that one first.'});
   return true;
 }
 
@@ -271,9 +271,9 @@ function _sysApplyGlobalRename(oldName,newName){
     });
   }
   _srcKeepAfter(_soK,oldName,newName);   /* 16lo-srcorder */
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  if(typeof render==='function') scheduleRender();
-  if(typeof renderTable==='function') renderTable();
+  _isDirty=true; lbSay('show whether it is saved');
+  scheduleRender();
+  lbSay('draw the table now');
 }
 function _sysApplyLocalRename(oldName,newName){
   // Just update the sources[] entry — preset references stay as oldName
@@ -281,7 +281,7 @@ function _sysApplyLocalRename(oldName,newName){
   let entry=_srcIo(oldName);
   if(entry){ entry.name=newName; }
   else { sources.push({name:newName}); }
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  _isDirty=true; lbSay('show whether it is saved');
 }
 
 // ── Custom Advanced library — sources, destinations, AUX/DSM the user
@@ -328,6 +328,6 @@ function _fsRenameContent(old,nn){
   if(typeof _ioAdvRenameTwin==='function') _ioAdvRenameTwin('src',old,nn);   /* ghost-rows (16kt): the page-1 row follows the name with its mark and notes, as the I/O Patch Simple and Wire renames do */
   if(it.kind) _lbvMoveFile(old,nn);   /* 16lc-vpvideo: the move every rename makes (the copy under the old name is kept, so an Undo and a reopen find it) */
   _srcKeepAfter(_soK,old,nn);   /* 16lo-srcorder */
-  _fsSrcSig=''; _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  scheduleRender(); renderFullscreen();
+  _fsSrcSig=''; _isDirty=true; lbSay('show whether it is saved');
+  scheduleRender(); lbSay('draw Advanced now');
 }

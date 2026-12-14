@@ -153,7 +153,7 @@ function _ioAdvSeedFromSimple(noUndo){
   _ioAdvEnsureAutoPairs(p0);   // 16jh: an A without its B gets one
   _ioBkAutoPair(p0);   // 16ix: PBP A / PBP B style names pair on their own
   _ioAdvEnsurePages();
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); if(typeof scheduleAutoSave==='function') scheduleAutoSave();
+  _isDirty=true; lbSay('show whether it is saved'); if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   return true;
 }
 function _ioAdvArr(pg,kind){ if(!pg.mvs) pg.mvs=[]; return (kind==='adv-src'||kind==='src')?pg.sources:(kind==='adv-mv'||kind==='mv')?pg.mvs:pg.dests; }
@@ -212,7 +212,7 @@ function _ioCopyPage(i){
   const ps=ioAdvanced.pages; const src=ps[i]; if(!src||!_ioAdvPageUsed(src)) return;
   let idx=ps.length-1;
   if(_ioAdvPageUsed(ps[idx])){
-    if(ps.length>=_IO_ADV_MAX_PAGES){ if(typeof showAlert==='function') showAlert({ variant:'warning', title:'Page limit', message:'The patch holds '+_IO_ADV_MAX_PAGES+' pages. Close one to copy another.' }); return; }
+    if(ps.length>=_IO_ADV_MAX_PAGES){ lbSay('tell the user',{ variant:'warning', title:'Page limit', message:'The patch holds '+_IO_ADV_MAX_PAGES+' pages. Close one to copy another.' }); return; }
     idx=-1;
   }
   if(typeof pushUndo==='function') pushUndo();
@@ -220,19 +220,19 @@ function _ioCopyPage(i){
   if(idx<0){ ps.push(cp); idx=ps.length-1; } else ps[idx]=cp;
   ps.forEach(function(x,k){ x.id='p'+(k+1); });
   _ioAdvEnsurePages(); ioAdvanced.page=idx; lbSay('an I/O page was copied');
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  _sysRender();
+  _isDirty=true; lbSay('show whether it is saved'); if(typeof scheduleAutoSave==='function') scheduleAutoSave();
+  lbSay('draw the I/O Patch now');
 }
 function _ioAdvSetCount(kind, n){
   n=Math.max(0, Math.min(999, n|0));
   const arr=_ioAdvArr(_ioAdvPage(), kind);
-  if(n===arr.length){ _sysRender(); return; }
+  if(n===arr.length){ lbSay('draw the I/O Patch now'); return; }
   if(typeof pushUndo==='function') pushUndo();
   while(arr.length<n) arr.push(_ioAdvBlank(kind));
   while(arr.length>n && !_ioAdvRowUsed(arr[arr.length-1])) arr.pop();   // trims only blank rows from the end
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  _isDirty=true; lbSay('show whether it is saved');
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  _sysRender();
+  lbSay('draw the I/O Patch now');
 }
 /* page 1 of the I/O Patch's Advanced view is the show: a row that stands for a show source / destination / AUX shows that item's number
    (S / D / A), in the page, its backup window and its sheet of the I/O Excel; other rows and pages 2 and up keep their own row numbers */
@@ -348,7 +348,7 @@ function _ioP1ToShow(r,fields){
     if(it.t==='src'){ const p={}; fs.forEach(function(f){ p[f]=(r[f]==null)?'':r[f]; }); _sysSetSourceMeta(it.name,p); }
     else fs.forEach(function(f){ it.o[f]=(r[f]==null)?'':r[f]; });
   });
-  if(it.t==='dest'&&fs.indexOf('notes')>=0&&typeof renderTable==='function') renderTable();   /* the Video Presets table's Notes column reads it */
+  if(it.t==='dest'&&fs.indexOf('notes')>=0) lbSay('draw the table now');   /* the Video Presets table's Notes column reads it */
   return true;
 }
 /* the item -> page 1: what the draw writes (the show's own value wins) */

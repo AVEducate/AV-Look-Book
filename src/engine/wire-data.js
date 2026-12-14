@@ -243,7 +243,7 @@ function _lbfWcSet(k,id,field,value){
     if(kd==='src'&&typeof _wireCableSpec==='function'){ const sp=_wireCableSpec(v); if(sp) _srcPut(it,{wireColor:sp.color}); }
     if(typeof _ipGiveCustom==='function') _ipGiveCustom(it);
   } else return false;
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  _isDirty=true; lbSay('show whether it is saved');
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   return true;
 }
@@ -400,7 +400,7 @@ function _wireResetEdgeRoute(edgeKey){
   if(typeof pushUndo === 'function') pushUndo();
   _wireSetEdgeRoute(edgeKey, null);
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 
 function _wireBuildEdges(pidFilter){
@@ -738,7 +738,7 @@ function _slbEdit(fn, redraw){
   _slbTidy();
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   if(typeof _scheduleDirtyCheck === 'function') _scheduleDirtyCheck();
-  if(redraw === 'later') setTimeout(function(){ _wireRender(); }, 0); else if(redraw !== 'none') _wireRender();
+  if(redraw === 'later') setTimeout(function(){ lbSay('draw Wire now'); }, 0); else if(redraw !== 'none') lbSay('draw Wire now');
 }
 function _slbForgetCable(k){   /* a cable's hand moves go with it (a re-plugged cable takes a fresh path, as in Advanced) */
   if(!k) return;
@@ -837,7 +837,7 @@ function _slbSetTitle(value, now){
   const v = String(value || '').trim().slice(0, 40), cur = _wireHubName();
   if(v === cur || (!cur && v.toUpperCase() === _SLB_TITLE.toUpperCase())) return;   /* nothing typed (the default left as it is) */
   _wireSetHubName(v);
-  if(!now) setTimeout(function(){ _wireRender(); }, 0);
+  if(!now) setTimeout(function(){ lbSay('draw Wire now'); }, 0);
 }
 /* (4) a side-panel card dropped on Simple: its tile comes back (cabled to the next free row) or, when it is there, moves */
 function _slbDropCard(kind, id, x, y){
@@ -1051,7 +1051,7 @@ function _wireSwitchPageNow(pid){
   wireAdvanced._activePageId = pid;
   lbSay('another Wire page is open');
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvAddCustomSource(){
   _wireAdvHelpers();
@@ -1063,7 +1063,7 @@ function _wireAdvAddCustomSource(){
     wireColor: _wireRandomPaletteColor()
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvAddCustomDest(){
   _wireAdvHelpers();
@@ -1074,7 +1074,7 @@ function _wireAdvAddCustomDest(){
     w: 1920, h: 1080
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvAddCustomDsm(){
   _wireAdvHelpers();
@@ -1085,7 +1085,7 @@ function _wireAdvAddCustomDsm(){
     w: 1920, h: 1080
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 
 function _wireAdvSetCustomField(kind, id, field, value){
@@ -1115,7 +1115,7 @@ function _wireAdvSetCustomField(kind, id, field, value){
   item[field] = value;
   if(field === 'connectorType') _ipGiveCustom(item);   /* 16la-ip (P): a custom source has no note: its own IP takes the address; 16la-fix (U3): a hand-made destination / AUX card too */
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 
 function _wireAdvDeleteCustom(kind, id){
@@ -1138,7 +1138,7 @@ function _wireAdvDeleteCustom(kind, id){
     wireAdvanced.wires = wireAdvanced.wires.filter(w => !orphanedInstIds.includes(w.fromId) && !orphanedInstIds.includes(w.toId));
   }
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 
 // Look up a destination/DSM template by refId from BOTH the home-canvas
@@ -1246,7 +1246,7 @@ function _wireAdvAddRouter(n){
     outputs: outputs,
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
   // Auto-fit so the user immediately sees the newly-added router —
   // especially helpful for 30x40 matrices that wouldn't otherwise fit on
   // screen at the current zoom. requestAnimationFrame waits for the SVG
@@ -1281,7 +1281,7 @@ function _wireAdvAddRouterAsym(nIn, nOut){
     x: cx, y: cy, inputs: inputs, outputs: outputs,
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
   requestAnimationFrame(function(){ lbSay('Wire: bring it into view',id); });
 }
 
@@ -1317,7 +1317,7 @@ function _wireAdvAddSwitcher(model, nIn, nOut){
     x: cx, y: cy, inputs: inputs, outputs: outputs,
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
   requestAnimationFrame(function(){ lbSay('Wire: bring it into view',id); });
 }
 // 16ix: a tile built from an Advanced I/O Patch page — inputs = its sources (backup right under its primary),
@@ -1336,7 +1336,7 @@ function _wireAdvAddPatchTile(pageIdx){
   if(typeof pushUndo==='function') pushUndo();
   wireAdvanced.routers.push({ id: 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), kind: 'switcher', color: _wireRandomPaletteColor(), hdr: _WTL_HDR, title: String(pg.name||'PATCH').toUpperCase(), label: inC+' IN \u00b7 '+outC+' OUT', size: size, inC: inC, outC: outC, x: cx, y: cy, inputs: inputs, outputs: outputs, patchPage: pg.id, patchUid: pg.uid || '' });
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
   requestAnimationFrame(function(){ lbSay('Wire: bring it into view',(wireAdvanced.routers[wireAdvanced.routers.length - 1] || {}).id); });
 }
 // 16ja (Omar): a tile built from a patch page keeps that page's name — the tile's name box is locked and a rename on the
@@ -1366,15 +1366,15 @@ function _wireAdvRouterAddPort(id, side){
   _wireAdvRouterPad(r); _wireAdvRouterRelabel(r);
   _wireAdvPushBelow('router:' + id, _ob);   /* 16kf: a taller tile pushes the tiles stacked under it down */
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvRouterRemovePort(id, side, idx){
   _wireAdvHelpers();
   const r = wireAdvanced.routers.find(x => x.id === id); if(!r || !_wireRouterEditable(r)) return;
   const cnt = (side === 'in') ? (r.inC || r.size) : (r.outC || r.size); if(idx < 0 || idx >= cnt) return;
-  if(cnt <= 1){ if(typeof showAlert === 'function') showAlert({ variant: 'warning', title: 'Last row', message: 'A tile keeps at least one ' + (side === 'in' ? 'input' : 'output') + '.' }); return; }
+  if(cnt <= 1){ lbSay('tell the user',{ variant: 'warning', title: 'Last row', message: 'A tile keeps at least one ' + (side === 'in' ? 'input' : 'output') + '.' }); return; }
   const tag = (side === 'in') ? 'rip' : 'rop'; const pid = tag + ':' + id + ':' + idx;
-  if((wireAdvanced.wires || []).some(w => w.fromId === pid || w.toId === pid)){ if(typeof showAlert === 'function') showAlert({ variant: 'warning', title: 'Port in use', message: 'That row still has a cable on it. Delete the cable first, then remove the row.' }); return; }
+  if((wireAdvanced.wires || []).some(w => w.fromId === pid || w.toId === pid)){ lbSay('tell the user',{ variant: 'warning', title: 'Port in use', message: 'That row still has a cable on it. Delete the cable first, then remove the row.' }); return; }
   if(typeof pushUndo === 'function') pushUndo();
   const arr = (side === 'in') ? r.inputs : r.outputs; arr.splice(idx, 1);
   if(side === 'in') r.inC = cnt - 1; else r.outC = cnt - 1;
@@ -1383,7 +1383,7 @@ function _wireAdvRouterRemovePort(id, side, idx){
   (wireAdvanced.wires || []).forEach(w => { w.fromId = remap(w.fromId); w.toId = remap(w.toId); });
   if(side === 'in') r.outputs.forEach(o => { if(o && o.assignedInput != null){ if(o.assignedInput === idx) o.assignedInput = null; else if(o.assignedInput > idx) o.assignedInput--; } });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvSwitcherSlot(routerId, side, idx, value){
   _wireAdvHelpers();
@@ -1417,14 +1417,14 @@ function _wireAdvDeviceField(id, field, value){
   if(typeof pushUndo === 'function') pushUndo();
   d[field] = String(value || '').trim();
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();   // onchange fires on blur / Enter, so nothing loses focus; router cells fed by this device pick up the name
+  lbSay('draw Wire now');   // onchange fires on blur / Enter, so nothing loses focus; router cells fed by this device pick up the name
 }
 function _wireAdvDevicePortName(id, side, i, value){
   const d = _wireAdvDeviceById(id); const p = _wireAdvDevPort(d, side, i); if(!p) return;
   if(typeof pushUndo === 'function') pushUndo();
   p.name = String(value || '').trim();
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 // key = '<devId>:<side>:<i>' — what the shared connector dropdown carries in data-sys-id.
 function _wireAdvDevicePortConn(key, value){
@@ -1434,7 +1434,7 @@ function _wireAdvDevicePortConn(key, value){
   if(typeof pushUndo === 'function') pushUndo();
   p.conn = value || '';
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvDeviceAddPort(id, side){
   const d = _wireAdvDeviceById(id); if(!d) return;
@@ -1446,7 +1446,7 @@ function _wireAdvDeviceAddPort(id, side){
   arr.push({ conn: last ? (last.conn || '') : (d.kind === 'switch' ? 'Ethernet' : ''), name: '' });   // a new port copies the cable type above it
   _wireAdvPushBelow('device:' + id, _ob);
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvDeviceRemovePort(id, side, i){
   const d = _wireAdvDeviceById(id); if(!d) return;
@@ -1459,7 +1459,7 @@ function _wireAdvDeviceRemovePort(id, side, i){
     if(isSw) return w.fromId === pout || w.toId === pin || w.fromId === pin || w.toId === pout;
     return side === 'in' ? (w.toId === pin || w.fromId === pin) : (w.fromId === pout || w.toId === pout);
   });
-  if(used){ if(typeof showAlert === 'function') showAlert({ title: 'Port in use', message: 'That port still has a cable on it. Delete the cable first, then remove the port.' }); return; }
+  if(used){ lbSay('tell the user',{ title: 'Port in use', message: 'That port still has a cable on it. Delete the cable first, then remove the port.' }); return; }
   if(typeof pushUndo === 'function') pushUndo();
   arr.splice(i, 1);
   // The ports below move up one row — their wires follow.
@@ -1471,7 +1471,7 @@ function _wireAdvDeviceRemovePort(id, side, i){
   };
   (wireAdvanced.wires || []).forEach(w => { w.fromId = remap(w.fromId); w.toId = remap(w.toId); });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvAddDevice(kind, nIn, nOut){
   _wireAdvHelpers();
@@ -1490,7 +1490,7 @@ function _wireAdvAddDevice(kind, nIn, nOut){
   const id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   wireAdvanced.devices.push({ id: id, kind: isSw ? 'switch' : 'converter', color: _wireRandomPaletteColor(), hdr: isSw ? _WTL_HDR : _WTL_HDR_D, name: '', x: 80, y: (all.length ? bottom + 60 : 80), ins: mk(inC, isSw ? 'Ethernet' : ''), outs: mk(outC, '') });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
   requestAnimationFrame(function(){ lbSay('Wire: bring it into view',id); });
 }
 
@@ -1514,7 +1514,7 @@ function _wireAdvRouterInputName(routerId, idx, value){
   r.inputs[idx].name = value;
   r.inputs[idx].auto = !String(value || '').trim();   // 16et: typed = yours; cleared = back to auto
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender(); // re-render so the Assigned-Source dropdown labels refresh
+  lbSay('draw Wire now'); // re-render so the Assigned-Source dropdown labels refresh
 }
 function _wireAdvRouterOutputName(routerId, idx, value){
   _wireAdvHelpers();
@@ -1524,7 +1524,7 @@ function _wireAdvRouterOutputName(routerId, idx, value){
   r.outputs[idx].name = value;
   r.outputs[idx].auto = !String(value || '').trim();   // 16et
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _cmTileColor(kind,refId){
   const c=_cmShowColor(kind,refId); if(c) return c;
@@ -1649,7 +1649,7 @@ function _wireAdvSwitcherPt(routerId, side, idx, value){
   arr[idx].pt = String(value || '').trim();
   arr[idx].ptAuto = !arr[idx].pt;   // typed = yours; cleared = back to auto
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvSyncRouterCells(){
   _wireAdvHelpers();
@@ -1701,7 +1701,7 @@ function _wireAdvDeleteWire(wireId){
   if(typeof pushUndo === 'function') pushUndo();
   wireAdvanced.wires.splice(idx, 1);
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 // key = '<instId>:<k>' (what the shared connector dropdown carries in data-sys-id); '' clears back to inherit.
 function _wireAdvSetSrcPortConn(key, value){
@@ -1714,7 +1714,7 @@ function _wireAdvSetSrcPortConn(key, value){
   s.portConns[k] = value || '';
   _ipGiveInst(s, value || '');   /* 16la-ip (P): the tile's source gets the next free address, same undo step */
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireAdvToggleSrcPortLabels(srcId){
   _wireAdvHelpers();
@@ -1723,7 +1723,7 @@ function _wireAdvToggleSrcPortLabels(srcId){
   s.portLabels = !s.portLabels;
   if(s.portLabels && !Array.isArray(s.portNames)) s.portNames = [];
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 // 16ez: destination / AUX instance lookup by any of its ids ('adst:x' / 'adsm:x' / 'adp:x:1').
 function _wireAdvInstOf(id){
@@ -1757,14 +1757,14 @@ function _wireAdvDstInBtn(nodeId, act){
     if(cur <= 1) return;
     const bk = 'adp:' + o.inst.id + ':1';
     if((wireAdvanced.wires || []).some(w => w.toId === bk || w.fromId === bk)){
-      if(typeof showAlert === 'function') showAlert({ variant: 'warning', title: 'Backup input in use', message: 'The backup input still has a cable, delete it first, then remove the point.' });
+      lbSay('tell the user',{ variant: 'warning', title: 'Backup input in use', message: 'The backup input still has a cable, delete it first, then remove the point.' });
       return;
     }
     if(typeof pushUndo === 'function') pushUndo();
     o.inst.inC = 1;
   }
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 /* A cable whose tile is gone is never drawn but still counted as "in use". Drop those. Unknown id shapes are kept. */
 function _wireAdvDropDeadWires(){
@@ -1887,7 +1887,7 @@ function _wireAdvDeleteTiles(sel){
     sel.clear();
     if(typeof _wireAdvDropDeadWires === 'function') _wireAdvDropDeadWires();
     if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-    _wireRender();
+    lbSay('draw Wire now');
   }
 }
 
@@ -1897,7 +1897,7 @@ function _wireSetSetting(key, value){
   /* 16ks: a view setting is not an undo step and keeps Redo. The first switch to Advanced records its step in _wireAdvSeedFromSimple (it builds page 1). */
   wireSettings[key] = value;
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _fxCustomOut(kind,refId){   /* a hand-made destination (kind 'dst') / AUX ('dsm') card of Wire Advanced, else null */
   const wa=(typeof wireAdvanced!=='undefined'&&wireAdvanced)||{};
@@ -2002,22 +2002,22 @@ function _wireCleanUp(){
   dsts.forEach(d => { d.x = x; d.y = y; y += TILE_H + GAP_Y; });
   dsmz.forEach(d => { d.x = x; d.y = y; y += TILE_H + GAP_Y; });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
   requestAnimationFrame(function(){ lbSay('Wire: bring it into view'); });
 }
 function _wireResetLayout(){
   if(wireSettings && wireSettings.wireView === 'advanced'){ _wireCleanUp(); return; }   /* Advanced: the three columns (undoable); the Simple layout is left alone */
   // Clear all node-position overrides so the diagram snaps back to the
   // default 3-column auto-layout. Undoable.
-  if(typeof wireLayout === 'undefined' || wireLayout === null){ _wireRender(); return; }
+  if(typeof wireLayout === 'undefined' || wireLayout === null){ lbSay('draw Wire now'); return; }
   const _cableMoves = _wireSimpleCableMovesCount();
-  if(Object.keys(wireLayout).length === 0 && !_cableMoves){ _wireRender(); return; }
+  if(Object.keys(wireLayout).length === 0 && !_cableMoves){ lbSay('draw Wire now'); return; }
   if(typeof pushUndo === 'function') pushUndo();
   if(_cableMoves) _wireSimpleClearCableMoves();
   wireLayout = {};
   if(wireSettings && wireSettings.simple && typeof wireSettings.simple === 'object') delete wireSettings.simple.lay;   /* 16lb-simple: back to the columns */
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 /* what _wireSwitchPage does to the data (park the open page under _pageData, bring the other one up), without its
    redraw, autosave and selection reset */

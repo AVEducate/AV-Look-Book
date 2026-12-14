@@ -206,9 +206,9 @@ function _lbExampleOpenMsg(ex){
 }
 function lbOpenExample(id){
   const ex=_LB_EXAMPLES.find(function(x){ return x.id===id; }); if(!ex) return;
-  const go=function(){ lbSay('another show is coming'); _fileHandle=null; if(typeof _desktopPath!=='undefined') _desktopPath=null; _applyProjectText(JSON.stringify(ex.state)); if(typeof showAlert==='function') showAlert({variant:'info',title:ex.name+' is open',message:_lbExampleOpenMsg(ex)}); };
+  const go=function(){ lbSay('another show is coming'); _fileHandle=null; if(typeof _desktopPath!=='undefined') _desktopPath=null; _applyProjectText(JSON.stringify(ex.state)); lbSay('tell the user',{variant:'info',title:ex.name+' is open',message:_lbExampleOpenMsg(ex)}); };
   try{ _recomputeDirty(); }catch(e){}
-  if((_isDirty||_lbFromDraft)&&typeof showConfirm==='function'){ showConfirm({variant:'warning',title:_lbFromDraft?'Restored draft':'Unsaved changes',message:_lbFromDraft?_lbDraftAsk('Open the example'):'You have unsaved changes.\nOpen the example and discard them?',confirmLabel:'Open example',onConfirm:go}); return; }   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
+  if((_isDirty||_lbFromDraft)){ lbSay('ask the user',{variant:'warning',title:_lbFromDraft?'Restored draft':'Unsaved changes',message:_lbFromDraft?_lbDraftAsk('Open the example'):'You have unsaved changes.\nOpen the example and discard them?',confirmLabel:'Open example',onConfirm:go}); return; }   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
   go();
 }
 function getProjectState(){
@@ -323,7 +323,7 @@ async function loadProjectPicker(){
       if(!_loadProjectFileOnLoad({target:{result:text}})) _fileHandle = _was;   /* 16lx-openguard: a refused file never */
     };
     _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
-      showConfirm({
+      lbSay('ask the user',{
         variant:'warning',
         title:_lbFromDraft?'Restored draft':'Unsaved changes',
         message:_lbFromDraft?_lbDraftAsk('Open the file'):'You have unsaved changes.\nLoad this file and discard them?',
@@ -352,7 +352,7 @@ function loadProjectFile(input){
     input.value='';
   };
   _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
-    showConfirm({
+    lbSay('ask the user',{
       variant:'warning',
       title:_lbFromDraft?'Restored draft':'Unsaved changes',
       message:_lbFromDraft?_lbDraftAsk('Open the file'):'You have unsaved changes.\nLoad this file and discard them?',
@@ -376,7 +376,7 @@ function _lbOpenKeep(){
   return function(){
     [screens,presets,customLibrary,customTypes,contentColors,dsms,wireLayout,wireThumbnails,wireSettings,wireAdvanced,ioAdvanced,multiviewers,sources,ioDests,showMeta,_dsmLabel,srcOrder,ioNums,sel,selLayer,_isDirty,_lbFromDraft]=g;
     Object.keys(info).forEach(function(k){ setShowInfo(k,info[k]); }); lbSay('the window is called',t);
-    try{ _updateDirtyIndicator(); scheduleRender(); }catch(e){}
+    try{ lbSay('show whether it is saved'); scheduleRender(); }catch(e){}
   };
 }
 function _applyProjectText(text){
@@ -481,14 +481,14 @@ function _applyProjectText(text){
     ioNums=_lbnNorm(s.ioNums); _lbnOpen(!!(s.ioNums&&typeof s.ioNums==='object'));   /* 16lc-vpcards-fix (E2, main session 2026-10-07: "opening an older show must NOT renumber anything it already shows"): the numbers kept, a file's colour, before the baseline */
     _isDirty=false; _captureCleanBaseline(); _lbFromDraft=false;   /* 16kt-canvas-draft-fix: a loaded show is not a restored draft */
     if(typeof _mvPicFill==='function'&&_mvPicFill()) _recomputeDirty();   /* 16la-wire-mv (N): a multiviewer saved without a picture gets one at random now, after the baseline: the show reads as changed and asks to be saved */
-    _updateDirtyIndicator();
+    lbSay('show whether it is saved');
     _undoStack=[];_redoStack=[];
-    _syncUndoButtons();
+    lbSay('show whether there is an Undo');
     scheduleRender();
     lbSay('a show was opened');
-    _sysRefreshIfOpen();   // refresh I/O Patch rows if the overlay is open during load
+    lbSay('draw the I/O Patch if it is open');   // refresh I/O Patch rows if the overlay is open during load
     return true;
-  }catch(err){ if(_back) _back(); showAlert({variant:'error',title:'Couldn’t open that file',message:'That file didn’t open, it may be damaged or not a Look Book project.\nThe file was not changed.\n\n'+err.message});}
+  }catch(err){ if(_back) _back(); lbSay('tell the user',{variant:'error',title:'Couldn’t open that file',message:'That file didn’t open, it may be damaged or not a Look Book project.\nThe file was not changed.\n\n'+err.message});}
   return false;
 }
 function _lbNative(){ return (window.lookbookNative && window.lookbookNative.project) || null; }
@@ -514,8 +514,8 @@ async function _desktopCreateFile(name){
   try{
     const _json=JSON.stringify(getProjectState(),null,2); _sv=_lbSaveBegin();
     const r=await n.create(name, _json);
-    if(!_desktopAfterWrite(r,'Saved as '+((r&&r.file)||'file'),_sv)) showAlert({variant:'error',title:'Couldn\u2019t create the project file',message:(r&&r.error)||'Unknown error'});
-  }catch(e){ _lbSaveEnd(_sv,false); showAlert({variant:'error',title:'Couldn\u2019t create the project file',message:String(e&&e.message||e)}); }
+    if(!_desktopAfterWrite(r,'Saved as '+((r&&r.file)||'file'),_sv)) lbSay('tell the user',{variant:'error',title:'Couldn\u2019t create the project file',message:(r&&r.error)||'Unknown error'});
+  }catch(e){ _lbSaveEnd(_sv,false); lbSay('tell the user',{variant:'error',title:'Couldn\u2019t create the project file',message:String(e&&e.message||e)}); }
 }
 async function _desktopSave(forceAs){
   const n=_lbNative(); if(!n) return;
@@ -526,8 +526,8 @@ async function _desktopSave(forceAs){
   try{
     const r=(!forceAs&&_desktopPath)? await n.save(json,false) : await n.saveAs(json,(state.showName||'Untitled Show'));
     if(r&&r.cancelled){ _lbSaveEnd(_sv,false); return; }
-    if(!_desktopAfterWrite(r,'Saved',_sv)) showAlert({variant:'error',title:'Save failed',message:(r&&r.error)||'Unknown error'});
-  }catch(e){ _lbSaveEnd(_sv,false); showAlert({variant:'error',title:'Save failed',message:String(e&&e.message||e)}); }
+    if(!_desktopAfterWrite(r,'Saved',_sv)) lbSay('tell the user',{variant:'error',title:'Save failed',message:(r&&r.error)||'Unknown error'});
+  }catch(e){ _lbSaveEnd(_sv,false); lbSay('tell the user',{variant:'error',title:'Save failed',message:String(e&&e.message||e)}); }
 }
 function _desktopAutoSave(){
   const n=_lbNative(); if(!n||!_desktopPath) return Promise.resolve(false);
@@ -591,7 +591,7 @@ function restoreAutoSave(){
     const mins=Math.round(age/60000);
     const msg=mins<1?'just now':mins===1?'1 min ago':mins+' mins ago';
     window._lbDraftPending=true;
-    showConfirm({
+    lbSay('ask the user',{
       variant:'info',
       title:'Restore Draft',
       message:'A draft was auto-saved '+msg+'. Restore it, or start fresh?',
@@ -651,9 +651,9 @@ function restoreAutoSave(){
         srcOrder=_srcOrderOpen(s.srcOrder);   /* 16lo-srcorder */
         _resApproveSweep(true);   /* 16lq-approval */
         ioNums=_lbnNorm(s.ioNums); _lbnOpen(!!(s.ioNums&&typeof s.ioNums==='object'));   /* 16lc-vpcards-fix (E2): so do its numbers */
-        _isDirty=false; _captureCleanBaseline(); if(typeof _mvPicFill==='function'&&_mvPicFill()) _recomputeDirty(); _updateDirtyIndicator();   /* 16la-wire-mv (N): as a file opened */
+        _isDirty=false; _captureCleanBaseline(); if(typeof _mvPicFill==='function'&&_mvPicFill()) _recomputeDirty(); lbSay('show whether it is saved');   /* 16la-wire-mv (N): as a file opened */
         _lbFromDraft=true;   /* 16kt-canvas-draft-fix: clean, but not a file until it is saved */
-        _undoStack=[];_redoStack=[];_syncUndoButtons();
+        _undoStack=[];_redoStack=[];lbSay('show whether there is an Undo');
         scheduleRender();
       }
     });
@@ -692,7 +692,7 @@ function newShow(){
     srcOrder=[];   /* 16lo-srcorder */
     sel=null;selLayer=null;
     _isDirty=false; _lbFromDraft=false;   /* baseline captured at the END of _doNew, after the DOM resets; 16kt-canvas-draft-fix: a new show is not a restored draft */
-    _updateDirtyIndicator();
+    lbSay('show whether it is saved');
     _fileHandle=null; // Next Save will prompt for a fresh file location.
     _dsmRemoveConfirmed=false; // fresh project re-asks before first removal
     setShowInfo('name','');
@@ -706,13 +706,13 @@ function newShow(){
     /* 16lh-mods (Omar 2026-10-08 "Remember all Modifiers"): a new show keeps the Modifiers switches as they are. The phone keeps
        the 2026-06-02 reset (every switch off, the stored value cleared) exactly as before. */
     lbSay('the modifiers are set');
-    _undoStack=[];_redoStack=[];_syncUndoButtons();
+    _undoStack=[];_redoStack=[];lbSay('show whether there is an Undo');
     _captureCleanBaseline();   // AFTER all resets — a fresh show must compare clean
     scheduleRender();
     lbSay('an empty show is ready');
   };
   _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too; the draft is removed only in _doNew, after the answer */
-    showConfirm({
+    lbSay('ask the user',{
       variant:'warning',
       title:_lbFromDraft?'Restored draft':'Unsaved changes',
       message:_lbFromDraft?_lbDraftAsk('Start a new show'):'You have unsaved changes.\nStart a new show and discard them?',
@@ -726,7 +726,7 @@ function newShow(){
   // If the show isn't empty, confirm anyway so a populated (already-saved) show
   // is never cleared by an accidental tap. Skip the prompt only when blank.
   if((typeof screens!=='undefined'&&screens.length)||(typeof presets!=='undefined'&&presets.length)){
-    showConfirm({
+    lbSay('ask the user',{
       variant:'warning',
       title:'Start a new show?',
       message:'This clears the current show and opens Quick Setup.\nYour saved file is not affected.',

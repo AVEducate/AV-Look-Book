@@ -271,7 +271,7 @@ function _kzLastScreen(s){ return !!s&&!_bdIs(s)&&_kzOutLists().scr.filter(funct
 function _kzScreenOf(sid){ var a=_kzOutLists().scr; for(var i=0;i<a.length;i++){ if(a[i]&&a[i].id===sid) return a[i]; } return null; }
 function _kzDelRefused(s){   /* true = refused, the alert is up: s is the only screen left (_kzLastScreen, 16kz-answers (F)) */
   if(!_kzLastScreen(s)) return false;
-  if(typeof showAlert==='function') showAlert({variant:'warning',title:'Cannot delete it',message:_KZ_ONE_SCREEN+'. '+(s.name?'"'+s.name+'" is':'This is')+' the only screen left: add another screen, or turn a backdrop back into a screen, first.'});
+  lbSay('tell the user',{variant:'warning',title:'Cannot delete it',message:_KZ_ONE_SCREEN+'. '+(s.name?'"'+s.name+'" is':'This is')+' the only screen left: add another screen, or turn a backdrop back into a screen, first.'});
   return true;
 }
 
@@ -305,7 +305,7 @@ function _unhideScreen(pid,sid){
   if(Object.keys(pr.hiddenScreens).length===0) delete pr.hiddenScreens;
   lbSay('destinations moved',_ovlT);
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  if(typeof renderTable==='function') renderTable();
+  lbSay('draw the table now');
   scheduleRender();
 }
 
@@ -400,13 +400,13 @@ function _resizeSelDest(dw, dh){
   if(dh) updateScreenSize(s.id, 'h', parseInt(s.h) + dh);
   if(_ovlT) lbSay('destinations moved',_ovlT);
   scheduleRender();
-  if(typeof fsPresetId !== 'undefined' && fsPresetId && typeof renderFullscreen === 'function') renderFullscreen();
+  if(typeof fsPresetId !== 'undefined' && fsPresetId ) lbSay('draw Advanced now');
 }
 
 // ---- Export ----
 
 function deleteScreen(sid){
-  if(screens.length<=1){showAlert({variant:'warning',title:'Cannot remove',message:'At least one destination is required.'});return;}
+  if(screens.length<=1){lbSay('tell the user',{variant:'warning',title:'Cannot remove',message:'At least one destination is required.'});return;}
   if(_kzDelRefused(_kzScreenOf(sid))) return;   /* 16kz-refresh (L1): the last screen is never deleted (the Video Presets table, Destination Properties, the phone) */
   pushUndo();
   screens=screens.filter(s=>s.id!==sid);
@@ -502,8 +502,8 @@ function _sysSetMetaNow(kind,id,field,value){
     } else {
       s[field]=value;
     }
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-    if(field==='resolution'){ scheduleRender(); if(typeof renderTable==='function') renderTable(); }
+    _isDirty=true; lbSay('show whether it is saved');
+    if(field==='resolution'){ scheduleRender(); lbSay('draw the table now'); }
   } else if(kind==='aux'){
     const d=dsms.find(x=>x.id===id);
     if(!d) return;
@@ -513,14 +513,14 @@ function _sysSetMetaNow(kind,id,field,value){
     } else {
       d[field]=value;
     }
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-    if(field==='resolution'){ scheduleRender(); if(typeof renderTable==='function') renderTable(); }
+    _isDirty=true; lbSay('show whether it is saved');
+    if(field==='resolution'){ scheduleRender(); lbSay('draw the table now'); }
   } else if(kind==='mv'){
     const m=multiviewers.find(x=>x.id===id);
     if(!m) return;
     m[field]=value;
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-    if(field==='resolution'){ scheduleRender(); if(typeof renderTable==='function') renderTable(); }
+    _isDirty=true; lbSay('show whether it is saved');
+    if(field==='resolution'){ scheduleRender(); lbSay('draw the table now'); }
   } else if(kind==='iodest'){
     // I/O-Patch-only destination (lives in ioDests[], never on canvas).
     const d=(typeof ioDests!=='undefined'&&Array.isArray(ioDests))?ioDests.find(x=>x.id===id):null;
@@ -528,7 +528,7 @@ function _sysSetMetaNow(kind,id,field,value){
     if(field==='resolution'){ const parts=String(value||'').split('x').map(n=>parseInt(n)||0); if(parts[0]&&parts[1]){ if(d.aux&&(parts[0]!==parseInt(d.w,10)||parts[1]!==parseInt(d.h,10))&&_auxSizeRefused(parts[0],parts[1])) return; d.w=parts[0];d.h=parts[1];} }   /* 16lq-auxsize */
     else { d[field]=value; }
     if(field!=='name') _ioAdvFollowTwinDest(d,[field]);   /* excel-tab-fix (16kt): page 1's row takes the same value, same edit */
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+    _isDirty=true; lbSay('show whether it is saved');
   } else if(kind==='adv-src'||kind==='adv-dst'||kind==='adv-mv'){
     // 16hm: standalone Advanced I/O row (ioAdvanced.pages[n].sources / .dests)
     const r=_ioAdvRow(kind,id); if(!r) return;
@@ -536,7 +536,7 @@ function _sysSetMetaNow(kind,id,field,value){
     r[field]=value;
     if(field==='type'||field==='deviceType'||field==='customType'||field==='notes'||field==='refresh') _ioP1ToShow(r,[field]);   /* 16kz-refresh (R4): the refresh rate too */   /* 16ky-r3 (F): page 1's Type / note of a show item is that item's own, same edit */
     if(field!=='name'&&(kind==='adv-dst'||kind==='adv-mv')&&_ioAdvTwinOf(r)) _ioAdvTwinWrite(function(){ _ioAdvTwinFollowRow(r,field); });   /* excel-tab-fix (16kt): the twin takes it with the edit; the draw would only catch up on its next pass */
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+    _isDirty=true; lbSay('show whether it is saved');
     if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   }
   if(field==='connectorType'&&(kind==='dest'||kind==='aux'||kind==='adv-dst')) _cmCable(kind,id,value);   /* 16la-colour-mv (Q): a destination / AUX takes its cable's colour, same edit (a page-1 row: its item) */
@@ -554,7 +554,7 @@ function _mvPicCycle(id){
   const next=((_mvPicNo(m)||1)%4)+1;
   _sysWithUndo(function(){ _sysSetMeta('mv',m.id,'mvPic',next); });   /* one undo step, Save lit (the card edit's own setter) */
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  _sysRender();   /* the grid's redraw gives the focus back to the same picture */
+  lbSay('draw the I/O Patch now');   /* the grid's redraw gives the focus back to the same picture */
 }
 /* every screens[] entry the grid shows: the ONE place a kind of destination is left out of the grid. Rebase note (16kx):
    a Backdrop is not in the I/O Patch there (_bdIs), so it is left out here too once that build is under this one; on a
@@ -566,7 +566,7 @@ function _iogAddItem(sec){
   else if(sec==='dst') _sysWithUndo(function(){ if(!_sysScope) _sysScope={src:'global',dst:'global'}; const was=_sysScope.dst; _sysScope.dst='global'; try{ _sysAddDestination(); } finally{ _sysScope.dst=was; } });
   else if(sec==='aux') _sysWithUndo(function(){ _sysAddAUX(); });
   else if(sec==='mv') _sysAddMV();
-  if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen();
+  lbSay('draw Wire if it is open');
 }
 function _outIoOff(o){ return !!o&&!!o.ioOff; }                               /* a destination / AUX taken off it */
 function _lbDelOut(kind,id){ const L=(kind==='dest')?screens:dsms; return (Array.isArray(L)?L:[]).find(function(x){ return x&&x.id===id; })||null; }
@@ -597,13 +597,13 @@ function _lbDelDo(kind,id,t){
       else { if(t.io) _lbDelOutIO(kind,id); if(t.wire) _lbDelWire(kind==='dest'?'dst':'dsm',id,false); }
     }
   });
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  _isDirty=true; lbSay('show whether it is saved');
   if(sel&&kind==='dest'&&sel.sid===id) sel=null;
   if(typeof scheduleRender==='function') scheduleRender();
-  if(typeof renderTable==='function') renderTable();
-  _sysRender();
-  if(typeof fsPresetId!=='undefined'&&fsPresetId&&typeof renderFullscreen==='function') renderFullscreen();
-  if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen();
+  lbSay('draw the table now');
+  lbSay('draw the I/O Patch now');
+  if(typeof fsPresetId!=='undefined'&&fsPresetId) lbSay('draw Advanced now');
+  lbSay('draw Wire if it is open');
 }
 /* a destination / AUX off the I/O Patch: it keeps its number; its page-1 row goes */
 function _lbDelOutIO(kind,id){ const o=_lbDelOut(kind,id); if(!o) return; o.ioOff=true; _ioAdvDropTwin('dest',o.name); }   /* page 1's destination / AUX rows ('dest': not a multiviewer's) */
@@ -624,9 +624,9 @@ function _lbDelOutAll(kind,id){
 function _lbMvDelete(id){
   const m=(Array.isArray(multiviewers)?multiviewers:[]).find(function(x){ return x&&x.id===id; }); if(!m) return;
   _sysWithUndo(function(){ _ioAdvDropTwin('mv',m.name); multiviewers=multiviewers.filter(function(x){ return !(x&&x.id===id); }); if(typeof _cmMvDropTiles==='function') _cmMvDropTiles(id); });
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  _isDirty=true; lbSay('show whether it is saved');
   if(typeof scheduleRender==='function') scheduleRender();
-  _sysRender(); if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen();
+  lbSay('draw the I/O Patch now'); lbSay('draw Wire if it is open');
 }
 function _lbMvPush(name){ multiviewers.push({id:uid(),name:name,connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor · not on canvas',mvPic:_mvPicRandom()}); }
 function _lbhcIoOuts(aux){ return ((typeof ioDests!=='undefined'&&Array.isArray(ioDests))?ioDests:[]).filter(function(d){ return !!d&&!!d.aux===!!aux; }); }
@@ -643,10 +643,10 @@ function _lbhcMakeIo(kd){
     if(aux) o.aux=true;
     ioDests.push(o);
   }
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  _isDirty=true; lbSay('show whether it is saved');
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  if(typeof _wireRender==='function') _wireRender();
-  _sysRender();
+  lbSay('draw Wire now');
+  lbSay('draw the I/O Patch now');
 }
 /* ══ end 16lp-wirecards ══ */
 /* ══ 16lq (Round 2, the fixes; Omar 2026-10-17, backups/rounds/sources-names/OMAR_ANSWERS_2026-10-17.md). Desktop only (_lbcOn):
@@ -666,7 +666,7 @@ function _resApproveSweep(open){
 function _auxSizeOk(w,h){ return ((parseInt(w,10)||0)<=_AUX_MAX_W&&(parseInt(h,10)||0)<=_AUX_MAX_H); }
 function _auxSizeRefused(w,h){
   if(_auxSizeOk(w,h)) return false;
-  if(typeof showAlert==='function') showAlert({variant:'warning',title:'Too big for an AUX',message:'An AUX can be up to 3840 × 2160 (a 4K resolution). It keeps its size.'});
+  lbSay('tell the user',{variant:'warning',title:'Too big for an AUX',message:'An AUX can be up to 3840 × 2160 (a 4K resolution). It keeps its size.'});
   return true;
 }
 /* ══ end 16lr ══ */
@@ -752,8 +752,8 @@ function _sysAddDestination(){
     // I/O-Patch-only destination: reference row, never on canvas / in presets.
     if(typeof ioDests==='undefined'||!Array.isArray(ioDests)) ioDests=[];
     ioDests.push({id:uid(),name:'I/O Dest '+(ioDests.length+1),connectorType:'',deviceType:'',customType:'',w:1920,h:1080,notes:''});
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-    _sysRender();
+    _isDirty=true; lbSay('show whether it is saved');
+    lbSay('draw the I/O Patch now');
     return;
   }
   if(typeof screens==='undefined') screens=[];
@@ -765,10 +765,10 @@ function _sysAddDestination(){
       if(typeof initStripPositions==='function') initStripPositions(p.id);
     });
   }
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  if(typeof render==='function') scheduleRender();
-  if(typeof renderTable==='function') renderTable();
-  _sysRender();
+  _isDirty=true; lbSay('show whether it is saved');
+  scheduleRender();
+  lbSay('draw the table now');
+  lbSay('draw the I/O Patch now');
 }
 function _sysAddAUX(){
   if(typeof dsms==='undefined') dsms=[];
@@ -776,10 +776,10 @@ function _sysAddAUX(){
   const lbl=(typeof _dsmLabel!=='undefined'&&_dsmLabel)?_dsmLabel:'AUX';
   const _nd={id:uid(),name:_kzAuxName(),w:1920,h:1080}; dsms.push(_nd);   /* 16kz-answers (D) */
   if(Array.isArray(presets)) presets.forEach(function(p){ if(!p.dsmOn) p.dsmOn={}; p.dsmOn[_nd.id]=true; });   /* 16lc-vpcards (Omar 2026-10-06: "New AUX: ON in every preset"): as the band's + (addDSM, 2026-05-21) and the Video Presets > Advanced + Add AUX card; it was off in every preset */
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  if(typeof render==='function') scheduleRender();
-  if(typeof renderTable==='function') renderTable();
-  _sysRender();
+  _isDirty=true; lbSay('show whether it is saved');
+  scheduleRender();
+  lbSay('draw the table now');
+  lbSay('draw the I/O Patch now');
 }
 
 // ── Destination ↔ AUX type conversion ──────────────────────────────────
@@ -827,8 +827,8 @@ function _sysAddMV(){
   if(lbSay('a new multiviewer takes a used name?',nm)) return;   /* 16lp-nameclash: the window adds it */
   if(typeof pushUndo==='function') pushUndo();
   multiviewers.push({id:uid(),name:nm,connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor · not on canvas',mvPic:_mvPicRandom()});
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  _sysRender();
+  _isDirty=true; lbSay('show whether it is saved');
+  lbSay('draw the I/O Patch now');
 }
 function _cmOut(kind,id){   /* the show's destination (screen) or AUX / DSM of that id, else null */
   const list=(kind==='dsm'||kind==='aux')?((typeof dsms!=='undefined'&&Array.isArray(dsms))?dsms:[]):((typeof screens!=='undefined'&&Array.isArray(screens))?screens:[]);
@@ -880,13 +880,13 @@ function _wireDsmRes(d)   { return (d && d.w && d.h) ? (d.w + 'x' + d.h) : ''; }
 function _wireSetDestField(kind, id, field, value){
   if(field === 'resolution'){
     value = String(value || '').replace(/[×X]/g, 'x').replace(/\s+/g, '');
-    if(!/^\d+x\d+$/.test(value)){ _wireRender(); return; }   // not a size \u2014 put the card back
+    if(!/^\d+x\d+$/.test(value)){ lbSay('draw Wire now'); return; }   // not a size \u2014 put the card back
   }
   if(typeof pushUndo === 'function') pushUndo();
   _sysSetMeta(kind, id, field, value);
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  if(typeof _sysRefreshIfOpen === 'function') _sysRefreshIfOpen();
-  _wireRender();
+  lbSay('draw the I/O Patch if it is open');
+  lbSay('draw Wire now');
 }
 // ── 16hf: destination / AUX node colours — same treatment as the source cards (Omar). The pick lives on
 // screens[].wireColor / dsms[].wireColor (saved with the project); the default is the lane colour of the
@@ -904,9 +904,9 @@ function _wireSetNodeColor(kind, id, value){
   if(!o) return;
   if(typeof pushUndo === 'function') pushUndo();
   o.wireColor = value;
-  _isDirty = true; if(typeof _updateDirtyIndicator === 'function') _updateDirtyIndicator();
+  _isDirty = true; lbSay('show whether it is saved');
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _wireRandomizeNodeColor(kind, id){
   const cur = _wireNodeColor(kind, id);

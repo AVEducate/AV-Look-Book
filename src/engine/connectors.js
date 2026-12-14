@@ -234,7 +234,7 @@ function _rfTip(conn,res,hz){
 function _sysMachineRaw(meta){ return (meta&&_SYS_MACHINE_TYPES.includes(meta.type))?meta.type:''; }
 function _sysDeviceRaw(obj){ return (obj&&_SYS_DEVICE_TYPES.includes(obj.deviceType))?obj.deviceType:''; }
 function _sysCustomTypeList(isSrc){ if(!customTypes||typeof customTypes!=='object') customTypes={machines:[],devices:[]}; const key=isSrc?'machines':'devices'; if(!Array.isArray(customTypes[key])) customTypes[key]=[]; return customTypes[key]; }
-function _sysRememberType(isSrc,name){ name=String(name||'').trim(); if(!name) return; const low=name.toLowerCase(); const sys=isSrc?_SYS_MACHINE_TYPES:_SYS_DEVICE_TYPES; if(sys.some(function(t){ return t.toLowerCase()===low; })) return; const list=_sysCustomTypeList(isSrc); if(list.some(function(t){ return String(t).toLowerCase()===low; })) return; list.push(name); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }
+function _sysRememberType(isSrc,name){ name=String(name||'').trim(); if(!name) return; const low=name.toLowerCase(); const sys=isSrc?_SYS_MACHINE_TYPES:_SYS_DEVICE_TYPES; if(sys.some(function(t){ return t.toLowerCase()===low; })) return; const list=_sysCustomTypeList(isSrc); if(list.some(function(t){ return String(t).toLowerCase()===low; })) return; list.push(name); _isDirty=true; lbSay('show whether it is saved'); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }
 function _sysInUseTypes(isSrc){ const out=[]; const add=function(o){ if(!o||typeof o!=='object') return; const t=isSrc?o.type:o.deviceType; if(t==='Custom'&&o.customType) out.push(String(o.customType).trim()); }; const each=function(x){ if(Array.isArray(x)) x.forEach(add); else if(x&&typeof x==='object') Object.keys(x).forEach(function(k){ add(x[k]); }); }; try{ const adv=(typeof ioAdvanced!=='undefined'&&ioAdvanced)||{}; const pages=Array.isArray(adv.pages)?adv.pages:[]; if(isSrc){ each(typeof sources!=='undefined'?sources:null); pages.forEach(function(pg){ each(pg&&pg.sources); }); } else { each(typeof ioDests!=='undefined'?ioDests:null); each(typeof multiviewers!=='undefined'?multiviewers:null); each(typeof screens!=='undefined'?screens:null); each(typeof dsms!=='undefined'?dsms:null); pages.forEach(function(pg){ each(pg&&pg.dests); each(pg&&pg.mvs); }); } }catch(e){} /* 16jb: Advanced pages count too */ return out; }
 function _sysTypeOptions(isSrc){
   const base=isSrc?[
@@ -435,13 +435,13 @@ function _ipGive(kind,id,used,conn){
   const u=used||_ipUsed(), a=_ipNextFree(u); if(!a) return '';
   u.add(a);
   _sysSetMetaNow(kind,id,'notes',_ipNoteWith(e.notes,a));
-  if(kind==='dest'){ if(_ipBatch) _ipBatch.dest=true; else if(typeof renderTable==='function') renderTable(); }
+  if(kind==='dest'){ if(_ipBatch) _ipBatch.dest=true; else lbSay('draw the table now'); }
   return a;
 }
 function _ipGiveAll(list){   /* a Set for all: [[kind, id], …] in row order, each row its own address */
   const u=_ipUsed(), got=[]; _ipBatch={dest:false};
   try{ (list||[]).forEach(function(x){ const a=_ipGive(x[0],x[1],u); if(a) got.push(a); }); }
-  finally{ const b=_ipBatch; _ipBatch=null; if(b&&b.dest&&typeof renderTable==='function') renderTable(); }
+  finally{ const b=_ipBatch; _ipBatch=null; if(b&&b.dest) lbSay('draw the table now'); }
   return got;
 }
 function _ipGiveCustom(item,conn){   /* a Wire custom source (no note): its own IP, 16el's customSources[].ip */
@@ -582,6 +582,6 @@ function _wireSetSourceIp(name, ip){
   else _sysSetSourceMeta(name, { ip: ip });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   if(typeof _scheduleDirtyCheck === 'function') _scheduleDirtyCheck();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 function _fxCustomTileIp(kind,refId){ const it=_fxCustomOut(kind,refId); return it?String(it.ip||'').trim():''; }

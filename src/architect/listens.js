@@ -3,6 +3,18 @@
    A new reaction is a line here, never a call from the Engine. */
 function _lbHears(what,a,b,c,d,e){
   switch(what){
+    /* what is asked for all the time: drawing, the lights, a word to the user. scheduleRender (engine/show.js) bundles the first three */
+    case 'draw it all now':                   return render();
+    case 'draw the I/O Patch if it is open':  return _sysRefreshIfOpen();
+    case 'draw Wire if it is open':           return _wireRefreshIfOpen();
+    case 'draw the table now':                return renderTable();
+    case 'draw Advanced now':                 return renderFullscreen();
+    case 'draw the I/O Patch now':            return _sysRender();
+    case 'draw Wire now':                     return _wireRender();
+    case 'show whether it is saved':          return _updateDirtyIndicator();
+    case 'show whether there is an Undo':     return _syncUndoButtons(a);             /* a: the show as it stands, or true = a step was recorded this instant */
+    case 'tell the user':                     return showAlert(a);
+    case 'ask the user':                      return showConfirm(a);
     /* the show and its file */
     case 'an empty show is ready':            return openQS();
     case 'another show is coming':            return closeQS();

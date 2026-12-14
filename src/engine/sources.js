@@ -236,7 +236,7 @@ function _sysSetSourceMeta(name,patch){
   _srcPut(entry,patch);
   if(patch&&Object.prototype.hasOwnProperty.call(patch,'resolution')&&typeof _bgsResFollow==='function') _bgsResFollow(name);   /* 16li-fix (A4): its SOURCE BGs take the new resolution */
   if(typeof _markDirty==='function') _markDirty();
-  else { _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
+  else { _isDirty=true; lbSay('show whether it is saved'); }
 }
 function _lbcSrcNo(){ const m={}; _lbnSrcMap().forEach(function(v,n){ m[n]=v-1; }); return m; }   /* each source's I/O number - 1 (16lc-vpcards-fix: its S number, E2) */
 function _lbwCardSig(){
@@ -308,8 +308,8 @@ function _lbAddPick(sec,opt){
     if(v.indexOf('n:')===0){ const e=_srcIo(v.slice(2)); if(e) delete e.ioOff; }
     else { const o=_lbDelOut(v.indexOf('d:')===0?'dest':'aux',v.slice(2)); if(o) delete o.ioOff; }
   });
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  _sysRender(); if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen();
+  _isDirty=true; lbSay('show whether it is saved');
+  lbSay('draw the I/O Patch now'); lbSay('draw Wire if it is open');
 }
 /* (D9, Omar: "Imported files are numbered after all the show's own sources") the shared source order puts the video / picture files after every
    other source, so a source's S number never moves when a file is added and the Images tab has no gaps */
@@ -400,7 +400,7 @@ function _lbnSet(k,id,n){
   _lbnPin(k,id,n);
   if(st&&k==='src') _lbnMoveRow(id,n);
   if(st) try{ _slbTidy(); }catch(e){}
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
+  _isDirty=true; lbSay('show whether it is saved');
   if(typeof scheduleAutoSave==='function') scheduleAutoSave(); if(typeof _scheduleDirtyCheck==='function') _scheduleDirtyCheck();
   _lbnRedraw();
 }
@@ -445,10 +445,10 @@ function _sysRemoveSourceScoped(nm){
       });
     }
   }
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  if(typeof render==='function') scheduleRender();
-  if(typeof renderTable==='function') renderTable();
-  _sysRender();
+  _isDirty=true; lbSay('show whether it is saved');
+  scheduleRender();
+  lbSay('draw the table now');
+  lbSay('draw the I/O Patch now');
 }
 function _sysAddSource(){
   if(typeof sources==='undefined') sources=[];
@@ -463,8 +463,8 @@ function _sysAddSource(){
     if(typeof pushUndo==='function') pushUndo();
     _srcBorn({name:nm,connectorType:'',resolution:'',notes:'',type:'PC',ioOnly:true});
     if(_lbnNew) _lbnPin('src',nm,_lbnNew.no);   /* 16lc-vpcards-fix (E2, F1): in the same Undo step */
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-    _sysRender();
+    _isDirty=true; lbSay('show whether it is saved');
+    lbSay('draw the I/O Patch now');
     return;
   }
   sources.push({name:nm,connectorType:'',resolution:'',notes:'',type:'Primary'});
@@ -475,10 +475,10 @@ function _sysAddSource(){
   // a freshly-created source actually appears on the canvas instead of
   // sitting invisibly in the library.
   _sysAutoAssignBGForSource(nm);
-  _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-  if(typeof render==='function') scheduleRender();
-  if(typeof renderTable==='function') renderTable();
-  _sysRender();
+  _isDirty=true; lbSay('show whether it is saved');
+  scheduleRender();
+  lbSay('draw the table now');
+  lbSay('draw the I/O Patch now');
 }
 // Mirror a source name into customLibrary so the existing content
 // picker on the Video Presets can offer it. Color cycles through
@@ -590,7 +590,7 @@ function _wireSetSourceField(name, field, value){
   }
   _srcPut(entry,{[field]:value});
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  lbSay('draw Wire now');
 }
 
 // Resolve the legacy lookup that the SVG render uses (by source NAME) to
@@ -614,4 +614,4 @@ function _fsSourceNames(){
   return names.filter(n=>n&&String(n).trim());
 }
 function _fsPickedSrcName(){ if(!selLayer) return ''; return (selLayer.n?getL(selLayer.pid,selLayer.sid,selLayer.n):getBgName(selLayer.pid,selLayer.sid))||''; }
-function _fsSetContentNotes(val){ if(!selLayer) return; const v=_fsPickedSrcName(); const it=_srcLib(v); if(!it) return; if(typeof pushUndo==='function') pushUndo(); _srcPut(it,{notes:(val||'').slice(0,200)}); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
+function _fsSetContentNotes(val){ if(!selLayer) return; const v=_fsPickedSrcName(); const it=_srcLib(v); if(!it) return; if(typeof pushUndo==='function') pushUndo(); _srcPut(it,{notes:(val||'').slice(0,200)}); _isDirty=true; lbSay('show whether it is saved'); }

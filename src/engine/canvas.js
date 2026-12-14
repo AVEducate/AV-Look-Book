@@ -451,7 +451,7 @@ function _ovlRevert(tok){
     while(_undoStack.length>tok.n) _undoStack.pop();
     if(_undoStack.length&&_undoStack[_undoStack.length-1]===_snapshot()) _undoStack.pop();
     if(tok.redo){ _redoStack.length=0; Array.prototype.push.apply(_redoStack,tok.redo); }   /* "nothing was changed" includes Redo */
-    _syncUndoButtons();
+    lbSay('show whether there is an Undo');
     if(typeof _scheduleDirtyCheck==='function') _scheduleDirtyCheck();
   }catch(e){}
 }
@@ -930,7 +930,7 @@ function _fsFitNow(){
   }
   setShowInfo('w',Math.round(maxX));
   setShowInfo('h',Math.round(maxY));
-  renderFullscreen();
+  lbSay('draw Advanced now');
 }
 
 // ── Arrow key nudge ───────────────────────────────────────────────────────────
@@ -941,7 +941,7 @@ function fsNudge(dx,dy){
   if(!p.positions)p.positions={};
   const pos=p.positions[sel.sid]||{x:0,y:0};
   setPosition(p,sel.sid,Math.round(pos.x+dx),Math.round(pos.y+dy));
-  renderFullscreen();
+  lbSay('draw Advanced now');
   lbSay('what is picked changed');
 }
 
@@ -952,7 +952,7 @@ function fsResetPositions(){
   const p=presets.find(x=>x.id===fsPresetId);
   if(p){delete p.positions;}
   initStripPositions(fsPresetId);
-  renderFullscreen();
+  lbSay('draw Advanced now');
 }
 
 // ── Alignment helpers ─────────────────────────────────────────────────────────
