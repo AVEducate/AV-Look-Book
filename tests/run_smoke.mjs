@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
+import { WATCH, outside } from './who_writes.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEPLOY = process.env.LB_DEPLOY || join(ROOT, 'deploy');   // LB_DEPLOY / LB_HTTP / LB_CDP / LB_OUT let a second copy of the gate test another page folder (bisecting a merge) without touching the goldens
@@ -203,7 +204,9 @@ try {
     console.log('SMOKE: FAIL'); process.exit(1);
   }
   where = 'more'; await loadApp(send); try { await send('Page.bringToFront'); await send('Emulation.setFocusEmulationEnabled', { enabled: true }); } catch (e) {}
+  await evalJs(send, WATCH);   /* every write into the show is noted with the file it comes from */
   for (const c of await evalJs(send, moreSrc)) flows.checks.push(c.ok ? { name: c.name, ok: true } : { name: c.name, ok: false, detail: c.d });
+  { const w = outside(readFileSync(join(DEPLOY, 'lookbook_builder.html'), 'utf8'), await evalJs(send, 'window.__who')); if (w.outside.length) { failed = true; console.log('✗ the show is written from outside src/engine/ (rule 3 of CLAUDE.md):'); w.outside.forEach(x => console.log('    ' + x)); } else console.log('✓ who writes the show: ' + w.writes + ' writes watched, all from src/engine/'); }
   const old = flows.checks.filter(c => replacedBy(c.name)); flows.checks = flows.checks.filter(c => !replacedBy(c.name));
   for (const [k, r] of REPLACED) { const hit = old.filter(c => c.name.includes(k)), c = hit[0];
     if (hit.length !== 1) { failed = true; console.log('✗ replaced.json: "' + k + '" fits ' + hit.length + ' checks, it must fit one'); }

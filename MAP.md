@@ -36,7 +36,7 @@ what Quick Setup asks for: a show built from its list (Build My Show), an open s
 - `showBuild` ✎: A new show from Quick Setup's list
 
 ## engine/canvas.js
-where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (60 functions, 614 lines)
+where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (61 functions, 617 lines)
 
 - `_bdCanvasReport`: Works out the canvas size without the backdrops
 - `_bdDrawH`: Gives the canvas height to draw, backdrops included
@@ -88,6 +88,7 @@ where destinations sit: positions, packing, canvas size, overlaps, blends, combi
 - `_pxToFt`: Turns pixels into feet
 - `_rotKeepInPlace`: Refits a row after a rotation, keeping every gap and blend
 - `_setBlendPxY`: Sets a top / bottom blend by moving the lower destinations
+- `effDimsTurned`: A size turned by so many degrees
 - `effH` ≈ getEffectiveDims: Gives a destination's height after it is turned.
 - `effW` ≈ getEffectiveDims: Gives a destination's width after it is turned.
 - `fitCanvasTrim`: Fits the canvas of one or every preset, one undo step
@@ -709,13 +710,16 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `showInfo`: The show's own name, date, venue or canvas size
 
 ## engine/sizes.js
-every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (15 functions, 141 lines)
+every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (19 functions, 155 lines)
 
 - `_szAlong`: Places the destinations along one side: share of a blend, gap, or along with their column or row
+- `_szDims`: Each destination's size as it stands in a preset
 - `_szMemory`: What the sizes rule remembers while a show is open: the first picture, layers before they were cut
 - `_szNow`: How every destination of a preset stands now
 - `_szOver`: How much two boxes share on one side
 - `_szState`: A short name for how a preset stands, to know it again
+- `_szWho`: Who belongs to whom in a layout: side by side, one above the other, in front (worked out once)
+- `_szWork`: The new places of one layout after its sizes changed
 - `blendBreak` ✎: A blend taken away, side by side or one above the other
 - `blendPxSet` ✎: The overlap of two destinations in pixels; what comes after moves with it
 - `destSize` ✎: A destination gets another resolution, wherever it is typed or picked
@@ -726,6 +730,7 @@ every way a destination's size or a blend changes: a blend typed or taken away, 
 - `sizesPicture`: How every destination stands in every preset before the first of several size changes
 - `sizesPlace`: Places every destination again after a size change, by the ones it stands beside or under
 - `sizesSameBlend`: Two screens of one blended wall that only come to touch while the sizes change: nothing is asked
+- `sizesStand`: Remembers how the sizes rule left each preset
 
 ## engine/source-door.js
 the one door to a source: the only code that looks in the lists a source is kept in (36 functions, 102 lines)

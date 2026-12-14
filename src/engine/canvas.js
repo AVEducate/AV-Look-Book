@@ -150,7 +150,11 @@ function _rotKeepInPlace(pid, sid, prevDims){
 function getEffectiveDims(s, pid){
   const w=parseInt(s.w)||0, h=parseInt(s.h)||0;
   const rotRaw = pid ? getRotation(pid, s.id) : parseFloat(s.rotation||0);
-  const r=((rotRaw%360)+360)%360;
+  return effDimsTurned(w,h,rotRaw);
+}
+/* a size turned by so many degrees: the sides swapped by 90, the box around it when it is tilted */
+function effDimsTurned(w,h,deg){
+  const r=((deg%360)+360)%360;
   if(r===0||r===180)return{w,h};
   if(r===90||r===270)return{w:h,h:w};
   const rad=r*Math.PI/180;

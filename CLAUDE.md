@@ -51,6 +51,8 @@ To test: `node tools/build.mjs`, then serve `deploy/` (`python3 -m http.server 8
    when the change is one action. Need a new change? Look in `MAP.md` for the one that exists, else add it to the Engine file that owns the thing:
    `sizes.js` (sizes, blends: every size change goes through `sizesChange` / `destSize`, 16md-blendpct), `build-show.js` (Quick Setup), `presets.js`, `layers.js`, `outputs.js` (destinations, AUX, multiviewers),
    `patch-pages.js` (I/O Patch pages), `wire-data.js`, `clips.js` (files), `names.js` (renames), `source-door.js` (sources).
+   The build reads the source text and cannot see a write behind a callback or in a listener: the test run watches every write while the checks run
+   (`tests/who_writes.mjs`) and fails when one comes from outside `src/engine/`.
    `src/layers.json` lists what still breaks a rule (today only functions that reach past the sources' door, rule 4). It may only get SHORTER
    (`node tools/build.mjs --tidy` takes mended names off). Never add a name to it to get a build through.
 4. **A source has one door: `src/engine/source-door.js`.** Only it looks in the lists a source is kept in (`sources`, `customLibrary`, `contentColors`,
