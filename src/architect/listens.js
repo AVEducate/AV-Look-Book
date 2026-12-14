@@ -23,6 +23,7 @@ function _lbHears(what,a,b,c,d,e){
     case 'the show name was typed':           return _lbNameTyped();
     case 'the window is called':              document.title=a; return;
     case 'what is the window called?':        return document.title;
+    case 'another show is open':              return _lbOtherShow();                      /* a browser tab: nothing of the last show may stay */
     case 'the show was put back':             return _lbPanelsGone();                     /* Undo, Redo: an open panel or colour window would write into the show that is gone */
     case 'pick a show file':                  return document.getElementById('load-file-input').click();   /* a browser without the newer file window */
     case 'here is a file to download':        return _lbDownload(a,b);                    /* its bytes, its name */
@@ -52,6 +53,9 @@ function _lbHears(what,a,b,c,d,e){
     case 'the source list changed':           return _fsRenderSources(true);
     case 'an I/O page was copied':            _ioAdvEditing=null; return;
     case 'mark a check with its section':     return _sysCheckTag(a);
+    case 'a source has a new name':           return _copiedPresetRename(a,b);            /* old, new */
+    case 'a file leaves the show':            return _lbPreviewsStop();
+    case 'read what this file lacks':         return _fsEnrichMedia(a,b);                 /* its entry, its bytes */
     case 'set for all':                       return _sysApplyToAll(a,b,c);
     case 'set for all on a page':             return _ioAdvApplyToAll(a,b,c);
     /* Wire */
@@ -71,4 +75,16 @@ function _lbDownload(blob,filename){
   const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=filename; a.style.display='none'; document.body.appendChild(a);
   a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
   setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
+}
+/* 16ma-sealed: what one browser tab carried from one show into the next: the copied preset, section, size, place, turn and look, the last export
+   choices (Send used them unasked), what is playing, what is picked in Wire, the text an Escape would bring back */
+function _lbOtherShow(){
+  _fsPauseAll(); _fsWantPlay={}; _fsTlKey=''; _fsStrips={}; _copiedPreset=null; _lfxClip={}; _spClip={size:null,pos:null,rot:null}; _fsLookClip={}; _lbEscOrig=null; window._pdfOpts=undefined;
+  _wireState.selectedNodes=new Set(); _wireState.selectedEdgeKey=null; _wireState.editingPageId=null;
+}
+function _lbPreviewsStop(){ document.querySelectorAll('video.fs-prev').forEach(function(v){ try{ v.pause(); }catch(e){} }); }
+/* a preset copied before a rename is pasted with the new name */
+function _copiedPresetRename(old,nn){
+  const p=_copiedPreset; if(!p) return; const go=function(m){ if(m&&typeof m==='object') Object.keys(m).forEach(function(k){ if(m[k]===old) m[k]=nn; }); };
+  if(p.layers) Object.keys(p.layers).forEach(function(sid){ go(p.layers[sid]); }); go(p.bgNames); go(p.dsmContent); if(p.bgBox) Object.keys(p.bgBox).forEach(function(sid){ if(p.bgBox[sid]&&p.bgBox[sid].src===old) p.bgBox[sid].src=nn; });
 }

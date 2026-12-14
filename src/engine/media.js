@@ -1,34 +1,8 @@
 /* ═══ engine/media.js ═══ picture and video files: storing, reading their details, covers, relink, trash ═══ */
-/* the files of the open show, by name: their bytes and the address the player gets (session only, never in the show file) */
-var _fsMediaURL={}, _fsMediaBlob={};
-/* A7: remove a video / picture file from the show. Empties every layer, BG and AUX that uses it (with their clip settings), takes the BG poster with it, deletes the stored copy, one undo step. The file bytes wait in memory for the session so Undo brings everything back. */
-var _fsTrash={};
 /* emptied = the list of sources on the Advanced page is drawn again at its next draw */
 var _fsSrcSig='';
-/* ── 16lq-webmdur (#14, "a WebM with no length gets a real length"): a clip whose file holds no length (a MediaRecorder WebM) reads
-   Infinity; seeking far past its end makes the browser find the real length (as the frame strip already does). A clip imported before
-   with 00:00 gets its length on open (filled in, not an edit), tried once a session. ── */
-var _lbqDurTried={};
-var _lbtSizeTried={};   /* 16lt-prores: an older clip's size is read from its header once a session */
-var _fsRehydrating=false;
 /* a file's cover, the picture its source card and Wire tile show when no picture was uploaded for it (desktop) */
 function _lbvCover(n){  const it=(typeof _fsMediaItem==='function')?_fsMediaItem(n):null; return (it&&it.img)||null; }
-/* a file renamed: its stored copy follows the name. The same object URL, so a clip playing on a layer keeps playing; stored under the new
-   name and kept under the old one too (Undo, a save and reopen after an Undo, another show of this machine naming that file) */
-function _lbvMoveFile(old,nn){
-  if(!old||!nn||old===nn) return;
-  if(_fsMediaURL[old]){ _fsMediaURL[nn]=_fsMediaURL[old]; delete _fsMediaURL[old]; }
-  const b=_fsMediaBlob[old];
-  if(b){ _fsMediaBlob[nn]=b; delete _fsMediaBlob[old]; _mdbPut(nn,b); }
-  else _mdbGet(old).then(function(x){ if(!x) return; if(_fsMediaURL[nn]) _fsMediaBlob[nn]=x; else _fsAttachBlob(nn,x); _mdbPut(nn,x); _fsSrcSig=''; if(typeof fsPresetId!=='undefined'&&fsPresetId){ lbSay('the source list changed'); lbSay('draw Advanced now'); } });
-}
-/* a file whose name lost its URL (a rename Undone or Redone) is the same file under another name: found in memory by what the show knows of it */
-function _lbvFind(name){
-  const it=(typeof _fsMediaItem==='function')?_fsMediaItem(name):null, m=it&&it.media; if(!m||!m.size) return '';
-  for(const k in _fsMediaBlob){ const b=_fsMediaBlob[k]; if(b&&_fsMediaURL[k]&&b.size===m.size&&(!m.type||b.type===m.type)&&(!m.fileName||!b.name||b.name===m.fileName)){ _fsMediaURL[name]=_fsMediaURL[k]; _fsMediaBlob[name]=b; return _fsMediaURL[name]; } }
-  return '';
-}
-function _lbvShared(name){ const u=_fsMediaURL[name]; return !!u&&Object.keys(_fsMediaURL).some(function(k){ return k!==name&&_fsMediaURL[k]===u; }); }
 function _lbnMedia(){ const m=new Set(); (Array.isArray(customLibrary)?customLibrary:[]).forEach(function(c){ if(c&&c.kind&&c.l) m.add(c.l); }); return m; }
 
 // Walks every pixel in a canvas, quantises into a coarse 6-bit-per-
@@ -78,43 +52,6 @@ function _wireDominantColor(canvas){
   } catch(e){
     return null;
   }
-}
-function _fsMediaUses(name){
-  const out=[];
-  presets.forEach(function(p){ screens.forEach(function(s){
-    const dn=(typeof getScreenName==='function')?getScreenName(p.id,s.id):s.name;
-    if(p.bgNames&&p.bgNames[s.id]===name) out.push({pid:p.id,sid:s.id,n:0,label:p.code+' '+dn+' BG'});
-    const L=p.layers&&p.layers[s.id]; if(L&&typeof L==='object') Object.keys(L).forEach(function(k){ if(L[k]===name) out.push({pid:p.id,sid:s.id,n:parseInt(k),label:p.code+' '+dn+' L'+k}); });
-  }); if(p.dsmContent) Object.keys(p.dsmContent).forEach(function(did){ if(p.dsmContent[did]===name){ const d=dsms.find(function(x){ return x.id===did; }); out.push({pid:p.id,dsm:did,label:p.code+' '+((d&&d.name)||'AUX')}); } }); });
-  return out;
-}
-/* after an Undo the library item is back: give it its file again (and store it again); after a Redo take the stored copy away again */
-function _fsTrashSync(){
-  Object.keys(_fsTrash).forEach(function(name){
-    const rec=_fsTrash[name]; const live=!!_fsMediaItem(name);
-    if(live&&!rec.inDb){ if(_fsMediaURL[name]){ delete _fsTrash[name]; return; }   /* another file took this name since */ _fsAttachBlob(name,rec.blob); if(typeof _mdbPut==='function') _mdbPut(name,rec.blob); rec.inDb=true; }
-    else if(!live&&rec.inDb){ if(typeof _mdbDel==='function') _mdbDel(name); if(_fsMediaURL[name]){ try{ URL.revokeObjectURL(_fsMediaURL[name]); }catch(e){} delete _fsMediaURL[name]; } delete _fsMediaBlob[name]; rec.inDb=false; }
-  });
-}
-function _mdbOpen(){ return new Promise(function(res,rej){ try{ const r=indexedDB.open('lb-media',1); r.onupgradeneeded=function(){ r.result.createObjectStore('files'); }; r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; }catch(e){ rej(e); } }); }
-function _mdbPut(name,blob){ return _mdbOpen().then(function(db){ return new Promise(function(res,rej){ const tx=db.transaction('files','readwrite'); tx.objectStore('files').put(blob,name); tx.oncomplete=function(){ res(true); }; tx.onerror=function(){ rej(tx.error); }; }); }).catch(function(){ return false; }); }
-function _mdbGet(name){ return _mdbOpen().then(function(db){ return new Promise(function(res,rej){ const q=db.transaction('files','readonly').objectStore('files').get(name); q.onsuccess=function(){ res(q.result||null); }; q.onerror=function(){ rej(q.error); }; }); }).catch(function(){ return null; }); }
-function _mdbDel(name){ return _mdbOpen().then(function(db){ return new Promise(function(res){ const tx=db.transaction('files','readwrite'); tx.objectStore('files').delete(name); tx.oncomplete=function(){ res(true); }; tx.onerror=function(){ res(false); }; }); }).catch(function(){ return false; }); }
-function _fsMediaItem(name){ return (Array.isArray(customLibrary)?customLibrary:[]).find(function(c){ return c&&c.l===name&&c.kind; })||null; }
-function _fsIsVideo(name){ const it=_fsMediaItem(name); return !!(it&&it.kind==='video'); }
-function _fsMediaUrl(name){ return _fsMediaURL[name]||_lbvFind(name); }   /* 16lc-vpvideo: a rename Undone finds its file again */
-function _fsAttachBlob(name,blob){ if(_fsMediaURL[name]&&!_lbvShared(name)){ try{ URL.revokeObjectURL(_fsMediaURL[name]); }catch(e){} } _fsMediaBlob[name]=blob; _fsMediaURL[name]=URL.createObjectURL(blob); }   /* 16lc-vpvideo: a URL another name still uses (a rename) is not revoked */
-function _fsMediaRehydrate(){   // after a load: pull the files back from IndexedDB (and fill in what older items lack)
-  if(_fsRehydrating) return Promise.resolve();
-  const items=(Array.isArray(customLibrary)?customLibrary:[]).filter(function(c){ return c&&c.kind&&(!_fsMediaURL[c.l]||_fsMediaLacksInfo(c)); });
-  if(!items.length) return Promise.resolve();
-  _fsRehydrating=true;
-  return items.reduce(function(chain,it){ return chain.then(function(){
-      const have=_fsMediaBlob[it.l]?Promise.resolve(_fsMediaBlob[it.l]):_mdbGet(it.l);
-      return have.then(function(b){ if(!b) return; if(!_fsMediaURL[it.l]) _fsAttachBlob(it.l,b); if(_fsMediaLacksInfo(it)) return _fsEnrichMedia(it,b); });
-    }); },Promise.resolve())
-    .then(function(){ _fsRehydrating=false; _fsSrcSig=''; if(fsPresetId){ lbSay('the source list changed'); lbSay('draw Advanced now'); } })
-    .catch(function(){ _fsRehydrating=false; });
 }
 function _fsProbeAudio(v){ return new Promise(function(res){ try{ if(typeof v.mozHasAudio==='boolean') return res(v.mozHasAudio); if(v.audioTracks&&typeof v.audioTracks.length==='number') return res(v.audioTracks.length>0); if(typeof v.webkitAudioDecodedByteCount==='number'){ v.muted=true; const p=v.play(); Promise.resolve(p).catch(function(){}).then(function(){ setTimeout(function(){ try{ v.pause(); }catch(e){} res(v.webkitAudioDecodedByteCount>0); },400); }); return; } }catch(e){} res(false); }); }
 function _fsAudioPeaks(file){
@@ -235,4 +172,4 @@ function _fsProbeFps(v){
 function _fsClipFps(it){ const f=it&&it.media&&it.media.fps; return (f&&f>=10&&f<=130)?f:30; }
 function _fsSnapFrame(t,fps){ fps=fps||30; return Math.round(t*fps)/fps+0.0005; }
 function _fsPathFor(f){ try{ const nat=window.lookbookNative; if(nat&&typeof nat.pathForFile==='function') return nat.pathForFile(f)||''; }catch(e){} return ''; }
-function _fsMediaLacksInfo(it){ const m=it.media||{}; if(!m.fileName) return true; if(it.kind==='video'&&(m.vcodec===undefined||m.bitDepth===undefined||!m.fps)) return true; if(it.kind==='video'&&m.vcodec&&!(m.w>0)&&!_lbtSizeTried[it.l]) return true; if(it.kind==='video'&&!(m.dur>0)&&!_lbqDurTried[it.l]) return true; return false; }   /* 16lq-webmdur */
+function _fsMediaLacksInfo(it){ const m=it.media||{}; if(!m.fileName) return true; if(it.kind==='video'&&(m.vcodec===undefined||m.bitDepth===undefined||!m.fps)) return true; if(it.kind==='video'&&m.vcodec&&!(m.w>0)&&!_files.tried['size'+_fileKey(it)]) return true; if(it.kind==='video'&&!(m.dur>0)&&!_files.tried['dur'+_fileKey(it)]) return true; return false; }   /* 16lq-webmdur */

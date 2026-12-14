@@ -948,7 +948,6 @@ function _wayCardIntoView(pid){
    DOM it started from (16hu). */
 function _fsRenderSources(force){
   const el=document.getElementById('fs-source-list'); if(!el) return;
-  _fsTrashSync();   /* VPADV A7 */
   _lbcCloneCss();
   if(_fsDragNow&&!force) return;
   const html=_fsPanelHTML();

@@ -182,7 +182,7 @@ function _segScheduleMount(){
    I/O Patch, Wire. The page the trash is on is ticked when it opens; for a destination or an AUX, Video Presets is everywhere
    (ticking it ticks the other two). One Undo step.
    - Video Presets: a source leaves every preset's layers, backgrounds and AUX boxes and the library (a file: as the Video tab's trash,
-     its stored copy goes with Undo to bring it back); the I/O Patch keeps it as an I/O-only source unless it is ticked too.
+     Undo brings it back; the app keeps its copy, 16ma-sealed); the I/O Patch keeps it as an I/O-only source unless it is ticked too.
      A destination / AUX leaves the show (the canvas, every preset, the I/O Patch with its page-1 row, every Wire drawing).
    - I/O Patch: off the patch (ioOff on its sources[] entry / on the destination / AUX): no card, no I/O Excel row, no Look Book
      I/O row, no page-1 row; it keeps its number and "+ Add" on the I/O Patch lists it to put it back (16lo-addback).

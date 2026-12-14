@@ -98,7 +98,6 @@ function _bgNameFromImage(img){
 }
 
 function deleteCustomLabel(label){
-  if(typeof _mdbDel==='function'&&typeof _fsMediaItem==='function'&&_fsMediaItem(label)){ _mdbDel(label); if(_fsMediaURL[label]){ try{ URL.revokeObjectURL(_fsMediaURL[label]); }catch(e){} delete _fsMediaURL[label]; } }   // 16hy
   if(!!_srcLib(label)) pushUndo();
   customLibrary=customLibrary.filter(c=>c.l!==label);
   // Also clear from any preset/screen that used it

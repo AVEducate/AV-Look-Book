@@ -6,6 +6,7 @@
    shorter. These three find the live entry (null when there is none), never write and keep nothing. */
 function _srcIo(n){ return (typeof sources!=='undefined'&&Array.isArray(sources))?(sources.find(function(x){ return x&&x.name===n; })||null):null; }
 function _srcLib(n){ return (typeof customLibrary!=='undefined'&&Array.isArray(customLibrary))?(customLibrary.find(function(x){ return x&&x.l===n; })||null):null; }
+function _srcFiles(){ return (typeof customLibrary!=='undefined'&&Array.isArray(customLibrary))?customLibrary.filter(function(x){ return x&&x.kind&&x.l; }):[]; }   /* every picture / video file of the show */
 function _srcWc(n){ return (typeof wireAdvanced!=='undefined'&&wireAdvanced&&Array.isArray(wireAdvanced.customSources))?(wireAdvanced.customSources.find(function(x){ return x&&x.name===n; })||null):null; }
 
 /* THE one function that reads a source: a fresh copy of what the show knows under this name. Reading writes nothing and makes no entry;
@@ -20,6 +21,7 @@ function _srcWc(n){ return (typeof wireAdvanced!=='undefined'&&wireAdvanced&&Arr
 function srcGet(name){
   const io=name?_srcIo(name):null, lib=name?_srcLib(name):null, wc=name?_srcWc(name):null, at=io||wc||{}; let look=null;
   if(!lib&&name&&typeof contentColors!=='undefined'&&contentColors&&contentColors[name]) look={c:contentColors[name]};   /* 1. what this SHOW gives a built-in type (16kt-colours); a library item owns its colour itself */
+  if(!look&&lib&&lib.kind) look=lib;                                                                                       /* a file that has a quick pick's name shows its own cover (16ma-sealed) */
   if(!look){ const q=_LP_COMMON_CONTENT.find(function(c){ return c.label===name; }); if(q) look={c:q.color}; }            /* 2. a quick pick: LOGO, GFX A, GFX B, PBP A, PBP B, IMAG */
   if(!look) look=CONTENT.find(function(c){ return c.l===name; })||lib||_lbwCardCol(name)||{c:'#636870'};                  /* 3. a built-in type, 4. a typed name or a file, 5. its card, 6. grey */
   return { name:name, colour:look.c, img:look.img||'', kind:(lib&&lib.kind)||'', card:(io&&io.wireColor)||'', wireCard:(wc&&wc.wireColor)||'',

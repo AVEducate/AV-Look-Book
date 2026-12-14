@@ -122,9 +122,9 @@ function _bgsVideo(sid,pid){
     const f=inp.files&&inp.files[0]; if(!f) return;
     if(!/^video\//.test(f.type||'')){ if(typeof showAlert==='function') showAlert({variant:'info',title:'Not a video',message:'Pick a video file (MP4, MOV, WebM). For a picture use IMAGE.'}); return; }
     let stepped=false; const land=function(){ if(stepped) return; stepped=true; if(typeof pushUndo==='function') pushUndo(); };
-    const n0=Array.isArray(customLibrary)?customLibrary.length:0;
-    Promise.resolve().then(function(){ return _fsImportOne(f,land); }).catch(function(e){ try{ console.warn('BG video import failed',f.name,e); }catch(e2){} }).then(function(){
-      const it=(Array.isArray(customLibrary)?customLibrary.slice(n0):[]).find(function(c){ return c&&c.kind==='video'; });
+    Promise.resolve().then(function(){ return _fsImportOne(f,land); }).catch(function(e){ try{ console.warn('BG video import failed',f.name,e); }catch(e2){} return {}; }).then(function(r){
+      if(!r) return;   /* another show was opened meanwhile */
+      const it=r.it; if(it&&!r.kept) _fsImportSay([],[f.name||it.l]);
       if(!it){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Video not read',message:'This file could not be read as a video in this app.'}); return; }
       land();
       setBgName(pid,sid,it.l);

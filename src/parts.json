@@ -5,6 +5,7 @@
  "engine/backups.js",
  "engine/canvas.js",
  "engine/checks.js",
+ "engine/clips.js",
  "engine/connectors.js",
  "engine/files.js",
  "engine/helpers.js",

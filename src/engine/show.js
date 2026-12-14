@@ -509,9 +509,7 @@ function pushUndoFrom(snap){
 function _lbRestoreData(s){
   const view=_lbViewStateGet();
   screens=s.screens;presets=s.presets;dsms=s.dsms||[];customLibrary=s.customLibrary||[];
-  if(typeof _fsTrashSync==='function') _fsTrashSync();   /* 16lo-delwin: a file deleted from any page (the I/O Patch, Wire, the table,
-     a Remove list) gets its file and its stored copy back on the Undo itself; only the Video tab's draw did that (VPADV A7), so after
-     an Undo on another page the file had no picture / video and no stored copy until the Video tab drew again. Redo takes it away. */
+  _bgImgIdx={n:-1,map:null};   /* 16ma-sealed: a background finds its clip's name by its picture; that list must not outlive an Undo */
   if(typeof _fsMediaRehydrate==='function')_fsMediaRehydrate();customTypes=(s.customTypes&&typeof s.customTypes==='object')?s.customTypes:{machines:[],devices:[]};
   contentColors=(s.contentColors&&typeof s.contentColors==='object')?s.contentColors:{};   /* 16kt-colours: Undo / Redo cover the show's content colours */
   multiviewers=Array.isArray(s.multiviewers)?s.multiviewers:[];

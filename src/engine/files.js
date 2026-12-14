@@ -76,6 +76,7 @@ function _lbnOpen(had){
   _lbnFileColsOpen();
 }
 function _lbnFileColsOpen(){
+  _filesKeysOpen();   /* 16ma-sealed */
   (Array.isArray(customLibrary)?customLibrary:[]).forEach(function(c){
     if(!c||!c.kind||!c.l||c.wireColor) return;
     const e=_srcIo(c.l);
@@ -388,7 +389,7 @@ function _applyProjectText(text){
     if(s.version&&s.version>3) console.warn('File saved with a newer version of AV Look Book');
     screens=s.screens;
     presets=s.presets;
-    customLibrary=s.customLibrary||[];if(typeof _fsMediaRehydrate==='function')_fsMediaRehydrate();customTypes=(s.customTypes&&typeof s.customTypes==='object')?s.customTypes:{machines:[],devices:[]};
+    customLibrary=s.customLibrary||[];customTypes=(s.customTypes&&typeof s.customTypes==='object')?s.customTypes:{machines:[],devices:[]};
     contentColors=(s.contentColors&&typeof s.contentColors==='object')?s.contentColors:{};   /* 16kt-colours: schema v3 stays compatible — a file without the field has none of its own, so the computer's colours are used, exactly as today */
     dsms=s.dsms||[];
     wireLayout = (s.wireLayout && typeof s.wireLayout === 'object') ? s.wireLayout : {};
@@ -457,11 +458,11 @@ function _applyProjectText(text){
     if(multiviewers.length===0){
       multiviewers.push({id:uid(),name:'MV 1',connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor',mvPic:_mvPicRandom()});
     }
-    if(s.dsmLabel) _dsmLabel=s.dsmLabel;
+    _dsmLabel=s.dsmLabel||'AUX';   /* 16ma-sealed: a file that says nothing is not given the last show's */
     if(s.showName){
       setShowInfo('name',s.showName);
       lbSay('the window is called',s.showName+' — Look Book Builder');
-    } else if(typeof s.showName==='string'){
+    } else {
       setShowInfo('name','');
       lbSay('the window is called','Untitled — Look Book Builder');
     }
@@ -487,6 +488,7 @@ function _applyProjectText(text){
     scheduleRender();
     lbSay('a show was opened');
     lbSay('draw the I/O Patch if it is open');   // refresh I/O Patch rows if the overlay is open during load
+    _lbShowTaken();
     return true;
   }catch(err){ if(_back) _back(); lbSay('tell the user',{variant:'error',title:'Couldn’t open that file',message:'That file didn’t open, it may be damaged or not a Look Book project.\nThe file was not changed.\n\n'+err.message});}
   return false;
@@ -601,7 +603,7 @@ function restoreAutoSave(){
       onCancel:function(){ window._lbDraftPending=false; },
       onConfirm:()=>{
         window._lbDraftPending=false;
-        screens=s.screens;presets=s.presets;dsms=s.dsms||[];customLibrary=s.customLibrary||[];if(typeof _fsMediaRehydrate==='function')_fsMediaRehydrate();customTypes=(s.customTypes&&typeof s.customTypes==='object')?s.customTypes:{machines:[],devices:[]};
+        screens=s.screens;presets=s.presets;dsms=s.dsms||[];customLibrary=s.customLibrary||[];customTypes=(s.customTypes&&typeof s.customTypes==='object')?s.customTypes:{machines:[],devices:[]};
         contentColors=(s.contentColors&&typeof s.contentColors==='object')?s.contentColors:{};   /* 16kt-colours: a draft written before this build has none, so the computer's colours are used */
         sources=Array.isArray(s.sources)?s.sources:[];
         multiviewers=Array.isArray(s.multiviewers)?s.multiviewers:[];
@@ -654,7 +656,7 @@ function restoreAutoSave(){
         _isDirty=false; _captureCleanBaseline(); if(typeof _mvPicFill==='function'&&_mvPicFill()) _recomputeDirty(); lbSay('show whether it is saved');   /* 16la-wire-mv (N): as a file opened */
         _lbFromDraft=true;   /* 16kt-canvas-draft-fix: clean, but not a file until it is saved */
         _undoStack=[];_redoStack=[];lbSay('show whether there is an Undo');
-        scheduleRender();
+        scheduleRender(); _lbShowTaken();
       }
     });
   }catch(e){/* silent, no draft to restore */}
@@ -708,7 +710,7 @@ function newShow(){
     lbSay('the modifiers are set');
     _undoStack=[];_redoStack=[];lbSay('show whether there is an Undo');
     _captureCleanBaseline();   // AFTER all resets — a fresh show must compare clean
-    scheduleRender();
+    scheduleRender(); _lbShowTaken();
     lbSay('an empty show is ready');
   };
   _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too; the draft is removed only in _doNew, after the answer */

@@ -200,7 +200,7 @@ function _lbfNewSourceName(){
    keeps the name exactly as typed (its Video tab card shows it so) */
 function _lbfUniqueFile(base){
   const taken=new Set(); (typeof allContent==='function'?allContent():[]).forEach(function(c){ if(c&&c.l) taken.add(String(c.l).toLowerCase()); });
-  _srcNameOrder().forEach(function(x){ taken.add(String(x).toLowerCase()); });
+  _srcNameOrder().forEach(function(x){ taken.add(String(x).toLowerCase()); }); _LP_COMMON_CONTENT.forEach(function(c){ taken.add(c.label.toLowerCase()); });   /* 16ma-sealed: nor a quick pick's (PBP A.mov lands as PBP A 2), which owns its colour on every layer */
   let nm=base, k=2; while(taken.has(nm.toLowerCase())||_lbsOutHas(nm)){ nm=base+' '+k; k++; }   /* 16ls-onename: never an output's name */
   return nm;
 }
@@ -229,8 +229,8 @@ function _lbwSrcClash(it,v){
 // ── Source rename — global replace across presets ─────────────────────
 function _sysApplyGlobalRename(oldName,newName){
   if(!oldName||!newName||oldName===newName) return;
+  lbSay('a source has a new name',oldName,newName);
   const _soK=_srcKeepBefore(oldName);   /* 16lo-srcorder */
-  const _lbvF=(typeof _fsMediaItem==='function')?_fsMediaItem(oldName):null;   /* 16lc-vpvideo: a video / picture file */
   // Update sources[] entry
   if(typeof sources!=='undefined'&&Array.isArray(sources)){
     sources.forEach(s=>{if(s&&s.name===oldName)s.name=newName;});
@@ -242,7 +242,6 @@ function _sysApplyGlobalRename(oldName,newName){
   // Update customLibrary entries
   if(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)){
     customLibrary.forEach(c=>{if(c&&c.l===oldName)c.l=newName;});
-    if(_lbvF) _lbvMoveFile(oldName,newName);   /* 16lc-vpvideo: its stored copy follows the name (it plays, and comes back after a save and reopen) */
   }
   // 16ju (Omar): a rename reaches everywhere. A built-in library item keeps its picture and colour under the new name
   // through a custom copy; Wire Advanced tiles (every page), custom Wire sources and uploaded thumbnails follow the name.
@@ -311,7 +310,7 @@ function _lbRenamedDest(oldName,newName,kind){   /* three-fixes fix: kind 'mv' f
   try{ if(typeof _ioAdvRenameTwin==='function') _ioAdvRenameTwin(kind==='mv'?'mv':'dest',oldName,newName); }catch(e){}   /* I/O Patch Advanced page 1 is the show: its row follows the name, so the old name never comes back as an I/O-only row */
   try{ if(typeof wireAdvanced==='object'&&wireAdvanced&&Array.isArray(wireAdvanced.routers)&&wireAdvanced.routers.length&&typeof _wireAdvSyncRouterCells==='function') _wireAdvSyncRouterCells(); }catch(e){}   /* Wire Advanced: the switcher cells that show the name */
 }
-// rename a custom source everywhere it is used (layers, BGs, DSM content, sources[]) and move its file under the new key
+// rename a custom source everywhere it is used (layers, BGs, DSM content, sources[]); a file keeps its key (engine/clips.js)
 function _fsRenameContent(old,nn){
   const it=_srcLib(old); if(!it) return;
   if(typeof pushUndo==='function') pushUndo();
@@ -326,7 +325,7 @@ function _fsRenameContent(old,nn){
   if(Array.isArray(sources)) sources.forEach(function(x){ if(x&&x.name===old) x.name=nn; });
   if(Array.isArray(sources)) sources.forEach(function(x){ if(x&&x.autoB===old) x.autoB=nn; if(x&&x.pairOf===old) x.pairOf=nn; });   /* 16lo-nopairs */
   if(typeof _ioAdvRenameTwin==='function') _ioAdvRenameTwin('src',old,nn);   /* ghost-rows (16kt): the page-1 row follows the name with its mark and notes, as the I/O Patch Simple and Wire renames do */
-  if(it.kind) _lbvMoveFile(old,nn);   /* 16lc-vpvideo: the move every rename makes (the copy under the old name is kept, so an Undo and a reopen find it) */
+  lbSay('a source has a new name',old,nn);
   _srcKeepAfter(_soK,old,nn);   /* 16lo-srcorder */
   _fsSrcSig=''; _isDirty=true; lbSay('show whether it is saved');
   scheduleRender(); lbSay('draw Advanced now');

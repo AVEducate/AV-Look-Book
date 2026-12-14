@@ -24,7 +24,7 @@ function _fsRefitChips(pid,sid,n){ if(!fsPresetId) return; const s=screens.find(
    upload square sits. On the picture: the frame rate (top right), VIDEO / IMAGE where CABLE sits, the length (bottom right; 00:04 / 00:12 while
    it plays). The colour bar shows the sound (the clip's waveform, or NO AUDIO) and fills cyan as it plays. The shuffle square is the trash
    (today's confirm; Undo brings the file back). The name box renames the file everywhere with the I/O Patch's own rename (one Undo step) and
-   the stored file follows the name (_lbvMoveFile). The two boxes show the file's size and its type (read only). A file missing from this app's
+   the stored file has a key of its own (16ma-sealed). The two boxes show the file's size and its type (read only). A file missing from this app's
    storage is a dashed card with RELINK on its picture: a click picks the file again. There is no number / Reset row (the trash is the shuffle
    square). The card drags onto a layer chip, a Layers row, a BG box or an AUX box (fs-src:NAME), as before.
    FILES ARE SOURCES EVERYWHERE (Omar: "Show them everywhere ... when you are not in video preset, advancer it should not play out just show the
@@ -82,12 +82,13 @@ function _lbvWave(peaks,played){
 }
 /* a file card of the Video tab (Option C) */
 function _fsMediaCardHTML(it){
-  const m=it.media||{}, nm=it.l, e=_esc(nm), a=_iogIdAttr(nm), has=!!_fsMediaUrl(nm), v=it.kind==='video';
+  const m=it.media||{}, nm=it.l, e=_esc(nm), a=_iogIdAttr(nm), has=!_fsMediaGone(nm), v=it.kind==='video';   /* 16ma-sealed: RELINK only when the store has answered that the file is not here */
+ 
   const np=v&&has&&_lbtCantShow(it), npc=_esc(m.vcodec||'this format');   /* 16lt-prores */
   let h='<div class="wire-source-card iog-card iog-k-src vc vc-c'+(has?'':' vc-missing')+(np?' vc-nopic':'')+'" data-iog-key="'+_esc('src:'+nm)+'" data-src="'+e+'" role="group" aria-label="'+e+' · '+(v?'video':'picture')+' file" draggable="'+(has?'true':'false')+'"'
     +(has?' ondragstart="_fsSrcDragStart(event)" ondragend="_fsClearDropHot()" title="Drag onto a layer, a BG or an AUX box in the canvas" style="cursor:grab"':' title="The file is not in this app\'s storage: click RELINK on its picture to pick it again"')+'>';
   h+='<div class="wire-thumb-col">';
-  if(!has) h+='<div class="wire-thumb vc-pic" tabindex="0" role="button" onclick="event.stopPropagation();_fsPickMedia(\''+a+'\')" title="The file is not in this app\'s storage, click to relink it" aria-label="Relink '+e+'">';
+  if(!has) h+='<div class="wire-thumb vc-pic" tabindex="0" role="button" onclick="event.stopPropagation();_fsRelinkAny(\''+a+'\')" title="The file is not in this app\'s storage, click to relink it" aria-label="Relink '+e+'">';
   else if(v) h+='<div class="wire-thumb vc-pic" tabindex="0" role="button" onclick="event.stopPropagation();_lbvPlay(this)" title="'+(np?'This clip is '+npc+'. The app plays its sound but cannot show its picture: export it as H.264 (MP4 or MOV) to see it here':'Click to preview this clip here · drag the card onto a layer, a BG or an AUX box')+'" aria-label="Play '+e+' here">';
   else h+='<div class="wire-thumb vc-pic" title="Drag the card onto a layer, a BG or an AUX box">';
   if(it.img&&!np) h+='<img src="'+it.img+'" alt="" draggable="false">';
@@ -101,7 +102,7 @@ function _fsMediaCardHTML(it){
     +'<button type="button" class="wire-color-shuffle vc-trash" draggable="false" onclick="event.stopPropagation();_fsRemoveMediaAsk(\''+a+'\')" ondragstart="event.preventDefault();event.stopPropagation()" title="Remove this file from the show…" aria-label="Remove '+e+' from the show">'+_LBV_TRASH+'</button></div></div>';
   h+='<div class="wire-source-info"><div class="wire-source-name iog-name"><div class="sys-name-cell iog-name-cell">'+_lbfFitCard('<span class="iog-name-text" aria-hidden="true">'+_lbuCardName(nm)+'</span>',nm,true)   /* 16lv-names */   /* 16lc-vpfinish (D8 / D11): fitted, as typed */
     +'<input class="sys-name-input" data-sys-kind="src" data-sys-id="'+e+'"'+_lbuTip(nm)+' value="'+e+'" data-sys-old-name="'+e+'" placeholder="File name" aria-label="Name of the file '+e+'" spellcheck="false" autocomplete="off">'
-    +'<button type="button" class="wire-src-pen iog-pen" onclick="event.stopPropagation();_iogPen(this)" title="Rename this file everywhere: every preset, Wire and the I/O Patch (the stored file follows)" aria-label="Rename '+e+'"><svg aria-hidden="true" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4L8 20H4v-4z"/></svg></button></div></div>';
+    +'<button type="button" class="wire-src-pen iog-pen" onclick="event.stopPropagation();_iogPen(this)" title="Rename this file everywhere: every preset, Wire and the I/O Patch" aria-label="Rename '+e+'"><svg aria-hidden="true" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4L8 20H4v-4z"/></svg></button></div></div>';
   h+='<div class="wire-res-row vc-ro" title="The size of the '+(v?'clip':'picture')+'"><span class="vc-ro-t">'+((m.w&&m.h)?(m.w+'x'+m.h):'—')+'</span></div>';
   h+='<div class="wire-cable-btn set vc-ro vc-file" title="The file type">'+_lbvIco(v?'film':'pic')+'<span class="wire-cable-btn-label">'+_esc(_fsFmtType(m.type))+'</span></div>';
   return h+'</div></div>';
