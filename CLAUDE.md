@@ -52,7 +52,8 @@ To test: `node tools/build.mjs`, then serve `deploy/` (`python3 -m http.server 8
    `sizes.js` (sizes, blends: every size change goes through `sizesChange` / `destSize`, 16md-blendpct), `build-show.js` (Quick Setup), `presets.js`, `layers.js`, `outputs.js` (destinations, AUX, multiviewers),
    `patch-pages.js` (I/O Patch pages), `wire-data.js`, `clips.js` (files), `names.js` (renames), `source-door.js` (sources).
    The build reads the source text and cannot see a write behind a callback or in a listener: the test run watches every write while the checks run
-   (`tests/who_writes.mjs`) and fails when one comes from outside `src/engine/`.
+   (`tests/who_writes.mjs`) and fails when one comes from outside `src/engine/`. `node tests/run_smoke.mjs --more` does that with the newer checks alone:
+   two to three minutes, run it after every change; the whole run (about 75 minutes) before a commit that is meant to stay.
    `src/layers.json` lists what still breaks a rule (today only functions that reach past the sources' door, rule 4). It may only get SHORTER
    (`node tools/build.mjs --tidy` takes mended names off). Never add a name to it to get a build through.
 4. **A source has one door: `src/engine/source-door.js`.** Only it looks in the lists a source is kept in (`sources`, `customLibrary`, `contentColors`,

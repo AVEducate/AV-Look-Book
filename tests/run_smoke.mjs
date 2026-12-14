@@ -5,6 +5,7 @@
 //   node tests/run_smoke.mjs --golden     rebuild tests/golden/ from the current file (only from a version you trust)
 //   node tests/run_smoke.mjs --flows-only skip the three snapshots, run only the user-flow checks (faster while working)
 //   node tests/run_smoke.mjs --examples   only the three snapshots (half a minute); with --golden it renews only their reference files
+//   node tests/run_smoke.mjs --more       only the checks in tests/more/ (one to two minutes), with every write into the show watched
 // Before it starts, the page must be exactly what the files in src/ join into and the layer rules must hold (node tools/build.mjs --check).
 //
 // Two probes run inside the real app in headless Chrome:
@@ -26,7 +27,7 @@ const OUT = process.env.LB_OUT || join(ROOT, 'tests', 'out');
 const SHOWS = ['general-session', 'awards-night', 'town-hall'];
 const PORT = parseInt(process.env.LB_HTTP, 10) || 8097, CDP = parseInt(process.env.LB_CDP, 10) || 9343;
 const golden = process.argv.includes('--golden');
-const flowsOnly = process.argv.includes('--flows-only');
+const flowsOnly = process.argv.includes('--flows-only'), moreOnly = process.argv.includes('--more');
 if (!process.env.LB_DEPLOY) { const b = spawnSync(process.execPath, [join(ROOT, 'tools', 'build.mjs'), '--check'], { encoding: 'utf8' }); console.log((b.stdout || '').trim()); if (b.status !== 0) { console.log((b.stderr || '').trim() + '\nSMOKE: FAIL (the page and its files)'); process.exit(1); } }
 const CHROME = process.env.LB_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
@@ -138,7 +139,7 @@ try {
   try { await send('Emulation.setFocusEmulationEnabled', { enabled: true }); } catch (e) {}
   mkdirSync(OUT, { recursive: true }); if (golden) mkdirSync(GOLDEN, { recursive: true });
 
-  if (!flowsOnly) for (const show of SHOWS) {
+  if (!flowsOnly && !moreOnly) for (const show of SHOWS) {
     where = 'snapshot ' + show;
     await loadApp(send);
     const snap = await evalJs(send, '(' + probeSrc + ')(' + JSON.stringify(show) + ')');
@@ -166,6 +167,21 @@ try {
     }
   }
   if (process.argv.includes('--examples')) { cleanup(); console.log(golden ? 'the reference files of the three examples are renewed' : failed ? 'EXAMPLES: DIFFERENT' : 'EXAMPLES: THE SAME'); process.exit(failed && !golden ? 1 : 0); }
+
+  // the checks of tests/more/ in a fresh page, with every write into the show noted with the file it comes from
+  const moreStage = async () => {
+    where = 'more'; await loadApp(send); try { await send('Page.bringToFront'); await send('Emulation.setFocusEmulationEnabled', { enabled: true }); } catch (e) {}
+    await evalJs(send, WATCH); const checks = (await evalJs(send, moreSrc)).map(c => c.ok ? { name: c.name, ok: true } : { name: c.name, ok: false, detail: c.d });
+    const w = outside(readFileSync(join(DEPLOY, 'lookbook_builder.html'), 'utf8'), await evalJs(send, 'window.__who'));
+    if (w.outside.length || !w.writes) { failed = true; console.log('✗ the show is written from outside src/engine/ (rule 3 of CLAUDE.md)' + (w.writes ? ':' : ': nothing was watched')); w.outside.forEach(x => console.log('    ' + x)); }
+    else console.log('✓ who writes the show: ' + w.writes + ' writes watched, all from src/engine/');
+    return checks;
+  };
+  if (moreOnly) {
+    const C = await moreStage(), bad = C.filter(c => !c.ok); if (bad.length || pageErrors.length) failed = true;
+    console.log((bad.length ? '✗' : '✓') + ' tests/more/: ' + (C.length - bad.length) + ' of ' + C.length + ' checks pass'); bad.forEach(c => console.log('    BROKE: ' + c.name + ' — ' + c.detail)); pageErrors.forEach(e => console.log('    page error [' + e.where + ']: ' + e.text));
+    cleanup(); console.log(failed ? 'MORE: FAIL' : 'MORE: PASS'); process.exit(failed ? 1 : 0);
+  }
 
   // user flows, Simple and Advanced, on the General Session example
   where = 'flows';
@@ -203,10 +219,7 @@ try {
     console.log('✗ flows: ' + stalled.why + '. ' + stalled.done + ' checks done; last check: ' + stalled.now + (stalled.vis ? ' (' + stalled.vis + ')' : ''));
     console.log('SMOKE: FAIL'); process.exit(1);
   }
-  where = 'more'; await loadApp(send); try { await send('Page.bringToFront'); await send('Emulation.setFocusEmulationEnabled', { enabled: true }); } catch (e) {}
-  await evalJs(send, WATCH);   /* every write into the show is noted with the file it comes from */
-  for (const c of await evalJs(send, moreSrc)) flows.checks.push(c.ok ? { name: c.name, ok: true } : { name: c.name, ok: false, detail: c.d });
-  { const w = outside(readFileSync(join(DEPLOY, 'lookbook_builder.html'), 'utf8'), await evalJs(send, 'window.__who')); if (w.outside.length) { failed = true; console.log('✗ the show is written from outside src/engine/ (rule 3 of CLAUDE.md):'); w.outside.forEach(x => console.log('    ' + x)); } else console.log('✓ who writes the show: ' + w.writes + ' writes watched, all from src/engine/'); }
+  flows.checks.push(...await moreStage());
   const old = flows.checks.filter(c => replacedBy(c.name)); flows.checks = flows.checks.filter(c => !replacedBy(c.name));
   for (const [k, r] of REPLACED) { const hit = old.filter(c => c.name.includes(k)), c = hit[0];
     if (hit.length !== 1) { failed = true; console.log('✗ replaced.json: "' + k + '" fits ' + hit.length + ' checks, it must fit one'); }
