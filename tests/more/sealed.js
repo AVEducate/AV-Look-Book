@@ -127,3 +127,13 @@
     for (const go of [async () => { openWireMode(); await wait(60); _wireSwitchToAdvanced(); okDialogs(); }, async () => { openSystem(); await wait(60); _ioSetView('advanced'); }]) { await restore(); await go(); await open('awards-night'); await wait(600); const d = $('#dlg-overlay'); got.push(show() === want, !!(d && d.classList.contains('show'))); try { closeWireMode(); closeSystem(); } catch (e) {} }
     await restore(); return is(got, [true, false, true, false], 'Wire [the same show, a question is up] / the I/O Patch');
   }));
+  await check('Every show sealed 16ma-sealed SE29: everything of one show scrolled to its end, another one opened: each of its pages starts at the top; its menu of sizes names only its own under "Used in this show"; a copied resolution does not come along', _seDo(async () => {
+    const open = async id => { _isDirty = false; lbOpenExample(id); okDialogs(); await wait(150); okDialogs(); }, leave = async () => { okDialogs(); closeSystem(); closeWireMode(); if (fsPresetId) closeFullscreen(); await wait(40); };
+    const pages = [async () => {}, async () => { openFullscreen(presets[0].id); }, async () => { openSystem(); await wait(60); _ioSetView('simple'); }, async () => { openSystem(); await wait(60); _ioSetView('advanced'); await wait(60); okDialogs(); }, async () => { openWireMode(); await wait(120); }];
+    const parts = () => $$('body *').filter(e => e.id !== 'wire-diagram-scroll' && e.clientHeight > 60 && e.scrollHeight > e.clientHeight + 8 && /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.getClientRects().length); const got = { scrolled: 0, left: [] };
+    await restore(); await open('awards-night'); for (const go of pages) { await go(); await wait(120); parts().forEach(e => { e.scrollTop = 99999; if (e.scrollTop > 0) got.scrolled++; }); await leave(); } _sysResClipboard = '3840x1080';
+    await open('general-session'); openSystem(); await wait(60); _ioSetView('simple'); await wait(120); const at = $('#sys-overlay').scrollTop, o = _sysBuildResOptions($('#io-grid .wire-res-dropdown-btn[data-sys-field="resolution"]')); got.sizes = o.filter(x => x.meta === 'in use').map(x => x.value); got.paste = o.some(x => x.paste); if (at > 2) got.left.push('I/O Patch, seen first'); await leave();
+    for (const go of pages) { await go(); await wait(160); parts().forEach(e => { if (e.scrollTop > 2) got.left.push(e.id || e.className); }); await leave(); }
+    await restore();
+    got.scrolled = got.scrolled > 4; return is(got, { scrolled: true, left: [], sizes: ['1920x1080'], paste: false }, 'parts were scrolled / not at the top in the next show / sizes in use / a copied one');
+  }));

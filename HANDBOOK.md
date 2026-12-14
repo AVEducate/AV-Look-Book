@@ -1904,6 +1904,9 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     middle of an import after "leave anyway" leaves that one file in the store (no automatic clean-up, see above); the Undo of words typed while
     a clip landed takes the clip with it, Redo brings it back.
   - The older checks hand the app a clip by its bare name: `tests/flows_clips.js`, loaded into the page before them, gives them today's doors.
+  - **SE28, SE29 (2026-12-14, testers with fresh eyes):** what comes a moment later goes through `laterInShow`; another show's pages start at their top (`pagesToTop`: the browser
+    keeps the place of a page that is not shown); a menu's "Used in this show" reads only what is on the screen (a hidden page holds the last show until it is drawn again);
+    the copied resolution is forgotten. `tools/layers/scrolled.mjs` beside the copy lists what does not stand at the top.
 
 - **16mb-onecol, 16mb-cablering** (2026-12-14, build 16mb on the split app; search `16mb-`). Omar 2026-12-13, testing 16lw: "when i added a layer to
   D5 which was logo and it was red, in I/O Patch the newest layer added to the patch list in simple should have been red but its pink"; "changing

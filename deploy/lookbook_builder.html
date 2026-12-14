@@ -14279,6 +14279,17 @@ function _lbrTabWheel(e){
   e.preventDefault();
 }
 
+/* another show is open: each of its pages starts at the top, as in a window just opened. The browser keeps the place of a page that is not shown, so such a page is laid out for a
+   moment, unseen, and put back as it was */
+function pagesToTop(){
+  const put=[];
+  ['canvas-area','table-scroll','fs-source-list','fs-preset-list','fs-toolbar','sys-overlay','wire-sources-panel','wire-details','wire-title-block'].forEach(function(id){
+    const e=document.getElementById(id); if(!e) return;
+    for(let x=e;x&&x!==document.body;x=x.parentElement) if(getComputedStyle(x).display==='none'){ put.push([x,x.style.display,x.style.visibility]); x.style.visibility='hidden'; x.style.display='block'; }
+    e.scrollTop=0; e.scrollLeft=0;
+  });
+  put.reverse().forEach(function(q){ q[0].style.display=q[1]; q[0].style.visibility=q[2]; });
+}
 function openSystem(){
   const overlay=document.getElementById('sys-overlay');
   if(!overlay) return;
@@ -17714,7 +17725,7 @@ function _sysBuildResOptions(trigger){   /* 16lc-vpcards: trigger = the control 
   const set=new Set();
   const _lbcP=trigger&&trigger.closest?trigger.closest('#wire-panel-left, #fs-left-panel'):null;   /* 16lc-vpcards */
   (_lbcP?_lbcP.querySelectorAll('.iog-card .wire-res-dropdown-btn[data-sys-field="resolution"]'):document.querySelectorAll('#sys-overlay .sys-pill.clickable[data-sys-field="resolution"], #io-grid .wire-res-dropdown-btn[data-sys-field="resolution"]')).forEach(p=>{   /* 16ky-iogrid: the cards' values too */
-    const v=p.dataset.sysValue;
+    const v=p.offsetParent?p.dataset.sysValue:'';   /* only what is on the screen: a page not shown (I/O Advanced) holds the last show until it is drawn again */
     if(v) set.add(v);
   });
   const inUse=[...set];
@@ -22963,7 +22974,7 @@ function _wireCableTypesInUse(){
       const _dr = _rf(wireAdvanced && wireAdvanced.dests), _mr = _rf(wireAdvanced && wireAdvanced.dsms);
       ((wireAdvanced && wireAdvanced.customDests) || []).forEach(d => { if(d && d.connectorType && _dr.has(d.id)) extra.push({ name: d.name || d.id, type: d.connectorType }); });
       ((wireAdvanced && wireAdvanced.customDsms) || []).forEach(d => { if(d && d.connectorType && _mr.has(d.id)) extra.push({ name: d.name || d.id, type: d.connectorType }); });
-      const _o = function(list, refs, pre){ (Array.isArray(list) ? list : []).forEach(function(d){ if(d && d.connectorType && refs.has(pre + d.id)) extra.push({ name: d.name || d.id, type: d.connectorType }); }); }; _o(screens, _dr, ''); _o(ioDests, _dr, ''); _o(multiviewers, _dr, 'mv:'); _o(dsms, _mr, ''); }   /* 28b + fix-3: a typed custom destination / AUX whose tile is on THIS page; 16mb-cablering: the show's outputs on it too, so the key explains every highlight, as on Simple */
+      const _o = function(list, refs, pre){ (Array.isArray(list) ? list : []).forEach(function(d){ if(d && d.connectorType && refs.has(pre + d.id)) extra.push({ name: d.name || d.id, type: d.connectorType, tile: true }); }); }; _o(screens, _dr, ''); _o(ioDests, _dr, ''); _o(multiviewers, _dr, 'mv:'); _o(dsms, _mr, ''); }   /* 28b + fix-3: a typed custom destination / AUX whose tile is on THIS page; 16mb-cablering: the show's outputs on it too, so the key explains every highlight, as on Simple. tile: here the type is only the line around the tile, its cable is drawn as the router's: no cable is counted for it */
     ((wireAdvanced && wireAdvanced.devices) || []).forEach(d => {   // 16jd: device ports carry their own cable types — one key row per device per type
       if(!d) return; const dn = _wireAdvDevLabel(d); const seenT = new Set();
       [].concat(d.ins || [], (d.kind === 'switch') ? [] : (d.outs || [])).forEach(p => { if(p && p.conn && !seenT.has(p.conn)){ seenT.add(p.conn); extra.push({ name: dn, type: p.conn }); } });
@@ -22975,14 +22986,14 @@ function _wireCableTypesInUse(){
     _st.outs.forEach(k => { const o = k ? _st.all[k] : null; if(!o) return; const it = (o.kind === 'dst') ? ((typeof screens !== 'undefined' && Array.isArray(screens)) ? screens : []).find(x => x && x.id === o.id) : (o.kind === 'dsm' ? ((typeof dsms !== 'undefined' && Array.isArray(dsms)) ? dsms : []).find(x => x && x.id === o.id) : _cmMvById(o.id)); if(it && it.connectorType) extra.push({ name: it.name || it.id, type: it.connectorType }); });
   }
   const rows = []; const byType = {};
-  const put = (n, ct) => {
+  const put = (n, ct, tile) => {
     const spec = _wireCableSpec(ct);
     if(!spec) return;
-    if(!byType[spec.type]){ byType[spec.type] = { spec: spec, sources: [] }; rows.push(byType[spec.type]); }
-    byType[spec.type].sources.push(n);
+    if(!byType[spec.type]){ byType[spec.type] = { spec: spec, sources: [], tiles: [] }; rows.push(byType[spec.type]); }
+    byType[spec.type][tile ? 'tiles' : 'sources'].push(n);
   };
   names.forEach(n => put(n, _wireGetSourceMeta(n).connectorType));
-  extra.forEach(x => put(x.name, x.type));
+  extra.forEach(x => put(x.name, x.type, x.tile));
   const order = (typeof _SYS_CONNECTORS !== 'undefined' ? _SYS_CONNECTORS : []).map(o => o.value).filter(Boolean);
   const _ox = t => { const i = order.indexOf(t); return i < 0 ? order.length : i; };   /* 16kw-menus: typed connectors after the built-in ones */
   rows.sort((a, b) => _ox(a.spec.type) - _ox(b.spec.type));
@@ -22992,8 +23003,8 @@ function _wireCableKeyHTML(selName){
   const rows = [];   /* 16kw-r3fix (Omar's answer 4): this key shows a typed connector in capitals, so one typed as "LEMO" on one card and
      "lemo" on another is ONE row here (their sources added up), as it is one name in the menus. Built-in rows are as before; the printed key is not touched. */
   { const _one = {}; _wireCableTypesInUse().forEach(function(r){ if(!r || !r.spec || r.spec.fam !== 'custom'){ rows.push(r); return; }
-      const k = String(r.spec.type).toLowerCase(); if(_one[k]){ _one[k].sources = _one[k].sources.concat(r.sources); return; }
-      _one[k] = { spec: r.spec, sources: r.sources.slice() }; rows.push(_one[k]); }); }
+      const k = String(r.spec.type).toLowerCase(); if(_one[k]){ _one[k].sources = _one[k].sources.concat(r.sources); _one[k].tiles = _one[k].tiles.concat(r.tiles); return; }
+      _one[k] = { spec: r.spec, sources: r.sources.slice(), tiles: r.tiles.slice() }; rows.push(_one[k]); }); }
   let h = '<div class="wire-cable-key">';
   h += '<div class="wire-cable-key-title">Cable Colour Code</div>';
   if(!rows.length){
@@ -23002,16 +23013,16 @@ function _wireCableKeyHTML(selName){
   }
   rows.forEach(r => {
     const sp = r.spec;
-    const hit = !!(selName && r.sources.indexOf(selName) >= 0);
+    const hit = !!(selName && r.sources.concat(r.tiles).indexOf(selName) >= 0);
     const _own = sp.fam === 'custom';   /* 16kw-fix: a typed name can be long: it keeps line one (cut with … when longer, whole in its tooltip) and "Custom · no colour code · n" goes under it, inside the panel */
-    h += '<div class="wire-cable-key-row' + (hit ? ' hit' : '') + '"' + (_own ? ' style="flex-wrap:wrap"' : '') + ' title="' + _esc(r.sources.join(', ')) + '">';
+    h += '<div class="wire-cable-key-row' + (hit ? ' hit' : '') + '"' + (_own ? ' style="flex-wrap:wrap"' : '') + ' title="' + _esc(r.sources.concat(r.tiles).join(', ')) + '">';
     h += '<svg class="wire-cable-key-line" width="58" height="14" viewBox="0 0 58 14" aria-hidden="true">'
        + (sp.roundStart ? '<circle cx="5" cy="7" r="3" fill="#0a0e16" stroke="' + sp.color + '" stroke-width="1.6"/>' : '')
        + '<path d="M' + (sp.roundStart ? 9 : 1) + ' 7 H46" stroke="' + sp.color + '" stroke-width="' + sp.sw + '" fill="none"' + (sp.dash ? ' stroke-dasharray="' + sp.dash + '"' : '') + '/>'
        + '<path d="M46 2.5 L56 7 L46 11.5 Z" fill="' + sp.color + '"/>'
        + '</svg>';
     h += '<span class="wire-cable-key-type" style="color:' + sp.color + (_own ? ';flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase' : '') + '"' + (_own ? ' title="' + _esc(sp.type) + '"' : '') + '>' + _lbConnIcoHTML(sp.type) + _esc(sp.type) + '</span>';
-    h += '<span class="wire-cable-key-meta"' + (_own ? ' style="flex:0 0 100%;margin-left:0;padding-left:66px;box-sizing:border-box;white-space:normal"' : '') + '>' + _esc(sp.label) + ' · ' + r.sources.length + '</span>';
+    h += '<span class="wire-cable-key-meta"' + (_own ? ' style="flex:0 0 100%;margin-left:0;padding-left:66px;box-sizing:border-box;white-space:normal"' : '') + '>' + _esc(sp.label) + ' · ' + (r.sources.length || 'around a tile') + '</span>';
     h += '</div>';
   });
   return h + '</div>';
@@ -24495,10 +24506,10 @@ function _lbDownload(blob,filename){
   setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
 }
 /* 16ma-sealed: what one browser tab carried from one show into the next: the copied preset, section, size, place, turn and look, the last export
-   choices (Send used them unasked), what is playing, what is picked in Wire, the text an Escape would bring back */
+   choices (Send used them unasked), what is playing, what is picked in Wire, the text an Escape would bring back, the copied resolution, how far its pages were scrolled */
 function _lbOtherShow(){
   _fsPauseAll(); _fsWantPlay={}; _fsTlKey=''; _fsStrips={}; _copiedPreset=null; _copiedRenames=[]; _lfxClip={}; _spClip={size:null,pos:null,rot:null}; _fsLookClip={}; _lbEscOrig=null; window._pdfOpts=undefined;
-  _wireState.selectedNodes=new Set(); _wireState.selectedEdgeKey=null; _wireState.editingPageId=null;
+  _wireState.selectedNodes=new Set(); _wireState.selectedEdgeKey=null; _wireState.editingPageId=null; _sysResClipboard=null; pagesToTop();
 }
 function _lbPreviewsStop(){ document.querySelectorAll('video.fs-prev').forEach(function(v){ try{ v.pause(); }catch(e){} }); }
 /* ═══ architect/io-patch/advanced.js ═══ I/O Patch, what happens: drawing the Advanced pages, their rows and page tabs ═══ */
@@ -34813,7 +34824,7 @@ function _wireSheetSvg(innerSvg, o){
       s += '<path d="M' + lx1 + ' ' + (ly - 5) + ' L' + (lx1 + 10) + ' ' + ly + ' L' + lx1 + ' ' + (ly + 5) + ' Z" fill="' + sp.color + '"/>';
       if(sp.fam === 'custom') s += '<text x="' + (lx1 + 18) + '" y="' + (cy + 17) + '" font-size="9" font-style="italic" fill="' + muted + '">no colour code</text>';
       else if(sp.untyped) s += '<text x="' + (lx1 + 18) + '" y="' + (cy + 17) + '" font-size="9" font-style="italic" fill="' + muted + '">no cable type</text>';   /* 16lu-cablekey */   /* 16kw-menus: grey is not a colour code: every typed connector draws grey */
-      s += '<text x="' + (cx0 + cw - 6) + '" y="' + (cy + 17) + '" text-anchor="end" font-size="9" fill="' + muted + '">' + r.sources.length + '</text>';
+      s += '<text x="' + (cx0 + cw - 6) + '" y="' + (cy + 17) + '" text-anchor="end" font-size="9" fill="' + muted + '">' + (r.sources.length || 'tile') + '</text>';
       cy += rh;
     });
   }
@@ -35013,7 +35024,7 @@ function _wireLegendSVG(x, y, theme){
     s += '<path d="M' + x + ' ' + cy + ' H' + (x + LINE_W) + '" stroke="' + sp.color + '" stroke-width="' + sp.sw + '" fill="none"' + (sp.dash ? ' stroke-dasharray="' + sp.dash + '"' : '') + ' marker-end="' + sp.markerEnd + '"' + (sp.markerStart ? ' marker-start="' + sp.markerStart + '"' : '') + '/>';
     if(!sp.untyped) s += _lbIconSVGGroup(_lbConnIconKey(sp.type), x + LINE_W + 10, cy - 6.5, 13, sp.color);   // 16jj; 16lu-cablekey: none for a source's name
     s += '<text x="' + (x + LINE_W + 28) + '" y="' + (cy + 3.5) + '" fill="' + txt + '" font-size="10" font-weight="700">' + _esc(sp.type) + '</text>';
-    s += '<text x="' + (x + LINE_W + 28 + ((sp.fam === 'custom' || sp.untyped) ? Math.max(72, Math.ceil(_wireTextWidth(sp.type, 10, '700')) + 10) : 72)) + '" y="' + (cy + 3.5) + '" fill="' + muted + '" font-size="9">' + _esc(sp.label) + ' · ' + r.sources.length + ' line' + (r.sources.length === 1 ? '' : 's') + '</text>';
+    s += '<text x="' + (x + LINE_W + 28 + ((sp.fam === 'custom' || sp.untyped) ? Math.max(72, Math.ceil(_wireTextWidth(sp.type, 10, '700')) + 10) : 72)) + '" y="' + (cy + 3.5) + '" fill="' + muted + '" font-size="9">' + _esc(sp.label) + ' · ' + (r.sources.length ? r.sources.length + ' line' + (r.sources.length === 1 ? '' : 's') : 'around a tile') + '</text>';
   });
   s += '</g>';
   return { svg: s, h: TITLE + 6 + rows.length * ROW + 8 };

@@ -237,7 +237,7 @@ function _sysBuildResOptions(trigger){   /* 16lc-vpcards: trigger = the control 
   const set=new Set();
   const _lbcP=trigger&&trigger.closest?trigger.closest('#wire-panel-left, #fs-left-panel'):null;   /* 16lc-vpcards */
   (_lbcP?_lbcP.querySelectorAll('.iog-card .wire-res-dropdown-btn[data-sys-field="resolution"]'):document.querySelectorAll('#sys-overlay .sys-pill.clickable[data-sys-field="resolution"], #io-grid .wire-res-dropdown-btn[data-sys-field="resolution"]')).forEach(p=>{   /* 16ky-iogrid: the cards' values too */
-    const v=p.dataset.sysValue;
+    const v=p.offsetParent?p.dataset.sysValue:'';   /* only what is on the screen: a page not shown (I/O Advanced) holds the last show until it is drawn again */
     if(v) set.add(v);
   });
   const inUse=[...set];

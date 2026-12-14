@@ -77,9 +77,9 @@ function _lbDownload(blob,filename){
   setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
 }
 /* 16ma-sealed: what one browser tab carried from one show into the next: the copied preset, section, size, place, turn and look, the last export
-   choices (Send used them unasked), what is playing, what is picked in Wire, the text an Escape would bring back */
+   choices (Send used them unasked), what is playing, what is picked in Wire, the text an Escape would bring back, the copied resolution, how far its pages were scrolled */
 function _lbOtherShow(){
   _fsPauseAll(); _fsWantPlay={}; _fsTlKey=''; _fsStrips={}; _copiedPreset=null; _copiedRenames=[]; _lfxClip={}; _spClip={size:null,pos:null,rot:null}; _fsLookClip={}; _lbEscOrig=null; window._pdfOpts=undefined;
-  _wireState.selectedNodes=new Set(); _wireState.selectedEdgeKey=null; _wireState.editingPageId=null;
+  _wireState.selectedNodes=new Set(); _wireState.selectedEdgeKey=null; _wireState.editingPageId=null; _sysResClipboard=null; pagesToTop();
 }
 function _lbPreviewsStop(){ document.querySelectorAll('video.fs-prev').forEach(function(v){ try{ v.pause(); }catch(e){} }); }

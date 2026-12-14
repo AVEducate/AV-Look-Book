@@ -145,7 +145,7 @@ function _wireCableTypesInUse(){
       const _dr = _rf(wireAdvanced && wireAdvanced.dests), _mr = _rf(wireAdvanced && wireAdvanced.dsms);
       ((wireAdvanced && wireAdvanced.customDests) || []).forEach(d => { if(d && d.connectorType && _dr.has(d.id)) extra.push({ name: d.name || d.id, type: d.connectorType }); });
       ((wireAdvanced && wireAdvanced.customDsms) || []).forEach(d => { if(d && d.connectorType && _mr.has(d.id)) extra.push({ name: d.name || d.id, type: d.connectorType }); });
-      const _o = function(list, refs, pre){ (Array.isArray(list) ? list : []).forEach(function(d){ if(d && d.connectorType && refs.has(pre + d.id)) extra.push({ name: d.name || d.id, type: d.connectorType }); }); }; _o(screens, _dr, ''); _o(ioDests, _dr, ''); _o(multiviewers, _dr, 'mv:'); _o(dsms, _mr, ''); }   /* 28b + fix-3: a typed custom destination / AUX whose tile is on THIS page; 16mb-cablering: the show's outputs on it too, so the key explains every highlight, as on Simple */
+      const _o = function(list, refs, pre){ (Array.isArray(list) ? list : []).forEach(function(d){ if(d && d.connectorType && refs.has(pre + d.id)) extra.push({ name: d.name || d.id, type: d.connectorType, tile: true }); }); }; _o(screens, _dr, ''); _o(ioDests, _dr, ''); _o(multiviewers, _dr, 'mv:'); _o(dsms, _mr, ''); }   /* 28b + fix-3: a typed custom destination / AUX whose tile is on THIS page; 16mb-cablering: the show's outputs on it too, so the key explains every highlight, as on Simple. tile: here the type is only the line around the tile, its cable is drawn as the router's: no cable is counted for it */
     ((wireAdvanced && wireAdvanced.devices) || []).forEach(d => {   // 16jd: device ports carry their own cable types — one key row per device per type
       if(!d) return; const dn = _wireAdvDevLabel(d); const seenT = new Set();
       [].concat(d.ins || [], (d.kind === 'switch') ? [] : (d.outs || [])).forEach(p => { if(p && p.conn && !seenT.has(p.conn)){ seenT.add(p.conn); extra.push({ name: dn, type: p.conn }); } });
@@ -157,14 +157,14 @@ function _wireCableTypesInUse(){
     _st.outs.forEach(k => { const o = k ? _st.all[k] : null; if(!o) return; const it = (o.kind === 'dst') ? ((typeof screens !== 'undefined' && Array.isArray(screens)) ? screens : []).find(x => x && x.id === o.id) : (o.kind === 'dsm' ? ((typeof dsms !== 'undefined' && Array.isArray(dsms)) ? dsms : []).find(x => x && x.id === o.id) : _cmMvById(o.id)); if(it && it.connectorType) extra.push({ name: it.name || it.id, type: it.connectorType }); });
   }
   const rows = []; const byType = {};
-  const put = (n, ct) => {
+  const put = (n, ct, tile) => {
     const spec = _wireCableSpec(ct);
     if(!spec) return;
-    if(!byType[spec.type]){ byType[spec.type] = { spec: spec, sources: [] }; rows.push(byType[spec.type]); }
-    byType[spec.type].sources.push(n);
+    if(!byType[spec.type]){ byType[spec.type] = { spec: spec, sources: [], tiles: [] }; rows.push(byType[spec.type]); }
+    byType[spec.type][tile ? 'tiles' : 'sources'].push(n);
   };
   names.forEach(n => put(n, _wireGetSourceMeta(n).connectorType));
-  extra.forEach(x => put(x.name, x.type));
+  extra.forEach(x => put(x.name, x.type, x.tile));
   const order = (typeof _SYS_CONNECTORS !== 'undefined' ? _SYS_CONNECTORS : []).map(o => o.value).filter(Boolean);
   const _ox = t => { const i = order.indexOf(t); return i < 0 ? order.length : i; };   /* 16kw-menus: typed connectors after the built-in ones */
   rows.sort((a, b) => _ox(a.spec.type) - _ox(b.spec.type));
@@ -174,8 +174,8 @@ function _wireCableKeyHTML(selName){
   const rows = [];   /* 16kw-r3fix (Omar's answer 4): this key shows a typed connector in capitals, so one typed as "LEMO" on one card and
      "lemo" on another is ONE row here (their sources added up), as it is one name in the menus. Built-in rows are as before; the printed key is not touched. */
   { const _one = {}; _wireCableTypesInUse().forEach(function(r){ if(!r || !r.spec || r.spec.fam !== 'custom'){ rows.push(r); return; }
-      const k = String(r.spec.type).toLowerCase(); if(_one[k]){ _one[k].sources = _one[k].sources.concat(r.sources); return; }
-      _one[k] = { spec: r.spec, sources: r.sources.slice() }; rows.push(_one[k]); }); }
+      const k = String(r.spec.type).toLowerCase(); if(_one[k]){ _one[k].sources = _one[k].sources.concat(r.sources); _one[k].tiles = _one[k].tiles.concat(r.tiles); return; }
+      _one[k] = { spec: r.spec, sources: r.sources.slice(), tiles: r.tiles.slice() }; rows.push(_one[k]); }); }
   let h = '<div class="wire-cable-key">';
   h += '<div class="wire-cable-key-title">Cable Colour Code</div>';
   if(!rows.length){
@@ -184,16 +184,16 @@ function _wireCableKeyHTML(selName){
   }
   rows.forEach(r => {
     const sp = r.spec;
-    const hit = !!(selName && r.sources.indexOf(selName) >= 0);
+    const hit = !!(selName && r.sources.concat(r.tiles).indexOf(selName) >= 0);
     const _own = sp.fam === 'custom';   /* 16kw-fix: a typed name can be long: it keeps line one (cut with … when longer, whole in its tooltip) and "Custom · no colour code · n" goes under it, inside the panel */
-    h += '<div class="wire-cable-key-row' + (hit ? ' hit' : '') + '"' + (_own ? ' style="flex-wrap:wrap"' : '') + ' title="' + _esc(r.sources.join(', ')) + '">';
+    h += '<div class="wire-cable-key-row' + (hit ? ' hit' : '') + '"' + (_own ? ' style="flex-wrap:wrap"' : '') + ' title="' + _esc(r.sources.concat(r.tiles).join(', ')) + '">';
     h += '<svg class="wire-cable-key-line" width="58" height="14" viewBox="0 0 58 14" aria-hidden="true">'
        + (sp.roundStart ? '<circle cx="5" cy="7" r="3" fill="#0a0e16" stroke="' + sp.color + '" stroke-width="1.6"/>' : '')
        + '<path d="M' + (sp.roundStart ? 9 : 1) + ' 7 H46" stroke="' + sp.color + '" stroke-width="' + sp.sw + '" fill="none"' + (sp.dash ? ' stroke-dasharray="' + sp.dash + '"' : '') + '/>'
        + '<path d="M46 2.5 L56 7 L46 11.5 Z" fill="' + sp.color + '"/>'
        + '</svg>';
     h += '<span class="wire-cable-key-type" style="color:' + sp.color + (_own ? ';flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase' : '') + '"' + (_own ? ' title="' + _esc(sp.type) + '"' : '') + '>' + _lbConnIcoHTML(sp.type) + _esc(sp.type) + '</span>';
-    h += '<span class="wire-cable-key-meta"' + (_own ? ' style="flex:0 0 100%;margin-left:0;padding-left:66px;box-sizing:border-box;white-space:normal"' : '') + '>' + _esc(sp.label) + ' · ' + r.sources.length + '</span>';
+    h += '<span class="wire-cable-key-meta"' + (_own ? ' style="flex:0 0 100%;margin-left:0;padding-left:66px;box-sizing:border-box;white-space:normal"' : '') + '>' + _esc(sp.label) + ' · ' + (r.sources.length || 'around a tile') + '</span>';
     h += '</div>';
   });
   return h + '</div>';

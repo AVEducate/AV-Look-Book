@@ -398,7 +398,7 @@ function _wireSheetSvg(innerSvg, o){
       s += '<path d="M' + lx1 + ' ' + (ly - 5) + ' L' + (lx1 + 10) + ' ' + ly + ' L' + lx1 + ' ' + (ly + 5) + ' Z" fill="' + sp.color + '"/>';
       if(sp.fam === 'custom') s += '<text x="' + (lx1 + 18) + '" y="' + (cy + 17) + '" font-size="9" font-style="italic" fill="' + muted + '">no colour code</text>';
       else if(sp.untyped) s += '<text x="' + (lx1 + 18) + '" y="' + (cy + 17) + '" font-size="9" font-style="italic" fill="' + muted + '">no cable type</text>';   /* 16lu-cablekey */   /* 16kw-menus: grey is not a colour code: every typed connector draws grey */
-      s += '<text x="' + (cx0 + cw - 6) + '" y="' + (cy + 17) + '" text-anchor="end" font-size="9" fill="' + muted + '">' + r.sources.length + '</text>';
+      s += '<text x="' + (cx0 + cw - 6) + '" y="' + (cy + 17) + '" text-anchor="end" font-size="9" fill="' + muted + '">' + (r.sources.length || 'tile') + '</text>';
       cy += rh;
     });
   }
@@ -598,7 +598,7 @@ function _wireLegendSVG(x, y, theme){
     s += '<path d="M' + x + ' ' + cy + ' H' + (x + LINE_W) + '" stroke="' + sp.color + '" stroke-width="' + sp.sw + '" fill="none"' + (sp.dash ? ' stroke-dasharray="' + sp.dash + '"' : '') + ' marker-end="' + sp.markerEnd + '"' + (sp.markerStart ? ' marker-start="' + sp.markerStart + '"' : '') + '/>';
     if(!sp.untyped) s += _lbIconSVGGroup(_lbConnIconKey(sp.type), x + LINE_W + 10, cy - 6.5, 13, sp.color);   // 16jj; 16lu-cablekey: none for a source's name
     s += '<text x="' + (x + LINE_W + 28) + '" y="' + (cy + 3.5) + '" fill="' + txt + '" font-size="10" font-weight="700">' + _esc(sp.type) + '</text>';
-    s += '<text x="' + (x + LINE_W + 28 + ((sp.fam === 'custom' || sp.untyped) ? Math.max(72, Math.ceil(_wireTextWidth(sp.type, 10, '700')) + 10) : 72)) + '" y="' + (cy + 3.5) + '" fill="' + muted + '" font-size="9">' + _esc(sp.label) + ' · ' + r.sources.length + ' line' + (r.sources.length === 1 ? '' : 's') + '</text>';
+    s += '<text x="' + (x + LINE_W + 28 + ((sp.fam === 'custom' || sp.untyped) ? Math.max(72, Math.ceil(_wireTextWidth(sp.type, 10, '700')) + 10) : 72)) + '" y="' + (cy + 3.5) + '" fill="' + muted + '" font-size="9">' + _esc(sp.label) + ' · ' + (r.sources.length ? r.sources.length + ' line' + (r.sources.length === 1 ? '' : 's') : 'around a tile') + '</text>';
   });
   s += '</g>';
   return { svg: s, h: TITLE + 6 + rows.length * ROW + 8 };

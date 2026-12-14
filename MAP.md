@@ -1561,7 +1561,7 @@ Wire, what happens: routers, switchers, converters, network switches, the I/O pa
 - `_wtlUpload`: Lets the user pick a picture and puts it on a tool
 
 ## gui/bars.js
-top bar, bottom bar, switching between the tools, the Modifiers menu, zoom, tooltips, the autosave note (45 functions, 471 lines)
+top bar, bottom bar, switching between the tools, the Modifiers menu, zoom, tooltips, the autosave note (46 functions, 480 lines)
 
 - `_advApply`: Turns the Modifiers on or off to match saved settings.
 - `_advClearToggles`: Turns the Modifiers button's arrow back.
@@ -1605,6 +1605,7 @@ top bar, bottom bar, switching between the tools, the Modifiers menu, zoom, tool
 - `loadAdvSettings`: Puts the saved Modifiers back when the app starts.
 - `openSystem`: Opens the I/O Patch page and closes the other tools
 - `openVideoPresets`: Goes back to Video Presets by closing Wire and I/O Patch
+- `pagesToTop`: another show is open: each of its pages starts at the top, also those not shown
 - `renderStats`: Updates the canvas size and the counts in both bars
 - `toggleAdvFeature`: Flips a Modifier: AOI, Blend Zones, Dead Space or Free Position.
 - `toggleAdvancedMenu`: Opens or closes the Modifiers menu under its button.

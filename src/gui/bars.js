@@ -222,6 +222,17 @@ function _lbrTabWheel(e){
   e.preventDefault();
 }
 
+/* another show is open: each of its pages starts at the top, as in a window just opened. The browser keeps the place of a page that is not shown, so such a page is laid out for a
+   moment, unseen, and put back as it was */
+function pagesToTop(){
+  const put=[];
+  ['canvas-area','table-scroll','fs-source-list','fs-preset-list','fs-toolbar','sys-overlay','wire-sources-panel','wire-details','wire-title-block'].forEach(function(id){
+    const e=document.getElementById(id); if(!e) return;
+    for(let x=e;x&&x!==document.body;x=x.parentElement) if(getComputedStyle(x).display==='none'){ put.push([x,x.style.display,x.style.visibility]); x.style.visibility='hidden'; x.style.display='block'; }
+    e.scrollTop=0; e.scrollLeft=0;
+  });
+  put.reverse().forEach(function(q){ q[0].style.display=q[1]; q[0].style.visibility=q[2]; });
+}
 function openSystem(){
   const overlay=document.getElementById('sys-overlay');
   if(!overlay) return;
