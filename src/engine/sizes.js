@@ -15,7 +15,7 @@ function _szNote(pid,sid,n,was,z){ const kept=_szMemory().layer, key=[pid,sid,n]
 let _szCut=null;   /* the memory while a size change settles, else null: _cbNorm and _cbClampOwn note what they cut */
 function _szSettle(ids){ _szCut=_szMemory(); try{ _cbNorm(); } finally{ _szCut=null; } if(ids&&ids.length) reclampLayers(ids); }
 function _szState(pic){ let a=5381, b=52711; const s=JSON.stringify([pic.ids,pic.ids.map(function(id){ const q=pic.at[id]; return [q.x,q.y,q.w,q.h,q.own]; })]); for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); a=((a*33)^c)>>>0; b=((b*31)+c)>>>0; } return a+':'+b+':'+s.length; }
-function _szDims(p){ return screens.map(function(s){ const r=(p.rotations&&p.rotations[s.id]!=null)?p.rotations[s.id]:s.rotation; return effDimsTurned(parseInt(s.w)||0,parseInt(s.h)||0,parseFloat(r||0)||0); }); }   /* each destination's size as it stands in this preset, in the order of screens */
+function _szDims(p){ return screens.map(function(s){ const r=(p.rotations&&p.rotations[s.id]!=null)?p.rotations[s.id]:s.rotation; return effDimsTurned(Math.max(1,parseInt(s.w)||0),Math.max(1,parseInt(s.h)||0),parseFloat(r||0)||0); }); }   /* each destination's size as it stands in this preset, in the order of screens (a broken file may hold none) */
 /* how a preset stands: which destinations (in their order) and their boxes; own = the height without a turn */
 function _szNow(p){ const D=_szDims(p), at={}, ids=[]; screens.forEach(function(s,i){ const q=p.positions&&p.positions[s.id]; if(!q) return; ids.push(s.id); at[s.id]={x:q.x,y:q.y,w:D[i].w,h:D[i].h,own:parseInt(s.h)||0}; }); return {ids:ids,at:at}; }
 function sizesPicture(){
@@ -67,7 +67,7 @@ function sizesPasted(p,as){
   const M=_szMemory(); delete M.pic[p.id]; [M.layer,M.combo].forEach(function(o){ Object.keys(o).forEach(function(k){ if(k.split('|')[0]===p.id) delete o[k]; }); }); if(!as) return;
   Object.keys(as.cut).forEach(function(k){ M.layer[p.id+'|'+k]=as.cut[k]; });
   const had={}; as.w.forEach(function(q){ had[q[0]]=q; }); const other=screens.filter(function(s){ return had[s.id]&&(had[s.id][1]!==(parseInt(s.w)||0)||had[s.id][2]!==(parseInt(s.h)||0)); }).map(function(s){ return s.id; }); if(!other.length) return;
-  const at={}, ids=screens.filter(function(s){ return had[s.id]&&p.positions&&p.positions[s.id]; }).map(function(s){ const q=p.positions[s.id], r=(p.rotations&&p.rotations[s.id]!=null)?p.rotations[s.id]:s.rotation, e=effDimsTurned(had[s.id][1],had[s.id][2],parseFloat(r||0)||0); at[s.id]={x:q.x,y:q.y,w:e.w,h:e.h,own:had[s.id][2]}; return s.id; });
+  const at={}, ids=screens.filter(function(s){ return had[s.id]&&p.positions&&p.positions[s.id]; }).map(function(s){ const q=p.positions[s.id], r=(p.rotations&&p.rotations[s.id]!=null)?p.rotations[s.id]:s.rotation, e=effDimsTurned(Math.max(1,had[s.id][1]),Math.max(1,had[s.id][2]),parseFloat(r||0)||0); at[s.id]={x:q.x,y:q.y,w:e.w,h:e.h,own:had[s.id][2]}; return s.id; });
   const m=M.pic[p.id]={id:_szState({ids:ids,at:at}),ids:ids,at:at,seen:new Set(),off:new Set(ids.filter(function(id){ return _screenHidden(p,id); }))}; m.seen.add(m.id); sizesPlace([{p:p,m:m}]); _szSettle(other);
 }
 
