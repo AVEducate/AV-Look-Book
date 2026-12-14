@@ -1979,6 +1979,10 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   - A wall asks no "Create Blend Zone?" for two of its own screens that only come to touch in between (`sizesSameBlend`, in `_ovlNew`). They count as one
     blend only when they were one BEFORE the action (`stood`, taken by `_ovlBegin`): a place typed in the same Apply that puts one on another is refused or asked about
     like any other (BP18; until b612421 it passed without a word when the Apply also turned the destination by 90 degrees).
+  - One put back on a preset where it touches other ones than the kept picture knows counts as it stands now (`sizesPicture`: a new picture; BP19): else the next new size
+    pulled it onto one it had blended with long before.
+  - The test for all of this: `tools/blendpct/asked.mjs` beside the copy (random shows, random actions through the real windows): never a new overlap without a word,
+    never a question without one.
   - With it: a height no longer re-centres a stack somebody built by hand; a turned destination counts with its sides swapped; `_blendAxisOf` reads above / below for
     a narrow one wholly under a wide one (it read side by side, 100 %).
   - Set for all > Resolution (`destsSetAll`) and Edit Show Info > Update Show (`confirmQSEdit`) laid the strip again and threw every blend away; they go
