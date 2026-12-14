@@ -1,4 +1,10 @@
 /* ═══ gui/cards.js ═══ the one card all three tools share, the + Add cards, the delete and add windows shared by the tools ═══ */
+/* 16mb-cablering (Omar 2026-12-13: "do a color highlight around the tiles for the cables instead of changing the color from the layer"): a cable
+   type is a flat line AROUND the tile in the cable type's colour: the picture of a card on the I/O Patch, Wire and Video Presets > Advanced, the
+   whole tile in the Wire drawing and its prints. Sources and outputs alike ("the work flow between both should match"). Written on the element:
+   a style rule was beaten by the hover and picked rules of some tiles. Nothing glows (USER_MANUAL 3.5). */
+function _cableRing(c){ return 'border-color:#0a0e16;box-shadow:0 0 0 2px '+c; }   /* its own 1 px edge stays dark, so a yellow AUX on a yellow SDI cable still shows it */
+function _cableEdge(c){ return 'border-color:'+c+';outline:2px solid '+c+';outline-offset:-2px'; }
 
 
 // 12 basic screen colors
@@ -130,18 +136,20 @@ function _iogCardHTML(c){
   const tk=c.thumbKey?_iogIdAttr(c.thumbKey):'', pic=c.thumbKey&&(typeof wireThumbnails==='object'&&wireThumbnails)?(wireThumbnails[c.thumbKey]||null):null;
   const over=_sysOverCable(c.conn||'',c.res||'',c.rf);   /* 16kz-refresh (R7): the item's own rate (set on Advanced page 1 or the phone) */
   const _km=(k!=='src');   /* 16kz-refresh (K): an output's card is mirrored: the info column first, the picture on the right */
+  const _cb=_wirePortColor(c.conn);   /* 16mb-cablering */
   let h='<div class="wire-source-card iog-card iog-k-'+k+(_km?' iog-mirror':'')+'" data-iog-key="'+_esc(k+':'+c.id)+'" role="group" aria-label="'+_esc(c.num+' · '+nm)+'"'+(c.rootAttrs||'')+'>';   /* 16lc-vpcards: c.rootAttrs = the drag of a Wire / Video Presets card (none on the I/O Patch) */
   const _k0=h.length;
   h+='<div class="wire-thumb-col">';
   if(c.thumbKey) h+='<div class="wire-thumb" tabindex="0" role="button" aria-label="Upload a picture for '+_esc(nm)+'" onclick="_wireUploadThumbnail(\''+tk+'\')" title="Click to upload a custom thumbnail">';
   else if(c.mvCycle) h+=_mvPicThumbOpen(c);   /* 16la-wire-mv (N): the multiviewer's picture is a button: a click or Enter / Space shows the next one */
   else h+='<div class="wire-thumb iog-thumb-fixed'+(c.fixedPic?' iog-mv-thumb':'')+'" title="'+_esc(nm)+'">';
+  if(_cb) h=h.replace(/<div class="wire-thumb(?=[ "])/,'<div style="'+_cableRing(_cb)+'" class="wire-thumb has-cbl');
   if(pic) h+='<img src="'+pic+'" alt="'+_esc(nm)+'" draggable="false" /><button class="wire-thumb-clear" onclick="_wireRemoveThumbnail(\''+tk+'\', event)" title="Remove thumbnail" aria-label="Remove the picture of '+_esc(nm)+'">\u2715</button>';
   else if(k==='src'&&_lbvCover(c.id)) h+='<img class="lbv-cover" src="'+_lbvCover(c.id)+'" alt="'+_esc(nm)+'" draggable="false" />';   /* 16lc-vpvideo: a video / picture file shows its cover (no remove: it is the file's own) */
   else if(c.fixedPic) h+='<img class="iog-fixed-pic" src="'+c.fixedPic+'" alt="'+_esc(nm)+'" draggable="false" />';   /* 16ky-r2b: the multiviewer picture (no upload, no remove) */
   else h+=_wireAutoThumbHTML(nm, c.color, k==='src'?{hint:1,badge:'CABLE',bls:0.08}:(k==='iodest'?{badge:'I/O only'}:{hint:!!c.thumbKey,badge:k==='aux'?'AUX/DSM':'Dest'}));   /* 16kz-refresh (I) */
   if(c.thumbKey) h+=_wireThumbHintHTML();
-  h+=(k==='src')?('<span class="wire-thumb-cable-chip" style="background:'+_esc(c.color)+'" title="Cable color">CABLE</span>'):((pic||k==='iodest')?(c.badge||''):'');   /* 16lc-vpcards-fix (F4): never over the automatic name picture */
+  h+=(k==='src')?('<span class="wire-thumb-cable-chip" style="background:'+_esc(_cb||c.color)+';color:'+_lbuInk(_cb||c.color)+(_lbuInk(_cb||c.color)==='#ffffff'?';text-shadow:none':'')+'" title="'+(_cb?'Cable type: '+_esc(c.conn):'No cable type yet')+'">CABLE</span>'):((pic||k==='iodest')?(c.badge||''):'');   /* 16lc-vpcards-fix (F4): never over the automatic name picture */
   h+='</div>'+(c.colorRow||'')+'</div>';
   const _k1=h.length;
   h+='<div class="wire-source-info">';
@@ -401,8 +409,8 @@ function _iogFirstAdd(secEl){ return secEl?(Array.prototype.find.call(secEl.quer
 function _iogSrcObj(nm,i){
     const meta=_sysGetSourceMeta(nm)||{}, col=_wireGetSourceMeta(nm).wireColor||_WIRE_COLOR_PALETTE[0], a=_iogIdAttr(nm);
     return { kind:'src', id:nm, name:nm, num:'S'+(i+1), slot:'Source '+(i+1), numEd:1, color:col, thumbKey:'src:'+nm, pen:true, conn:meta.connectorType||'', res:meta.resolution||'', rf:meta.refresh||'',   /* 16lc-vpcards-fix (E2): numEd, its number box types a number */
-      colorRow:'<div class="wire-color-row"><span class="wire-color-label">CABLE COLOR</span><input type="color" class="wire-color-swatch" value="'+_esc(col)+'" onchange="_wireSetSourceField(\''+a+'\', \'wireColor\', this.value)" onclick="event.stopPropagation()" title="Click to pick a custom cable color" aria-label="Cable colour of '+_esc(nm)+'" />'
-        +'<button class="wire-color-shuffle" onclick="event.stopPropagation();_wireRandomizeSourceColor(\''+a+'\')" title="Pick a random color from the palette" aria-label="Randomize the cable colour of '+_esc(nm)+'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></button></div>' };
+      colorRow:'<div class="wire-color-row"><span class="wire-color-label">CABLE COLOR</span><input type="color" class="wire-color-swatch" value="'+_esc(col)+'" onchange="_wireSetSourceField(\''+a+'\', \'wireColor\', this.value)" onclick="event.stopPropagation()" title="Pick the colour of this source, here and on every layer" aria-label="Colour of '+_esc(nm)+'" />'
+        +'<button class="wire-color-shuffle" onclick="event.stopPropagation();_wireRandomizeSourceColor(\''+a+'\')" title="Pick a random colour for this source, here and on every layer" aria-label="Random colour for '+_esc(nm)+'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></button></div>' };
 }
 function _iogOutObj(kind,o,num,slot){
     const nm=o.name||'';

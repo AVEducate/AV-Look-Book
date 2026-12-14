@@ -85,7 +85,7 @@ function _sysApplyToAll(allKind, field, opt){
   else if(isSrc){
     var names=_sysIoSources();   /* 16lo-delwin */
     names.forEach(function(nm){
-      if(field==='connector'){ const _sp=(opt.value&&typeof _wireCableSpec==='function')?_wireCableSpec(opt.value):null; _sysSetSourceMeta(nm, _sp ? {connectorType:opt.value, wireColor:_sp.color} : {connectorType:opt.value}); }   // 16ej: tile matches cable
+      if(field==='connector'){ _sysSetSourceMeta(nm,{connectorType:opt.value}); }   // 16mb-cablering: the source keeps its colour
       else if(field==='resolution') _sysSetSourceMeta(nm,{resolution:opt.value});
       else if(field==='src-type'){
         if(opt.value==='Custom') _sysSetSourceMeta(nm,opt.customName?{type:'Custom',customType:opt.customName}:{type:'Custom'});
@@ -312,7 +312,6 @@ function _sysHandlePickCore(trigger,opt){
   if(kind==='wcustom'){
     if(typeof _wireAdvSetCustomField==='function') _wireAdvSetCustomField('src', id, field==='connector'?'connectorType':'resolution', opt.value);
     // 16ej: tile + swatch follow the cable colour on pick (the user may recolour the panel afterwards).
-    if(field==='connector' && opt.value && typeof _wireCableSpec==='function'){ const _sp=_wireCableSpec(opt.value); const _it=((wireAdvanced&&wireAdvanced.customSources)||[]).find(x=>x.id===id); if(_sp&&_it){ _it.wireColor=_sp.color; if(typeof _wireRender==='function') _wireRender(); } }
     return;
   }
   if(trigger.dataset.wireOrigin==='1' && typeof pushUndo==='function') pushUndo();
@@ -320,7 +319,6 @@ function _sysHandlePickCore(trigger,opt){
   // 16ej: a source's swatch (panel chip / tile) jumps to the cable colour when a
   // cable is picked, so cable + tile match. Changing the swatch afterwards only
   // recolours the panel/tile — the wire keeps the cable colour (16ei rule).
-  if(kind==='src' && field==='connector' && opt.value && typeof _wireCableSpec==='function'){ const _sp=_wireCableSpec(opt.value); if(_sp) _sysSetSourceMeta(id,{wireColor:_sp.color}); }
   _sysRender();
   if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen();
 }

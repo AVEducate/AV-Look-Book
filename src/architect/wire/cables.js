@@ -351,7 +351,7 @@ function _wireEdgeStyle(name){
   const meta = _wireGetSourceMeta(name);
   const spec = _wireCableSpec(meta.connectorType);
   if(spec) return { color: spec.color, dash: spec.dash, sw: spec.sw, markerEnd: spec.markerEnd, markerStart: spec.markerStart, typed: true, spec: spec };
-  return { color: _wireGetSourceColor(name), dash: '', sw: 0, markerEnd: '', markerStart: '', typed: false, spec: null };
+  return { color: _wireLineColor(name), dash: '', sw: 0, markerEnd: '', markerStart: '', typed: false, spec: null };
 }
 // Extra <path> attributes for a TYPED edge (dash + arrowhead + round terminal).
 function _wireEdgeExtraAttrs(es){

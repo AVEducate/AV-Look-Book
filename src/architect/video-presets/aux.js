@@ -135,8 +135,8 @@ function openDSMPanel(e,pid,dsmId){
   // and the panel-close-on-pick flow apply unchanged.
   const commonGrid = _LP_COMMON_CONTENT.map(c => {
     const sel = (curLabel === c.label) ? ' selected' : '';
-    return '<button type="button" class="lp-common-btn'+sel+'" style="--c:'+c.color+'" '
-      + 'onclick="actions.dsmPanelContent(\''+pid+'\',\''+dsmId+'\',\''+c.label+'\',\''+c.color+'\')">'
+    return '<button type="button" class="lp-common-btn'+sel+'" style="--c:'+(findContent(c.label).c||c.color)+'" '   /* 16mb-onecol: the colour in force */
+      + 'onclick="actions.dsmPanelContent(\''+pid+'\',\''+dsmId+'\',\''+c.label+'\',\''+(findContent(c.label).c||c.color)+'\')">'
       + '<span class="swatch"></span>'+c.label+'</button>';
   }).join('');
 

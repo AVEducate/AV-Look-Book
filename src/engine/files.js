@@ -77,10 +77,11 @@ function _lbnOpen(had){
 }
 function _lbnFileColsOpen(){
   _filesKeysOpen();   /* 16ma-sealed */
+  _srcColourOpen();   /* 16mb-onecol */
   (Array.isArray(customLibrary)?customLibrary:[]).forEach(function(c){
     if(!c||!c.kind||!c.l||c.wireColor) return;
     const e=_srcIo(c.l);
-    c.wireColor=(e&&e.wireColor)?e.wireColor:_lbfFreeCable();
+    c.wireColor=(e&&e.wireColor)||_srcHex(c.c)||_lbfFreeCable();   /* 16mb-onecol: an older clip's card wears its library colour, no new random one at every opening */
   });
 }
 /* the I/O Patch draw's auto B, made as part of opening an older show: not numbered here (_lbnOpen numbers it in its place), no autosave asked */
@@ -207,7 +208,7 @@ function _lbExampleOpenMsg(ex){
 }
 function lbOpenExample(id){
   const ex=_LB_EXAMPLES.find(function(x){ return x.id===id; }); if(!ex) return;
-  const go=function(){ lbSay('another show is coming'); _fileHandle=null; if(typeof _desktopPath!=='undefined') _desktopPath=null; _applyProjectText(JSON.stringify(ex.state)); lbSay('tell the user',{variant:'info',title:ex.name+' is open',message:_lbExampleOpenMsg(ex)}); };
+  const go=function(){ lbSay('another show is coming'); _fileHandle=null; if(typeof _desktopPath!=='undefined') _desktopPath=null; _applyProjectText(JSON.stringify(Object.assign({},ex.state,{customTypes:Object.assign({machines:[],devices:[]},ex.state.customTypes,{one:true})}))); lbSay('tell the user',{variant:'info',title:ex.name+' is open',message:_lbExampleOpenMsg(ex)}); };
   try{ _recomputeDirty(); }catch(e){}
   if((_isDirty||_lbFromDraft)){ lbSay('ask the user',{variant:'warning',title:_lbFromDraft?'Restored draft':'Unsaved changes',message:_lbFromDraft?_lbDraftAsk('Open the example'):'You have unsaved changes.\nOpen the example and discard them?',confirmLabel:'Open example',onConfirm:go}); return; }   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
   go();
@@ -684,7 +685,7 @@ function newShow(){
   // Desktop: every show gets its own window (Mitti-style); this one stays open.
   if(_lbNative()){ _lbNative().newWindow(); return; }
   const _doNew=()=>{
-    screens=[];presets=[];dsms=[];customLibrary=[];customTypes={machines:[],devices:[]};contentColors={};sources=[];ioDests=[];multiviewers=[{id:uid(),name:'MV 1',connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor',mvPic:_mvPicRandom()}];
+    screens=[];presets=[];dsms=[];customLibrary=[];customTypes={machines:[],devices:[],one:true};contentColors={};sources=[];ioDests=[];multiviewers=[{id:uid(),name:'MV 1',connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor',mvPic:_mvPicRandom()}];
     wireLayout = {};
     wireThumbnails = {};
     wireSettings = { wireView: 'simple', wireStyle: 'curved', panes: { src: true, dst: true, aux: true } };

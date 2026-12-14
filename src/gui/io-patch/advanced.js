@@ -219,8 +219,9 @@ function _iogMiniFor(kind,r,num){
   const nm=String((r&&r.name)||'').trim(), hit=_iogMiniMap.mp[kind==='src'?'src':(kind==='mv'?'mv':'dst')][_iogMiniMap.low(nm)];
   const col=hit?hit.c:(kind==='src'?'rgba(var(--n-blue-rgb),.22)':(kind==='mv'?'#000':'rgba(255,138,61,.22)'));
   const pic=(kind==='mv')?((hit&&hit.p)||_IOG_MV_PIC):(hit&&hit.p);   /* 16ky-r2b: every multiviewer row shows the multiviewer picture; 16la-wire-mv (N): its multiviewer's own one (a row that names none: picture 1) */
-  return '<span class="iog-mini'+(pic?' iog-mini-pic':'')+(kind==='mv'?' iog-mini-mv':'')+'" style="background:'+_esc(col)+'">'+(pic?'<img src="'+pic+'" alt="" draggable="false">':_nfMini(nm))
-    +(kind==='src'?'<span class="iog-mini-cable" style="background:'+_esc(col)+'"></span>':'')+'</span><span class="iog-mini-num">'+_esc(num)+'</span>';
+  const _cb=_wirePortColor(r&&r.connectorType);   /* 16mb-cablering: the row's little picture too */
+  return '<span class="iog-mini'+(pic?' iog-mini-pic':'')+(kind==='mv'?' iog-mini-mv':'')+'" style="background:'+_esc(col)+(_cb?';outline:2px solid '+_cb+';outline-offset:-2px':'')+'">'+(pic?'<img src="'+pic+'" alt="" draggable="false">':_nfMini(nm))
+    +(kind==='src'?'<span class="iog-mini-cable" style="background:'+_esc(_cb||col)+'"></span>':'')+'</span><span class="iog-mini-num">'+_esc(num)+'</span>';
 }
 function _ioAdvGoneRow(r,html){
   if(!r||r.gone!==true) return html;

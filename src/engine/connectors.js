@@ -374,7 +374,6 @@ function _sysConnWrite(kind,id,v){
   if(/^(src|dst|aux|mv)-all$/.test(kind)){ lbSay('set for all',kind,'connector',{value:v,later:true}); return; }
   if(/^adv(src|dst|aux|mv)-all$/.test(kind)){ lbSay('set for all on a page',kind,'connector',{value:v,later:true}); return; }
   _sysSetMeta(kind,id,'connectorType',v);
-  if(kind==='src'&&typeof _wireCableSpec==='function'){ const sp=_wireCableSpec(v); if(sp) _sysSetSourceMeta(id,{wireColor:sp.color}); }
 }
 function _sysOverCable(conn,res,hz){
   if(!conn||!res) return false;
@@ -536,7 +535,7 @@ function _wirePortColor(conn){ const sp = conn ? _wireCableSpec(conn) : null, c 
    item's colour (_cmTileColor / _cmShowColor), on every page and so in the Advanced export and the Look Book's Advanced Wire
    page, which copy the drawing. A hand-made destination / AUX tile draws its own card's colour (that card's fixed blue / green,
    as its card shows it). Wire Simple drew the item's colour already. Nothing is changed as a show opens. ══ */
-function _cmSpecColor(v){ const sp=(v&&typeof _wireCableSpec==='function')?_wireCableSpec(v):null; return (sp&&sp.color)?sp.color:''; }
+function _cmSpecColor(v){ return ''; }   /* 16mb-cablering: a cable type gives an output no colour either (it did since 16la-colour-mv) */
 function _wireCustomConnInUse(){
   const is = c => !!c && _sysClassifyConnector(c) === 'custom';
   const any = (arr, get) => Array.isArray(arr) && arr.some(o => !!o && is(get(o)));

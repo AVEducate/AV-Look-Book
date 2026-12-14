@@ -77,7 +77,7 @@ function _slbTileSVG(key, p, o, sel, ro, cabled, opacity){   /* ro: read only (a
   else if(kd === 'mv') s += _cmMvAdvThumbSvg({ x: x, y: y, w: W, refId: 'mv:' + o.id });
   else s += _wireAdvThumbSvg(x, y, (typeof wireThumbnails === 'object' && wireThumbnails) ? (wireThumbnails[key] || null) : null, o.name, _cmTileColor(kd === 'dst' ? 'dest' : 'dsm', o.id), W);
   const px = (kd === 'src') ? x + W : x, py = y + H / 2;
-  const dotCol = (kd === 'src') ? (function(){ const sp = _wireCableSpec(_wireGetSourceMeta(o.name).connectorType); return sp ? sp.color : _wireGetSourceColor(o.name); })() : (_wirePortColor(_wireOutConn(kd, o.id)) || (kd === 'dst' ? '#ff8a3d' : (kd === 'dsm' ? '#f0c060' : _cmMvC())));   /* 16ld-port: an output's dot wears its cable type's colour */
+  const dotCol = (kd === 'src') ? (function(){ const sp = _wireCableSpec(_wireGetSourceMeta(o.name).connectorType); return sp ? sp.color : _wireLineColor(o.name); })() : (_wirePortColor(_wireOutConn(kd, o.id)) || (kd === 'dst' ? '#ff8a3d' : (kd === 'dsm' ? '#f0c060' : _cmMvC())));   /* 16ld-port: an output's dot wears its cable type's colour */
   s += '<circle class="slb-dot-paint" cx="' + px + '" cy="' + py + '" r="7" fill="' + dotCol + '" stroke="#0a0e16" stroke-width="2" pointer-events="none"/>';
   if(!ro){
     s += '<circle class="slb-dot wire-adv-connector' + (cabled ? ' has-cable' : '') + '" data-slb-key="' + _esc(key) + '" cx="' + px + '" cy="' + py + '" r="12" fill="transparent" pointer-events="all" style="cursor:crosshair"><title>' + (cabled ? 'Drag to move this cable' : 'Drag to the router to cable it') + '</title></circle>';

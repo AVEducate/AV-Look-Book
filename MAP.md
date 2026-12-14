@@ -139,7 +139,7 @@ the picture and video files of the open show: their keys, the store, finding one
 - `_mdbOpen`: Opens this computer's store of picture and video files.
 
 ## engine/connectors.js
-connector, cable and device types and their colours, resolution lists and parsing, refresh rates, IP addresses (53 functions, 352 lines)
+connector, cable and device types and their colours, resolution lists and parsing, refresh rates, IP addresses (53 functions, 351 lines)
 
 - `_cmSpecColor`: Gives the colour that belongs to a cable type
 - `_fxCustomTileIp`: Gives the IP address of a hand-made destination or AUX
@@ -196,7 +196,7 @@ connector, cable and device types and their colours, resolution lists and parsin
 - `getResolutionsInUse`: Lists every resolution the show's destinations, AUX and sources use
 
 ## engine/files.js
-open, save, autosave, drafts, the desktop app's file link, example shows, new show, conversions of older files on opening (33 functions, 653 lines)
+open, save, autosave, drafts, the desktop app's file link, example shows, new show, conversions of older files on opening (33 functions, 654 lines)
 
 - `_applyProjectText` ✎: Opens a show from its file, converting older ones
 - `_desktopAfterWrite`: After a desktop save: marks the show as saved or not
@@ -233,7 +233,7 @@ open, save, autosave, drafts, the desktop app's file link, example shows, new sh
 - `showFileName`: Makes a safe file name from the show's name.
 
 ## engine/helpers.js
-tiny helpers with no rule of the app in them and no screen: an id, escaping text, colour sums (18 functions, 64 lines)
+tiny helpers with no rule of the app in them and no screen: an id, escaping text, colour sums (19 functions, 66 lines)
 
 - `_esc`: Makes typed text safe to show on the page
 - `_fmtMDY`: Writes a date as month/day/year
@@ -242,6 +242,7 @@ tiny helpers with no rule of the app in them and no screen: an id, escaping text
 - `_fsFmtType`: Turns a file's type into a short word like MOV.
 - `_iogIdAttr`: Makes a name safe to use inside a button
 - `_lbuInk` ≈ _wtlInk: Picks dark or white writing for a colour
+- `_srcInk`: A colour lightened until it reads as text or a line on a dark tile
 - `_vpDropIndex`: Works out where a dragged row lands in the list
 - `_wireAdvNewId`: Makes a short hidden code for a new item, never used twice
 - `_wireRgba`: Makes a colour see-through by a given amount
@@ -336,7 +337,7 @@ picture and video files: storing, reading their details, covers, relink, trash (
 - `_wireDominantColor`: Finds the main colour in a picture
 
 ## engine/names.js
-rules for any name: next free default name, clashes, capitals, length, refusing a used name, a rename that reaches everywhere (36 functions, 256 lines)
+rules for any name: next free default name, clashes, capitals, length, refusing a used name, a rename that reaches everywhere (36 functions, 258 lines)
 
 - `_bdAutoName`: Gives the next free BACKDROP name
 - `_bdTaken` ≈ _kzOutTaken: Lists every output name already in use in the show
@@ -679,23 +680,32 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `showInfo`: The show's own name, date, venue or canvas size
 
 ## engine/source-door.js
-the one door to a source: the only code that looks in the lists a source is kept in (12 functions, 26 lines)
+the one door to a source: the only code that looks in the lists a source is kept in (21 functions, 66 lines)
 
 - `_lbwCardCol`: Reads a source card's colour for its layers
 - `_srcBorn` ✎: Adds a source's I/O card to the show
+- `_srcColourKeep`: A renamed source keeps its colour; renamed into a type it takes the type's
+- `_srcColourOpen` ✎: When a show opens: writes down an older show's grey names, takes an older version's random card colours off
 - `_srcFiles`: Every picture and video file of the show
+- `_srcFirstColour`: The colour a name starts with when it becomes an entry
 - `_srcGone` ✎: Takes a source's I/O card out of the show
+- `_srcHex`: Any colour as #rrggbb, empty when it is none
 - `_srcIo`: Finds a source's I/O card by its exact name
+- `_srcIsQuick`: Is this name one of the six quick picks (LOGO, GFX A ...)?
+- `_srcIsType`: Is this name a built-in type or a quick pick, with a colour of its own?
 - `_srcLib`: Finds a source's content entry (a typed name or a file) by its exact name
 - `_srcLibBorn` ✎: Adds a source's content entry (a typed name or a file)
 - `_srcLibGone` ✎: Takes a source's content entry out
+- `_srcNameColour`: The colour a name gives itself, the same on every computer
 - `_srcPut` ✎: Writes a field of a source's entry
 - `_srcWc`: Finds a source card made by hand in Wire by its exact name
 - `_srcWcBorn` ✎: Adds a source card made by hand in Wire
+- `srcColour`: The ONE colour of a source: layers, cards, tiles, cables, prints
+- `srcColourSet` ✎: The only place that changes a source's colour; writes every copy the show keeps
 - `srcGet`: Everything the show knows of a source, as a copy: colours, picture, cable type, resolution, notes, address
 
 ## engine/sources.js
-the sources: order and S numbers, a source's record (type, connector, resolution, refresh, notes, colour), library items, built-in content types and their colours, on / off the I/O Patch (68 functions, 460 lines)
+the sources: order and S numbers, a source's record (type, connector, resolution, refresh, notes, colour), library items, built-in content types and their colours, on / off the I/O Patch (69 functions, 424 lines)
 
 - `_bgNameFromImage`: Finds the library item a background picture comes from
 - `_bgsRes`: Gives a source's own resolution, from its card or its file
@@ -752,13 +762,14 @@ the sources: order and S numbers, a source's record (type, connector, resolution
 - `_sysRemoveSourceScoped` ✎ ≈ _sysRowDelete: Removes a source from the show, its library and every preset
 - `_sysSetSourceMeta` ✎: Changes values on a source's record, making it if needed
 - `_sysSyncAllSourcesToCustomLibrary`: Adds every source missing from the content library to it
-- `_sysSyncSourceToCustomLibrary` ✎: Adds a source to the content library so presets can pick it
+- `_sysSyncSourceToCustomLibrary`: Adds a source to the content library so presets can pick it
 - `_wireBuildAllSourceNames`: Lists every source name in the show, in S number order
-- `_wireGetSourceColor` ✎: Gives a source's colour, picking one if it has none
+- `_wireGetSourceColor`: Gives a source's colour, picking one if it has none
 - `_wireGetSourceMeta`: Gathers a source's resolution, type, cable, colour and IP
+- `_wireLineColor`: A source's colour as a line, dot or small button in the Wire drawing
 - `_wireRandomPaletteColor`: Picks a random colour for a new source or tool
 - `_wireRandomizeSourceColor`: Gives a source another random colour from the palette
-- `_wireSetSourceColorQuiet` ✎: Gives a source the colour taken from its uploaded picture
+- `_wireSetSourceColorQuiet`: Gives a source the colour taken from its uploaded picture
 - `_wireSetSourceField` ✎ ≈ _sysSetSourceMeta: Changes one thing on a source's record from Wire
 - `_wireSrcThumb`: Gives a source's picture: the uploaded one or its file's cover
 - `allContent`: Lists the built-in content types and the library items
@@ -767,7 +778,7 @@ the sources: order and S numbers, a source's record (type, connector, resolution
 - `setContentColor` ✎: Changes the colour of a content type or custom name
 
 ## engine/wire-data.js
-the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's layout, hand-made cards, clean-ups (166 functions, 1748 lines)
+the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's layout, hand-made cards, clean-ups (166 functions, 1747 lines)
 
 - `_bdDevOf`: Finds the converter or network switch a cable end belongs to
 - `_bdDropDevs`: Removes converters that fed only the backdrop, with their cables
@@ -967,7 +978,7 @@ I/O Patch, what happens: the Backup window (8 functions, 39 lines)
 - `_ioBkRemove`: Removes a pair from the Backup window's list
 
 ## architect/io-patch/edit.js
-I/O Patch, what happens: picking and typing on cards and rows, Set for all, reset, renaming boxes (29 functions, 377 lines)
+I/O Patch, what happens: picking and typing on cards and rows, Set for all, reset, renaming boxes (29 functions, 375 lines)
 
 - `_bdAskMake`: Asks before the Type menu turns a destination into a backdrop
 - `_ioAdvApplyToAll` ✎: Set for all in Advanced: gives one pick to every row
@@ -988,7 +999,7 @@ I/O Patch, what happens: picking and typing on cards and rows, Set for all, rese
 - `_sysCloseRenameModal`: Closes the rename-source window; on cancel puts the old name back
 - `_sysConnCommit`: Saves the connector typed on an I/O Patch row or card
 - `_sysHandlePick`: Passes on a menu pick as one Undo step
-- `_sysHandlePickCore` ✎ ✂: Saves the picked menu value on the card, row or cable
+- `_sysHandlePickCore`: Saves the picked menu value on the card, row or cable
 - `_sysIoDestRename`: Renames an I/O-only destination from its name box
 - `_sysNotesCommit`: Saves a typed note, one Undo step
 - `_sysRemoveEscClose` ≈ _sysRmDestEscClose: Escape closes the Remove Source window
@@ -1082,7 +1093,7 @@ Video Presets, what happens: the Video tab, importing files, playback, fades, le
 - `_lbvPlay`: Plays or pauses a clip in its card's picture
 
 ## architect/video-presets/advanced.js
-Video Presets, what happens: the Advanced page: opening, its canvas, its side panels and properties (54 functions, 515 lines)
+Video Presets, what happens: the Advanced page: opening, its canvas, its side panels and properties (54 functions, 520 lines)
 
 - `_fsAddSource`: Old add button of Advanced's left panel; nothing uses it now.
 - `_fsApplyLook`: Shows the picked picture's colour settings on the canvas.
@@ -1249,7 +1260,7 @@ Video Presets, what happens: dragging, resizing and rotating destinations, layer
 - `startResize` ✎ ✂: Resizes a destination as you drag its corner
 
 ## architect/video-presets/layer-panel.js
-Video Presets, what happens: the Layer panel, the layer strip and the see-through view (36 functions, 599 lines)
+Video Presets, what happens: the Layer panel, the layer strip and the see-through view (36 functions, 598 lines)
 
 - `_lbvBg`: Shows a file's cover instead of a colour dot in lists
 - `_lfxApply`: Redraws the canvas after a Layer panel change
@@ -1278,7 +1289,7 @@ Video Presets, what happens: the Layer panel, the layer strip and the see-throug
 - `closeCustomModal`: Closes the Custom Name window
 - `closeLayerPanel`: Closes the Layer panel and the colour window it opened
 - `closePicker`: Closes the content picker of a layer
-- `confirmCustom` ✎ ✂: Saves the typed custom name and puts it on the layer
+- `confirmCustom`: Saves the typed custom name and puts it on the layer
 - `lpApplyCustomName`: Puts the typed Custom Name and size on a layer
 - `lpCropChange`: Crops the layer as you type in its mask boxes
 - `lpCustom`: Opens the Custom Name window for this layer
@@ -1540,8 +1551,10 @@ the date calendar (24 functions, 252 lines)
 - `_lbCalYmd`: Makes a date, or nothing when that day does not exist
 
 ## gui/cards.js
-the one card all three tools share, the + Add cards, the delete and add windows shared by the tools (36 functions, 447 lines)
+the one card all three tools share, the + Add cards, the delete and add windows shared by the tools (38 functions, 451 lines)
 
+- `_cableEdge`: The flat line around a tile of the Wire drawing in its cable type's colour
+- `_cableRing`: The flat line around a card's picture in its cable type's colour
 - `_iogAddHTML`: Builds a + Add card: the empty outline of a card
 - `_iogCardHTML`: Builds the one card all three tools show
 - `_iogCloneWireCss`: Gives the I/O Patch cards the same look as Wire's cards
@@ -1650,7 +1663,7 @@ tiny drawing helpers: icons, shrinking a picture, reading a colour of the page (
 - `dl`: Downloads a finished file
 
 ## gui/io-patch/advanced.js
-I/O Patch, what is drawn: drawing the Advanced pages, their rows and page tabs (13 functions, 211 lines)
+I/O Patch, what is drawn: drawing the Advanced pages, their rows and page tabs (13 functions, 212 lines)
 
 - `_ioAdvGlobalRowHtml` ≈ _sysGlobalRowHtml: Draws the Set for all row of an Advanced table
 - `_ioAdvGoneRow`: Dims a page 1 row whose item left the show
@@ -2183,7 +2196,7 @@ message and question windows, tick-box windows, the rules of a window that is op
 - `showConfirm`: Shows a question window with a confirm and a Cancel button.
 
 ## gui/wire/advanced.js
-Wire, what is drawn: the Advanced drawing: drawing the page, its tiles, picking, dragging, aligning (12 functions, 154 lines)
+Wire, what is drawn: the Advanced drawing: drawing the page, its tiles, picking, dragging, aligning (12 functions, 155 lines)
 
 - `_cmMvAdvThumbSvg`: Draws the picture on a multiviewer tile
 - `_cmMvAdvTileHTML`: Draws a multiviewer tile: name, resolution and cable type
@@ -2199,7 +2212,7 @@ Wire, what is drawn: the Advanced drawing: drawing the page, its tiles, picking,
 - `_wireSrcPortConnBtnHTML`: Draws the cable type button of one source output
 
 ## gui/wire/cables.js
-Wire, what is drawn: cable paths, hops, looks, dragging a cable's end, the Cable Colour Code (9 functions, 210 lines)
+Wire, what is drawn: cable paths, hops, looks, dragging a cable's end, the Cable Colour Code (9 functions, 211 lines)
 
 - `_wcrAdvPoint`: Finds the Advanced point or card under the pointer
 - `_wcrEl`: Makes the small warning box for a refused cable

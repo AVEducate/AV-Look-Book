@@ -34,7 +34,7 @@ let selLayer=null;
 var _vpNudgeT=0, _vpNudgeKey='';
 // ── 16is (Omar): a custom machine / device name joins the picker for next time, the way custom content joins the layer
 // library. Kept with the project (customTypes) and merged with whatever names the loaded show's rows already use.
-var customTypes={machines:[],devices:[]};
+var customTypes={machines:[],devices:[],one:true};   /* one: a show made since 16mb-onecol (source-door.js) */
 /* 16lo-srcorder (the sources rules, Omar 2026-10-17: "a layer is created a source is created in the order its created in S# when the
    user pick primary and back up the source numbers stay the same ... when a source or destination is deleted everything past the
    source gets re-number to match"; SPEC rules 1-4, "One number until gone", "Goes with its last layer"): the S numbers follow the

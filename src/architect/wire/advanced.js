@@ -419,7 +419,7 @@ function _wireRenderAdvancedDiagram(container){
       // Connector dot for wire drawing — pinned to the right edge of the
       // tile, coloured to the source's assigned cable colour.
       const cx = p.x + p.w, cy = p.y + p.h / 2;
-      const srcDotColor = _wireGetSourceColor(p.name);
+      const srcDotColor = _wireLineColor(p.name);   /* 16mb-onecol: a dark source's dots, numbers and buttons stay visible */
       // 16je: a point with its own cable type wears that colour; the rest keep the source colour.
       const _pcol = function(k){ const c = p.portConns && p.portConns[k]; const sp = c ? _wireCableSpec(c) : null; return sp ? sp.color : (_wirePortColor(_wireGetSourceMeta(p.name).connectorType) || srcDotColor); };   /* 16ld-port: the source's cable type next, as its cable line (_wireSrcPortEdgeStyle); was the tile colour */
       svgNodes += '<circle class="wire-adv-connector" data-source-id="' + _esc(id) + '" cx="' + cx + '" cy="' + cy + '" r="7" fill="' + _pcol(0) + '" stroke="#0a0e16" stroke-width="2" style="cursor:crosshair"/>';

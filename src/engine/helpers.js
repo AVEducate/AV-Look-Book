@@ -53,7 +53,7 @@ function hexToRgb(hex){
 }
 
 function rgbToHex(r,g,b){return'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');}
-function _iogIdAttr(v){ return String(v==null?'':v).replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+function _iogIdAttr(v){ return String(v==null?'':v).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
 function _wtlHash(s){ let h = 2166136261; s = String(s == null ? '' : s); for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function _wtlLum(hex){ const v = [1, 3, 5].map(function(i){ const c = parseInt(hex.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
 /* white or black, whichever has the higher contrast on bg (never under 4.58:1) */
@@ -64,6 +64,9 @@ function _wireAdvNewId(prefix){
   return (prefix || 'a') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 /* the ink for a name written on a source's own colour: dark on a light colour, white on a dark one */
+/* a colour as text or a thin line on a dark tile, lightened until it reads (4.5 : 1 on #070a10) */
+function _srcInk(c){ const h=_srcHex(c); if(!h) return c; let v=[1,3,5].map(function(i){ return parseInt(h.slice(i,i+2),16); }), x=h;
+  for(let k=0;k<14&&(_wtlLum(x)+0.05)/0.0535<4.5;k++){ v=v.map(function(q){ return Math.round(q+(255-q)*0.12); }); x='#'+v.map(function(q){ return q.toString(16).padStart(2,'0'); }).join(''); } return x; }
 function _lbuInk(col){
   let r = 0, g = 0, b = 0; const c = String(col || '').trim(); let m = /^#([0-9a-f]{3})$/i.exec(c);
   if(m){ r = parseInt(m[1][0] + m[1][0], 16); g = parseInt(m[1][1] + m[1][1], 16); b = parseInt(m[1][2] + m[1][2], 16); }

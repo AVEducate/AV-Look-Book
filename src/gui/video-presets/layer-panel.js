@@ -196,7 +196,7 @@ function _lpContentList(pid, sid, n, currentVal){
   // Common content types grid (6 color-coded quick-picks).
   const commonGrid = _LP_COMMON_CONTENT.map(c => {
     const sel = (currentVal === c.label) ? ' selected' : '';
-    return '<button type="button" class="lp-common-btn'+sel+'" style="--c:'+c.color+'" '
+    return '<button type="button" class="lp-common-btn'+sel+'" style="--c:'+(findContent(c.label).c||c.color)+'" '   /* 16mb-onecol: the colour in force */
       + 'onclick="lpPickCommonContent(\''+pid+'\',\''+sid+'\','+n+',\''+c.label+'\',\''+c.color+'\')">'
       + '<span class="swatch"></span>'+c.label+'</button>';
   }).join('');

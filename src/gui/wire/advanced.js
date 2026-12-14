@@ -6,8 +6,8 @@ function _wirePortPill(conn, before){ const c = _wirePortColor(conn); return c ?
 // pillL, pillR, isSelected, colorClass }.
 function _wireAdvGenericTileHTML(opts){
   const safeRes  = _esc(opts.resolution || '');
-  const cls = 'wire-source-card wire-adv-tile' + (opts.colorClass ? ' ' + opts.colorClass : '') + (opts.isSelected ? ' selected' : '');
-  let h = '<div xmlns="http://www.w3.org/1999/xhtml" class="' + cls + '"' + (opts.tint ? ' style="border-color:' + opts.tint + '"' : '') + '>';   /* 16la-colour-mv (Q): opts.tint */
+  const cls = 'wire-source-card wire-adv-tile' + (opts.colorClass ? ' ' + opts.colorClass : '') + (opts.isSelected ? ' selected' : '') + (opts.cable ? ' has-cbl' : '');
+  let h = '<div xmlns="http://www.w3.org/1999/xhtml" class="' + cls + '"' + ((opts.cable || opts.tint) ? ' style="' + (opts.cable ? _cableEdge(opts.cable) : 'border-color:' + opts.tint) + '"' : '') + '>';   /* 16mb-cablering: opts.cable */   /* 16la-colour-mv (Q): opts.tint */
   // SLOT only — visible thumb drawn as native SVG (see _wireAdvThumbSvg).
   /* 16la-wire-mv (M, Omar 2026-09-29): every caller is an OUTPUT tile (a destination or AUX / DSM, the show's or a hand-made one): the info column first, the picture's slot after it; its picture is drawn at the tile's right end */
   h += '<div class="wire-source-info">';
@@ -41,7 +41,7 @@ function _wireAdvDestTileHTML(refId, isSelected){
     badgeStyle: 'background:rgba(var(--n-cyan-rgb),0.25);color:var(--n-cyan)',
     autoColour: '#0e7490',
     ip: _fxCustomTileIp('dst', refId),   /* 16la-fix (U3) */
-    tint: _cmShowColor('dest', refId),   /* 16la-colour-mv (Q): border and name in the destination's colour, as a source tile's */
+    cable: _wirePortColor(tpl && tpl.connectorType), tint: _cmShowColor('dest', refId),   /* 16la-colour-mv (Q): border and name in the destination's colour, as a source tile's */
     pillL: { icon: _lbConnIcoHTML(tpl && tpl.connectorType), label: (tpl && tpl.connectorType) ? tpl.connectorType : 'Destination', active: true, style: _wirePortPill(tpl && tpl.connectorType, 'background:rgba(var(--n-cyan-rgb),.12);border-color:rgba(var(--n-cyan-rgb),.4);color:var(--n-cyan)') + ';flex:1 1 100%' },   /* 16ld-port */
     pillR: null,
   });
@@ -64,7 +64,7 @@ function _wireAdvDsmTileHTML(refId, isSelected){
     badgeStyle: 'background:rgba(240,192,96,0.25);color:#f0c060',
     autoColour: '#2d8a5e',
     ip: _fxCustomTileIp('dsm', refId),   /* 16la-fix (U3) */
-    tint: _cmShowColor('dsm', refId),   /* 16la-colour-mv (Q) */
+    cable: _wirePortColor(tpl && tpl.connectorType), tint: _cmShowColor('dsm', refId),   /* 16la-colour-mv (Q) */
     pillL: { icon: _lbConnIcoHTML(tpl && tpl.connectorType), label: (tpl && tpl.connectorType) ? tpl.connectorType : 'Output', active: true, style: _wirePortPill(tpl && tpl.connectorType, 'background:rgba(240,192,96,.12);border-color:rgba(240,192,96,.4);color:#f0c060') + ';flex:1 1 100%' },   /* 16ld-port */
     pillR: null,
   });
@@ -76,7 +76,7 @@ function _wireAdvDsmTileHTML(refId, isSelected){
 // 16ju (Omar): rename a source from Wire, Simple or Advanced. The name is the key everywhere, so the rename runs through
 // _sysApplyGlobalRename (sources[], the library, every preset layer / BG / AUX) which now also reaches the Advanced tiles.
 function _wireSrcPenHTML(name){
-  const a = String(name || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+  const a = String(name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
   return '<button type="button" class="wire-src-pen" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();_wireBeginRenameSource(this,\'' + a + '\')" title="Rename this source everywhere: Simple, Advanced, I/O Patch and every preset" aria-label="Rename source"><svg aria-hidden="true" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>';
 }
 function _wireBeginRenameSource(btn, name){
@@ -92,19 +92,20 @@ function _wireAdvSourceTileHTML(name, isSelected){
   // Border + name use the wire color so each source's tile matches the
   // color of the cables running from it. Inline style on the root tile
   // overrides the type-themed border-color from CSS.
-  let h = '<div xmlns="http://www.w3.org/1999/xhtml" class="wire-source-card wire-adv-tile' + (isSelected ? ' selected' : '') + '" style="border-color:' + wireColor + '">';
+  const _cb = _wirePortColor(meta.connectorType), _ink = _srcInk(wireColor);   /* 16mb-cablering */
+  let h = '<div xmlns="http://www.w3.org/1999/xhtml" class="wire-source-card wire-adv-tile' + (_cb ? ' has-cbl' : '') + (isSelected ? ' selected' : '') + '" style="' + (_cb ? _cableEdge(_cb) : 'border-color:' + _ink) + '">';
   // SLOT only — Safari doesn't paint positioned HTML inside foreignObject;
   // the visible thumb (image or colored auto-tile) is drawn as native SVG by
   // _wireAdvThumbSvg in the diagram renderer. This spacer reserves the layout.
   h += '<div style="width:110px;height:62px;flex-shrink:0"></div>';
   h += '<div class="wire-source-info">';
-  h += '<div class="wire-source-name" style="color:' + wireColor + '"' + _lbuTip(name) + '>' + _lbuCardName(name) + _wireSrcPenHTML(name) + '</div>';   /* 16lv-names */   // 16ju: rename here, it lands everywhere
+  h += '<div class="wire-source-name" style="color:' + _ink + '"' + _lbuTip(name) + '>' + _lbuCardName(name) + _wireSrcPenHTML(name) + '</div>';   /* 16lv-names */   // 16ju: rename here, it lands everywhere
   h += '<div class="wire-adv-res-text">' + (safeRes || '<em>No resolution set</em>') + '</div>';
   h += '<div class="wire-source-type-toggle">';
   // 16ej: the chip reads the CABLE TYPE (HDMI / 3G-SDI / NDI…) once set — the
   // resolution sits right above it — and falls back to SOURCE until then.
-  const portColor = _wirePortColor(meta.connectorType) || wireColor;   /* 16ld-port: the chip wears its cable type's colour; untyped ("SOURCE"), the tile colour as before */
-  h += '<span class="wire-type-btn active" style="background:' + portColor + '22;border-color:' + portColor + ';color:' + portColor + ';flex:1 1 100%">' + (meta.connectorType ? _lbConnIcoHTML(meta.connectorType) + _esc(meta.connectorType) : 'Source') + '</span>';
+  const portColor = _wirePortColor(meta.connectorType) || _ink;   /* 16ld-port: the chip wears its cable type's colour; untyped ("SOURCE"), the tile colour as before */
+  h += '<span class="wire-type-btn active" style="background:' + portColor + '22;border-color:' + portColor + ';color:' + _srcInk(portColor) + ';flex:1 1 100%">' + (meta.connectorType ? _lbConnIcoHTML(meta.connectorType) + _esc(meta.connectorType) : 'Source') + '</span>';
   h += '</div>';
   if(meta.ip) h += '<div class="wire-adv-ip">' + _esc(meta.ip) + '</div>';   // 16el
   h += '</div>';
@@ -113,7 +114,7 @@ function _wireAdvSourceTileHTML(name, isSelected){
 }
 function _cmMvAdvTileHTML(p,sel){   /* its card: name, resolution, cable type on the left, the picture's slot on the right */
   const m=_cmMvById(String(p.refId).slice(3)), conn=m?(m.connectorType||''):'';
-  return _wireAdvGenericTileHTML({ name:p.name, resolution:m?(m.resolution||''):'', colorClass:'t-dest', isSelected:!!sel, tint:_cmMvC(),
+  return _wireAdvGenericTileHTML({ name:p.name, resolution:m?(m.resolution||''):'', colorClass:'t-dest', isSelected:!!sel, cable:_wirePortColor(conn), tint:_cmMvC(),
     pillL:{ icon:_lbConnIcoHTML(conn), label:conn||'Multiviewer', active:true, style:_wirePortPill(conn,'background:rgba(255,224,74,.12);border-color:rgba(255,224,74,.4);color:'+_cmMvC())+';flex:1 1 100%' }, pillR:null });   /* 16ld-port */
 }
 function _cmMvAdvThumbSvg(p){   /* the picture at the RIGHT end, 13 in, as a destination tile's; whole on black, never cut */

@@ -93,7 +93,7 @@ function lpApplyCustomName(pid, sid, n){
   if(typeof customLibrary !== 'undefined' && Array.isArray(customLibrary)){
     const existing = _srcLib(customName);
     if(!existing){
-      _srcLibBorn({l: customName, c: _LP_CUSTOM_GREY});
+      _srcLibBorn({l: customName, c: _srcFirstColour(customName)});   /* 16mb-onecol: a colour of its own, not grey */
       _isDirty = true;
       if(typeof _updateDirtyIndicator === 'function') _updateDirtyIndicator();
     }
@@ -613,8 +613,7 @@ function confirmCustom(){
   if(_lbsSrcNameRefused(v)) return;   /* 16ls-onename: before the library takes it (the window stays open) */
   // Add to library if not already there
   if(!_srcLib(v)&&!CONTENT.find(c=>c.l===v)){
-    const c=CUSTOM_COLORS[customLibrary.length%CUSTOM_COLORS.length];
-    customLibrary.push({l:v,c});
+    _srcLibBorn({l:v,c:_srcFirstColour(v)});
   }
   if(pickerTarget) setL(pickerTarget.pid,pickerTarget.sid,pickerTarget.n,v);
   scheduleRender();

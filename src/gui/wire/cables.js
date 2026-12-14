@@ -144,7 +144,8 @@ function _wireCableTypesInUse(){
     { const _rf = function(arr){ const s = new Set(); (arr || []).forEach(function(t){ if(t && t.refId) s.add(t.refId); }); return s; };
       const _dr = _rf(wireAdvanced && wireAdvanced.dests), _mr = _rf(wireAdvanced && wireAdvanced.dsms);
       ((wireAdvanced && wireAdvanced.customDests) || []).forEach(d => { if(d && d.connectorType && _dr.has(d.id)) extra.push({ name: d.name || d.id, type: d.connectorType }); });
-      ((wireAdvanced && wireAdvanced.customDsms) || []).forEach(d => { if(d && d.connectorType && _mr.has(d.id)) extra.push({ name: d.name || d.id, type: d.connectorType }); }); }   /* 28b + fix-3: a typed custom destination / AUX whose tile is on THIS page */
+      ((wireAdvanced && wireAdvanced.customDsms) || []).forEach(d => { if(d && d.connectorType && _mr.has(d.id)) extra.push({ name: d.name || d.id, type: d.connectorType }); });
+      const _o = function(list, refs, pre){ (Array.isArray(list) ? list : []).forEach(function(d){ if(d && d.connectorType && refs.has(pre + d.id)) extra.push({ name: d.name || d.id, type: d.connectorType }); }); }; _o(screens, _dr, ''); _o(ioDests, _dr, ''); _o(multiviewers, _dr, 'mv:'); _o(dsms, _mr, ''); }   /* 28b + fix-3: a typed custom destination / AUX whose tile is on THIS page; 16mb-cablering: the show's outputs on it too, so the key explains every highlight, as on Simple */
     ((wireAdvanced && wireAdvanced.devices) || []).forEach(d => {   // 16jd: device ports carry their own cable types — one key row per device per type
       if(!d) return; const dn = _wireAdvDevLabel(d); const seenT = new Set();
       [].concat(d.ins || [], (d.kind === 'switch') ? [] : (d.outs || [])).forEach(p => { if(p && p.conn && !seenT.has(p.conn)){ seenT.add(p.conn); extra.push({ name: dn, type: p.conn }); } });

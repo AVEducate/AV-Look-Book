@@ -240,7 +240,6 @@ function _lbfWcSet(k,id,field,value){
   } else if(field==='connectorType'){
     const v=String(value==null?'':value); if(v===String(it.connectorType||'')) return false;
     it.connectorType=v;
-    if(kd==='src'&&typeof _wireCableSpec==='function'){ const sp=_wireCableSpec(v); if(sp) _srcPut(it,{wireColor:sp.color}); }
     if(typeof _ipGiveCustom==='function') _ipGiveCustom(it);
   } else return false;
   _isDirty=true; lbSay('show whether it is saved');
@@ -1112,7 +1111,7 @@ function _wireAdvSetCustomField(kind, id, field, value){
        resolution, colour and cable type, and the x can no longer remove it. */
     _wireAdvEachPage(function(pg){ (pg.sources || []).forEach(function(s){ if(s && s.name === oldName) s.name = value; }); });
   }
-  item[field] = value;
+  item[field] = value; if(kind === 'src' && field === 'wireColor') srcColourSet(item.name, value);   /* 16mb-onecol */
   if(field === 'connectorType') _ipGiveCustom(item);   /* 16la-ip (P): a custom source has no note: its own IP takes the address; 16la-fix (U3): a hand-made destination / AUX card too */
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   lbSay('draw Wire now');

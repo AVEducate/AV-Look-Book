@@ -26,8 +26,8 @@ const CONTENT=[
   {l:'BLANK', c:'#3a3e44'}, {l:'BUG', c:'#204070'},
   {l:'CAM', c:'#c0392b'}, {l:'CHROMA KEY', c:'#2d8050'},
   {l:'CLOCK', c:'#a08020'}, {l:'CONFIDENCE', c:'#a06010'},
-  {l:'DSK', c:'#6a4cc9'}, {l:'FULL GFX', c:'rgba(var(--n-cyan-rgb),.4)'},
-  {l:'GFX', c:'var(--n-cyan)'}, {l:'HANDYCAM', c:'#b04030'},
+  {l:'DSK', c:'#6a4cc9'}, {l:'FULL GFX', c:'rgba(78,195,224,.4)'},
+  {l:'GFX', c:'#4ec3e0'}, {l:'HANDYCAM', c:'#b04030'},
   {l:'IMAG', c:'#a03020'}, {l:'LOGO', c:'#2a5aaa'},
   {l:'LOWER 3RD', c:'#1a4a8a'}, {l:'LUMA KEY', c:'#3a7060'},
   {l:'MULTIVIEW', c:'#5a6678'}, {l:'NOTES', c:'#555e6a'},
@@ -82,10 +82,10 @@ function _lbwTypedLib(v){
   const has=function(list,key){ return Array.isArray(list)&&list.some(function(x){ return x&&x[key]===v; }); };
   if(has(customLibrary,'l')||has(CONTENT,'l')||(typeof _LP_COMMON_CONTENT!=='undefined'&&has(_LP_COMMON_CONTENT,'label'))) return false;
   if(typeof contentColors!=='undefined'&&contentColors&&contentColors[v]) return false;
-  if(typeof sources!=='undefined'&&has(sources,'name')) return false;
+  if((_srcIo(v)||{}).ioOnly) return false;   /* 16mb-onecol: its layers follow its card; any other source without an entry gets one, in its card's colour */
   if(typeof wireAdvanced!=='undefined'&&wireAdvanced&&has(wireAdvanced.customSources,'name')) return false;
   if(typeof _fsMediaItem==='function'&&_fsMediaItem(v)) return false;
-  _srcLibBorn({l:v,c:_LP_CUSTOM_GREY});
+  _srcLibBorn({l:v,c:_srcFirstColour(v)});
   return true;
 }
 function _bgNameFromImage(img){
@@ -113,18 +113,10 @@ function deleteCustomLabel(label){
    A colour that is already the one in force changes nothing and records no undo step. */
 function setContentColor(entry,c){
   if(!entry||!c) return false;
-  const label=entry.l;
-  const isCustom=(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)&&customLibrary.indexOf(entry)>=0);
-  const now=isCustom?(entry.c||''):((contentColors&&contentColors[label])||entry.c||'');
-  if(now===c) return false;
-  if(typeof pushUndo==='function') pushUndo();
-  if(isCustom){ _srcPut(entry,{c:c}); delete entry.img; }
-  else {
-    if(!contentColors||typeof contentColors!=='object') contentColors={};
-    contentColors[label]=c;
-  }
-  if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  if(typeof _scheduleDirtyCheck==='function') _scheduleDirtyCheck();
+  const label=entry.l, it=_srcLib(label); if(srcGet(label).colour===c) return false;
+  pushUndo();
+  srcColourSet(label,c); if(it&&!it.kind) delete it.img;   /* 16mb-onecol: the card, Wire and the backgrounds too; a picture or clip keeps its cover */
+  scheduleAutoSave(); _scheduleDirtyCheck();
   return true;
 }
 /* a source's own resolution: a file's media size, else the I/O source's (sources[] / Wire's own sources); null = not known */
@@ -231,7 +223,7 @@ function _sysSetSourceMeta(name,patch){
   if(patch&&patch.customType) _sysRememberType(true,patch.customType);   // 16is
   if(typeof sources==='undefined') sources=[];
   let entry=_srcIo(name);
-  if(!entry){entry={name:name}; const _fc=(typeof _lbnFileCol==='function')?_lbnFileCol(name):null; if(_fc&&!(patch&&patch.wireColor)) _srcPut(entry,{wireColor:_fc}); _srcBorn(entry);}   /* 16lc-vpcards-fix (C): a file keeps its own colour */
+  if(!entry){ entry={name:name}; _srcBorn(entry); }
   _srcPut(entry,patch);
   if(patch&&Object.prototype.hasOwnProperty.call(patch,'resolution')&&typeof _bgsResFollow==='function') _bgsResFollow(name);   /* 16li-fix (A4): its SOURCE BGs take the new resolution */
   if(typeof _markDirty==='function') _markDirty();
@@ -241,13 +233,15 @@ function _lbcSrcNo(){ const m={}; _lbnSrcMap().forEach(function(v,n){ m[n]=v-1; 
 function _lbwCardSig(){
   const a=[]; (typeof sources!=='undefined'&&Array.isArray(sources)?sources:[]).forEach(function(x){ if(x&&x.ioOnly) a.push(x.name+'='+(x.wireColor||'')); });
   ((typeof wireAdvanced!=='undefined'&&wireAdvanced&&Array.isArray(wireAdvanced.customSources))?wireAdvanced.customSources:[]).forEach(function(x){ if(x) a.push('w:'+x.name+'='+(x.wireColor||'')); });
+  (typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)?customLibrary:[]).forEach(function(x){ if(x) a.push('l:'+x.l+'='+x.c); });   /* 16mb-onecol */
+  if(typeof contentColors!=='undefined'&&contentColors) Object.keys(contentColors).forEach(function(k){ a.push('c:'+k+'='+contentColors[k]); });
   return a.join('|');
 }
 /* Wire's left panel: the show's sources and every file, in the I/O Patch's order (the phone: as before) */
 function _lbvWireNames(){ const w=_wireBuildAllSourceNames();  const s=new Set(w); return _srcNameOrder().filter(function(n){ return s.has(n)||!!_fsMediaItem(n); }); }
 /* a file Wire does not draw yet (no preset uses it, no sources[] entry) */
 function _lbvOffWire(n){ return !!_fsMediaItem(n)&&_wireBuildAllSourceNames().indexOf(n)<0; }
-function _lbvShowSource(n){ if(!(typeof sources!=='undefined'&&Array.isArray(sources)&&!!_srcIo(n))) _sysSetSourceMeta(n,{wireColor:_wireGetSourceMeta(n).wireColor}); }   /* it keeps the cable colour its card showed */
+function _lbvShowSource(n){ if(!(typeof sources!=='undefined'&&Array.isArray(sources)&&!!_srcIo(n))) _sysSetSourceMeta(n,{}); }
 /* does any preset use this name (a layer, a BG, an AUX)? */
 function _lbvInPresets(n){
   const has=function(o){ return !!o&&typeof o==='object'&&Object.keys(o).some(function(k){ return o[k]===n; }); };
@@ -264,6 +258,7 @@ function _srcIoOff(nm){ return !!nm&&!!(_sysGetSourceMeta(nm)||{}).ioOff; }   /*
 function _sysIoSources(){ return _sysDiscoverSources().filter(function(n){ return !_srcIoOff(n); }); }   /* the sources the I/O Patch shows */
 /* a source off Video Presets: its uses in every preset and its library entry; keepIO: the I/O Patch keeps it (an I/O-only source) */
 function _lbDelSrcVP(nm,keepIO){
+  const col=srcColour(nm);   /* 16mb-onecol: its card keeps it */
   if(typeof _fsMediaItem==='function'&&_fsMediaItem(nm)&&typeof _fsRemoveMedia==='function') _fsRemoveMedia(nm);   /* a file: as the Video tab's trash (first: its own step is the one this delete takes) */
   (Array.isArray(presets)?presets:[]).forEach(function(p){
     if(!p) return;
@@ -272,7 +267,7 @@ function _lbDelSrcVP(nm,keepIO){
     if(p.dsmContent) Object.keys(p.dsmContent).forEach(function(did){ if(p.dsmContent[did]===nm) delete p.dsmContent[did]; });
   });
   _srcLibGone(nm);
-  if(keepIO){ if(!Array.isArray(sources)) sources=[]; const e=_srcIo(nm); if(e) _srcPut(e,{ioOnly:true}); else _srcBorn({ name:nm, ioOnly:true }); }
+  if(keepIO){ if(!Array.isArray(sources)) sources=[]; const e=_srcIo(nm); if(e) _srcPut(e,{ioOnly:true,wireColor:col}); else _srcBorn({ name:nm, ioOnly:true, wireColor:col }); }
 }
 /* a source off the I/O Patch: its card, page-1 row, Excel and Look Book rows; it keeps its number */
 function _lbDelSrcIO(nm){
@@ -339,11 +334,8 @@ function _lbfFreeCable(){
   const notFile=_WIRE_COLOR_PALETTE.filter(function(c){ return !byFile.has(c.toLowerCase()); });
   return notFile.length?pick(notFile):_wireRandomPaletteColor();
 }
-function _lbfFileItem(it){ if(it&&!it.wireColor) it.wireColor=_lbfFreeCable(); return it; }
-function _lbfFileCable(it){
-  if(!it.wireColor){ _lbNotAChange(function(){ _srcPut(it,{wireColor:_lbfFreeCable()}); }); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }
-  return it.wireColor;
-}
+function _lbfFileItem(it){ if(it){ if(!it.wireColor) it.wireColor=_lbfFreeCable(); it.c=it.wireColor; } return it; }   /* 16mb-onecol: one colour for a file too */
+function _lbfFileCable(it){ return srcColour(it.l); }   /* 16mb-onecol */
 function _lbnOk(x){ return typeof x==='string'&&x!==''&&x!=='__proto__'; }
 function _lbnNorm(o){
   const n={src:{},dst:{},aux:{}};
@@ -406,7 +398,7 @@ function _lbnSet(k,id,n){
 /* ── (C) FILE CABLE COLOURS (16lc-vpfinish D12, the attack round): a file's show-source entry is made with the file's own colour (Wire >
    Simple drawing it, a box of its I/O Patch card, a Wire field), never a random one, so the card, its cables and the save keep the colour it got
    at import; a file of an older show that has none gets one as the show opens (part of opening, as the numbers: an Undo never re-rolls it) ── */
-function _lbnFileCol(name){ if(typeof _fsMediaItem!=='function') return null; const it=_fsMediaItem(name); return it?_lbfFileCable(it):null; }
+function _lbnFileCol(name){ return _fsMediaItem(name)?srcColour(name):null; }   /* 16mb-onecol */
 /* ══ end 16lc-vpcards-fix3 block ══ */
 /* ══ 16lc-vpcards-fix4 block (r16lm SPEC section H, the main session 2026-10-08 00:35; Omar's standing instruction: "the number change
    should not rearrange anything, if that will be any issue then it should be skipped complete for now"). The fix3 verifier found three
@@ -460,7 +452,7 @@ function _sysAddSource(){
     // I/O-Patch-only source: lives in sources[] (ioOnly) but is NOT pushed to
     // the content library and NOT auto-assigned as a background.
     if(typeof pushUndo==='function') pushUndo();
-    _srcBorn({name:nm,connectorType:'',resolution:'',notes:'',type:'PC',ioOnly:true});
+    _srcBorn({name:nm,connectorType:'',resolution:'',notes:'',type:'PC',ioOnly:true,wireColor:_srcFirstColour(nm)});
     if(_lbnNew) _lbnPin('src',nm,_lbnNew.no);   /* 16lc-vpcards-fix (E2, F1): in the same Undo step */
     _isDirty=true; lbSay('show whether it is saved');
     lbSay('draw the I/O Patch now');
@@ -483,32 +475,21 @@ function _sysAddSource(){
 // picker on the Video Presets can offer it. Color cycles through
 // CUSTOM_COLORS like the main app's add-content flow does.
 function _sysSyncSourceToCustomLibrary(name){
-  if(!name) return;
-  if(typeof customLibrary==='undefined') customLibrary=[];
-  if(typeof CONTENT!=='undefined'&&CONTENT.find&&CONTENT.find(c=>c.l===name)) return;
-  if(_srcLib(name)) return;
-  let color='#636870';
-  try{
-    if(typeof CUSTOM_COLORS!=='undefined'&&Array.isArray(CUSTOM_COLORS)&&CUSTOM_COLORS.length){
-      color=CUSTOM_COLORS[customLibrary.length%CUSTOM_COLORS.length];
-    }
-  }catch(e){}
-  _srcLibBorn({l:name,c:color});
+  if(!name||_srcIsType(name)||_srcLib(name)) return;
+  _srcLibBorn({l:name,c:srcGet(name).colour});   /* 16mb-onecol: in the colour it is drawn in now; looking at the I/O Patch never changes one */
 }
 // One-time sync: any source already in sources[] that lacks a
 // customLibrary entry gets one. Call before rendering so existing
 // System-only sources become pickable retroactively.
 function _sysSyncAllSourcesToCustomLibrary(){
   if(typeof sources==='undefined'||!Array.isArray(sources)) return;
-  const need=sources.filter(function(s){ if(!s||!s.name||s.ioOnly) return false; if(typeof CONTENT!=='undefined'&&CONTENT.find&&CONTENT.find(function(c){ return c.l===s.name; })) return false; return !(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)&&_srcLib(s.name)); });
+  const need=sources.filter(function(s){ if(!s||!s.name||s.ioOnly) return false; if(_srcIsType(s.name)) return false; return !(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)&&_srcLib(s.name)); });
   if(need.length) _lbNotAChange(function(){ need.forEach(function(s){ _sysSyncSourceToCustomLibrary(s.name); }); });   /* unsaved-16kr2: filled in by the I/O Patch draw, not an edit (GFX A / GFX B / PBP A / PBP B lit Save here) */
 }
 /* click-through, Wire Simple: the colour sampled from an uploaded thumbnail rides in the upload's own undo step */
 function _wireSetSourceColorQuiet(name, value){
-  if(!Array.isArray(sources)) sources = [];
-  var entry = _srcIo(name);
-  if(!entry){ entry = { name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' }; _srcBorn(entry); }
-  _srcPut(entry,{wireColor:value});
+  if(!_srcIo(name)) _srcBorn({ name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' });
+  srcColourSet(name,value);   /* 16mb-onecol */
 }
 
 function _wireBuildAllSourceNames(){
@@ -542,36 +523,21 @@ function _wireRandomPaletteColor(){
 // Note: Advanced custom sources are checked FIRST so we don't accidentally
 // create a pollute-the-home-view entry in sources[] just to fetch a colour.
 function _wireGetSourceColor(name){
-  const r=srcGet(name), has=r.wire?r.wireCard:r.card; if(has) return has;
-  /* nobody gave it one yet: it gets one now, in the list its card is in. This is the one place where looking still writes (step 7 of the plan) */
-  if(r.wire){ const c=_srcWc(name); _lbNotAChange(function(){ _srcPut(c,{wireColor:_wireRandomPaletteColor()}); }); if(typeof scheduleAutoSave === 'function') scheduleAutoSave(); return c.wireColor; }
-  if(!Array.isArray(sources)) sources = [];
-  if(!r.io){
-    // In Advanced, NEVER auto-create a sources[] entry for an unknown
-    // name — Advanced canvas instances reference custom-library names
-    // that may have been renamed, and silently pushing a phantom entry
-    // surfaces as a duplicate source card in the panel. Return a stable
-    // fallback colour instead.
-    if(typeof wireSettings === 'object' && wireSettings && wireSettings.wireView === 'advanced'){
-      return _lbnFileCol(name) || _wireRandomPaletteColor();   /* 16lc-vpcards-fix (C) */
-    }
-    const born = { name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' };
-    _lbNotAChange(function(){ _srcBorn(born); _srcPut(born,{wireColor:_lbnFileCol(name) || _wireRandomPaletteColor()}); });   /* 16lc-vpcards-fix (C) */
-    return born.wireColor;
-  }
-  const entry = _srcIo(name);
-  _lbNotAChange(function(){ _srcPut(entry,{wireColor:_lbnFileCol(name) || _wireRandomPaletteColor()}); });   /* 16lc-vpcards-fix (C) */
-  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  return entry.wireColor;
+  const r=srcGet(name);
+  /* drawing Wire Simple still lists every name as a source (step 7 of tools/sources/PLAN.md ends that); it no longer gives it a colour */
+  if(!r.io&&!r.wire&&!(wireSettings&&wireSettings.wireView==='advanced')) _lbNotAChange(function(){ _srcBorn({ name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' }); });
+  return srcColour(name);
 }
 
+/* a source's colour as a line, a dot or a small button on the dark drawing: lightened until it can be read */
+function _wireLineColor(name){ return _srcInk(srcColour(name)); }
 function _wireGetSourceMeta(name){
   // what a source's card and tile in Wire show: {name, resolution, type, connectorType, wireColor, ip}, with sensible defaults. Its I/O card
   // first, then a card made by hand in Wire, then a file's own cable colour (16lc-vpfinish D12, Omar: "Each imported file gets its own cable
   // colour"; all were the palette's first, pink).
   const r = srcGet(name);
   return { name: name, resolution: r.resolution, type: (r.io && r.type) || 'Primary', connectorType: r.connector,
-    wireColor: r.io ? (r.card || _wireGetSourceColor(name)) : r.wire ? (r.wireCard || _WIRE_COLOR_PALETTE[0]) : r.kind ? _lbfFileCable(_fsMediaItem(name)) : _WIRE_COLOR_PALETTE[0],
+    wireColor: srcColour(name),   /* 16mb-onecol */
     ip: r.ip };
 }
 
@@ -584,10 +550,9 @@ function _wireSetSourceField(name, field, value){
   if(typeof pushUndo === 'function') pushUndo();   /* 16lc-vpcards-fix (C): before the entry is made, so the step holds it */
   if(!entry){
     entry = { name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' };
-    const _fc = _lbnFileCol(name); if(_fc && field !== 'wireColor') _srcPut(entry,{wireColor:_fc});
     _srcBorn(entry);
   }
-  _srcPut(entry,{[field]:value});
+  if(field === 'wireColor') srcColourSet(name, value); else _srcPut(entry,{[field]:value});   /* 16mb-onecol */
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   lbSay('draw Wire now');
 }

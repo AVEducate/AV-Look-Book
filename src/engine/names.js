@@ -230,6 +230,7 @@ function _lbwSrcClash(it,v){
 function _sysApplyGlobalRename(oldName,newName){
   if(!oldName||!newName||oldName===newName) return;
   lbSay('a source has a new name',oldName,newName);
+  const _col=srcColour(oldName);   /* 16mb-onecol: before its entries take the new name */
   const _soK=_srcKeepBefore(oldName);   /* 16lo-srcorder */
   // Update sources[] entry
   if(typeof sources!=='undefined'&&Array.isArray(sources)){
@@ -246,6 +247,7 @@ function _sysApplyGlobalRename(oldName,newName){
   // 16ju (Omar): a rename reaches everywhere. A built-in library item keeps its picture and colour under the new name
   // through a custom copy; Wire Advanced tiles (every page), custom Wire sources and uploaded thumbnails follow the name.
   if(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)&&typeof CONTENT!=='undefined'&&Array.isArray(CONTENT)&&!!!_srcLib(newName)){ const b=CONTENT.find(c=>c&&c.l===oldName); if(b) _srcLibBorn(Object.assign({},b,{l:newName})); }
+  _srcColourKeep(newName,_col);
   if(typeof wireAdvanced==='object'&&wireAdvanced){ const pages=[wireAdvanced].concat(Object.values(wireAdvanced._pageData||{})); pages.forEach(pg=>{ if(!pg||typeof pg!=='object') return; ['sources','customSources'].forEach(k=>{ (Array.isArray(pg[k])?pg[k]:[]).forEach(x=>{ if(x&&x.name===oldName) x.name=newName; }); }); }); }
   if(typeof wireThumbnails==='object'&&wireThumbnails&&wireThumbnails['src:'+oldName]!==undefined&&wireThumbnails['src:'+newName]===undefined){ wireThumbnails['src:'+newName]=wireThumbnails['src:'+oldName]; delete wireThumbnails['src:'+oldName]; }
   if(typeof _wireRenameFollowLayout==='function') _wireRenameFollowLayout(oldName,newName);
@@ -314,7 +316,7 @@ function _lbRenamedDest(oldName,newName,kind){   /* three-fixes fix: kind 'mv' f
 function _fsRenameContent(old,nn){
   const it=_srcLib(old); if(!it) return;
   if(typeof pushUndo==='function') pushUndo();
-  const _soK=_srcKeepBefore(old);   /* 16lo-srcorder */
+  const _soK=_srcKeepBefore(old), _col=srcColour(old);   /* 16lo-srcorder; 16mb-onecol */
   it.l=nn;
   presets.forEach(function(p){
     if(p.layers) Object.keys(p.layers).forEach(function(sid){ const L=p.layers[sid]; if(L) Object.keys(L).forEach(function(k){ if(L[k]===old) L[k]=nn; }); });
@@ -325,7 +327,7 @@ function _fsRenameContent(old,nn){
   if(Array.isArray(sources)) sources.forEach(function(x){ if(x&&x.name===old) x.name=nn; });
   if(Array.isArray(sources)) sources.forEach(function(x){ if(x&&x.autoB===old) x.autoB=nn; if(x&&x.pairOf===old) x.pairOf=nn; });   /* 16lo-nopairs */
   if(typeof _ioAdvRenameTwin==='function') _ioAdvRenameTwin('src',old,nn);   /* ghost-rows (16kt): the page-1 row follows the name with its mark and notes, as the I/O Patch Simple and Wire renames do */
-  lbSay('a source has a new name',old,nn);
+  lbSay('a source has a new name',old,nn); _srcColourKeep(nn,_col);
   _srcKeepAfter(_soK,old,nn);   /* 16lo-srcorder */
   _fsSrcSig=''; _isDirty=true; lbSay('show whether it is saved');
   scheduleRender(); lbSay('draw Advanced now');
