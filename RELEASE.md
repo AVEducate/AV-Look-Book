@@ -33,9 +33,8 @@ Nothing is pushed, tagged or released until the owner has tried it on his own Ma
   v0.4.0 on 2026-09-25 from 16ku; v0.3.0 on 2026-09-22 from 16ks, lifting the 2026-09-14 freeze.)
 
 ## The release gate (before any tag without a suffix)
-1. `node tests/run_smoke.mjs --no-mobile` prints `SMOKE: PASS`. **The phone build is FROZEN (owner, 2026-09-30: "Freeze all
-   phone updates and checks")**: no phone features, no phone checks, phone-only issues are not fixed;
-   `tests/mobile_probe.js` and `tests/golden/mobile.json` are kept but not run. Every difference it reports must be one we meant; if a change
+0. `node tools/build.mjs --check` says the page is exactly the files of `src/` joined, and the layers hold.
+1. `node tests/run_smoke.mjs` prints `SMOKE: PASS`. Every difference it reports must be one we meant; if a change
    was intended, regenerate the goldens from that build (`--golden`) in the same commit and say so in the message.
 2. `python3 tools/check_js.py` exits 0 (syntax, brace balance, no new duplicate function names).
 3. Open the three example shows (General Session, Awards Night, Town Hall) in the app: Video Presets Simple and
@@ -53,12 +52,7 @@ Nothing is pushed, tagged or released until the owner has tried it on his own Ma
   cells, the router matrix and name follow-through, devices, page copy, I/O meta and backup window, the Look Book
   through its real export window, the Excel rows, Quick Start, Help, Report a bug. Page errors are collected too.
   A check that already fails at the trusted version is a KNOWN ISSUE in the golden and is printed every run.
-- `tests/mobile_probe.js` (run by `tests/run_mobile_stage.mjs`) walks the PHONE build with phone emulation and real
-  touch taps, portrait and landscape: launch, Open a show file, the three examples, the preset editor (visualiser fit,
-  live picture, docked panels), Wire, I/O cards, exports and windows, plus per-screen budgets for tap targets under
-  44 px and text under 11 px that may never rise. See `PHONE.md`.
-- `tests/run_smoke.mjs` serves `deploy/`, drives headless Chrome, runs both probes, then the phone stage
-  (`--no-mobile` skips it), and diffs against `tests/golden/`.
+- `tests/run_smoke.mjs` serves `deploy/`, drives headless Chrome, runs both probes and diffs against `tests/golden/`.
   `--flows-only` skips the three snapshots while you work. Randomness is seeded inside the probes (the app gives an
   uncoloured source a random cable colour), and dates are normalised, so two runs of the same page always match.
   Needs Node 22 and Chrome (`LB_CHROME=/path/to/chrome` to override).

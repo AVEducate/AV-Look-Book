@@ -4,8 +4,9 @@ How this project is worked on, written so a fresh session (or a fresh person) ca
 conversation that produced it. CLAUDE.md holds the rules in short; this is the how. RELEASE.md is the release gate.
 
 ## 1. Where things live
-- `deploy/lookbook_builder.html` — the whole app, one file. Every page change lands here. Bottom-right of the app
-  shows the build stamp (`build 2026-06-16xx`); bump the stamp on every page build (letters advance: 16ke → 16kf → … → 16kz → 16la).
+- `src/` — the program, in files, in three layers (CLAUDE.md, "Where the code lives"; `MAP.md` says what every function does and where it is).
+- `deploy/lookbook_builder.html` — the whole app, one page, MADE by `node tools/build.mjs` from `src/`; never edited by hand. Bottom-right of the app
+  shows the build stamp (`build 2026-06-16xx`); bump the stamp (in `src/gui/page.html`) on every page build (letters advance: 16ke → 16kf → … → 16kz → 16la).
 - `electron/` — the desktop shell. `main.js` (windows, Welcome, content updater, Send show, Report a bug),
   `package.json` (version = the tag; `build` config incl. `.avlb` file association + UTI), `build/` icons.
   Shell or bundled-file changes need a fresh install on Mac (unsigned, no shell self-update); Windows self-updates.
@@ -19,7 +20,8 @@ conversation that produced it. CLAUDE.md holds the rules in short; this is the h
 - `backups/` — local snapshots (not in git). Take one before any risky page edit.
 - Local scratch (build scripts, probes) lives outside the repo and is disposable; anything worth keeping goes in `tools/` or `tests/`.
 
-## 2. Editing the page safely (the rule that prevents corruption)
+## 2. Editing safely (the rule that prevents corruption)
+Edit the file of `src/` that owns the thing, then `node tools/build.mjs`. The joined page is never edited.
 Never use a text-editor replace inside JS template literals. Use a Python script with exact-match replacements and
 count assertions, so the file is written only if every anchor matches exactly once:
 ```python
@@ -32,10 +34,11 @@ rep("...exact current text...", "...new text...", 1, 'what')
 for o,n in steps: s=s.replace(o,n)
 open(P,'w',encoding='utf-8').write(s)
 ```
-Then `python3 tools/check_js.py`. When a line is shared by several builders (the same markup in three functions),
+Then `node tools/build.mjs`. When a line is shared by several builders (the same markup in three functions),
 anchor on the function name and replace the first occurrence after it, never all three.
 
 ## 3. Testing for real
+- `node tools/build.mjs` first: the page is only as new as its last build.
 - Serve the page: `python3 -m http.server 8090 --directory deploy` and open
   `http://localhost:8090/lookbook_builder.html?nocache=<anything>` in Chrome. Drive the real UI, not just the model.
 - Seed a show: `lbOpenExample('general-session')` (also `awards-night`, `town-hall`); if a restore prompt appears,
@@ -63,8 +66,8 @@ anchor on the function name and replace the first occurrence after it, never all
   (parse with `json.loads(text, strict=False)`), then `releases/latest` or `releases/tags/<tag>` for assets.
 
 ## 4. Build discipline (every page build)
-1. Snapshot `backups/lookbook_builder_<date>_before-<stamp>.html`.
-2. Script the edit (section 2). Bump the stamp. Run `tools/check_js.py`.
+1. Snapshot the page: `backups/lookbook_builder_<date>_before-<stamp>.html` (the files are in git).
+2. Script the edit in `src/` (section 2). Bump the stamp. Run `node tools/build.mjs`; it must not need a longer `src/layers.json`.
 3. Drive the feature in the browser, then the neighbours it could affect. Screenshots are the proof.
 4. Run the gate (`node tests/run_smoke.mjs`), add a flows check for the change, regenerate goldens if the change was
    intended. Commit LOCALLY and stop: the owner tests with `Test AV Look Book.command` before anything is pushed
@@ -73,6 +76,8 @@ anchor on the function name and replace the first occurrence after it, never all
 5. Write the build's notes down (memory, or this file if the knowledge is durable).
 
 ## 5. Product rules that are not obvious from the code
+The phone / tablet version was removed on 2026-12-13 (owner). Entries below that mention it are history: their desktop half still holds. Page line
+numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn` in `src/` find the function now.
 - **P01 is the MASTER preset** (owner's rule, an old workflow: do not break it). `addPreset` deep-copies every per-preset
   field from `presets[0]` ("GLOBAL PRESET 00"): layers, colours, BGs, show mode, layer sizes, masks, AOI, POSITIONS (so
   blends and free positions set on P01 are inherited), AUX on / content / colour, opacities. Later presets are then changed

@@ -4,6 +4,7 @@
 //   node tests/run_smoke.mjs              compare deploy/lookbook_builder.html against tests/golden/  (exit 1 on any diff)
 //   node tests/run_smoke.mjs --golden     rebuild tests/golden/ from the current file (only from a version you trust)
 //   node tests/run_smoke.mjs --flows-only skip the three snapshots, run only the user-flow checks (faster while working)
+// Before it starts, the page must be exactly what the files in src/ join into and the layer rules must hold (node tools/build.mjs --check).
 //
 // Two probes run inside the real app in headless Chrome:
 //   tests/smoke_probe.js  snapshots what each example show PRODUCES (model, layouts, exports, wire labels)
@@ -24,6 +25,7 @@ const SHOWS = ['general-session', 'awards-night', 'town-hall'];
 const PORT = parseInt(process.env.LB_HTTP, 10) || 8097, CDP = parseInt(process.env.LB_CDP, 10) || 9343;
 const golden = process.argv.includes('--golden');
 const flowsOnly = process.argv.includes('--flows-only');
+if (!process.env.LB_DEPLOY) { const b = spawnSync(process.execPath, [join(ROOT, 'tools', 'build.mjs'), '--check'], { encoding: 'utf8' }); console.log((b.stdout || '').trim()); if (b.status !== 0) { console.log((b.stderr || '').trim() + '\nSMOKE: FAIL (the page and its files)'); process.exit(1); } }
 const CHROME = process.env.LB_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

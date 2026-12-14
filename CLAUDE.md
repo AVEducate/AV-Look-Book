@@ -8,17 +8,24 @@ and producers. Three tools share one show file (`.avlb`, JSON): **Video Presets*
 the Excel cue sheet, the I/O Excel, the Wire drawing, and Send. (A CSV exporter exists in the code but has no button.)
 
 ## File layout
-- `deploy/lookbook_builder.html` — **THE single master file** (about 2 MB). Every page change lands here. Users do NOT
+- `src/` — **the program, in files** (since the rebuild of 2026-12-13). Three layers, in the owner's words: `src/engine/` = "all the rules and
+  program that make it run" (the show and every rule; never touches the screen), `src/architect/<tool>/` = Video Presets, I/O Patch and
+  Wire, "how the engine interacts with the GUI and how each part interacts with each other" (what a click does), `src/gui/` = "the top
+  layer where all its mostly visual" (what is drawn: shared windows and menus, `gui/<tool>/`, `page.html`, `styles.css`); plus
+  `src/exports/` and `src/start.js` (what runs when the app opens, in that order). `src/parts.json` = the order they are joined in.
+  **`MAP.md` = every function, what it does, where it lives.** See "Where the code lives" below.
+- `deploy/lookbook_builder.html` — the ONE page users get, **made from `src/` by `node tools/build.mjs`** (one second; about 3 MB). Never
+  edit it by hand: `node tools/build.mjs --check` and the gate stop when it is not exactly the files joined. Users do NOT
   get this file when you save it: it reaches them only through a GitHub release (see "Release channels" below).
-  It contains the mobile build too (gated by `body.is-mobile`).
+  The phone / tablet version is gone (owner, 2026-12-13); notes below that mention it are history. The last release with it: tag v0.9.2.
 - `electron/` — the desktop shell (Electron 33): `main.js` (Welcome window, one window per project, recents, content
   updater that pulls the page from the latest FULL release, Send show, Report a bug), `preload.js`,
   `welcome-preload.js`, `welcome.html`, `build/` icons. `package.json` version must equal the tag.
 - `.github/workflows/release.yml` — builds Mac + Windows installers on every `v*` tag; tags with a `-` are pre-releases.
 - `tests/` — the regression gate: `run_smoke.mjs`, `smoke_probe.js` (what each example show produces),
-  `flows_probe.js` (drives the app like a user, Simple + Advanced, all three tools), `mobile_probe.js` +
-  `run_mobile_stage.mjs` (the phone build at 390x844 and 844x390 with real touch taps), `golden/`.
-- `tools/` — `check_js.py` (run after every page edit; give it a path to check a scratch copy), `cdp.mjs` (drive the dev shell).
+  `flows_probe.js` (drives the app like a user, Simple + Advanced, all three tools), `golden/`.
+- `tools/` — `build.mjs` (THE build command: joins `src/` and stops on a missing name, a double function, a newly broken layer rule),
+  `build/` (its checks; `same.mjs` = are two pages the same program), `check_js.py` (run after every page edit; give it a path to check a scratch copy), `cdp.mjs` (drive the dev shell).
 - `deploy/quick_guide.html` / `.pdf` — the Quick Guide. `deploy/landing-*.html`, `site/` — website blocks, the download
   counter and the example packets (`site/packets/`).
 - `backups/` — local snapshots, not in git. Snapshot before every page edit:
@@ -28,10 +35,22 @@ the Excel cue sheet, the I/O Excel, the Wire drawing, and Send. (A CSV exporter 
 - `Test AV Look Book.command` — the owner's double-click launcher for the TEST copy (dev shell from this folder, own
   data folder). He tests every change there before anything is pushed or released (RELEASE.md).
 - `USER_MANUAL.md` — the user manual (what every control does, step by step), written from the 2026-09-21 click-through.
-- `HANDBOOK.md` (how to work), `RELEASE.md` (the release gate), `PHONE.md` (the phone / tablet build: purpose, rules,
-  traps, how it is tested). `app/` and the old Netlify site are retired.
+- `HANDBOOK.md` (how to work), `RELEASE.md` (the release gate). `app/` and the old Netlify site are retired.
 
-To test, serve `deploy/` (`python3 -m http.server 8090 --directory deploy`) and open the page in Chrome. No build step.
+To test: `node tools/build.mjs`, then serve `deploy/` (`python3 -m http.server 8090 --directory deploy`) and open the page in Chrome.
+
+## Where the code lives (rebuild 2026-12-13): three layers, and a guard that holds them
+1. **Find the owner of the thing** in `MAP.md` (or `grep -rn name src/`). A rule of the show = `src/engine/`. What a click does = `src/architect/<tool>/`.
+   What it looks like = `src/gui/`.
+2. **Change that one file**, then `node tools/build.mjs`. It joins the files into the one page and STOPS when: a used name exists nowhere, a
+   function is written twice, an Engine function newly touches the screen or calls a tool, or something outside the Engine newly changes the show.
+3. `src/layers.json` lists the places that broke those rules on the day of the split. The list may only get SHORTER (`node tools/build/layers.mjs
+   src <map.json> --tidy` takes mended names off). Never add a name to it to get a build through: put the change where it belongs.
+4. One copy of every rule. `COPIES.md` lists the rules that are still written more than once; mend one family per build. Before writing a new
+   function look for the one that exists.
+5. A build either MOVES code or CHANGES what the app does, never both. A move is proven by `node tools/build/same.mjs <before> <after>`.
+6. The order in `src/start.js` matters (which key listener is asked first, what is set up before what): add to it only what must run at the start.
+The older names for the layers further down: DATA = engine, CONTROLLER (`actions.*`) = architect, VIEW = gui.
 
 ## Top priority: avoid regressions
 The recurring pain point is "fix one thing, break another." Treat this as a
@@ -56,11 +75,11 @@ the verification bar is higher — those are the load-bearing systems.
 NEVER use Edit/str_replace inside template literal strings inside JS functions.
 It silently appends instead of replacing and corrupts the file to 600KB+.
 
-Safe pattern for editing functions:
+Safe pattern for editing functions (in the file of `src/` that holds them, never in the joined page):
 1. Read the full function
 2. Write a Python script to `/tmp/fix_<thing>.py` that does the replacement
 3. Run `python3 /tmp/fix_<thing>.py`
-4. Verify (node --check, brace count, dup-function check)
+4. `node tools/build.mjs` (syntax, names, doubles, layers)
 
 Use the Edit tool only for small, unambiguous, non-template-literal changes.
 When in doubt, use Python.
@@ -306,7 +325,7 @@ untouched to `_dlgKey` and the Escape rules. An auto-repeating Enter is dropped 
 answered it unseen). A text box inside a dialog is never touched. Only keys whose default would act on the page behind are
 default-prevented; browser / system keys keep working. `_dlgClickGuard` drops the 2nd / 3rd click of the multi-click that OPENED the dialog
 (`_dlgOpenGesture`: raised by `_dlgOpen`, lowered by the next `detail===1` click; `detail 0` = keyboard or `btn.click()` is never looked at).
-Never add a time-based "ignore clicks for N ms": the phone gate taps the dialog's button the moment it appears (16 phone checks broke).
+Never add a time-based "ignore clicks for N ms": a quick user answers the moment the window appears.
 
 **VIEW layer — `render*` assemblers + `_rc/_rf/_fs/_lp` helpers + HTML templates**
 - `renderCanvas()` → `_rcChip`/`_rcAoiOverlay`/`_rcScreenBox`/`_rcOverlapVis`/`_rcDeadVis`
@@ -463,8 +482,7 @@ Never add a time-based "ignore clicks for N ms": the phone gate taps the dialog'
 - `renderFsPanel()` → `_fsCrumb` + `_fsSourceBlockHTML` + `_fsInfoSectionsHTML` + `_lpAdvancedSection` (the same accordion
   the Simple layer panel uses) + `_fsLookSectionsHTML` + `_fsMediaSectionHTML` + `_fsTransitionSectionHTML`. The old
   `_fsCPR`/`_fsLayerCard`/`_fsScreenCard`/`_fsBlendRow` cards are dead code since build 16hu (verified 2026-09-20;
-  removal list and cascade in `private/study-2026-09-20/unused_full.json`). `initMobileShell` / `initMobileMainView`
-  are self-running blocks that LOOK unreferenced: deleting them deletes the phone build.
+  removal list and cascade in `private/study-2026-09-20/unused_full.json`).
 - Each helper ≤8KB, single job. Edit a helper = safe; touching the slim assembler
   = high-risk. Markup carries classes + `data-*` and is wired by actions/
   delegation — never reaching into data/logic. Focus styling is CSS
@@ -536,8 +554,7 @@ Users must never receive a build that has not passed the gate. Two lines:
 - **Development = `main`**, tags WITH a `-` (`v0.10.0-beta.1`). The workflow publishes those as pre-releases;
   both updaters ignore pre-releases, so users stay on the last full release. Bump `electron/package.json` to
   the matching `0.10.0-beta.N` before tagging.
-- **Before any full release** run `node tests/run_smoke.mjs --no-mobile` (must print `SMOKE: PASS`; the phone build is FROZEN since
-  2026-09-30 by the owner: no phone features, no phone checks), `python3 tools/check_js.py`, and
+- **Before any full release** run `node tools/build.mjs --check` and `node tests/run_smoke.mjs` (must print `SMOKE: PASS`), `python3 tools/check_js.py`, and
   open the three example shows by hand. `tests/golden/` is the behaviour of v0.9.1: a difference is a
   regression unless the change was intended, in which case regenerate with `--golden` in the same commit and say so.
 - Full checklist: `RELEASE.md`. The smoke probe (`tests/smoke_probe.js`) is where new core behaviour gets a check
