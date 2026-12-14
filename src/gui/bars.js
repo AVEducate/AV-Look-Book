@@ -3,7 +3,7 @@
    start.js, that knows them: everybody else asks showInfo / setShowInfo */
 var _LB_INFO_BOX={name:'show-name',date:'show-date',venue:'show-venue',w:'cv-w',h:'cv-h'};
 function _lbInfoBox(k,v){ const e=document.getElementById(_LB_INFO_BOX[k]); if(e&&e.value!==v) e.value=v; }
-function _lbInfoTake(){ Object.keys(_LB_INFO_BOX).forEach(function(k){ const e=document.getElementById(_LB_INFO_BOX[k]); if(e&&e.value!==showInfo(k)) setShowInfo(k,e.value); }); }   /* at the start: what the page came with (1920 x 1080, or what the browser put back into the boxes on a reload) */
+function _lbInfoTake(){ Object.keys(_LB_INFO_BOX).forEach(function(k){ const e=document.getElementById(_LB_INFO_BOX[k]); if(e&&e.value!==showInfo(k)) setShowInfo(k,e.value); }); }   /* at the start, and once more when the page shows (start.js): what it came with, 1920 x 1080, or what the browser put back into the boxes */
 /* whoever writes one of these boxes writes the show, as it always was: what stands in the box is what is saved and printed */
 function _lbInfoLive(){ const V=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'); Object.keys(_LB_INFO_BOX).forEach(function(k){ const e=document.getElementById(_LB_INFO_BOX[k]); if(!e) return;
   Object.defineProperty(e,'value',{configurable:true,enumerable:true,get:function(){ return V.get.call(e); },set:function(v){ V.set.call(e,v); const now=V.get.call(e); if(now!==showInfo(k)) setShowInfo(k,now); }}); }); }
