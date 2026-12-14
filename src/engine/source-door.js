@@ -6,6 +6,10 @@
    shorter. These three find the live entry (null when there is none), never write and keep nothing. */
 function _srcIo(n){ return (typeof sources!=='undefined'&&Array.isArray(sources))?(sources.find(function(x){ return x&&x.name===n; })||null):null; }
 function _srcLib(n){ return (typeof customLibrary!=='undefined'&&Array.isArray(customLibrary))?(customLibrary.find(function(x){ return x&&x.l===n; })||null):null; }
+/* the lists themselves, to read through in the order they were made: typed names and files, the cards made by hand in Wire */
+function _srcLibAll(){ return Array.isArray(customLibrary)?customLibrary:[]; }
+function _srcWcAll(){ return (wireAdvanced&&Array.isArray(wireAdvanced.customSources))?wireAdvanced.customSources:[]; }
+function _srcNamesAll(){ return (Array.isArray(sources)?sources.map(function(x){ return x&&x.name; }):[]).concat(_srcLibAll().map(function(x){ return x&&x.l; }),_srcWcAll().map(function(x){ return x&&x.name; })); }   /* every name that is taken */
 function _srcIoAll(){ return sources; }   /* every I/O card, as one list: only to put it back as it was (_srcIoAllBack) */
 function _srcIoAllBack(list){ sources=list; }
 function _srcFiles(){ return (typeof customLibrary!=='undefined'&&Array.isArray(customLibrary))?customLibrary.filter(function(x){ return x&&x.kind&&x.l; }):[]; }   /* every picture / video file of the show */

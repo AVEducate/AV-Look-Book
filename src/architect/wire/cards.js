@@ -180,20 +180,20 @@ function _wireRenderSourcesPanel(container){
   let html = '';
 
   // Pull the Advanced custom library so we can append it to each pane.
-  const customSources = (isAdvanced && wireAdvanced && Array.isArray(wireAdvanced.customSources)) ? wireAdvanced.customSources : [];
+  const byHand = isAdvanced ? _srcWcAll() : [];
   const customDests   = (isAdvanced && wireAdvanced && Array.isArray(wireAdvanced.customDests))   ? wireAdvanced.customDests   : [];
   const customDsms    = (isAdvanced && wireAdvanced && Array.isArray(wireAdvanced.customDsms))    ? wireAdvanced.customDsms    : [];
   const _lbhcD = (isAdvanced) ? _lbhcIoOuts(false) : [], _lbhcA = (isAdvanced) ? _lbhcIoOuts(true) : [];   /* 16lp-wirecards: every I/O-only destination / AUX, with the others */
 
   // \u2500\u2500 Sources pane \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   html += '<div class="wire-pane">';
-  html += paneHdr('src', 'All Sources', names.length + customSources.length, '_wireAdvAddCustomSource', 'left');
+  html += paneHdr('src', 'All Sources', names.length + byHand.length, '_wireAdvAddCustomSource', 'left');
   html += '<div class="wire-pane-body">';
-  if(names.length === 0 && customSources.length === 0){
+  if(names.length === 0 && byHand.length === 0){
     html += emptyBody('No sources yet. Add layer content, BGs, or sources in I/O Patch to populate this list.');
   } else {
     names.forEach(n => { html += _lbcSrcCard(n, _lbcN[n], _lbcD); });   /* 16lc-vpcards */
-    customSources.forEach((s, i) => { html += _lbfWcCard('wcsrc', s, i); });   /* 16lc-vpfinish (D4, Omar: "I/O standard card too"); the phone keeps its own (frozen) */
+    byHand.forEach((s, i) => { html += _lbfWcCard('wcsrc', s, i); });   /* 16lc-vpfinish (D4, Omar: "I/O standard card too"); the phone keeps its own (frozen) */
   }
   html += '</div></div>';
 

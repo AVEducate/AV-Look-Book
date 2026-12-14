@@ -114,10 +114,11 @@ the checks before an export, and what a value prints as (8 functions, 147 lines)
 - `validateProject`: Checks the show before an export: name, sizes, presets, canvas
 
 ## engine/clips.js
-the picture and video files of the open show: their keys, the store, finding one, keeping one, taking one out (28 functions, 82 lines)
+the picture and video files of the open show: their keys, the store, finding one, keeping one, taking one out (29 functions, 83 lines)
 
 - `_fileBmp`: Is this file a .bmp picture (all of one resolution have the same size)
 - `_fileBusy`: Counts a file that is being read and copied into the show, until its work ends
+- `_fileByKey`: The picture or video file with this key
 - `_fileCover`: Gives a file a new cover picture and every background that shows it too
 - `_fileCoverLoose` ✎: Takes copies of an old cover off presets that follow P01's background
 - `_fileDrop`: Takes a file's bytes out of the open show's memory
@@ -716,7 +717,7 @@ every way a destination's size or a blend changes: a blend typed or taken away, 
 - `posTyped` ✎: A place typed in Destination Properties
 
 ## engine/source-door.js
-the one door to a source: the only code that looks in the lists a source is kept in (24 functions, 72 lines)
+the one door to a source: the only code that looks in the lists a source is kept in (27 functions, 75 lines)
 
 - `_lbwCardCol`: Reads a source card's colour for its layers
 - `_srcBorn` ✎: Adds a source's I/O card to the show
@@ -733,11 +734,14 @@ the one door to a source: the only code that looks in the lists a source is kept
 - `_srcIsQuick`: Is this name one of the six quick picks (LOGO, GFX A ...)?
 - `_srcIsType`: Is this name a built-in type or a quick pick, with a colour of its own?
 - `_srcLib`: Finds a source's content entry (a typed name or a file) by its exact name
+- `_srcLibAll`: The library as a list to read through: typed names and files
 - `_srcLibBorn` ✎: Adds a source's content entry (a typed name or a file)
 - `_srcLibGone` ✎: Takes a source's content entry out
 - `_srcNameColour`: The colour a name gives itself, the same on every computer
+- `_srcNamesAll`: Every source name that is taken
 - `_srcPut` ✎: Writes a field of a source's entry
 - `_srcWc`: Finds a source card made by hand in Wire by its exact name
+- `_srcWcAll`: The source cards made by hand in Wire, as a list
 - `_srcWcBorn` ✎: Adds a source card made by hand in Wire
 - `srcColour`: The ONE colour of a source: layers, cards, tiles, cables, prints
 - `srcColourSet` ✎: The only place that changes a source's colour; writes every copy the show keeps
@@ -1300,7 +1304,7 @@ Video Presets, what happens: dragging, resizing and rotating destinations, layer
 - `startResize`: Resizes a destination as you drag its corner
 
 ## architect/video-presets/layer-panel.js
-Video Presets, what happens: the Layer panel, the layer strip and the see-through view (36 functions, 577 lines)
+Video Presets, what happens: the Layer panel, the layer strip and the see-through view (36 functions, 570 lines)
 
 - `_lbvBg`: Shows a file's cover instead of a colour dot in lists
 - `_lfxApply`: Redraws the canvas after a Layer panel change
@@ -1380,7 +1384,7 @@ Video Presets, what happens: the combinations table (7 functions, 140 lines)
 - `toggleTableCollapse`: Folds or unfolds the combinations table.
 
 ## architect/wire/advanced.js
-Wire, what happens: the Advanced drawing: drawing the page, its tiles, picking, dragging, aligning (15 functions, 1175 lines)
+Wire, what happens: the Advanced drawing: drawing the page, its tiles, picking, dragging, aligning (15 functions, 1173 lines)
 
 - `_cmMvAdvPos`: Works out where a multiviewer tile and its inputs are drawn
 - `_wireAdvDrop`: Makes a tile where a card is dropped on Advanced

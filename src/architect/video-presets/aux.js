@@ -104,7 +104,7 @@ function openDSMPanel(e,pid,dsmId){
   //   2. customLibrary entries first (newest first), then CONTENT.
   //   3. Malformed entries (no .l field) are dropped.
   const _commonLabels = new Set(_LP_COMMON_CONTENT.map(c=>c.label));
-  const _customItems = (Array.isArray(customLibrary)?customLibrary:[])
+  const _customItems = _srcLibAll()
     .filter(c => c && c.l && !_commonLabels.has(c.l))
     .slice().reverse();
   const _contentItems = CONTENT.filter(c => !_commonLabels.has(c.l));

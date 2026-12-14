@@ -7,9 +7,6 @@
   "_bgNameFromImage",
   "_bgsRes",
   "_bgsResWrite",
-  "_fsBuildSourceOptions",
-  "_fsImportOne",
-  "_fsRelinkTake",
   "_fsRemoveMedia",
   "_fsRenameContent",
   "_fuWcAdopt",
@@ -55,10 +52,8 @@
   "_wireAdvSetCustomField",
   "_wireAdvUniqueCustomName",
   "_wireBuildAllSourceNames",
-  "_wireCommitRenameSource",
   "_wireConnWrite",
   "_wireCustomConnInUse",
-  "_wireRenderSourcesPanel",
   "_wireSetSourceField",
   "_wireSetSourceIp",
   "_writeAutoSaveNow",
@@ -66,13 +61,9 @@
   "deleteCustomLabel",
   "getProjectState",
   "getResolutionsInUse",
-  "lpApplyCustomName",
   "newShow",
-  "openDSMPanel",
-  "openLayerPanelWithMode",
   "restoreAutoSave",
-  "setContentColor",
-  "triggerScreenImageUpload"
+  "setContentColor"
  ],
  "engineLooksOut": []
 }

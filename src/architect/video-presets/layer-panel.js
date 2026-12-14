@@ -89,15 +89,8 @@ function lpApplyCustomName(pid, sid, n){
   if(_lbsSrcNameRefused(customName)) return;   /* 16ls-onename */
   // One Apply = one undo step (past the early-returns, before any mutation).
   if(typeof pushUndo==='function') pushUndo();
-  // Add to customLibrary as grey if it's a fresh name
-  if(typeof customLibrary !== 'undefined' && Array.isArray(customLibrary)){
-    const existing = _srcLib(customName);
-    if(!existing){
-      _srcLibBorn({l: customName, c: _srcFirstColour(customName)});   /* 16mb-onecol: a colour of its own, not grey */
-      _isDirty = true;
-      if(typeof _updateDirtyIndicator === 'function') _updateDirtyIndicator();
-    }
-  }
+  // a fresh name becomes a library item with a colour of its own (16mb-onecol)
+  if(!_srcLib(customName)){ _srcLibBorn({l: customName, c: _srcFirstColour(customName)}); _isDirty = true; _updateDirtyIndicator(); }
   // Set the layer value to the custom name
   if(typeof setL === 'function') setL(pid, sid, n, customName);
   // Apply any size changes that were also pending in the inputs
@@ -213,7 +206,7 @@ function openLayerPanelWithMode(e,pid,sid,n,_adv){
     //   3. customLibrary entries on TOP (newest first), then CONTENT.
     //      So the user's custom-named layers are immediately visible.
     const _commonLabels = new Set(_LP_COMMON_CONTENT.map(c=>c.label));
-    const _customItems = (Array.isArray(customLibrary)?customLibrary:[])
+    const _customItems = _srcLibAll()
       .filter(c => c && c.l && !_commonLabels.has(c.l))
       .slice().reverse();
     const _contentItems = CONTENT.filter(c => !_commonLabels.has(c.l));

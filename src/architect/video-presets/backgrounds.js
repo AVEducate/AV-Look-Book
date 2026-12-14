@@ -280,7 +280,7 @@ function triggerScreenImageUpload(sid,pid,mode){
   // Images persist ONLY on customLibrary entries (custom names). Built-in
   // CONTENT labels live in a static array that never serializes — writing an
   // image there would look fine, then silently vanish on save/reload.
-  if(_labelEntry && (typeof customLibrary==='undefined' || customLibrary.indexOf(_labelEntry)<0)){
+  if(_labelEntry && _srcLibAll().indexOf(_labelEntry)<0){
     if(typeof showAlert==='function') showAlert({variant:'info',title:'Images need a custom type',message:'Images can be added to your own custom content types.\nCreate the layer with a Custom Name first, then add the image to it.\nBuilt-in types keep their color.'});
     return;
   }

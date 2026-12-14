@@ -104,9 +104,7 @@ function _wireCommitRenameSource(inp){
   const old = inp._old || ''; const nn = String(inp.value || '').trim().slice(0, 40);
   if(inp._cancel || !nn || nn === old){ _wireRender(); return; }
   const names = (typeof _wireBuildAllSourceNames === 'function' ? _wireBuildAllSourceNames() : [])
-    .concat((typeof sources !== 'undefined' && Array.isArray(sources)) ? sources.map(x => x && x.name) : [])
-    .concat((typeof customLibrary !== 'undefined' && Array.isArray(customLibrary)) ? customLibrary.map(c => c && c.l) : [])
-    .concat((typeof wireAdvanced === 'object' && wireAdvanced && Array.isArray(wireAdvanced.customSources)) ? wireAdvanced.customSources.map(c => c && c.name) : []);
+    .concat(_srcNamesAll());
   if(names.some(x => x === nn)){ if(typeof showAlert === 'function') showAlert({ variant: 'warning', title: 'Name in use', message: '\u201C' + nn + '\u201D is already a source in this show. Pick another name, or rename that one first.' }); _wireRender(); return; }
   if(_lbsSrcNameRefused(nn, old)){ _wireRender(); return; }   /* 16ls-onename */
   if(typeof pushUndo === 'function') pushUndo();

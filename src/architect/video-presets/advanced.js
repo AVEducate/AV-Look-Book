@@ -222,7 +222,7 @@ function _fsSecAction(action,key){
 // the picker's list: none, then Video / Images / Common groups (16ib)
 function _fsBuildSourceOptions(){
   const v=(selLayer&&fsPresetId)?((selLayer.n?getL(selLayer.pid,selLayer.sid,selLayer.n):getBgName(selLayer.pid,selLayer.sid))||''):'';   // 16jn
-  const names=_fsSourceNames(); const lib=(Array.isArray(customLibrary)?customLibrary:[]);
+  const names=_fsSourceNames(); const lib=_srcLibAll();
   const media=lib.filter(function(c){ return c&&c.kind; });
   const common=CONTENT.map(function(c){ return c.l; });
   const images=names.filter(function(x){ return !lib.some(function(c){ return c&&c.kind&&c.l===x; })&&common.indexOf(x)<0; });

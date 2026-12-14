@@ -30,6 +30,7 @@ function _filePut(F,key,blob){ _fileDrop(F,key); F.blob[key]=blob; F.url[key]=UR
 function _fileDrop(F,key){ if(F.url[key]){ try{ URL.revokeObjectURL(F.url[key]); }catch(e){} } delete F.url[key]; delete F.blob[key]; delete F.gone[key]; delete F.other[key]; }
 function _fileTried(it,what){ const k=what+_fileKey(it), was=!!_files.tried[k]; _files.tried[k]=1; return was; }   /* true = looked for before; asking marks it */
 
+function _fileByKey(key){ return _srcFiles().find(function(c){ return _fileKey(c)===key; })||null; }
 function _fsMediaItem(name){ return _srcFiles().find(function(c){ return c.l===name; })||null; }
 function _fsIsVideo(name){ const it=_fsMediaItem(name); return !!(it&&it.kind==='video'); }
 function _fsMediaUrl(name){ const k=_fileKey(_fsMediaItem(name)); return (k&&_files.url[k])||''; }

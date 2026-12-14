@@ -5963,6 +5963,7 @@ function _filePut(F,key,blob){ _fileDrop(F,key); F.blob[key]=blob; F.url[key]=UR
 function _fileDrop(F,key){ if(F.url[key]){ try{ URL.revokeObjectURL(F.url[key]); }catch(e){} } delete F.url[key]; delete F.blob[key]; delete F.gone[key]; delete F.other[key]; }
 function _fileTried(it,what){ const k=what+_fileKey(it), was=!!_files.tried[k]; _files.tried[k]=1; return was; }   /* true = looked for before; asking marks it */
 
+function _fileByKey(key){ return _srcFiles().find(function(c){ return _fileKey(c)===key; })||null; }
 function _fsMediaItem(name){ return _srcFiles().find(function(c){ return c.l===name; })||null; }
 function _fsIsVideo(name){ const it=_fsMediaItem(name); return !!(it&&it.kind==='video'); }
 function _fsMediaUrl(name){ const k=_fileKey(_fsMediaItem(name)); return (k&&_files.url[k])||''; }
@@ -11254,6 +11255,10 @@ function _scheduleDirtyCheck(){ clearTimeout(_dirtyCheckTimer); _dirtyCheckTimer
    shorter. These three find the live entry (null when there is none), never write and keep nothing. */
 function _srcIo(n){ return (typeof sources!=='undefined'&&Array.isArray(sources))?(sources.find(function(x){ return x&&x.name===n; })||null):null; }
 function _srcLib(n){ return (typeof customLibrary!=='undefined'&&Array.isArray(customLibrary))?(customLibrary.find(function(x){ return x&&x.l===n; })||null):null; }
+/* the lists themselves, to read through in the order they were made: typed names and files, the cards made by hand in Wire */
+function _srcLibAll(){ return Array.isArray(customLibrary)?customLibrary:[]; }
+function _srcWcAll(){ return (wireAdvanced&&Array.isArray(wireAdvanced.customSources))?wireAdvanced.customSources:[]; }
+function _srcNamesAll(){ return (Array.isArray(sources)?sources.map(function(x){ return x&&x.name; }):[]).concat(_srcLibAll().map(function(x){ return x&&x.l; }),_srcWcAll().map(function(x){ return x&&x.name; })); }   /* every name that is taken */
 function _srcIoAll(){ return sources; }   /* every I/O card, as one list: only to put it back as it was (_srcIoAllBack) */
 function _srcIoAllBack(list){ sources=list; }
 function _srcFiles(){ return (typeof customLibrary!=='undefined'&&Array.isArray(customLibrary))?customLibrary.filter(function(x){ return x&&x.kind&&x.l; }):[]; }   /* every picture / video file of the show */
@@ -25280,7 +25285,7 @@ function _fsImportOne(file,land){
   return _fileBusy(F,_fileRead(file,F.url[key]).then(function(r){ return kept.then(function(ok){ return ok?_fileOwnCopy(F,key).then(function(){ return true; }):false; }).then(function(ok){
     if(F!==_files){ gone(); return null; }
     if(typeof land==='function') land();   /* 16ks: the undo step, straight before the write */
-    const c=CUSTOM_COLORS[customLibrary.length%CUSTOM_COLORS.length]; r.media.key=key; r.media.path=_fsPathFor(file);   // path: desktop shell only; '' in a browser
+    const c=CUSTOM_COLORS[_srcLibAll().length%CUSTOM_COLORS.length]; r.media.key=key; r.media.path=_fsPathFor(file);   // path: desktop shell only; '' in a browser
     return {it:_srcLibBorn(_lbfFileItem({l:_lbfUniqueFile(base),c:c,kind:r.kind,img:r.img,media:r.media})),kept:ok};   /* 16lc-vpfinish (D12): its own cable colour, in the import's Undo step. The name is chosen now: two files of one name never land as one */
   }); },function(e){ gone(); throw e; }));
 }
@@ -25308,7 +25313,7 @@ function _fsRelinkTake(name,file){
   const it0=_fsMediaItem(name); if(!it0) return Promise.resolve(); const was=_fileKey(it0), F=_files, key=_fileKeyNew(), kept=_mdbAdd(key,file), gone=function(){ _fileDrop(F,key); kept.then(function(ok){ if(ok) _mdbDel(key); }); };
   _filePut(F,key,file); F.pick[was]=key;
   return _fileBusy(F,_fileRead(file,F.url[key]).then(function(r){ return kept.then(function(ok){ return ok?_fileOwnCopy(F,key).then(function(){ return true; }):false; }).then(function(ok){
-    const it=(F===_files&&F.pick[was]===key?customLibrary:[]).find(function(c){ return c&&c.kind&&_fileKey(c)===was; }); if(!it){ gone(); return; }   /* 16ma-sealed: the card it began with, whatever it is called now; a later pick for that card wins */
+    const it=(F===_files&&F.pick[was]===key)?_fileByKey(was):null; if(!it){ gone(); return; }   /* 16ma-sealed: the card it began with, whatever it is called now; a later pick for that card wins */
     pushUndo();
     r.media.key=key; r.media.path=_fsPathFor(file);   /* desktop shell only; '' in a browser */
     _srcPut(it,{media:r.media}); if(r.img) _fileCover(it,r.img);
@@ -25670,7 +25675,7 @@ function _fsSecAction(action,key){
 // the picker's list: none, then Video / Images / Common groups (16ib)
 function _fsBuildSourceOptions(){
   const v=(selLayer&&fsPresetId)?((selLayer.n?getL(selLayer.pid,selLayer.sid,selLayer.n):getBgName(selLayer.pid,selLayer.sid))||''):'';   // 16jn
-  const names=_fsSourceNames(); const lib=(Array.isArray(customLibrary)?customLibrary:[]);
+  const names=_fsSourceNames(); const lib=_srcLibAll();
   const media=lib.filter(function(c){ return c&&c.kind; });
   const common=CONTENT.map(function(c){ return c.l; });
   const images=names.filter(function(x){ return !lib.some(function(c){ return c&&c.kind&&c.l===x; })&&common.indexOf(x)<0; });
@@ -25836,7 +25841,7 @@ function openDSMPanel(e,pid,dsmId){
   //   2. customLibrary entries first (newest first), then CONTENT.
   //   3. Malformed entries (no .l field) are dropped.
   const _commonLabels = new Set(_LP_COMMON_CONTENT.map(c=>c.label));
-  const _customItems = (Array.isArray(customLibrary)?customLibrary:[])
+  const _customItems = _srcLibAll()
     .filter(c => c && c.l && !_commonLabels.has(c.l))
     .slice().reverse();
   const _contentItems = CONTENT.filter(c => !_commonLabels.has(c.l));
@@ -26275,7 +26280,7 @@ function triggerScreenImageUpload(sid,pid,mode){
   // Images persist ONLY on customLibrary entries (custom names). Built-in
   // CONTENT labels live in a static array that never serializes — writing an
   // image there would look fine, then silently vanish on save/reload.
-  if(_labelEntry && (typeof customLibrary==='undefined' || customLibrary.indexOf(_labelEntry)<0)){
+  if(_labelEntry && _srcLibAll().indexOf(_labelEntry)<0){
     if(typeof showAlert==='function') showAlert({variant:'info',title:'Images need a custom type',message:'Images can be added to your own custom content types.\nCreate the layer with a Custom Name first, then add the image to it.\nBuilt-in types keep their color.'});
     return;
   }
@@ -27943,15 +27948,8 @@ function lpApplyCustomName(pid, sid, n){
   if(_lbsSrcNameRefused(customName)) return;   /* 16ls-onename */
   // One Apply = one undo step (past the early-returns, before any mutation).
   if(typeof pushUndo==='function') pushUndo();
-  // Add to customLibrary as grey if it's a fresh name
-  if(typeof customLibrary !== 'undefined' && Array.isArray(customLibrary)){
-    const existing = _srcLib(customName);
-    if(!existing){
-      _srcLibBorn({l: customName, c: _srcFirstColour(customName)});   /* 16mb-onecol: a colour of its own, not grey */
-      _isDirty = true;
-      if(typeof _updateDirtyIndicator === 'function') _updateDirtyIndicator();
-    }
-  }
+  // a fresh name becomes a library item with a colour of its own (16mb-onecol)
+  if(!_srcLib(customName)){ _srcLibBorn({l: customName, c: _srcFirstColour(customName)}); _isDirty = true; _updateDirtyIndicator(); }
   // Set the layer value to the custom name
   if(typeof setL === 'function') setL(pid, sid, n, customName);
   // Apply any size changes that were also pending in the inputs
@@ -28067,7 +28065,7 @@ function openLayerPanelWithMode(e,pid,sid,n,_adv){
     //   3. customLibrary entries on TOP (newest first), then CONTENT.
     //      So the user's custom-named layers are immediately visible.
     const _commonLabels = new Set(_LP_COMMON_CONTENT.map(c=>c.label));
-    const _customItems = (Array.isArray(customLibrary)?customLibrary:[])
+    const _customItems = _srcLibAll()
       .filter(c => c && c.l && !_commonLabels.has(c.l))
       .slice().reverse();
     const _contentItems = CONTENT.filter(c => !_commonLabels.has(c.l));
@@ -29065,9 +29063,7 @@ function _wireCommitRenameSource(inp){
   const old = inp._old || ''; const nn = String(inp.value || '').trim().slice(0, 40);
   if(inp._cancel || !nn || nn === old){ _wireRender(); return; }
   const names = (typeof _wireBuildAllSourceNames === 'function' ? _wireBuildAllSourceNames() : [])
-    .concat((typeof sources !== 'undefined' && Array.isArray(sources)) ? sources.map(x => x && x.name) : [])
-    .concat((typeof customLibrary !== 'undefined' && Array.isArray(customLibrary)) ? customLibrary.map(c => c && c.l) : [])
-    .concat((typeof wireAdvanced === 'object' && wireAdvanced && Array.isArray(wireAdvanced.customSources)) ? wireAdvanced.customSources.map(c => c && c.name) : []);
+    .concat(_srcNamesAll());
   if(names.some(x => x === nn)){ if(typeof showAlert === 'function') showAlert({ variant: 'warning', title: 'Name in use', message: '\u201C' + nn + '\u201D is already a source in this show. Pick another name, or rename that one first.' }); _wireRender(); return; }
   if(_lbsSrcNameRefused(nn, old)){ _wireRender(); return; }   /* 16ls-onename */
   if(typeof pushUndo === 'function') pushUndo();
@@ -30903,20 +30899,20 @@ function _wireRenderSourcesPanel(container){
   let html = '';
 
   // Pull the Advanced custom library so we can append it to each pane.
-  const customSources = (isAdvanced && wireAdvanced && Array.isArray(wireAdvanced.customSources)) ? wireAdvanced.customSources : [];
+  const byHand = isAdvanced ? _srcWcAll() : [];
   const customDests   = (isAdvanced && wireAdvanced && Array.isArray(wireAdvanced.customDests))   ? wireAdvanced.customDests   : [];
   const customDsms    = (isAdvanced && wireAdvanced && Array.isArray(wireAdvanced.customDsms))    ? wireAdvanced.customDsms    : [];
   const _lbhcD = (isAdvanced) ? _lbhcIoOuts(false) : [], _lbhcA = (isAdvanced) ? _lbhcIoOuts(true) : [];   /* 16lp-wirecards: every I/O-only destination / AUX, with the others */
 
   // \u2500\u2500 Sources pane \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   html += '<div class="wire-pane">';
-  html += paneHdr('src', 'All Sources', names.length + customSources.length, '_wireAdvAddCustomSource', 'left');
+  html += paneHdr('src', 'All Sources', names.length + byHand.length, '_wireAdvAddCustomSource', 'left');
   html += '<div class="wire-pane-body">';
-  if(names.length === 0 && customSources.length === 0){
+  if(names.length === 0 && byHand.length === 0){
     html += emptyBody('No sources yet. Add layer content, BGs, or sources in I/O Patch to populate this list.');
   } else {
     names.forEach(n => { html += _lbcSrcCard(n, _lbcN[n], _lbcD); });   /* 16lc-vpcards */
-    customSources.forEach((s, i) => { html += _lbfWcCard('wcsrc', s, i); });   /* 16lc-vpfinish (D4, Omar: "I/O standard card too"); the phone keeps its own (frozen) */
+    byHand.forEach((s, i) => { html += _lbfWcCard('wcsrc', s, i); });   /* 16lc-vpfinish (D4, Omar: "I/O standard card too"); the phone keeps its own (frozen) */
   }
   html += '</div></div>';
 

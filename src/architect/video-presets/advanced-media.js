@@ -146,7 +146,7 @@ function _fsImportOne(file,land){
   return _fileBusy(F,_fileRead(file,F.url[key]).then(function(r){ return kept.then(function(ok){ return ok?_fileOwnCopy(F,key).then(function(){ return true; }):false; }).then(function(ok){
     if(F!==_files){ gone(); return null; }
     if(typeof land==='function') land();   /* 16ks: the undo step, straight before the write */
-    const c=CUSTOM_COLORS[customLibrary.length%CUSTOM_COLORS.length]; r.media.key=key; r.media.path=_fsPathFor(file);   // path: desktop shell only; '' in a browser
+    const c=CUSTOM_COLORS[_srcLibAll().length%CUSTOM_COLORS.length]; r.media.key=key; r.media.path=_fsPathFor(file);   // path: desktop shell only; '' in a browser
     return {it:_srcLibBorn(_lbfFileItem({l:_lbfUniqueFile(base),c:c,kind:r.kind,img:r.img,media:r.media})),kept:ok};   /* 16lc-vpfinish (D12): its own cable colour, in the import's Undo step. The name is chosen now: two files of one name never land as one */
   }); },function(e){ gone(); throw e; }));
 }
@@ -174,7 +174,7 @@ function _fsRelinkTake(name,file){
   const it0=_fsMediaItem(name); if(!it0) return Promise.resolve(); const was=_fileKey(it0), F=_files, key=_fileKeyNew(), kept=_mdbAdd(key,file), gone=function(){ _fileDrop(F,key); kept.then(function(ok){ if(ok) _mdbDel(key); }); };
   _filePut(F,key,file); F.pick[was]=key;
   return _fileBusy(F,_fileRead(file,F.url[key]).then(function(r){ return kept.then(function(ok){ return ok?_fileOwnCopy(F,key).then(function(){ return true; }):false; }).then(function(ok){
-    const it=(F===_files&&F.pick[was]===key?customLibrary:[]).find(function(c){ return c&&c.kind&&_fileKey(c)===was; }); if(!it){ gone(); return; }   /* 16ma-sealed: the card it began with, whatever it is called now; a later pick for that card wins */
+    const it=(F===_files&&F.pick[was]===key)?_fileByKey(was):null; if(!it){ gone(); return; }   /* 16ma-sealed: the card it began with, whatever it is called now; a later pick for that card wins */
     pushUndo();
     r.media.key=key; r.media.path=_fsPathFor(file);   /* desktop shell only; '' in a browser */
     _srcPut(it,{media:r.media}); if(r.img) _fileCover(it,r.img);
