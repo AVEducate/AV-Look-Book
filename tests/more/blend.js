@@ -102,3 +102,11 @@
     }
     const w = (t, e) => ['0 | 40', '1 | 40', '1 | -40', '2 | -40'].map(x => x + ' | Keep your layout? | ' + t + e); return is(got, { off: w("Destinations can't overlap", ' | true | 0'), on: w('Create Blend Zone?', '') }, 'destination | typed place | first question | then | nothing changed | Undo steps');
   });
+  await check('Video Presets 16md-blendpct BP19: a destination taken off P02, its neighbours narrower meanwhile, put back where it touches nobody: at the next new size it does not land on one it once blended with; a wall with one taken off and put back in between ends right', async () => {
+    const got = {}, at = k => screens.map(s => presets[k].positions[s.id].x + ',' + presets[k].positions[s.id].y).join(' '), said = [], a = showAlert, c = showConfirm, quiet = () => { showAlert = o => said.push(o.title); showConfirm = o => { said.push(o.title); if (o.onConfirm) o.onConfirm({}); }; }, loud = () => { showAlert = a; showConfirm = c; };
+    try {
+      await _bpShow([[2560, 1080, 0, 400], [3840, 1200, 0, 0], [1440, 1600, 3200, 0]]); quiet(); presets[1].hiddenScreens = { d2: true }; render(); const lap = () => [..._ovlPairs(presets[1])].join(); await _bpIO(1, '1280x1080'); _unhideScreen('p1', 'd2'); await wait(60); const back = lap(); await _bpIO(0, '1080x1920'); got.back = [back, lap(), ...said.splice(0)]; loud();
+      await _bpShow([[1920, 1080, 0, 0], [1920, 1080, 1728, 0], [1920, 1080, 0, 972], [1920, 1080, 1728, 972]]); quiet(); await _bpIO(0, '3840x2160'); destHide('p1', 'd3'); render(); await _bpIO(1, '3840x2160'); _unhideScreen('p1', 'd3'); await wait(60); await _bpIO(2, '3840x2160'); await _bpIO(3, '3840x2160'); got.wall = [at(0), at(1), ...said];
+    } finally { loud(); }
+    return is(got, { back: ['d0|d1', 'd0|d1'], wall: ['0,0 3456,0 0,1944 3456,1944', '0,0 3456,0 0,1944 3456,1944', 'Create Blend Zone?'] }, 'who overlaps in P02 [put back, after the next size], what was asked / the wall in P01, P02, what was asked (putting one back onto its blend)');
+  });

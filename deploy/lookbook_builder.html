@@ -5577,7 +5577,12 @@ function sizesPicture(){
   return presets.map(function(p){
     initStripPositions(p.id); const pic=_szNow(p), id=_szState(pic), off=screens.filter(function(s){ return _screenHidden(p,s.id); }).map(function(s){ return s.id; }); let m=kept[p.id];
     if(!m||!m.seen.has(id)) m=kept[p.id]={id:id,ids:pic.ids,at:pic.at,seen:new Set([id])};
-    if(!m.off||m.off.size!==off.length||off.some(function(b){ return !m.off.has(b); })){ m.off=new Set(off); delete m.who; }   /* one taken off or put back meanwhile */
+    if(!m.off||m.off.size!==off.length||off.some(function(b){ return !m.off.has(b); })){   /* one taken off or put back meanwhile */
+      const on=function(q,b){ return q.ids.filter(function(c){ return c!==b&&off.indexOf(c)<0&&_szOver(q.at[b],q.at[c],'x','w')>0&&_szOver(q.at[b],q.at[c],'y','h')>0; }).join(); };
+      const back=m.off?Array.from(m.off).filter(function(b){ return off.indexOf(b)<0&&m.at[b]&&pic.at[b]; }):[];
+      if(back.some(function(b){ return on(pic,b)!==on(m,b); })) m=kept[p.id]={id:id,ids:pic.ids,at:pic.at,seen:new Set([id])};   /* put back on another place than the picture knows: it counts as it stands now */
+      m.off=new Set(off); delete m.who;
+    }
     return {p:p,m:m};
   });
 }

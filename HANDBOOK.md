@@ -1976,7 +1976,9 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   - **After the places always in this order** (`_szSettle`): the combined screens (`_cbNorm`), then the layers (`reclampLayers`: of the ones that changed, of the masters of their
     combined screens, and of those cut before). What a size in between cuts is noted (`_szMemory().layer`, `.combo`) and comes back with the size: a layer's place, the switch of a
     combined screen that breaks up for a moment because a width box was emptied.
-  - A wall asks no "Create Blend Zone?" for two of its own screens that only come to touch in between (`sizesSameBlend`, in `_ovlNew`).
+  - A wall asks no "Create Blend Zone?" for two of its own screens that only come to touch in between (`sizesSameBlend`, in `_ovlNew`). They count as one
+    blend only when they were one BEFORE the action (`stood`, taken by `_ovlBegin`): a place typed in the same Apply that puts one on another is refused or asked about
+    like any other (BP18; until b612421 it passed without a word when the Apply also turned the destination by 90 degrees).
   - With it: a height no longer re-centres a stack somebody built by hand; a turned destination counts with its sides swapped; `_blendAxisOf` reads above / below for
     a narrow one wholly under a wide one (it read side by side, 100 %).
   - Set for all > Resolution (`destsSetAll`) and Edit Show Info > Update Show (`confirmQSEdit`) laid the strip again and threw every blend away; they go
