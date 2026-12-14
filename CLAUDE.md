@@ -272,7 +272,7 @@ Details: HANDBOOK section 5
 `16lq-cropreset`, `16lq-webmdur`, `16lq-bgone`, `16lq-ptabs`; `16lr-wirebar`, `16lr-sheetfit`, `16lr-twoout`, `16lr-menuzoom`,
 `16lr-bookprint`, `16lr-cvcheck`, `16lr-noneticked`, `16lr-kbvcal`, `16lr-exportundo`, `16lr-mailtext`; `16ls-vponly`,
 `16ls-delsize`, `16ls-onename`, `16ls-greyfocus`, `16ls-qsgrey`; `16lt-wirefit`, `16lt-wiregrid`,
-`16lt-dragshrink`, `16lt-prores`, `16lt-thumbdrag`; `16lu-nobars`, `16lu-modmenu`, `16lu-cablekey`; `16lv-names`, `16lv-newnames`, `16lv-qshover`; `16lw-cardcol`, `16lw-typedlib`; `16lx-openguard`, `16lx-keysbehind`, `16lx-entercancel`; `16ma-sealed`).
+`16lt-dragshrink`, `16lt-prores`, `16lt-thumbdrag`; `16lu-nobars`, `16lu-modmenu`, `16lu-cablekey`; `16lv-names`, `16lv-newnames`, `16lv-qshover`; `16lw-cardcol`, `16lw-typedlib`; `16lx-openguard`, `16lx-keysbehind`, `16lx-entercancel`; `16ma-sealed`; `16mb-onecol`, `16mb-cablering`).
 
 **One card (16lc-vpcards, 2026-10-06)** — the I/O Patch > Simple card (`_iogCardHTML` + `_iogSrcObj` / `_iogOutObj`) is also the card of
 Wire's left panel (desktop; the phone keeps Wire's own) and of the Video Presets > Advanced left panel (Wire > Simple's sections:
@@ -298,6 +298,15 @@ show's copy, and then only with the size the show knows (`_fileFetch`); a card s
 an import or a relink ends on the key it began with and checks `F===_files` (another show may be open by then). Anything a window remembers
 ABOUT A SHOW must be emptied where a show is taken: `_lbShowTaken` (Engine) / `_lbOtherShow` (listens.js), called at the END of every door
 (a file, an example, a restored draft, New), never before. Nothing about a show may go into localStorage. HANDBOOK › 16ma-sealed.
+
+**One source, one colour (16mb-onecol, 2026-12-14)** — Omar: "changing it in one tool changes it in the other two"; "do a color highlight around
+the tiles for the cables instead of changing the color from the layer". `srcColour(name)` is the ONE colour of a source, `srcColourSet(name, c)` the
+only place that changes it (both in `src/engine/source-door.js`; it writes the card, the library entry, the show's colour of a built-in type, a
+hand-made Wire card and every BG / AUX fill that wore it; the caller makes the Undo step). Never write a source's `wireColor`, a library `c` or
+`contentColors` anywhere else, and never give a colour while drawing. A new entry takes `_srcFirstColour(name)`; a name that is no type has
+`_srcNameColour(name)`; orange and yellow stay out of that list only (16hh), a layer may be any colour. A cable type colours nothing: it is a flat
+line around the tile (`_cableRing` on a card, `_cableEdge` on a Wire tile and its prints), sources and outputs alike. `customTypes.one` marks a
+show made under this rule; an older show opens as saved (`_srcColourOpen`). HANDBOOK › 16mb-onecol.
 
 **Names and AUX boxes (16lc-vpaux, 2026-10-06)** — a destination or AUX / DSM renamed from any place is renamed in every preset: every
 global rename must also call `_lbxOwnNamesGo(kind,id)` (an older show's `p.screenName` / `p.dsmName` stay until then; never write a new

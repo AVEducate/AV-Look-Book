@@ -1888,6 +1888,25 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     file name was used again. If room ever matters: a window that lists the stored files, where the USER deletes.
   - Checks SE1-SE10. Not in it: Save As onto a file another window has open (shell); two browser tabs share one draft.
 
+- **16mb-onecol, 16mb-cablering** (2026-12-14, build 16mb on the split app; search `16mb-`). Omar 2026-12-13, testing 16lw: "when i added a layer to
+  D5 which was logo and it was red, in I/O Patch the newest layer added to the patch list in simple should have been red but its pink"; "changing
+  it in one tool changes it in the other two"; "layers should be the exception to the system rule about colors"; "let update this and do a color
+  highlight around the tiles for the cables instead of changing the color from the layer".
+  - **Why it was so**: a show keeps a source's colour in up to four places (its card, its library entry, what the show gives a built-in type, a
+    hand-made Wire card) and in every background and AUX box filled with it. Each tool wrote its own. A first try (16ly, never released) patched
+    the writers and leaked in six places; now the Engine has one reader and one writer.
+  - **Reading** (`srcGet(name).colour` on a layer, `srcColour(name)` on a card, tile or cable): nobody coloured it = the colour of its layers; no
+    type and no entry = the colour its name gives it. Nothing is given a colour by looking (pink cards, random colours at the first Wire draw are gone).
+  - **An older show** opens as it was saved, with two colours where it has them; the first change joins that source. Names it drew in the default
+    grey get that grey written down, so they can be coloured like any other (`_srcColourOpen`). **An older version** that opens a new show gives
+    every card a random colour by looking; back here those go again (`customTypes.one`, a key older versions keep).
+  - GFX and FULL GFX were colours of the page's style (`var(--n-cyan)`); they are numbers now: the colour window opened on black, the Look Book
+    printed another cyan. GFX A / GFX B / PBP A / PBP B: no library item of their name is kept once coloured, or released versions ignore the colour.
+  - **The cable type** used to recolour a source (16ej) and an output (16la-colour-mv). Now it is a line around the tile, flat (nothing glows, 3.5).
+  - A typed name had the one grey (16lw-typedlib, the spec of May); with one colour everywhere Wire would be six identical grey tiles and cables,
+    so it starts with a palette colour nobody has yet. Asked of Omar 2026-12-14.
+  - Checks LX1-LX11; `tools/onecol/drift.mjs` (beside the redesign copy) looks at every source after each of 512 actions on four shows.
+
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
   interpolation filter toggles, upscale-factor notes, per-layer "sharp pixels", any licence mention.
 
