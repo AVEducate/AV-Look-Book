@@ -571,7 +571,7 @@ function _wireGetSourceMeta(name){
   // colour"; all were the palette's first, pink).
   const r = srcGet(name);
   return { name: name, resolution: r.resolution, type: (r.io && r.type) || 'Primary', connectorType: r.connector,
-    wireColor: r.io ? (r.card || _wireGetSourceColor(name)) : r.wire ? (r.wireCard || _WIRE_COLOR_PALETTE[0]) : r.kind ? _lbfFileCable(_fsMediaItem(name)) : _WIRE_COLOR_PALETTE[0],
+    wireColor: r.io ? (r.card || _wireGetSourceColor(name)) : r.wire ? (r.wireCard || _WIRE_COLOR_PALETTE[0]) : _fsMediaItem(name) ? _lbfFileCable(_fsMediaItem(name)) : _WIRE_COLOR_PALETTE[0],
     ip: r.ip };
 }
 
