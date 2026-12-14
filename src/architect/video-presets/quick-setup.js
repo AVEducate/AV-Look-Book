@@ -227,8 +227,8 @@ function qsToggleSetDefault(){
     tog.classList.toggle('lbs-on',!!_qsSetDefaultForAll);   /* 16ls-qsgrey */
     tog.style.borderColor=_qsSetDefaultForAll?'rgba(77,220,138,.5)':'rgba(255,77,90,.5)';
     tog.style.boxShadow=_qsSetDefaultForAll
-      ?'var(--n-shadow-inset), inset 0 0 6px rgba(77,220,138,.15)'
-      :'var(--n-shadow-inset), inset 0 0 6px rgba(255,77,90,.15)';
+      ?'var(--n-shadow-inset)'
+      :'var(--n-shadow-inset)';
   }
   if(knob){
     knob.style.left=_qsSetDefaultForAll?'20px':'1px';
@@ -236,8 +236,8 @@ function qsToggleSetDefault(){
       ?'radial-gradient(circle at 30% 30%,#7ff5a8 0%,#4ddc8a 60%,#2bb56b 100%)'
       :'radial-gradient(circle at 30% 30%,#ff8a96 0%,#ff4d5a 60%,#c1212f 100%)';
     knob.style.boxShadow=_qsSetDefaultForAll
-      ?'var(--n-glow-green), 1px 1px 3px rgba(0,0,0,.5)'
-      :'0 0 10px rgba(255,77,90,.55), 1px 1px 3px rgba(0,0,0,.5)';
+      ?'1px 1px 3px rgba(0,0,0,.5)'
+      :'1px 1px 3px rgba(0,0,0,.5)';
   }
   qsRebuildScreenRows();
   qsUpdatePreview();

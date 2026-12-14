@@ -153,7 +153,7 @@ function _lpHeader(n, screenName, isAdv){
 
 /* Show Labels / Shape Only: the look of the lit key and of the other one */
 function _lpShowLook(on){ return {border:'1px solid '+(on?'var(--n-cyan)':'var(--n-line)'), background:on?'linear-gradient(180deg,rgba(var(--n-cyan-rgb),.18) 0%,rgba(var(--n-cyan-rgb),.06) 100%)':'linear-gradient(180deg,#1c222c 0%,#14181f 100%)',
-  color:on?'var(--n-cyan)':'var(--text2)', 'box-shadow':on?'inset 0 0 8px rgba(var(--n-cyan-rgb),.2), 0 0 6px rgba(var(--n-cyan-rgb),.2)':'var(--n-shadow-raised)'}; }
+  color:on?'var(--n-cyan)':'var(--text2)', 'box-shadow':on?'none':'var(--n-shadow-raised)'}; }
 function _lpShowLit(pop,mode){ pop.querySelectorAll('.lp-show-btn').forEach(function(b){ const on=b.dataset.mode===mode, L=_lpShowLook(on); Object.keys(L).forEach(function(k){ b.style.setProperty(k,L[k]); }); b.setAttribute('aria-pressed',on); }); }
 function _lpDisplayMode(cm){
   const btn = (mode, label) => {

@@ -22,13 +22,13 @@ function renderDSMToolbar(p){
     <div style="width:1px;height:16px;background:rgba(240,192,96,.18);flex-shrink:0;margin-right:2px"></div>
     <button onclick="event.stopPropagation();actions.removeDSM()"
       style="font-size:14px;width:22px;height:22px;border-radius:4px;border:1px solid rgba(255,77,90,.3);background:linear-gradient(180deg,#1a1408 0%,#120e08 100%);color:rgba(255,77,90,.85);cursor:${dsms.length>0?'pointer':'default'};line-height:1;padding:0 0 2px 0;font-weight:700;transition:all .15s;margin-right:4px;flex-shrink:0;opacity:${dsms.length>0?'1':'.4'}"
-      onmouseover="if(${dsms.length>0}){this.style.borderColor='var(--n-red)';this.style.color='var(--n-red)';this.style.boxShadow='0 0 6px rgba(255,77,90,.4)'}"
+      onmouseover="if(${dsms.length>0}){this.style.borderColor='var(--n-red)';this.style.color='var(--n-red)';this.style.boxShadow='none'}"
       onmouseout="this.style.borderColor='rgba(255,77,90,.3)';this.style.color='rgba(255,77,90,.85)';this.style.boxShadow='none'"
       title="${dsms.length>0?('Remove last '+_esc(lbl)):'Nothing to remove'}">−</button>
     ${boxes}
     <button onclick="event.stopPropagation();actions.addDSM()"
       style="font-size:12px;width:22px;height:22px;border-radius:4px;border:1px solid rgba(240,192,96,.35);background:linear-gradient(180deg,#1a1408 0%,#120e08 100%);color:var(--n-amber);cursor:pointer;line-height:1;padding:0;font-weight:700;transition:all .15s;flex-shrink:0"
-      onmouseover="this.style.borderColor='var(--n-amber)';this.style.boxShadow='0 0 6px rgba(240,192,96,.4)'"
+      onmouseover="this.style.borderColor='var(--n-amber)';this.style.boxShadow='none'"
       onmouseout="this.style.borderColor='rgba(240,192,96,.35)';this.style.boxShadow='none'"
       title="Add ${_esc(lbl)}" aria-label="Add ${_esc(lbl)}">+</button>
   </div>`;

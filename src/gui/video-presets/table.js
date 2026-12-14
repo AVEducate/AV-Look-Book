@@ -34,7 +34,7 @@ function renderTable(){
     const dsmHeaders=activeDSMs.map((d,di)=>{
       const isSel=selDSM&&selDSM.dsmId===d.id;
       const clss='th-aux'+(di===0?' col-sep':'')+(isSel?' is-selected':'');
-      const selStyle=isSel?'background:linear-gradient(180deg,#262d3a 0%,#1a1f28 100%);box-shadow:inset -1px 0 0 var(--n-line),inset 0 1px 0 var(--n-line),inset 0 -2px 0 var(--n-amber),inset 0 0 8px rgba(240,192,96,.15)':'';
+      const selStyle=isSel?'background:linear-gradient(180deg,#262d3a 0%,#1a1f28 100%);box-shadow:inset -1px 0 0 var(--n-line),inset 0 1px 0 var(--n-line),inset 0 -2px 0 var(--n-amber)':'';
       return `<th class="${clss}" style="${selStyle}">${_esc(d.name)}</th>`;
     }).join('');
     thead.innerHTML=`<tr>

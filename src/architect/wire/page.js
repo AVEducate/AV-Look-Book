@@ -233,7 +233,7 @@ function _wireEscPopups(){
 function _wireRenderTabs(container){
   const view = _wireSet().wireView || 'simple';
   function pillStyle(active){
-    return 'padding:8px 22px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;border-radius:8px;cursor:pointer;font-family:inherit;border:1px solid ' + (active ? 'var(--n-cyan)' : 'var(--n-line)') + ';background:' + (active ? 'rgba(var(--n-cyan-rgb),0.1)' : 'var(--n-track)') + ';color:' + (active ? 'var(--n-cyan)' : 'var(--text2)') + ';box-shadow:' + (active ? '0 0 10px rgba(var(--n-cyan-rgb),.22), inset 0 0 6px rgba(var(--n-cyan-rgb),.12)' : 'none') + ';transition:all .15s';
+    return 'padding:8px 22px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;border-radius:8px;cursor:pointer;font-family:inherit;border:1px solid ' + (active ? 'var(--n-cyan)' : 'var(--n-line)') + ';background:' + (active ? 'rgba(var(--n-cyan-rgb),0.1)' : 'var(--n-track)') + ';color:' + (active ? 'var(--n-cyan)' : 'var(--text2)') + ';box-shadow:' + 'none' + ';transition:all .15s';
   }
   container.innerHTML = '<span class="lb-seg" data-seg="wire-view">'
     + '<button onclick="_wireSwitchToSimple()" class="lb-seg-btn' + (view === 'simple' ? ' on' : '') + '" title="Simple, auto-wired from preset data">Simple</button>'

@@ -497,7 +497,7 @@ function _rcChip(p,s,n,vw,vh,aoiVX,aoiVY,aoiVW,aoiVH,sc){
     const visY = cy + cpT;
     const visW = cw - cpL - cpR;
     const visH = ch - cpT - cpB;
-    const lineStyle = 'background:var(--n-red);box-shadow:0 0 4px rgba(255,77,90,.55),0 0 8px rgba(255,77,90,.25);pointer-events:none;z-index:6';
+    const lineStyle = 'background:var(--n-red);pointer-events:none;z-index:6';
     if(cr2.t > 0) cropOverlay += '<div style="position:absolute;left:'+visX+'px;top:'+visY+'px;width:'+visW+'px;height:2px;'+lineStyle+'" title="Cropped: top"></div>';
     if(cr2.b > 0) cropOverlay += '<div style="position:absolute;left:'+visX+'px;top:'+(visY+visH-2)+'px;width:'+visW+'px;height:2px;'+lineStyle+'" title="Cropped: bottom"></div>';
     if(cr2.l > 0) cropOverlay += '<div style="position:absolute;left:'+visX+'px;top:'+visY+'px;width:2px;height:'+visH+'px;'+lineStyle+'" title="Cropped: left"></div>';
@@ -1012,7 +1012,7 @@ function copyPreset(pid){
     copyBtn.innerHTML='\u2713 COPIED';
     copyBtn.style.color='var(--n-green)';
     copyBtn.style.borderColor='var(--n-green)';
-    copyBtn.style.boxShadow='var(--n-shadow-raised), 0 0 10px rgba(77,220,138,.5)';
+    copyBtn.style.boxShadow='var(--n-shadow-raised)';
     setTimeout(()=>{
       // Restore only if the button still exists and hasn't been re-rendered.
       const stillBtn=document.querySelector(`button[onclick="actions.copyPreset('${pid}')"]`);

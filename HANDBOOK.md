@@ -1945,7 +1945,11 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     white on a grey line. Also flat now: the AOI buttons, the lit keys of Help > Keyboard, the skip link, the Display button when on, and the
     hover of the bottom bar's buttons, a card's picture, a router's pencil, the fold button, the + of a Wire heading and the layer buttons.
   - Left on purpose: the thin strips and dots of headings ("The section dots and the panel edges ... keep their colours", 16ls), the page's
-    own icon and title, and a picked tile in Wire, whose soft glow IS the sign that it is picked. LZ1, LZ2 (a sweep over seven pages).
+    own icon and title, and in Wire a picked tile and the point under the mouse, whose soft glow IS the sign. LZ1, LZ2 (a sweep over seven pages).
+  - **The rest (2026-12-14 morning): LZ2 had looked for cyan on seven pages; a sweep over 44 windows, panels, menus and pages for ANY colour found 72 places.** Flat since then, the
+    colour and the line stay: the red x of every window, the lit keys (Show Labels / Shape Only, the AUX switches, the switches in Help), the colour window and its handles, the
+    Quick Setup number, messages and questions, the panel the cursor is in, every "pointed at" and "dragged over", the pasted preset's green edge, the pulse of the red warning mark
+    (it fades now). 100 rules: `tools/layers/noglow.py` and `noglow_code.py` beside the redesign copy. LZ3 opens 20 windows and reads every style rule, so none comes back.
   - A copied-in style: the Look Book carries the canvas's rules, so its three reference files changed by the style text of rules that never
     print (`.screen-box.sel`, `:hover`).
 

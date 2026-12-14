@@ -367,11 +367,11 @@ function openScreenPanel(e,pid,sid){
       <div style="font-size:11px;font-weight:800;color:var(--n-orange);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px"><span style="width:2px;height:10px;border-radius:1px;background:var(--n-orange);box-shadow:0 0 4px var(--n-orange);display:inline-block"></span>Destination Display</div>
       <div style="display:flex;gap:6px;margin-bottom:10px">
         <button id="sp-show-show" onclick="actions.setShowMode('show')"
-          style="flex:1;font-size:10px;font-weight:700;letter-spacing:.06em;padding:7px;border-radius:4px;cursor:pointer;transition:all .15s;border:1px solid ${getShowMode(pid,sid)==='show'?'var(--n-orange)':'var(--n-line)'};background:${getShowMode(pid,sid)==='show'?'linear-gradient(180deg,rgba(255,138,61,.18) 0%,rgba(255,138,61,.06) 100%)':'linear-gradient(180deg,#1c222c 0%,#14181f 100%)'};color:${getShowMode(pid,sid)==='show'?'var(--n-orange)':'var(--text2)'};box-shadow:${getShowMode(pid,sid)==='show'?'inset 0 0 8px rgba(255,138,61,.2), 0 0 6px rgba(255,138,61,.2)':'var(--n-shadow-raised)'}">
+          style="flex:1;font-size:10px;font-weight:700;letter-spacing:.06em;padding:7px;border-radius:4px;cursor:pointer;transition:all .15s;border:1px solid ${getShowMode(pid,sid)==='show'?'var(--n-orange)':'var(--n-line)'};background:${getShowMode(pid,sid)==='show'?'linear-gradient(180deg,rgba(255,138,61,.18) 0%,rgba(255,138,61,.06) 100%)':'linear-gradient(180deg,#1c222c 0%,#14181f 100%)'};color:${getShowMode(pid,sid)==='show'?'var(--n-orange)':'var(--text2)'};box-shadow:${getShowMode(pid,sid)==='show'?'none':'var(--n-shadow-raised)'}">
           Show Labels
         </button>
         <button id="sp-show-shape" onclick="actions.setShowMode('shape')"
-          style="flex:1;font-size:10px;font-weight:700;letter-spacing:.06em;padding:7px;border-radius:4px;cursor:pointer;transition:all .15s;border:1px solid ${getShowMode(pid,sid)==='shape'?'var(--n-orange)':'var(--n-line)'};background:${getShowMode(pid,sid)==='shape'?'linear-gradient(180deg,rgba(255,138,61,.18) 0%,rgba(255,138,61,.06) 100%)':'linear-gradient(180deg,#1c222c 0%,#14181f 100%)'};color:${getShowMode(pid,sid)==='shape'?'var(--n-orange)':'var(--text2)'};box-shadow:${getShowMode(pid,sid)==='shape'?'inset 0 0 8px rgba(255,138,61,.2), 0 0 6px rgba(255,138,61,.2)':'var(--n-shadow-raised)'}">
+          style="flex:1;font-size:10px;font-weight:700;letter-spacing:.06em;padding:7px;border-radius:4px;cursor:pointer;transition:all .15s;border:1px solid ${getShowMode(pid,sid)==='shape'?'var(--n-orange)':'var(--n-line)'};background:${getShowMode(pid,sid)==='shape'?'linear-gradient(180deg,rgba(255,138,61,.18) 0%,rgba(255,138,61,.06) 100%)':'linear-gradient(180deg,#1c222c 0%,#14181f 100%)'};color:${getShowMode(pid,sid)==='shape'?'var(--n-orange)':'var(--text2)'};box-shadow:${getShowMode(pid,sid)==='shape'?'none':'var(--n-shadow-raised)'}">
           Remove Labels
         </button>
       </div>
@@ -549,7 +549,7 @@ function spSetShowMode(mode){
   setShowMode(pid,sid,mode);
   const _on='linear-gradient(180deg,rgba(255,138,61,.18) 0%,rgba(255,138,61,.06) 100%)';
   const _off='linear-gradient(180deg,#1c222c 0%,#14181f 100%)';
-  const _onShadow='inset 0 0 8px rgba(255,138,61,.2), 0 0 6px rgba(255,138,61,.2)';
+  const _onShadow='none';
   const _offShadow='var(--n-shadow-raised)';
   function paint(btn,active){
     if(!btn)return;

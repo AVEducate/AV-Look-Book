@@ -337,7 +337,7 @@ function pastePreset(targetPid){
     const origShadow=row.style.boxShadow||'';
     row.style.transition='all .3s ease';
     row.style.borderColor='var(--n-green)';
-    row.style.boxShadow='0 0 16px rgba(77,220,138,.4)';
+    row.style.boxShadow='0 0 0 1px var(--n-green)';
     setTimeout(()=>{
       row.style.borderColor=origBorder;
       row.style.boxShadow=origShadow;

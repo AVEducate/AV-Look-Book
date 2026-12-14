@@ -3397,6 +3397,10 @@
    "ok": true
   },
   {
+   "name": "Look 16lz-noglow LZ3 (the rest of it, 2026-12-14): no window, panel, menu or page has a coloured blurred edge on anything bigger than a thin mark, whatever the colour; and no style rule gives one to anything pointed at, focused, picked or switched on",
+   "ok": true
+  },
+  {
    "name": "Clips 16ma-sealed SE1 (Omar: \"they should not be sharing anything\"): two shows each with a clip called OPENER play their own, also after one of them is deleted in the other show (one copy per name was shared by every show on the computer: the second import replaced the first show's clip, a delete took it from both)",
    "ok": true
   },

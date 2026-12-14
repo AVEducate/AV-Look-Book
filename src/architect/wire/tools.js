@@ -123,7 +123,7 @@ function _wireRenderStyleBar(container){
   const style = _wireSet().wireStyle || 'curved';
   const isAdv = (wireSettings.wireView === 'advanced');
   function pillStyle(active){
-    return 'padding:6px 14px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;border:1px solid ' + (active ? 'var(--n-cyan)' : 'var(--n-line)') + ';background:' + (active ? 'rgba(var(--n-cyan-rgb),0.1)' : 'var(--n-track)') + ';color:' + (active ? 'var(--n-cyan)' : 'var(--text2)') + ';box-shadow:' + (active ? '0 0 8px rgba(var(--n-cyan-rgb),.22)' : 'none') + ';transition:all .12s';
+    return 'padding:6px 14px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;border:1px solid ' + (active ? 'var(--n-cyan)' : 'var(--n-line)') + ';background:' + (active ? 'rgba(var(--n-cyan-rgb),0.1)' : 'var(--n-track)') + ';color:' + (active ? 'var(--n-cyan)' : 'var(--text2)') + ';box-shadow:' + 'none' + ';transition:all .12s';
   }
   function flatPillStyle(){
     return 'height:32px;box-sizing:border-box;padding:0 14px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:4px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--n-line);background:var(--n-track);color:var(--text2);transition:all .12s';

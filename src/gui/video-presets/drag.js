@@ -56,14 +56,14 @@ function _showHomeSnapGuides(guideX, guideY, sc, pid){
     const screenX = _gg.ox + guideX * _gg.k;
     const g = document.createElement('div');
     g.className = 'home-snap-guide';
-    g.style.cssText = 'position:fixed;left:'+screenX+'px;top:'+prRect.top+'px;width:1px;height:'+prRect.height+'px;pointer-events:none;z-index:9999;border-left:1px dashed rgba(255,100,100,1);box-shadow:0 0 6px rgba(220,60,60,.45)';
+    g.style.cssText = 'position:fixed;left:'+screenX+'px;top:'+prRect.top+'px;width:1px;height:'+prRect.height+'px;pointer-events:none;z-index:9999;border-left:1px dashed rgba(255,100,100,1);box-shadow:none';
     document.body.appendChild(g);
   }
   if(guideY !== null && guideY !== undefined){
     const screenY = _gg.oy + guideY * _gg.k;
     const g = document.createElement('div');
     g.className = 'home-snap-guide';
-    g.style.cssText = 'position:fixed;top:'+screenY+'px;left:'+prRect.left+'px;height:1px;width:'+prRect.width+'px;pointer-events:none;z-index:9999;border-top:1px dashed rgba(255,100,100,1);box-shadow:0 0 6px rgba(220,60,60,.45)';
+    g.style.cssText = 'position:fixed;top:'+screenY+'px;left:'+prRect.left+'px;height:1px;width:'+prRect.width+'px;pointer-events:none;z-index:9999;border-top:1px dashed rgba(255,100,100,1);box-shadow:none';
     document.body.appendChild(g);
   }
 }

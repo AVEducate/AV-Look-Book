@@ -350,7 +350,7 @@ function _a11yReflectColorSwatches(){
       : _A11Y_DEFAULT_CONTENT_COLORS[label];
     if(c){
       sw.style.background = c;
-      sw.style.boxShadow = `0 0 6px ${c}88, inset 0 0 0 1px rgba(255,255,255,.15)`;
+      sw.style.boxShadow = 'inset 0 0 0 1px rgba(255,255,255,.15)';
     }
   });
 }
@@ -377,11 +377,11 @@ function _a11yReflectActive(){
     if(knob) knob.style.left = on ? '17px' : '2px';
     if(offLbl){
       offLbl.style.color = on ? 'var(--text3)' : 'var(--n-cyan)';
-      offLbl.style.textShadow = on ? 'none' : '0 0 6px rgba(var(--n-cyan-rgb),.45)';
+      offLbl.style.textShadow = 'none';
     }
     if(onLbl){
       onLbl.style.color = on ? 'var(--n-cyan)' : 'var(--text3)';
-      onLbl.style.textShadow = on ? '0 0 6px rgba(var(--n-cyan-rgb),.45)' : 'none';
+      onLbl.style.textShadow = 'none';
     }
   }
   _setSlideToggle(document.querySelector('[data-a11y-motion-toggle]'), motion === 'on');
@@ -406,7 +406,7 @@ function _a11yStyleBtn(b, on){
     b.style.borderColor = 'var(--n-cyan)';
     b.style.color = 'var(--n-cyan)';
     b.style.background = 'linear-gradient(180deg,rgba(var(--n-cyan-rgb),.15) 0%,rgba(var(--n-cyan-rgb),.04) 100%)';
-    b.style.boxShadow = 'inset 0 0 8px rgba(var(--n-cyan-rgb),.2), 0 0 8px rgba(var(--n-cyan-rgb),.25)';
+    b.style.boxShadow = 'none';
   } else {
     b.style.borderColor = 'var(--n-line)';
     b.style.color = 'var(--text2)';

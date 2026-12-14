@@ -711,7 +711,7 @@ function _wayNote(text){
     +'pointer-events:none;user-select:none;padding:7px 16px;border:1px solid rgba(77,220,138,.45);border-radius:999px;'
     +'background:linear-gradient(180deg,#141a16 0%,#0b0d11 100%);color:var(--n-green,#4ddc8a);font-family:var(--font-mono,monospace);'
     +'font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;'
-    +'box-shadow:0 10px 30px rgba(0,0,0,.6), 0 0 14px rgba(77,220,138,.18);opacity:0';
+    +'box-shadow:0 10px 30px rgba(0,0,0,.6);opacity:0';
   document.body.appendChild(el);
   const done=function(){ if(el.parentNode) el.parentNode.removeChild(el); };
   if(typeof el.animate==='function'){
