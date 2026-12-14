@@ -329,7 +329,7 @@ body.a11y-reduce-motion .lb-lbox.on{animation:none !important;outline:2px solid 
 .dsm-visual-row{display:flex;flex-wrap:wrap;align-items:flex-end;align-content:flex-start;justify-content:center;gap:6px;padding:4px 0 6px;background:repeating-conic-gradient(#252628 0% 25%,#1e2022 0% 50%) 0 0/12px 12px;border-top:1px dashed #2a2a2a;box-sizing:border-box;margin:0}
 .screen-box{position:relative;background:#0d0e0f;border:1.5px solid var(--n-line);border-radius:4px;flex-shrink:0;user-select:none;min-width:32px;min-height:32px;cursor:pointer;transition:all .15s}
 .screen-box:hover{border-color:rgba(var(--n-cyan-rgb),.4);box-shadow:0 0 8px rgba(var(--n-cyan-rgb),.15)}
-.screen-box.sel{border-color:var(--n-cyan) !important;box-shadow:0 0 0 2px var(--n-cyan), 0 0 14px rgba(var(--n-cyan-rgb),.5)}
+.screen-box.sel{border-color:var(--n-cyan) !important;box-shadow:0 0 0 2px var(--n-cyan)}   /* 16lz-noglow */
 .screen-lbl{position:absolute;top:3px;left:3px;font-size:7.5px;color:#fff;background:rgba(0,0,0,.75);padding:1px 4px;border-radius:2px;pointer-events:none;z-index:9;white-space:nowrap;overflow:hidden;max-width:88%}
 .screen-res{position:absolute;bottom:2px;left:3px;font-size:6px;color:rgba(255,255,255,.55);pointer-events:none;z-index:9;font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.7)}
 
@@ -346,7 +346,7 @@ body.a11y-reduce-motion .lb-lbox.on{animation:none !important;outline:2px solid 
 #fs-overlay .rh-tr{top:-7px;right:-7px}
 #fs-overlay .rh-bl{bottom:-7px;left:-7px}
 #fs-overlay .rh-br{bottom:-7px;right:-7px}
-#fs-overlay .screen-box.sel{border:2px solid var(--n-cyan) !important;box-shadow:0 0 0 3px var(--n-cyan),0 0 20px rgba(var(--n-cyan-rgb),.6)}
+#fs-overlay .screen-box.sel{border:2px solid var(--n-cyan) !important;box-shadow:0 0 0 3px var(--n-cyan)}   /* 16lz-noglow */
 .lrh{position:absolute;width:7px;height:7px;background:#fff;border:1px solid #333;border-radius:2px;z-index:12}
 .chip-drag{position:absolute;inset:0;cursor:move;z-index:11;border-radius:2px}
 .chip-drag:hover{background:rgba(255,255,255,.08)}
@@ -406,7 +406,7 @@ tr.screen-drag-over td{box-shadow:0 2px 0 var(--n-cyan) inset, 0 0 8px rgba(var(
 tr.screen-drag-over.screen-drag-over-top td{box-shadow:0 -2px 0 var(--n-cyan), 0 0 8px rgba(var(--n-cyan-rgb),.3)}
 .color-swatch{width:12px;height:12px;border-radius:3px;display:inline-block;vertical-align:middle;border:1px solid rgba(255,255,255,.15);box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .layer-dot{width:34px;height:22px;border-radius:999px;border:1px solid var(--n-line);background:linear-gradient(180deg,#1c222c 0%,#14181f 100%);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:10px;font-weight:700;color:var(--text3);transition:all .15s;letter-spacing:.04em;position:relative;white-space:nowrap;box-shadow:var(--n-shadow-raised)}
-.layer-dot:hover{color:var(--n-cyan);border-color:rgba(var(--n-cyan-rgb),.4);box-shadow:var(--n-shadow-raised), 0 0 6px rgba(var(--n-cyan-rgb),.25)}
+.layer-dot:hover{color:var(--n-cyan);border-color:rgba(var(--n-cyan-rgb),.4);box-shadow:var(--n-shadow-raised)}
 .layer-dot.on{color:#fff;border-style:solid;font-size:10px;box-shadow:var(--n-shadow-raised), 0 0 6px rgba(0,0,0,.4)}
 .lc-reset{position:absolute;top:3px;right:3px;width:18px;height:18px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.35);border-radius:50%;display:none;align-items:center;justify-content:center;color:#fff;cursor:pointer;font-size:12px;line-height:1;padding:0;z-index:5;font-family:inherit;font-weight:600}
 .layer-chip:hover .lc-reset{display:flex}
@@ -475,7 +475,7 @@ tr.screen-drag-over.screen-drag-over-top td{box-shadow:0 -2px 0 var(--n-cyan), 0
 .grip-line{width:28px;height:1.5px;background:var(--n-line);border-radius:1px;transition:background .12s}
 #table-grip:hover .grip-line{background:var(--n-cyan)}
 #collapse-btn{width:26px;height:18px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--text3);cursor:pointer;border:1px solid var(--ss-border-soft);border-radius:4px;background:#0a0d12;box-shadow:var(--n-shadow-inset);line-height:1;transition:all .15s;pointer-events:all}
-#collapse-btn:hover{color:var(--n-cyan);border-color:rgba(var(--n-cyan-rgb),.4);box-shadow:0 0 6px rgba(var(--n-cyan-rgb),.2)}
+#collapse-btn:hover{color:var(--n-cyan);border-color:rgba(var(--n-cyan-rgb),.4)}
 
 /* 16ks (Omar, decision 6): the bottom bar stays visible on every page, the way the top bar does. --bottombar-h is the bar's
    height AND the gap the Advanced page, Wire and I/O Patch leave at the bottom of the window (the phone has no bar: 0). */
@@ -667,17 +667,17 @@ html{--bottombar-h:28px}   /* on html, NOT :root: the Wire export copies every :
 .pm.p-orange .pm-hdr{background:linear-gradient(90deg,rgba(255,138,61,.08) 0%,transparent 60%)}
 .pm.p-orange .pm-hdr .pm-strip{background:var(--n-orange);box-shadow:0 0 8px var(--n-orange)}
 .pm.p-orange .pm-hdr h3{color:var(--n-orange)}
-.pm.p-orange:focus-within .pm-hdr .pm-dot{background:var(--n-orange);box-shadow:0 0 8px var(--n-orange)}
+.pm.p-orange:focus-within .pm-hdr .pm-dot{background:var(--n-orange)}
 .pm.p-cyan{border:1px solid rgba(var(--n-cyan-rgb),.28) !important}
 .pm.p-cyan .pm-hdr{background:linear-gradient(90deg,rgba(var(--n-cyan-rgb),.07) 0%,transparent 60%)}
 .pm.p-cyan .pm-hdr .pm-strip{background:var(--n-cyan);box-shadow:0 0 8px var(--n-cyan)}
 .pm.p-cyan .pm-hdr h3{color:var(--n-cyan)}
-.pm.p-cyan:focus-within .pm-hdr .pm-dot{background:var(--n-cyan);box-shadow:0 0 8px var(--n-cyan)}
+.pm.p-cyan:focus-within .pm-hdr .pm-dot{background:var(--n-cyan)}
 .pm.p-amber{border:1px solid rgba(240,192,96,.28) !important}
 .pm.p-amber .pm-hdr{background:linear-gradient(90deg,rgba(240,192,96,.07) 0%,transparent 60%)}
 .pm.p-amber .pm-hdr .pm-strip{background:var(--n-amber);box-shadow:0 0 8px var(--n-amber)}
 .pm.p-amber .pm-hdr h3{color:var(--n-amber)}
-.pm.p-amber:focus-within .pm-hdr .pm-dot{background:var(--n-amber);box-shadow:0 0 8px var(--n-amber)}
+.pm.p-amber:focus-within .pm-hdr .pm-dot{background:var(--n-amber)}
 /* Green variant — used by the pre-export validation modal so it reads
    as advisory (passed checks + warnings) rather than alert. Same chrome
    pattern as cyan/orange/amber. */
@@ -685,7 +685,7 @@ html{--bottombar-h:28px}   /* on html, NOT :root: the Wire export copies every :
 .pm.p-green .pm-hdr{background:linear-gradient(90deg,rgba(77,220,138,.08) 0%,transparent 60%)}
 .pm.p-green .pm-hdr .pm-strip{background:var(--n-green);box-shadow:0 0 8px var(--n-green)}
 .pm.p-green .pm-hdr h3{color:var(--n-green)}
-.pm.p-green:focus-within .pm-hdr .pm-dot{background:var(--n-green);box-shadow:0 0 8px var(--n-green)}
+.pm.p-green:focus-within .pm-hdr .pm-dot{background:var(--n-green)}
 
 /* Modal footer buttons */
 .pm-btn-primary{flex:1;font-size:var(--ss-fs-label);font-weight:600;padding:10px 18px;height:40px;min-height:40px;border:1px solid var(--n-cyan);border-radius:999px;background:linear-gradient(180deg,var(--n-cyan) 0%,var(--sk-accent-deep) 100%);color:var(--sk-accent-ink);cursor:pointer;letter-spacing:.02em;text-shadow:0 1px 0 rgba(255,255,255,.25);box-shadow:0 0 12px rgba(var(--n-cyan-rgb),.55), 1px 1px 3px rgba(0,0,0,.4);transition:all .15s}
@@ -1030,7 +1030,7 @@ body:not(.is-mobile) #wire-topbar #wire-zoom-widget,body:not(.is-mobile) #wire-t
 #fs-topbar #fs-zoom-widget>button{height:100%}
 #fs-topbar .page-export-btn{margin-left:0}
 /* Display output, stage 1 (2026-09-20): the Display button in the Advanced page bar. Lit in cyan while the output window is open; never on the phone build. */
-#fs-display-btn.on{color:var(--n-cyan) !important;border-color:rgba(var(--n-cyan-rgb),.75) !important;background:linear-gradient(180deg,rgba(var(--n-cyan-rgb),.20) 0%,rgba(var(--n-cyan-rgb),.07) 100%) !important;box-shadow:0 0 12px rgba(var(--n-cyan-rgb),.38),inset 0 0 0 1px rgba(var(--n-cyan-rgb),.22) !important}
+#fs-display-btn.on{color:var(--n-cyan) !important;border-color:rgba(var(--n-cyan-rgb),.75) !important;background:linear-gradient(180deg,rgba(var(--n-cyan-rgb),.20) 0%,rgba(var(--n-cyan-rgb),.07) 100%) !important;box-shadow:inset 0 0 0 1px rgba(var(--n-cyan-rgb),.22) !important}
 /* 16hu: Video Presets → Advanced, the video-look page (Omar). All Sources left, ONE preset centre, Properties right, preset
    strip bottom. The engineer tools (lock / free move, AOI, blend, dead space, Fit Canvas, the four pods) are retired here. */
 #fs-pods,#fs-dead-bar,#fs-blend-bar{display:none !important}
@@ -1626,7 +1626,7 @@ button[onclick="_wireDownloadAllThumbnails()"]:hover::before{filter:brightness(1
 #wire-overlay .wire-pane-hdr .wire-pane-meta{display:inline-flex;align-items:center;gap:8px}
 /* "+" button in pane header (Advanced view) — matches the app's neon-on-dark style. */
 #wire-overlay .wire-pane-add{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:rgba(var(--n-cyan-rgb),.12);border:1px solid rgba(var(--n-cyan-rgb),.45);border-radius:50%;color:var(--n-cyan);cursor:pointer;padding:0;font-family:inherit;transition:all .12s;flex-shrink:0}
-#wire-overlay .wire-pane-add:hover{background:rgba(var(--n-cyan-rgb),.22);border-color:var(--n-cyan);box-shadow:0 0 8px rgba(var(--n-cyan-rgb),.4)}
+#wire-overlay .wire-pane-add:hover{background:rgba(var(--n-cyan-rgb),.22);border-color:var(--n-cyan)}
 /* Custom-library cards — same shape as system cards plus an editable
    name input and a corner delete button. */
 #wire-overlay .wire-source-card.wire-custom-card{position:relative;border:1px dashed rgba(var(--n-cyan-rgb),.4)}
@@ -1652,7 +1652,7 @@ button[onclick="_wireDownloadAllThumbnails()"]:hover::before{filter:brightness(1
 #wire-overlay .wire-source-card{margin:var(--ss-space-2) var(--ss-space-3);padding:var(--ss-space-3);background:rgba(255,255,255,0.02);border:1px solid #1e1e1e;border-radius:8px;display:flex;gap:10px;align-items:flex-start;transition:border-color .12s}
 #wire-overlay .wire-source-card:hover{border-color:rgba(var(--n-cyan-rgb),.25)}
 #wire-overlay .wire-thumb{position:relative;width:110px;height:62px;flex-shrink:0;background:#0a0e16;border:1px solid #2a2f3a;border-radius:6px;cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:border-color .12s,box-shadow .12s}
-#wire-overlay .wire-thumb:hover{border-color:var(--n-cyan);box-shadow:0 0 6px rgba(var(--n-cyan-rgb),.25)}
+#wire-overlay .wire-thumb:hover{border-color:var(--n-cyan)}
 #wire-overlay .wire-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 #wire-overlay .wire-thumb-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text3)}
 #wire-overlay .wire-thumb-empty span{font-size:8px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
@@ -1677,7 +1677,7 @@ button[onclick="_wireDownloadAllThumbnails()"]:hover::before{filter:brightness(1
 #wire-overlay .wire-src-rename{width:100%;font:inherit;font-size:11px;font-weight:700;color:var(--text);background:#0a0e16;border:1px solid rgba(var(--n-cyan-rgb),.5);border-radius:4px;padding:2px 5px;outline:none;box-sizing:border-box}
 #wire-overlay .wire-router-title{position:relative}
 #wire-overlay .wire-router-pen{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:24px;height:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(var(--n-cyan-rgb),.35);border-radius:999px;background:#0a0e16;color:var(--n-cyan);cursor:pointer;opacity:.8}
-#wire-overlay .wire-router-pen:hover{opacity:1;box-shadow:0 0 6px rgba(var(--n-cyan-rgb),.35)}
+#wire-overlay .wire-router-pen:hover{opacity:1}
 /* 16jx: the router as a video hub — in # · Source · ID · [In] [Out] · Destination · ID · out #; keys like a BMD panel */
 #wire-overlay .wire-router-grid.wire-matrix-grid{grid-template-columns:36px minmax(0,1.1fr) minmax(0,1fr) 60px 60px minmax(0,1.1fr) minmax(0,1fr) 36px !important}
 #wire-overlay .wire-router-grid .rc.rc-rt{padding:4px;justify-content:center}   /* beats the generic .rc padding */
@@ -1957,17 +1957,18 @@ button[onclick="_wireDownloadAllThumbnails()"]:hover::before{filter:brightness(1
 /* Modal form */
 
 /* Color pop */
-@keyframes ob-pulse{0%,100%{box-shadow:0 0 0 0 rgba(var(--n-cyan-rgb),.18),0 0 24px 2px rgba(var(--n-cyan-rgb),.06);}50%{box-shadow:0 0 0 12px rgba(var(--n-cyan-rgb),0),0 0 56px 18px rgba(var(--n-cyan-rgb),.18);}}
-@keyframes ob-flow{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
-@keyframes ob-fade{0%,100%{opacity:.5;}50%{opacity:1;}}
+/* 16lz-noglow (Omar 2026-12-13, testing 16lx: "a lot of the one I saw in the test felt like older visual lay out"; "yes lets fix/update
+   them"): the last neon is gone. This card wears the Welcome window's grey (#14181f panel, #252a33 line, #5d6778 pointed at), as Quick Show
+   Setup does since 16ls-qsgrey. THE RULE FOR EVERYTHING NEW: nothing glows; a colour is a small flat mark that means something (a section, a
+   tool, what is picked); pointed at and focused = the lighter grey. */
 .ob-wrap{display:flex;align-items:center;justify-content:center;height:100%;min-height:220px;pointer-events:all;}
-.ob-card{animation:ob-pulse 3s ease-in-out infinite,ob-flow 6s ease infinite;background:linear-gradient(135deg,#0f1216,#181c25,#14181f,#1c222c);background-size:400% 400%;border:1.5px solid rgba(var(--n-cyan-rgb),.18);border-radius:18px;padding:40px 52px;display:flex;flex-direction:column;align-items:center;gap:16px;cursor:pointer;user-select:none;transition:border-color .2s,transform .15s;}
-.ob-card:hover{border-color:rgba(var(--n-cyan-rgb),.5);transform:scale(1.025);}
-.ob-icon{font-size:52px;animation:ob-fade 3s ease-in-out infinite;color:var(--n-cyan);filter:drop-shadow(0 0 14px rgba(var(--n-cyan-rgb),.45)) drop-shadow(0 0 28px rgba(var(--n-cyan-rgb),.18));display:flex;align-items:center;justify-content:center;line-height:1}
-.ob-title{font-size:18px;font-weight:700;color:#fff;letter-spacing:.01em;text-align:center;text-shadow:0 0 12px rgba(var(--n-cyan-rgb),.35);}
-.ob-sub{font-size:11px;color:rgba(195,220,255,.45);letter-spacing:.08em;text-transform:uppercase;text-align:center;}
-.ob-cta{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--sk-accent-ink);background:linear-gradient(180deg,var(--n-cyan) 0%,var(--sk-accent-deep) 100%);border:1px solid var(--n-cyan);border-radius:999px;padding:8px 22px;margin-top:6px;letter-spacing:.02em;text-shadow:0 1px 0 rgba(255,255,255,.25);box-shadow:var(--n-glow-cyan), 1px 1px 3px rgba(0,0,0,.4);transition:all .2s;}
-.ob-card:hover .ob-cta{filter:brightness(1.1);box-shadow:0 0 18px rgba(var(--n-cyan-rgb),.7), 0 0 38px rgba(var(--n-cyan-rgb),.35), 1px 1px 3px rgba(0,0,0,.4);}
+.ob-card{background:#14181f;border:1px solid #252a33;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.45);padding:40px 52px;display:flex;flex-direction:column;align-items:center;gap:16px;cursor:pointer;user-select:none;transition:border-color .12s}
+.ob-card:hover{border-color:#5d6778}
+.ob-icon{font-size:52px;color:#8a94a3;display:flex;align-items:center;justify-content:center;line-height:1}
+.ob-title{font-size:18px;font-weight:700;color:#e2e4e8;letter-spacing:.01em;text-align:center}
+.ob-sub{font-size:11px;color:#8a94a3;letter-spacing:.08em;text-transform:uppercase;text-align:center}
+.ob-cta{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#e2e4e8;background:linear-gradient(180deg,#1c222c 0%,#14181f 100%);border:1px solid #252a33;border-radius:4px;padding:9px 22px;margin-top:6px;letter-spacing:.02em;transition:background .12s,border-color .12s}
+.ob-card:hover .ob-cta{background:linear-gradient(180deg,#272e3a 0%,#1d232d 100%);border-color:#5d6778}
 .qs-lbl{font-size:11px;font-weight:600;color:#fff;letter-spacing:.04em;text-transform:uppercase;min-width:160px}
 .qs-row{display:flex;align-items:center;gap:12px;padding:4px 0}
 .qs-inp{flex:1;background:var(--n-track);border:1px solid rgba(255,255,255,.06);border-radius:6px;color:#fff;padding:8px 14px;font-size:12px;outline:none;transition:all .18s ease;box-shadow:inset 2px 2px 4px rgba(0,0,0,.5)}
@@ -2073,8 +2074,8 @@ button[onclick="_wireDownloadAllThumbnails()"]:hover::before{filter:brightness(1
 .qs-ex b{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--n-cyan)}
 .qs-ex span{font-size:10px;line-height:1.4;color:var(--text2)}
 .qs-ex-hint{font-size:10px;color:var(--text3);margin-top:8px;font-style:italic}
-.ob-alt{margin-top:12px;font-size:11px;font-weight:600;color:var(--n-cyan);letter-spacing:.04em;cursor:pointer;opacity:.85}
-.ob-alt:hover{opacity:1;text-decoration:underline}
+.ob-alt{margin-top:12px;font-size:11px;font-weight:600;color:#8a94a3;letter-spacing:.04em;cursor:pointer}
+.ob-alt:hover{color:#e2e4e8;text-decoration:underline}
 @media (max-width:760px){.qs-ex-row{grid-template-columns:1fr}}
 #sys-overlay .sys-type-input,.sys-type-input{color:#fff !important;text-transform:uppercase}   /* 16jb: typed custom names read white everywhere */
 .qs-res-btn svg{color:var(--text3);flex-shrink:0;transition:transform .15s}
@@ -2116,7 +2117,7 @@ button[onclick="_wireDownloadAllThumbnails()"]:hover::before{filter:brightness(1
 .bb-pod-group-label{font-size:7px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#454a55;padding:0 4px 3px}
 .bb-pod-row{display:flex;gap:3px;flex-wrap:wrap;padding:0 2px}
 .bb-pod-action{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 14px;border:1px solid rgba(var(--n-cyan-rgb),.25);border-radius:999px;background:linear-gradient(180deg,#232a36 0%,#171c24 100%);color:var(--text);font-size:11px;font-weight:500;letter-spacing:.02em;cursor:pointer;transition:all .15s;white-space:nowrap;min-width:0;box-shadow:var(--n-shadow-raised)}
-.bb-pod-action:hover{color:var(--n-cyan);border-color:rgba(var(--n-cyan-rgb),.5);box-shadow:var(--n-shadow-raised), 0 0 8px rgba(var(--n-cyan-rgb),.25)}
+.bb-pod-action:hover{color:var(--n-cyan);border-color:rgba(var(--n-cyan-rgb),.5);box-shadow:var(--n-shadow-raised)}
 .bb-pod-action.wide{flex:1}
 .bb-pod-divider{height:1px;background:rgba(255,255,255,.05);margin:6px 0}
 .fs-nav-btn{font-size:11px;font-weight:500;padding:5px 14px;border:1px solid var(--n-line);border-radius:999px;background:linear-gradient(180deg,#1c222c 0%,#14181f 100%);color:var(--text);cursor:pointer;letter-spacing:.02em;transition:all .15s;box-shadow:var(--n-shadow-raised)}
@@ -2464,7 +2465,7 @@ button[onclick="_wireDownloadAllThumbnails()"]:hover::before{filter:brightness(1
   border-radius: 999px;
   text-decoration: none;
   letter-spacing: .04em;
-  box-shadow: 0 4px 16px rgba(0,0,0,.4), 0 0 12px rgba(var(--n-cyan-rgb),.5);
+  box-shadow: 0 4px 16px rgba(0,0,0,.4);
 }
 .skip-link:focus {
   left: 12px;
@@ -2724,10 +2725,9 @@ body:not(.adv-hide-aoi) .screen-box.sel {
 }
 .aoi-btn:hover {
   background: linear-gradient(180deg, rgba(var(--n-cyan-rgb),.4) 0%, rgba(var(--n-cyan-rgb),.15) 100%);
-  box-shadow: 0 0 10px rgba(var(--n-cyan-rgb),.55);
 }
 .aoi-btn.main {
-  box-shadow: 0 0 6px rgba(var(--n-cyan-rgb),.4), 0 2px 4px rgba(0,0,0,.4);
+  box-shadow: 0 2px 4px rgba(0,0,0,.4);
 }
 .aoi-btn.activate {
   /* Brighter for the activate-A button */
@@ -2916,7 +2916,7 @@ button[onclick^="setCrop("]:hover{color:var(--n-cyan) !important;border-color:rg
 .fs-zoom-btn:hover::before{filter:brightness(1.16)}
 .bb-util:hover{color:var(--n-cyan) !important}
 .help-tab{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:7px 16px;border:none;border-bottom:2px solid transparent;background:transparent;color:var(--text3);cursor:pointer;transition:all .15s;font-family:inherit}
-.help-tab.active{border-bottom-color:var(--n-cyan);color:var(--n-cyan);text-shadow:0 0 8px rgba(var(--n-cyan-rgb),.5)}
+.help-tab.active{border-bottom-color:#8a94a3;color:#e2e4e8}   /* 16lz-noglow */
 .pm-btn-primary.is-green{border-color:var(--n-green);background:linear-gradient(180deg,#4ddc8a 0%,#2bb56b 100%);color:#02321a;box-shadow:0 0 12px rgba(77,220,138,.55), 1px 1px 3px rgba(0,0,0,.4)}
 button[onclick="event.stopPropagation();actions.addDSM()"],button[onclick="event.stopPropagation();actions.removeDSM()"]{border:1px solid var(--ss-border-soft) !important;background:#0a0d12 !important;box-shadow:var(--n-shadow-inset) !important;border-radius:50% !important}
 button[onclick="event.stopPropagation();actions.addDSM()"]{color:#f0c060 !important}
@@ -2950,7 +2950,7 @@ button[onclick="event.stopPropagation();actions.addDSM()"],button[onclick="event
 .kbv-line{display:flex;gap:4px}
 .kbv-line.fnrow .kbv-key{height:20px;font-size:8px}
 .kbv-key{flex:1 1 0;height:28px;min-width:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;letter-spacing:.02em;color:var(--text2);border:1px solid rgba(255,255,255,.08);border-radius:4px;background:linear-gradient(180deg,#1c222c 0%,#14181f 100%);box-shadow:var(--n-shadow-raised);white-space:nowrap;overflow:hidden;user-select:none;transition:border-color .12s,box-shadow .12s,color .12s}
-.kbv-key.on{color:#fff;border-color:var(--n-cyan);background:linear-gradient(180deg,rgba(var(--n-cyan-rgb),.30) 0%,rgba(var(--n-cyan-rgb),.10) 100%);box-shadow:0 0 8px rgba(var(--n-cyan-rgb),.5),inset 0 0 6px rgba(var(--n-cyan-rgb),.25)}
+.kbv-key.on{color:#fff;border-color:var(--n-cyan);background:linear-gradient(180deg,rgba(var(--n-cyan-rgb),.30) 0%,rgba(var(--n-cyan-rgb),.10) 100%);box-shadow:none}
 .kbv-foot{display:flex;align-items:center;gap:12px;padding-top:8px}
 .kbv-switch{display:flex;gap:4px}
 .kbv-sw{width:28px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text3);border:1px solid var(--n-line);border-radius:4px;background:var(--n-track);cursor:pointer;font-family:inherit;padding:0;transition:all .15s}
@@ -3357,7 +3357,7 @@ button[onclick="_wireResetLayout()"],button.lb-rl-btn,button[onclick="_wireZoomF
 .bzp .pm-hdr .pm-strip{background:var(--n-orange);box-shadow:0 0 8px var(--n-orange)}
 .bzp .pm-hdr h3{color:var(--n-orange);flex:0 0 auto}
 .bzp .pm-hdr .pm-meta{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
-.bzp:focus-within .pm-hdr .pm-dot{background:var(--n-orange);box-shadow:0 0 8px var(--n-orange)}
+.bzp:focus-within .pm-hdr .pm-dot{background:var(--n-orange)}
 .bzp-prev{border:1px solid var(--n-line);border-radius:4px;padding:14px 12px;margin:0 0 12px;display:flex;align-items:center;justify-content:center;min-height:80px;box-shadow:inset 0 0 8px rgba(0,0,0,.4);background:repeating-conic-gradient(#2a2c30 0% 25%,#232528 0% 50%) 0 0/8px 8px}
 .bzp-sec{font-size:11px;font-weight:800;color:var(--n-orange);letter-spacing:.12em;text-transform:uppercase;margin:2px 0 10px;display:flex;align-items:center;gap:6px}
 .bzp-sec i{flex:0 0 auto;width:2px;height:10px;border-radius:1px;background:var(--n-orange);box-shadow:0 0 4px var(--n-orange);display:inline-block}

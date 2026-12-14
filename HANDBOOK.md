@@ -1925,6 +1925,20 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     type (`_lbfWcSet`).
   - Checks LX1-LX15; `tools/onecol/drift.mjs` (beside the redesign copy) looks at every source after each of 512 actions on four shows.
 
+- **16lz** (2026-12-14, build 16lz on 16lx; search `16lz-`; carried into the split app the same night = build 16mc: 16ma + 16mb + this look). Omar testing 16lx: "if you look at the current version ... most if not all of the neon
+  glowing cyan has been removed ... alot of the one i saw in the test felt like older visual lay out". The builds were the same (his own
+  shows, pixel by pixel: only the stamp); he had seen the EMPTY CANVAS card, which normally sits under Quick Show Setup.
+  - **16lz-noglow**. THE RULE FOR EVERYTHING NEW: nothing on a button, a card, a word or an outline glows (no blurred coloured shadow), no
+    cyan on a button; pointed at and focused = the lighter grey (#5d6778); a colour is a small flat mark that means something (the table in
+    USER_MANUAL 3.5). The card (`.ob-*`, its icon drawn in `currentColor`) wears the Welcome window's grey and stands still. A picked
+    destination keeps its cyan line, its arrows and the dot of a properties title their colour, all without a glow; the open Help tab reads
+    white on a grey line. Also flat now: the AOI buttons, the lit keys of Help > Keyboard, the skip link, the Display button when on, and the
+    hover of the bottom bar's buttons, a card's picture, a router's pencil, the fold button, the + of a Wire heading and the layer buttons.
+  - Left on purpose: the thin strips and dots of headings ("The section dots and the panel edges ... keep their colours", 16ls), the page's
+    own icon and title, and a picked tile in Wire, whose soft glow IS the sign that it is picked. LZ1, LZ2 (a sweep over seven pages).
+  - A copied-in style: the Look Book carries the canvas's rules, so its three reference files changed by the style text of rules that never
+    print (`.screen-box.sel`, `:hover`).
+
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
   interpolation filter toggles, upscale-factor notes, per-layer "sharp pixels", any licence mention.
 

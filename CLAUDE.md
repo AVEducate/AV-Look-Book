@@ -272,7 +272,7 @@ Details: HANDBOOK section 5
 `16lq-cropreset`, `16lq-webmdur`, `16lq-bgone`, `16lq-ptabs`; `16lr-wirebar`, `16lr-sheetfit`, `16lr-twoout`, `16lr-menuzoom`,
 `16lr-bookprint`, `16lr-cvcheck`, `16lr-noneticked`, `16lr-kbvcal`, `16lr-exportundo`, `16lr-mailtext`; `16ls-vponly`,
 `16ls-delsize`, `16ls-onename`, `16ls-greyfocus`, `16ls-qsgrey`; `16lt-wirefit`, `16lt-wiregrid`,
-`16lt-dragshrink`, `16lt-prores`, `16lt-thumbdrag`; `16lu-nobars`, `16lu-modmenu`, `16lu-cablekey`; `16lv-names`, `16lv-newnames`, `16lv-qshover`; `16lw-cardcol`, `16lw-typedlib`; `16lx-openguard`, `16lx-keysbehind`, `16lx-entercancel`; `16ma-sealed`; `16mb-onecol`, `16mb-cablering`).
+`16lt-dragshrink`, `16lt-prores`, `16lt-thumbdrag`; `16lu-nobars`, `16lu-modmenu`, `16lu-cablekey`; `16lv-names`, `16lv-newnames`, `16lv-qshover`; `16lw-cardcol`, `16lw-typedlib`; `16lx-openguard`, `16lx-keysbehind`, `16lx-entercancel`; `16lz-noglow`; `16ma-sealed`; `16mb-onecol`, `16mb-cablering`).
 
 **One card (16lc-vpcards, 2026-10-06)** — the I/O Patch > Simple card (`_iogCardHTML` + `_iogSrcObj` / `_iogOutObj`) is also the card of
 Wire's left panel (desktop; the phone keeps Wire's own) and of the Video Presets > Advanced left panel (Wire > Simple's sections:
@@ -499,6 +499,9 @@ Never add a time-based "ignore clicks for N ms": a quick user answers the moment
   16lx (2026-12-13, safety): 16lx-openguard: a file is the window's file (`_desktopPath`, `_fileHandle`) ONLY after `_applyProjectText`
   returned true; a refused one was overwritten with an empty show. 16lx-keysbehind: the Video Presets keys stop while Wire or the I/O
   Patch is up (`_lbToolOver`). 16lx-entercancel: Enter with Cancel lit cancels. HANDBOOK › 16lx.
+  16lz (2026-12-14, Omar: the last neon goes): 16lz-noglow: **nothing on a button, a card, a word or an outline glows** (no blurred coloured
+  shadow); pointed at and focused = the lighter grey #5d6778; a colour is a small flat mark with one meaning (USER_MANUAL 3.5 has the table).
+  Any new control follows this. Not touched: heading strips and dots, the page's icon and title, a picked Wire tile. HANDBOOK › 16lz.
 - Exports' readable print (16li-print: `_lbpInk`, `_wireLogoWordSvg`, `_wireTbFitText`): a value the Look Book prints in a colour made
   for the white page gets an inline colour from `_lbpInk(opts)` in the Dark book (never a stylesheet rule); words drawn into the Wire
   sheet's boxes are measured with `_wireTextWidth` and fitted (smaller, then "…"), never left to run past a line. HANDBOOK › 16li-print.

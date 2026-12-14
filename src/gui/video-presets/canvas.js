@@ -325,7 +325,7 @@ function _renderMoveSymbol(){
   const mkEdgeBtn=(dir,arrow,active,pos)=>{
     const b=document.createElement('button');
     const baseColor=active?'var(--n-cyan)':'rgba(255,255,255,.12)';
-    const baseShadow=active?'0 0 6px rgba(var(--n-cyan-rgb),.5), 0 0 12px rgba(var(--n-cyan-rgb),.25)':'none';
+    const baseShadow='none';   /* 16lz-noglow: a flat arrow; pointed at it turns white and grows */
     b.style.cssText='position:absolute;'+pos+';'+
       'width:30px;height:30px;display:flex;align-items:center;justify-content:center;'+
       'border:none;background:transparent;padding:0;line-height:1;'+
@@ -343,7 +343,7 @@ function _renderMoveSymbol(){
       b.addEventListener('click',ev=>{ev.stopPropagation();_execMove(pid,sid,dir);});
       b.addEventListener('mouseover',()=>{
         b.style.color='#fff';
-        b.style.textShadow='0 0 8px var(--n-cyan), 0 0 16px rgba(var(--n-cyan-rgb),.6)';
+        b.style.textShadow='none';
         b.style.transform=({left:'translateY(-50%) scale(1.15)',right:'translateY(-50%) scale(1.15)',up:'translateX(-50%) scale(1.15)',down:'translateX(-50%) scale(1.15)'})[dir];
       });
       b.addEventListener('mouseout',()=>{
@@ -846,29 +846,18 @@ function renderCanvas(){
   if(_wpfFit&&!_wpfHeld()) _wpfFit.drawn=null;   /* 16lh-fit: a fresh draw works the scale out from the tiles' measured heights */
   const {sc,canvasW,canvasH}=vMetrics();
   if(presets.length===0||screens.length===0){
-    // 2026-05-22: brand icon \u2014 V2 layout from app/LOOK BOOK V2 ICON/lookbook_icon.svg.
-    // Three screens (green TL square, blue BL square, orange tall right)
-    // rendered as glowing cyan wireframe outlines so they fit the dark
-    // empty-state card aesthetic (no colored fills here \u2014 the colored
-    // fill version is the file/app icon; this is the in-app wireframe).
-    // Gaussian blur on stroke creates the neon glow.
+    // the launch mark as plain grey lines (16lz-noglow; it was a glowing cyan wireframe)
     const brandIcon =
       '<svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">'
-      + '<defs>'
-      + '<filter id="bi-glow" x="-40%" y="-40%" width="180%" height="180%">'
-      +   '<feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="b"/>'
-      +   '<feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>'
-      + '</filter>'
-      + '</defs>'
       // 16ew (Omar): the launch mark is the QUICK START icon (wide screen with a
       // PIP inset + two screens below) — app/Quick Start Icon/lookbook_mark_neon.svg.
       // Serves desktop AND mobile (same onboarding card). The three-tile mark
       // lives on as the app/installer icon (PRIMARY set).
-      + '<g filter="url(#bi-glow)">'
-      +   '<rect x="11" y="11" width="78" height="45" rx="5" fill="none" stroke="#5ADCFF" stroke-width="1.4"/>'
-      +   '<rect x="11" y="60" width="37" height="29" rx="5" fill="none" stroke="#5ADCFF" stroke-width="1.4"/>'
-      +   '<rect x="52" y="60" width="37" height="29" rx="5" fill="none" stroke="#5ADCFF" stroke-width="1.4"/>'
-      +   '<rect x="53" y="32" width="32" height="20" rx="4" fill="none" stroke="#3C7896" stroke-width="0.9"/>'
+      + '<g>'
+      +   '<rect x="11" y="11" width="78" height="45" rx="5" fill="none" stroke="currentColor" stroke-width="1.4"/>'
+      +   '<rect x="11" y="60" width="37" height="29" rx="5" fill="none" stroke="currentColor" stroke-width="1.4"/>'
+      +   '<rect x="52" y="60" width="37" height="29" rx="5" fill="none" stroke="currentColor" stroke-width="1.4"/>'
+      +   '<rect x="53" y="32" width="32" height="20" rx="4" fill="none" stroke="#5d6778" stroke-width="0.9"/>'
       + '</g>'
       + '</svg>';
     document.getElementById('canvas-area').innerHTML=
