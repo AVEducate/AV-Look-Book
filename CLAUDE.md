@@ -49,7 +49,7 @@ To test: `node tools/build.mjs`, then serve `deploy/` (`python3 -m http.server 8
 3. **Only the Engine changes the show** (since 2026-12-14: 0 functions outside `src/engine/` do; 93 on the day of the split). A tool reads the mouse,
    the box or the file and asks: `destHide(pid, sid)`, `wireViewSet('zoom', z)`, `blendPxSet(...)`; the Engine function writes, and makes the Undo step
    when the change is one action. Need a new change? Look in `MAP.md` for the one that exists, else add it to the Engine file that owns the thing:
-   `sizes.js` (sizes, blends), `build-show.js` (Quick Setup), `presets.js`, `layers.js`, `outputs.js` (destinations, AUX, multiviewers),
+   `sizes.js` (sizes, blends: every size change goes through `sizesChange` / `destSize`, 16md-blendpct), `build-show.js` (Quick Setup), `presets.js`, `layers.js`, `outputs.js` (destinations, AUX, multiviewers),
    `patch-pages.js` (I/O Patch pages), `wire-data.js`, `clips.js` (files), `names.js` (renames), `source-door.js` (sources).
    `src/layers.json` lists what still breaks a rule (today only functions that reach past the sources' door, rule 4). It may only get SHORTER
    (`node tools/build.mjs --tidy` takes mended names off). Never add a name to it to get a build through.

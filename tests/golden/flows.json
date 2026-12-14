@@ -3503,6 +3503,26 @@
   {
    "name": "Clips 16ma-sealed SE27: forty files that cannot be read: the window names eight and says how many more, and its button is on the screen",
    "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP1 (Omar: \"the blend zone should keep it percentage size of the new overall destinations\"): two 1920 that blend by 192 px: only one made 2400 = stays 192, the other one too = 240, both back = 192 at the old place, in every preset, by Destination Properties, the blend window and the I/O Patch",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP2: the corner of a blend dragged to 2400: both grow, the blend is 240 px, what comes after follows; dragged back in the same drag everything stands as it began; one Undo step",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP3: no blend: the rest moves along and a gap keeps its width, as ever; the middle of three that blend keeps both shares; the arrow keys too",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP4: one screen above the other: a new height keeps the share of the blend and never lets the stack fall flat; side by side and centred stays centred; set to one top by hand stays",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP5: one in front of the other is no blend: nothing moves; one turned by 90 degrees counts with its sides swapped; one taken off a preset blends with nobody there; a blend never shrinks to nothing",
+   "ok": true
   }
  ],
  "pageErrors": []

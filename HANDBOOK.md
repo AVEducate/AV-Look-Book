@@ -1939,6 +1939,21 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   - A copied-in style: the Look Book carries the canvas's rules, so its three reference files changed by the style text of rules that never
     print (`.screen-box.sel`, `:hover`).
 
+- **16md-blendpct** (2026-12-14, build 16md on the split app; search `16md-`). Omar 2026-12-13: "the blend zone should keep it percentage size of the new
+  overall destinations", confirmed with numbers: two 1920 at 10 % = 192 px, both 2400 = 240, only one wider = stays 192 (the share is the NARROWER
+  one's, `_blendPairInfo`).
+  - **Why it was so**: five cascades, one per way to change a size. `updateScreenSize` and `_sysReflowAfterResize` moved only what stood past the old
+    edge, so a blended neighbour stayed and the blend grew to 672 px; the blend window and the corner drag kept the pixels.
+  - **Now one rule** (`engine/sizes.js`): `sizesPicture()` notes every place, size and share in every preset, the sizes change, `sizesPlace()` places
+    everything again from left to right and from top to bottom. `sizesChange(fn)` = both; `destSize(s,w,h)` = a resolution, wherever it is typed;
+    the corner drag (`destSizing`) keeps the picture of the press, so moving back ends where it began. The exact share is kept, not the rounded %.
+    A NEW way to change a size must go through one of these: never write `s.w` and move others yourself.
+  - With it: a height no longer re-centres a stack somebody built by hand (only what stood centred is centred again); a turned destination counts with its
+    sides swapped.
+  - Not in it (open question A of the fault list): Quick Setup > Update Show and Set for all > Resolution still lay the strip again (`repackPositions`).
+  - Checks BP1-BP5 (`tests/more/blend.js`); `tools/blendpct/` beside the redesign copy: a table of 38 cases by every way (the version before: 24 wrong), 3,000
+    random layouts (without a blend exactly the old result, with blends every share holds).
+
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
   interpolation filter toggles, upscale-factor notes, per-layer "sharp pixels", any licence mention.
 
