@@ -36,7 +36,7 @@ what Quick Setup asks for: a show built from its list (Build My Show), an open s
 - `showBuild` ✎: A new show from Quick Setup's list
 
 ## engine/canvas.js
-where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (61 functions, 614 lines)
+where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (60 functions, 613 lines)
 
 - `_bdCanvasReport`: Works out the canvas size without the backdrops
 - `_bdDrawH`: Gives the canvas height to draw, backdrops included
@@ -77,7 +77,6 @@ where destinations sit: positions, packing, canvas size, overlaps, blends, combi
 - `_lbMvBlocks`: Groups destinations so a blend moves as one block
 - `_lbMvNeighbour`: Finds the nearest block on one side in the same row
 - `_lbMvSwapIn`: Works out one preset's positions after two destinations swap
-- `_lbQsGeoSig`: Notes every destination's size, to see if the layout must change
 - `_lbSwapApply` ✎: Swaps two destinations in every preset as one Undo step
 - `_lbrCanvasNeed`: Works out the canvas size the destinations really need
 - `_overlapPairsForPreset`: Lists every two destinations that overlap in a preset
@@ -704,7 +703,7 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `showInfo`: The show's own name, date, venue or canvas size
 
 ## engine/sizes.js
-every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (9 functions, 108 lines)
+every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (9 functions, 110 lines)
 
 - `blendBreak` ✎: A blend taken away, side by side or one above the other
 - `blendPxSet` ✎: The overlap of two destinations in pixels; what comes after moves with it
@@ -1344,7 +1343,7 @@ Video Presets, what happens: the Layer panel, the layer strip and the see-throug
 - `openLayerPanelWithMode`: Opens the Layer panel and saves what you change
 
 ## architect/video-presets/quick-setup.js
-Video Presets, what happens: Quick Show Setup and Edit Show Info (25 functions, 247 lines)
+Video Presets, what happens: Quick Show Setup and Edit Show Info (25 functions, 246 lines)
 
 - `_bdQsApply`: Applies the rows' Backdrop switches when the show is updated
 - `_bdQsGate`: Asks before Update Show turns destinations with content into backdrops

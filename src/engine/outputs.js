@@ -735,7 +735,7 @@ function destsSetAll(field,opt){
   if(field==='connector'){ all.forEach(function(o){ o.connectorType=opt.value; }); _ipGiveAll(shown.map(function(o){ return ['dest',o.id]; }).concat(io.map(function(o){ return ['iodest',o.id]; }))); }   /* 16la-ip (P): each row its own address */
   else if(field==='resolution'){
     const wh=String(opt.value||'').split('x').map(function(n){ return parseInt(n)||0; });
-    if(wh[0]&&wh[1]){ all.forEach(function(o){ o.w=wh[0]; o.h=wh[1]; }); presets.forEach(function(p){ repackPositions(p.id); }); scheduleRender(); }
+    if(wh[0]&&wh[1]){ sizesChange(function(){ all.forEach(function(o){ o.w=wh[0]; o.h=wh[1]; }); }); shown.forEach(function(s){ reclampLayers(s.id); }); scheduleRender(); }   /* 16md-blendpct: a blend keeps its share; until then the strip was laid again and every blend was gone */
   }
   else if(field==='dst-type') all.forEach(function(o){ o.deviceType=opt.value; if(opt.value!=='Custom') o.customType=''; else if(opt.customName) o.customType=opt.customName; });
   if(Array.isArray(ioDests)) ioDests.forEach(function(o){ _ioAdvFollowTwinDest(o,field==='connector'?['connectorType']:field==='resolution'?['resolution']:['deviceType','customType']); });   /* excel-tab-fix (16kt): same edit on page 1 */

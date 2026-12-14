@@ -749,8 +749,6 @@ function _lbrCanvasNeed(){
 
 // ── GROUP 2: Distribution ─────────────────────────────────────────────────────
 
-/* destination geometry the strip layout depends on: confirmQSEdit re-lays the strip only when this changed */
-function _lbQsGeoSig(){ try{ return (screens||[]).map(function(s){ return s.id+':'+s.w+'x'+s.h; }).join('|'); }catch(e){ return ''; } }
 
 
 // ── Global button click flash ─────────────────────────────────────────────────

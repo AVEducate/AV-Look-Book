@@ -20,8 +20,9 @@ function sizesPicture(){
 }
 function sizesPlace(picture){
   picture.forEach(function(o){
-    const at=o.at, ids=screens.map(function(s){ return s.id; }).filter(function(id){ return at[id]; }), now={}, to={}; let high=1;
-    ids.forEach(function(id){ const e=getEffectiveDims(screens.find(function(s){ return s.id===id; }),o.p.id); now[id]={w:e.w,h:e.h}; to[id]={x:at[id].x,y:at[id].y}; high=Math.max(high,e.h); });
+    const at=o.at, ids=[], now={}, to={}; let high=1, same=true;
+    screens.forEach(function(s){ const e=getEffectiveDims(s,o.p.id), a=at[s.id]; high=Math.max(high,e.h); if(!a){ same=false; return; } ids.push(s.id); now[s.id]={w:e.w,h:e.h}; to[s.id]={x:a.x,y:a.y}; if(a.w!==e.w||a.h!==e.h) same=false; });
+    if(same){ ids.forEach(function(id){ setPosition(o.p,id,at[id].x,at[id].y); }); return; }   /* no size changed here: everything stands as it did */
     [['x','w'],['y','h']].forEach(function(ax){
       const k=ax[0], d=ax[1], order=ids.slice().sort(function(a,b){ return at[a][k]-at[b][k]||ids.indexOf(a)-ids.indexOf(b); }), moved=[], before={};
       const keep=function(b,small){ return Math.max(1,Math.min(small-1,Math.round(b.share*small))); };
@@ -40,6 +41,7 @@ function sizesPlace(picture){
       });
     });
     ids.forEach(function(id){ setPosition(o.p,id,to[id].x,to[id].y); });
+    initStripPositions(o.p.id);   /* one that came in between stands at the end, as + Destination puts it */
   });
 }
 function sizesChange(change){ const was=sizesPicture(); change(); sizesPlace(was); }

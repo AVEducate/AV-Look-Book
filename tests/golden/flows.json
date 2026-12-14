@@ -3523,6 +3523,14 @@
   {
    "name": "Video Presets 16md-blendpct BP5: one in front of the other is no blend: nothing moves; one turned by 90 degrees counts with its sides swapped; one taken off a preset blends with nobody there; a blend never shrinks to nothing",
    "ok": true
+  },
+  {
+   "name": "I/O Patch 16md-blendpct BP6 (Omar: \"the new overall destinations\"): Set for all > Resolution keeps the blends: two 1920 at 192 px, all 2400 = 240 px in every preset, a gap of 100 stays 100, one Undo step; a backdrop between two screens keeps its size",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP7: Edit Show Info > Update Show: new resolutions keep the blend (both 2400 = 240 px, one = stays 192), only a name moves nothing, one destination more stands at the end and the blend stays, one Undo step",
+   "ok": true
   }
  ],
  "pageErrors": []

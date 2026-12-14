@@ -285,7 +285,6 @@ function confirmQSEdit(){
   const showName=document.getElementById('qs-show').value.trim();
   if(!showName){ _qsRequireName(); return; }   /* 16kt-sic-fix (5): the wizard's rule; the window stays open, nothing is written (before: renamed to "Untitled Show" unasked) */
   pushUndo();
-  const _qsGeo0=_lbQsGeoSig();
   // 1 — Show name / date / venue → live toolbar inputs. 16kt-sic-fix (4): each written only when its trimmed value differs from the
   // trimmed value the show holds (a blank venue and N/A are the same venue), so an unchanged Update Show writes nothing and Save stays off.
   if(showInfo('name').trim()!==showName){ setShowInfo('name',showName); document.title=showName+' — Look Book Builder'; }
@@ -295,12 +294,12 @@ function confirmQSEdit(){
   if((showInfo('venue').trim()||'N/A')!==qsVenueV) setShowInfo('venue',qsVenueV);
   _qsApplyMeta();
 
-  // 2 — Destinations: what stays is updated in place, then the difference comes or goes; the strip is laid again only when a size or the count changed.
+  // 2 — Destinations: what stays is updated in place, then the difference comes or goes. 16md-blendpct: a new size keeps the blends' share, gaps and places, and new
+  // ones go to the end as + Destination puts them; with fewer the strip is laid again, as when one is deleted.
   const want=Math.max(1,_qs.screens), have=screens.length, keep=Math.min(want,have);
-  destsKept(_qsRows(0,keep,false));
+  sizesChange(function(){ destsKept(_qsRows(0,keep,false)); });
   _bdQsApply(keep);   /* 16kx-backdrop: made, updated or back to a screen, inside this one undo step */
-  if(want>have) destsMore(_qsRows(have,want,true)); else if(want<have) destsLess(want);
-  if(_lbQsGeoSig()!==_qsGeo0) presets.forEach(function(p){ repackPositions(p.id); });
+  if(want>have) sizesChange(function(){ destsMore(_qsRows(have,want,true)); }); else if(want<have){ destsLess(want); presets.forEach(function(p){ repackPositions(p.id); }); }
 
   // 3 — Presets: copies of P01 for more, the last ones go for fewer. 4 — DSM / AUX the same. 5 — the canvas.
   presetsCount(Math.max(1,_qs.presets)); dsmsCount(Math.max(0,_qs.dsms)); canvasOfDests();

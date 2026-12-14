@@ -1953,8 +1953,10 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     A NEW way to change a size must go through one of these: never write `s.w` and move others yourself.
   - With it: a height no longer re-centres a stack somebody built by hand (only what stood centred is centred again); a turned destination counts with its
     sides swapped.
-  - Not in it (open question A of the fault list): Quick Setup > Update Show and Set for all > Resolution still lay the strip again (`repackPositions`).
-  - Checks BP1-BP5 (`tests/more/blend.js`); `tools/blendpct/` beside the redesign copy: a table of 38 cases by every way (the version before: 24 wrong), 3,000
+  - Set for all > Resolution (`destsSetAll`) and Edit Show Info > Update Show (`confirmQSEdit`) laid the strip again and threw every blend away; they go
+    through the rule too. A destination that comes in stands at the end (`initStripPositions`, as + Destination). Open question A of the fault list is what is
+    left: deleting or duplicating a destination, and fewer of them in Update Show, still lay the strip again (`repackPositions`).
+  - Checks BP1-BP7 (`tests/more/blend.js`); `tools/blendpct/` beside the redesign copy: 49 cases by every way (the version before: 24 of the first 38 wrong), 3,400
     random layouts (without a blend exactly the old result, with blends every share holds).
 
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
