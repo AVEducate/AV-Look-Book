@@ -113,7 +113,7 @@ or a mutation manually poking the DOM).
   (`sel`, `selLayer`, `selDSM`, `fsPresetId`, `_dsmLabel`, `_isDirty`).
 - ALL writes go through a setter — never assign state from the view/controller
   directly. Setters: `setL`, `setScreenName`, `setLayerName`, `setLayerSize`,
-  `setCrop`, `setAOI`, `setRotation`, `setDSMName/Type/Content/Color`,
+  `setCrop`, `setAOI`, `setRotation`, `setDSMContent/Color` (names and types of outputs: `names.js`, `outputs.js`),
   `setScreenColor`, `setScreenApproved`, and `setPosition` (the single write
   point for `p.positions[sid]`; accepts `(p,sid,x,y)` or `(p,sid,{x,y})`).
 - Getters resolve per-preset override → global: `getScreenName`, `getDSMName`,
@@ -254,19 +254,9 @@ two lines, then cut with ... and whole in its tooltip. 16lc-picsize (2026-10-02,
 tool but a converter has a tile's picture again (110 x 62) in an 88 bar (`_WTL_HDR`; rows 176 / 124: `_WTL_RT_TOP`, `_wtlDvTop(d)`), a
 converter keeps 55 x 31 in 44 (`_wtlSmall`); `_wtlSettle` grows an older tool once and moves only a tile it would cover (16lc-fix: Simple's
 router too, `_slbSettle`; a test build's hdr counts as v0.8.0 drew it, `_wtlWas`; no undo step from the opening click, `_wtlNetRebase`); every switch,
-the page tabs and FIT read white / `--ss-t3` grey, no cyan; EXPORT takes Reset Layout's recipe (`lb-rl-btn`). 16lc-names (Omar "verbiage
-on 2 lines"): a tool's name in an 88 bar uses up to three lines, between words / after a hyphen, smaller down to 11 px rather than
-broken mid-word, ... only past that (`_wtlNmFit`, `_wtlNameRoom`; on paper fitted again, `_wtlNmPaper`); a converter's is unchanged.
-16lc-midword (Omar "Break mid-word as a last resort"): only a name with a word (or a hyphen part of one) wider than the line even at
-11 px is drawn at the bar's own size, a piece wider than a whole line split mid-word (`_wtlNmMid`); a name only too long keeps the
-11 px cut, words whole. 16lc-midword-fix: that test and those lines measure as drawn (`_wtlNmX`: capitals, the canvas's own
-letterSpacing), a no-break / full-width space ending a line is not drawn (`_wtlNmLineHTML`), the fit stops at two full lines.
-16lc-onlyword (Omar "Split only the word that can't fit"): that last resort is drawn at the bar's own size only when every other
-piece fits a line there, else at the largest size (down to 11 px) at which every piece that fits a line at 11 px fits whole
-(`_wtlNmSize`), so only a piece too wide even at 11 px is split. 16lc-onlyword-fix: that size also keeps every such piece inside
-its line at Help > Accessibility 90 % / 115 % (`_wtlNmZoomOK`, a hidden span with that zoom; not on paper, `_wtlNmPap`).
-16lc-onlyword-fix2: and every line holding such a piece (`_wtlNmZoomLines`), each inside the block as drawn at that size (the tile's
-1 px borders snap to whole device pixels: a 1 px-bordered replica in the same hidden box, not the room).
+the page tabs and FIT read white / `--ss-t3` grey, no cyan; EXPORT takes Reset Layout's recipe (`lb-rl-btn`). 16lc-names to
+16lc-onlyword-fix2 fitted a tool's name to its bar (smaller down to 11 px, a word split mid-word only as the last resort); the one name rule of
+16lv (`_lbuRows`) took their place and their functions are gone since 2026-12-14 (HANDBOOK tells the story).
 Details: HANDBOOK section 5
 (`16ky-r3`, `16kz-answers`, `16kz-refresh`, `16kz-fix`, `16la-wire-mv`, `16la-ip`, `16la-colour-mv`, `16la-fix`, `16lb-simple`,
 `16lc-fixes`, `16ld-port`, `16ld-tools`, `16ld-fix`, `16ld-fix2`, `16lc-picsize`, `16lc-fix`, `16lc-names`, `16lc-midword`,
@@ -425,7 +415,7 @@ Never add a time-based "ignore clicks for N ms": a quick user answers the moment
   the patch's cards, page 1, the I/O Excel, the Look Book's I/O pages and the I/O check leave it out, the number stays), off Wire
   takes its tiles off every drawing (`_lbDelWire`); + Add on the I/O Patch lists what is off it (`_lbAddAsk`, the `io-add` menu);
   a multiviewer's trash deletes it at once (`_lbMvDelete`; the only one is followed by a new MV 1, as every show keeps one);
-  Undo / Redo give a deleted file its file back at once (`_fsTrashSync` in `_lbRestoreData`). HANDBOOK › 16lo.
+  Undo / Redo give a deleted file its file back at once (since 16ma-sealed the app keeps its copy of a deleted file: `engine/clips.js`). HANDBOOK › 16lo.
   16lp (2026-10-18, the sources rules part 2; desktop only): backups many-to-many (`backupOf` = one primary id or a list:
   `_ioBkPrims` / `_ioBkSetPrims`, `_ioBkPrimariesOf` / `_ioBkBackupsOf`; pairing adds, never replaces or moves a row); a new name
   over a copied page-1 row renames its item (`_lbP1Rename`); + Add multiviewer asks on a name clash (`_lbMvClash` / `_lbClashAsk`);
@@ -499,8 +489,8 @@ Never add a time-based "ignore clicks for N ms": a quick user answers the moment
   types, show colours and Custom Names are found first and keep their own colour. The canvas redraws when Video Presets shows
   again (`closeSystem` / `closeWireMode` landing on it: `scheduleRender`) and after a card colour change on the Advanced panel
   (`_lbcAfterWire`, only when `_lbwCardSig()` changed, so a redraw that ends there again stops). 16lw-typedlib: `homeSetL` (the
-  table's layer cell) makes a typed name that is nobody's a grey library item as Custom Name does (`_lbwTypedLib`, `_LP_CUSTOM_GREY`,
-  in the typing's undo step), so the Layer panel offers its ✎ colour. HANDBOOK › 16lw.
+  table's layer cell) makes a typed name that is nobody's a library item as Custom Name does (`_lbwTypedLib`, grey then; since 16mb-onecol in
+  a palette colour of its own, `_srcFirstColour`; in the typing's undo step), so the Layer panel offers its ✎ colour. HANDBOOK › 16lw.
   16lx (2026-12-13, safety): 16lx-openguard: a file is the window's file (`_desktopPath`, `_fileHandle`) ONLY after `_applyProjectText`
   returned true; a refused one was overwritten with an empty show. 16lx-keysbehind: the Video Presets keys stop while Wire or the I/O
   Patch is up (`_lbToolOver`). 16lx-entercancel: Enter with Cancel lit cancels. HANDBOOK › 16lx.

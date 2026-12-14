@@ -76,6 +76,9 @@ anchor on the function name and replace the first occurrence after it, never all
 5. Write the build's notes down (memory, or this file if the knowledge is durable).
 
 ## 5. Product rules that are not obvious from the code
+
+The entries are a chronicle: what a build did and why. A function an older entry names may be gone or live elsewhere since the rebuild of
+2026-12-13; `MAP.md` says what exists today and where. The rule an entry states still holds unless a later one replaced it.
 The phone / tablet version was removed on 2026-12-13 (owner). Entries below that mention it are history: their desktop half still holds. Page line
 numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn` in `src/` find the function now.
 - **P01 is the MASTER preset** (owner's rule, an old workflow: do not break it). `addPreset` deep-copies every per-preset
