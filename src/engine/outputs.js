@@ -619,6 +619,11 @@ function _lbDelOutAll(kind,id){
   _lbDelWire(kind==='dest'?'dst':'dsm',id,true);
   if(typeof wireThumbnails==='object'&&wireThumbnails) delete wireThumbnails[(kind==='dest'?'dst:':'dsm:')+id];
 }
+/* an I/O-only destination or AUX leaves the show, with its row on page 1 */
+function _ioOutGone(id){
+  pushUndo(); _ioAdvDropTwinDest(id); for(let i=ioDests.length-1;i>=0;i--) if(ioDests[i]&&ioDests[i].id===id) ioDests.splice(i,1);
+  _isDirty=true; lbSay('show whether it is saved');
+}
 /* SPEC rule 10: a multiviewer's trash deletes it everywhere, no window (its page-1 row, its Wire tiles and cables on every page and
    on Simple), one Undo step */
 function _lbMvDelete(id){

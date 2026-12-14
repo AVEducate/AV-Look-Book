@@ -75,7 +75,7 @@ function _lbfPanelMin(){
 /* ══ end 16lc-vpcards-fix4 block ══ */
 function _fsPanelHTML(){
   const vid=(_fsSrcTab==='video');
-  const media=(Array.isArray(customLibrary)?customLibrary:[]).filter(function(c){ return c&&c.kind; });
+  const media=_srcFiles();
   const names=_fsSourceNames().filter(function(n){ return !_fsMediaItem(n); });   /* media lives on the Video tab */
   const no=_lbcSrcNo();
   const dests=_lbnSortOut('dst',(typeof screens!=='undefined'&&Array.isArray(screens))?_bdNoBd(screens).filter(Boolean):[]);   /* the backdrop stays out (16kx). 16lc-vpcards-fix (E2): number order */
@@ -1022,7 +1022,7 @@ function _fsSourceBlockHTML(p,s,n,v){
   const ct=v?findContent(v):null; const it=v?_fsMediaItem(v):null; const isVid=!!(it&&it.kind==='video');
   const pic=(it&&it.img)?it.img:((ct&&ct.img)?ct.img:'');
   const thumb=pic?('background:#000 url('+pic+') center/cover'):(ct?'background:'+(ct.c||'#636870'):'background:#0a0d12');
-  const names=_fsSourceNames(); const media=(Array.isArray(customLibrary)?customLibrary:[]).filter(function(c){ return c&&c.kind; }).map(function(c){ return c.l; });
+  const names=_fsSourceNames(); const media=_srcFiles().map(function(c){ return c.l; });
   const common=CONTENT.map(function(c){ return c.l; }); const images=names.filter(function(x){ return media.indexOf(x)<0&&common.indexOf(x)<0; });
   const chev='<span class="pill-chev"><svg aria-hidden="true" viewBox="0 0 10 10" fill="currentColor"><path d="M2 4l3 3 3-3z"/></svg></span>';
   const body='<div class="fs-srcblk"><div class="fs-srcblk-thumb" data-src="'+_esc(v||'')+'" style="'+thumb+'">'+(v?'':'<span class="fs-srcblk-empty">'+(n?'Empty layer':'No background')+'</span>')+(isVid?_fsPreviewBtnHTML():'')+(v&&!pic?'<span class="fs-srcblk-name">'+_esc(v)+'</span>':'')+_fsCropRectHTML(p,s,n,it)+'</div>'

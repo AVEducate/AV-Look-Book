@@ -465,6 +465,13 @@ function _ioAdvDropTwin(kind,name){
   });
   return hit;
 }
+/* a row leaves the open Advanced page, with its own Undo step; on page 1 its item follows (_ioAdvUnsyncRow) */
+function _ioAdvRowGone(kind,id){
+  const arr=_ioAdvArr(_ioAdvPage(),kind), i=arr.findIndex(function(x){ return x&&x.id===id; }); if(i<0) return;
+  pushUndo(); const r=arr[i]; if(r.autoB){ const a=arr.find(function(x){ return x&&x.id===r.autoB; }); if(a) a.noAutoB=true; }
+  if(ioAdvanced.page===0) _ioAdvUnsyncRow(kind,r);
+  arr.splice(i,1); _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave();
+}
 function _ioAdvDropTwinDest(id){
   const d=(typeof ioDests!=='undefined'&&Array.isArray(ioDests))?ioDests.find(function(x){ return x&&x.id===id; }):null;
   return d?_ioAdvDropTwin('dst',d.name):false;

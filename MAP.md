@@ -386,7 +386,7 @@ rules for any name: next free default name, clashes, capitals, length, refusing 
 - `homeSetScreenName` ✎: Renames a destination everywhere, refusing a name already used
 
 ## engine/outputs.js
-destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (104 functions, 756 lines)
+destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (105 functions, 760 lines)
 
 - `_auxSizeOk`: Checks an AUX is no bigger than 3840 x 2160
 - `_auxSizeRefused`: Refuses a size too big for an AUX, with a message
@@ -432,6 +432,7 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `_cmUploadColour` ✎: Gives an output the main colour of its uploaded picture
 - `_destAspect`: Works out the aspect ratio of a size, like 16:9
 - `_ioAdvTwinRes`: Writes an I/O-only output's size as text, like 1920x1080
+- `_ioOutGone` ✎: An I/O-only destination or AUX leaves the show, with its row on page 1
 - `_iogAddItem`: Adds one source, destination, AUX or multiviewer, one Undo step
 - `_iogApplyOut`: Set for all: one value for every AUX or multiviewer
 - `_iogDests`: Lists the destinations the I/O Patch shows, without backdrops
@@ -494,7 +495,7 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `updateScreenSize` ✎: Changes a destination's width or height and moves its neighbours
 
 ## engine/patch-pages.js
-I/O Patch Advanced pages as data: pages, rows, keeping page 1 and the show in step (58 functions, 389 lines)
+I/O Patch Advanced pages as data: pages, rows, keeping page 1 and the show in step (59 functions, 395 lines)
 
 - `_bdIoMine`: Finds a backdrop's own rows on an I/O Patch page
 - `_bdOwnRank`: Finds a destination's place among destinations with the same name
@@ -520,6 +521,7 @@ I/O Patch Advanced pages as data: pages, rows, keeping page 1 and the show in st
 - `_ioAdvRenameTwin`: A renamed item's page 1 rows take the new name
 - `_ioAdvRow`: Finds a row on the open patch page
 - `_ioAdvRowFrom`: Makes a page 1 row from a source or output
+- `_ioAdvRowGone` ✎: A row leaves the open Advanced page, with its own Undo step
 - `_ioAdvRowPrints`: Says if a patch row prints: its item is still there
 - `_ioAdvRowUsed`: Tells whether a patch row has anything in it
 - `_ioAdvScanShowRows`: Compares page 1's rows with what is in the show
@@ -988,7 +990,7 @@ I/O Patch, what happens: the Backup window (8 functions, 39 lines)
 - `_ioBkRemove`: Removes a pair from the Backup window's list
 
 ## architect/io-patch/edit.js
-I/O Patch, what happens: picking and typing on cards and rows, Set for all, reset, renaming boxes (29 functions, 375 lines)
+I/O Patch, what happens: picking and typing on cards and rows, Set for all, reset, renaming boxes (30 functions, 383 lines)
 
 - `_bdAskMake`: Asks before the Type menu turns a destination into a backdrop
 - `_ioAdvApplyToAll` ✎: Set for all in Advanced: gives one pick to every row
@@ -1017,6 +1019,7 @@ I/O Patch, what happens: picking and typing on cards and rows, Set for all, rese
 - `_sysRmAUXEscClose` ≈ _sysRmDestEscClose: Escape closes the Remove AUX window
 - `_sysRmDestEscClose`: Escape closes the Remove Destination window
 - `_sysRmMVEscClose` ≈ _sysRmDestEscClose: Escape closes the Remove Multiviewer window
+- `_sysRowDelete`: The trash on a card or row: asks if needed, then deletes
 - `_sysRowReset` ✎: Reset on a card or row: clears cable type and source resolution
 - `_sysSetScope`: Sets whether adding or removing counts everywhere or only here
 
@@ -1564,7 +1567,7 @@ the date calendar (24 functions, 252 lines)
 - `_lbCalYmd`: Makes a date, or nothing when that day does not exist
 
 ## gui/cards.js
-the one card all three tools share, the + Add cards, the delete and add windows shared by the tools (38 functions, 451 lines)
+the one card all three tools share, the + Add cards, the delete and add windows shared by the tools (37 functions, 366 lines)
 
 - `_cableEdge`: The flat line around a tile of the Wire drawing in its cable type's colour
 - `_cableRing`: The flat line around a card's picture in its cable type's colour
@@ -1596,7 +1599,6 @@ the one card all three tools share, the + Add cards, the delete and add windows 
 - `_lbxDelBody`: Writes the words of the older delete question
 - `_mvPicSrc`: Gives the picture a multiviewer's card or tile shows
 - `_mvPicThumbOpen`: Builds the multiviewer picture you click on its card
-- `_sysRowDelete` ✎: The trash on a card or row: asks if needed, then deletes
 - `_wireAutoThumbHTML`: Draws a coloured picture with the name when none is uploaded
 - `_wireCableBtnHTML`: Draws the Cable Type button on a card
 - `_wireNodeColorRowHTML`: Draws the colour bar and random-colour button on an output card
@@ -1960,7 +1962,7 @@ Video Presets, what is drawn: BG colours, pictures, clips and a SOURCE as BG (18
 - `_fuWcRows`: Builds the Made in Wire part of the source list
 
 ## gui/video-presets/canvas.js
-Video Presets, what is drawn: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows (52 functions, 927 lines)
+Video Presets, what is drawn: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows (52 functions, 916 lines)
 
 - `_bdBox`: Draws a backdrop on the canvas
 - `_cbBadge`: Spreads the background's name tag over the combined screen

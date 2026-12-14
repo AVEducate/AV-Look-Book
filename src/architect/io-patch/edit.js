@@ -338,6 +338,15 @@ function _sysSetScope(section, mode){
   _sysScope[section]=mode;
   _sysUpdateScopePill(section);
 }
+/* the trash of a card or row: each kind has its own question, or none (a multiviewer, a typed row) */
+function _sysRowDelete(kind,id){
+  if(_lbfWcK(kind)){ _lbfWcDelete(kind,id); return; }   /* a card made by hand in Wire */
+  if(kind==='src'||kind==='dest'||kind==='aux'){ _lbDelAsk(kind,id,null); return; }   /* the page the card is on is ticked */
+  if(kind==='mv'){ _lbMvDelete(id); return; }
+  if(kind==='iodest'){ _lbhcDelAsk(id,null); return; }   /* an I/O-only destination or AUX */
+  if(!/^adv-(src|dst|mv)$/.test(kind)||_lbDelAdvRow(kind,id)) return;   /* a copied row of page 1 asks as its item */
+  _ioAdvRowGone(kind,id); _sysRender();
+}
 function _sysRowReset(kind,id){
   if(_lbfWcK(kind)){ _lbfWcReset(kind,id); return; }   /* 16lc-vpfinish (D4) */
   if(kind==='adv-src'||kind==='adv-dst'||kind==='adv-mv'){ const r=_ioAdvRow(kind,id); if(r&&(r.connectorType||r.resolution||r.notes||r.refresh)){ if(typeof pushUndo==='function') pushUndo(); r.connectorType=''; r.resolution=''; r.notes=''; if(r.refresh) r.refresh=''; _ioP1ToShow(r,['notes','refresh']); /* 16kz-refresh: Reset clears the rate with the resolution */ /* 16ky-r3 (F) */ if((kind==='adv-dst'||kind==='adv-mv')&&_ioAdvTwinOf(r)) _ioAdvTwinWrite(function(){ ['connectorType','resolution','notes','refresh'].forEach(function(k){ _ioAdvTwinFollowRow(r,k); }); }); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); } _sysRender(); return; }   /* 16hm */

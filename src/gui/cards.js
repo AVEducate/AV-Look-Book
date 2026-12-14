@@ -97,7 +97,6 @@ var _lbcSysPend=false;
    - Their trash asks in the grey window (16lo-delwin, "use the same template ... on all sections"): Everywhere, I/O Patch, Wire, the
      page it is on ticked. The I/O Patch is their home, so it is everywhere (as Video Presets is for a destination); Wire alone takes its
      tiles off every drawing. Desktop only: the phone keeps its ways (frozen). ══ */
-var _lbhcGo=false;   /* the window's Delete with the I/O Patch ticked: the I/O-only row's own delete runs, no second question */
 // Defer first render so layout is painted and offsetWidth is accurate
 // ---- Modal screen color swatches ----
 let selModalColor='#1a1a1a';
@@ -262,7 +261,7 @@ function _lbcAfterSys(){
   _lbcSysPend=true; setTimeout(function(){ _lbcSysPend=false; if(typeof scheduleRender==='function') scheduleRender(); },0);
 }
 /* (C3) Destination Properties' "Remove Globally" and AUX PROPERTIES' "Remove AUX Globally" ask first in the I/O Patch trash's own window,
-   with its own words (one place for them: _sysRowDelete reads them here too). Cancel changes nothing; Delete is one Undo step. */
+   with its own words (one place for them). Cancel changes nothing; Delete is one Undo step. */
 function _lbxDelBody(kind,info){
   let bodyHtml='';
   if(kind==='src'){
@@ -339,7 +338,7 @@ function _lbhcDelAsk(id,from){
       return { ok:true, note:t.io?(nm+' leaves the show.'):(nm+' stays on the I/O Patch. Its card stays in Wire’s list to drag back.') }; },
     confirmLabel:'Delete', cancelLabel:'Cancel',
     onConfirm:function(t){ t=t||{}; if(!t.io&&!t.wire) return;
-      _sysWithUndo(function(){ if(t.io){ _lbhcGo=true; try{ _sysRowDelete('iodest',id); } finally{ _lbhcGo=false; } _lbDelWire(k,id,true); } else _lbDelWire(k,id,false); });
+      _sysWithUndo(function(){ if(t.io){ _ioOutGone(id); _sysRender(); _lbDelWire(k,id,true); } else _lbDelWire(k,id,false); });
       _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
       _sysRender(); if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen(); } });
 }
@@ -424,91 +423,6 @@ function _iogOutObj(kind,o,num,slot){
       c.badge=(kind==='mv')?'':'<span class="wire-thumb-badge" style="background:rgba(var(--n-cyan-rgb),0.22);color:var(--n-cyan)">I/O only</span>';
     }
     return c;
-}
-function _sysRowDelete(kind,id){
-  if(_lbfWcK(kind)){ _lbfWcDelete(kind,id); return; }   /* 16lc-vpfinish (D4): asks first, like the I/O Patch trash */
-  if((kind==='src'||kind==='dest'||kind==='aux')){ _lbDelAsk(kind,id,null); return; }   /* 16lo-delwin: the page the card is on is ticked */
-  if(kind==='mv'){ _lbMvDelete(id); return; }   /* 16lo-delwin (SPEC rule 10) */
-  if((kind==='adv-src'||kind==='adv-dst'||kind==='adv-mv')&&_lbDelAdvRow(kind,id)) return;   /* 16lo-delwin: a copied page-1 row */
-  if(kind==='dest'&&_kzDelRefused(_kzScreenOf(id))) return;   /* 16kz-refresh (L1): the I/O Patch card's trash and the Remove Destination window */
-  if(kind==='src'){ const _e=_sysGetSourceMeta(id); if(_e&&_e.ioOnly&&!_lbvInPresets(id)){ _sysRemoveSourceScoped(id); return; } }   /* 16lc-vpvideo: one a preset uses asks first, as any preset source */   // 16jh: an I/O-only row goes straight away (undoable), no preset warning
-  if(kind==='adv-src'||kind==='adv-dst'||kind==='adv-mv'){ const pg=_ioAdvPage(); const arr=_ioAdvArr(pg,kind); const i=arr.findIndex(x=>x&&x.id===id); if(i>=0){ if(typeof pushUndo==='function') pushUndo(); const _d=arr[i]; if(_d&&_d.autoB){ const _a=arr.find(x=>x&&x.id===_d.autoB); if(_a) _a.noAutoB=true; } if(ioAdvanced.page===0) _ioAdvUnsyncRow(kind,_d); arr.splice(i,1); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); } _sysRender(); return; }   // 16hm
-  if(kind==='iodest'&&!_lbhcGo){ _lbhcDelAsk(id,null); return; }   /* 16lp-wirecards: in the grey window, as every trash */
-  if(kind==='iodest'){
-    if(typeof pushUndo==='function') pushUndo();
-    _ioAdvDropTwinDest(id);
-    if(typeof ioDests!=='undefined'&&Array.isArray(ioDests)){ for(var _i=ioDests.length-1;_i>=0;_i--){ if(ioDests[_i]&&ioDests[_i].id===id) ioDests.splice(_i,1); } }
-    _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-    _sysRender();
-    return;
-  }
-  const info=_sysGetRowEntity(kind,id);
-  const bodyHtml=_lbxDelBody(kind,info);   /* 16lc-vpaux (C3): its words live in one place; Destination Properties' and AUX PROPERTIES' Remove Globally ask with them too */
-  _sysConfirmModal({
-    title:'Delete '+(info.kindLabel||'Row'),
-    bodyHtml:bodyHtml,
-    confirmLabel:'Delete',
-    destructive:true,
-    onConfirm:function(){
-      if(kind==='src'){
-        if(typeof sources!=='undefined'&&Array.isArray(sources)){
-          _ioAdvDropTwin('src',id);
-          for(let i=sources.length-1;i>=0;i--){if(sources[i]&&sources[i].name===id) sources.splice(i,1);}
-          sources.forEach(function(s){if(s&&s.backupOf===id){s.backupOf=null;s.type='Primary';}});
-        }
-        if(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)){
-          for(let i=customLibrary.length-1;i>=0;i--){if(customLibrary[i]&&customLibrary[i].l===id) customLibrary.splice(i,1);}
-        }
-        if(typeof presets!=='undefined'&&Array.isArray(presets)){
-          presets.forEach(function(p){
-            if(p.layers){Object.keys(p.layers).forEach(function(sid){const lm=p.layers[sid];if(lm&&typeof lm==='object'){Object.keys(lm).forEach(function(n){if(lm[n]===id) delete lm[n];});}});}
-            if(p.bgNames){Object.keys(p.bgNames).forEach(function(sid){if(p.bgNames[sid]===id) delete p.bgNames[sid];});}
-            if(p.dsmContent){Object.keys(p.dsmContent).forEach(function(did){if(p.dsmContent[did]===id) delete p.dsmContent[did];});}
-          });
-        }
-      } else if(kind==='dest'){
-        if(typeof screens!=='undefined'&&Array.isArray(screens)){
-          _ioAdvDropTwin('dst',info.name);
-          for(let i=screens.length-1;i>=0;i--){if(screens[i]&&screens[i].id===id) screens.splice(i,1);}
-        }
-        if(typeof presets!=='undefined'&&Array.isArray(presets)){
-          presets.forEach(function(p){
-            if(p.positions&&p.positions[id]) delete p.positions[id];
-            if(p.rotations&&p.rotations[id]!=null) delete p.rotations[id];
-            if(p.layers&&p.layers[id]) delete p.layers[id];
-            if(p.bgNames&&p.bgNames[id]) delete p.bgNames[id];
-            if(p.bgColors&&p.bgColors[id]) delete p.bgColors[id];
-            if(p.aoi&&p.aoi[id]) delete p.aoi[id];
-            if(p.edidNotes&&p.edidNotes[id]) delete p.edidNotes[id];
-            if(p.screenName&&p.screenName[id]) delete p.screenName[id];
-          });
-        }
-      } else if(kind==='aux'){
-        if(typeof dsms!=='undefined'&&Array.isArray(dsms)){
-          _ioAdvDropTwin('dst',info.name);
-          for(let i=dsms.length-1;i>=0;i--){if(dsms[i]&&dsms[i].id===id) dsms.splice(i,1);}
-        }
-        if(typeof presets!=='undefined'&&Array.isArray(presets)){
-          presets.forEach(function(p){
-            if(p.dsmContent&&p.dsmContent[id]) delete p.dsmContent[id];
-            if(p.dsmType&&p.dsmType[id]) delete p.dsmType[id];
-            if(p.dsmName&&p.dsmName[id]) delete p.dsmName[id];
-            if(p.dsmOn&&p.dsmOn[id]!=null) delete p.dsmOn[id];
-          });
-        }
-      } else if(kind==='mv'){
-        if(typeof multiviewers!=='undefined'&&Array.isArray(multiviewers)){
-          _ioAdvDropTwin('dst',info.name);
-          for(let i=multiviewers.length-1;i>=0;i--){if(multiviewers[i]&&multiviewers[i].id===id) multiviewers.splice(i,1);}
-          _cmMvDropTiles(id);   /* 16la-colour-mv (R): its Wire tiles and their cables, every page and Simple, same undo step */
-        }
-      }
-      _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
-      if(typeof render==='function') scheduleRender();
-      if(typeof renderTable==='function') renderTable();
-      _sysRender();
-    }
-  });
 }
 // Upload icon shown on EVERY thumb (system + custom cards, with or without a
 // photo) — 16el, Omar: it vanished after a photo was set and never existed on
