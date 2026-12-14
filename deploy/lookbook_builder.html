@@ -8644,7 +8644,6 @@ function _sysApplyGlobalRename(oldName,newName){
   // 16ju (Omar): a rename reaches everywhere. A built-in library item keeps its picture and colour under the new name
   // through a custom copy; Wire Advanced tiles (every page), custom Wire sources and uploaded thumbnails follow the name.
   if(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)&&typeof CONTENT!=='undefined'&&Array.isArray(CONTENT)&&!!!_srcLib(newName)){ const b=CONTENT.find(c=>c&&c.l===oldName); if(b) _srcLibBorn(Object.assign({},b,{l:newName})); }
-  _srcColourKeep(newName,_col);
   if(typeof wireAdvanced==='object'&&wireAdvanced){ const pages=[wireAdvanced].concat(Object.values(wireAdvanced._pageData||{})); pages.forEach(pg=>{ if(!pg||typeof pg!=='object') return; ['sources','customSources'].forEach(k=>{ (Array.isArray(pg[k])?pg[k]:[]).forEach(x=>{ if(x&&x.name===oldName) x.name=newName; }); }); }); }
   if(typeof wireThumbnails==='object'&&wireThumbnails&&wireThumbnails['src:'+oldName]!==undefined&&wireThumbnails['src:'+newName]===undefined){ wireThumbnails['src:'+newName]=wireThumbnails['src:'+oldName]; delete wireThumbnails['src:'+oldName]; }
   if(typeof _wireRenameFollowLayout==='function') _wireRenameFollowLayout(oldName,newName);
@@ -8668,6 +8667,7 @@ function _sysApplyGlobalRename(oldName,newName){
       }
     });
   }
+  _srcColourKeep(newName,_col);   /* 16mb-onecol: now the backgrounds and AUX boxes have the new name too */
   _srcKeepAfter(_soK,oldName,newName);   /* 16lo-srcorder */
   _isDirty=true; lbSay('show whether it is saved');
   scheduleRender();
@@ -11397,15 +11397,20 @@ function srcColourSet(name,value){
   else if(lib) _srcPut(lib,file?{c:value,wireColor:h}:{c:value});
   else if(!wc&&!(io&&io.ioOnly)) _srcLibBorn({l:name,c:value});   /* a name typed as a background or on an AUX */
   if(io) _srcPut(io,{wireColor:h}); if(wc) _srcPut(wc,{wireColor:h});
+  _srcFills(name,was,value);
+  return true;
+}
+/* the backgrounds and AUX boxes filled with a source that wore one of its colours (was) take the new one; a colour the user gave a destination stays */
+function _srcFills(name,was,value){
   presets.forEach(function(p,i){ if(!p) return;
     screens.forEach(function(s){ if(!s||getBgName(p.id,s.id)!==name) return; if(p.colors&&was.has(_srcHex(p.colors[s.id]))) p.colors[s.id]=value; if(i===0&&was.has(_srcHex(s.color))) s.color=value; });
     if(p.dsmContent&&p.dsmColor) Object.keys(p.dsmContent).forEach(function(d){ if(p.dsmContent[d]===name&&was.has(_srcHex(p.dsmColor[d]))) p.dsmColor[d]=value; }); });
-  return true;
 }
 /* a renamed source keeps its colour; renamed INTO a type (LOGO, CAM) it is that type and has its colour. col = srcColour before the rename */
 function _srcColourKeep(name,col){
   if(!_srcIsType(name)||_fsMediaItem(name)){ if(_srcHex(srcGet(name).colour)!==col||srcColour(name)!==col) srcColourSet(name,col); return; }
   const c=_srcHex(srcGet(name).colour), io=_srcIo(name), wc=_srcWc(name); if(io&&io.wireColor) _srcPut(io,{wireColor:c}); if(wc) _srcPut(wc,{wireColor:c});
+  _srcFills(name,new Set([col]),srcGet(name).colour);
 }
 /* a show opens, before the clean baseline. One from before this rule: a name nobody had a colour for was drawn grey by default; that grey is
    written down, so the show looks as it was saved and the name can be coloured like any other. One made since, back from an older version that
@@ -12243,7 +12248,7 @@ function _lbfWcSet(k,id,field,value){
       _wireAdvEachPage(function(pg){ (pg.sources||[]).forEach(function(s){ if(s&&s.name===old) s.name=v; }); });
       if(typeof wireThumbnails==='object'&&wireThumbnails&&wireThumbnails['src:'+old]&&!wireThumbnails['src:'+v]){ wireThumbnails['src:'+v]=wireThumbnails['src:'+old]; delete wireThumbnails['src:'+old]; }
     }
-    it.name=v;
+    it.name=v; if(kd==='src'&&_srcIsType(v)) _srcPut(it,{wireColor:_srcHex(srcGet(v).colour)});   /* 16mb-onecol: named like a type (TIMER), it has the type's colour, as its layers */
   } else if(field==='resolution'){
     if(kd==='src'){ const v=String(value==null?'':value).trim(); if(v===String(it.resolution||'')) return false; _srcPut(it,{resolution:v}); if(typeof _bgsResFollow==='function') _bgsResFollow(it.name); }   /* 16li-fix (A4) */
     else { const m=/^(\d{2,5})\s*[x×X*]\s*(\d{2,5})$/.exec(String(value==null?'':value).trim()); if(!m) return false; const w=parseInt(m[1],10), h=parseInt(m[2],10); if(w===it.w&&h===it.h) return false; if(k==='wcaux'&&_auxSizeRefused(w,h)) return false; it.w=w; it.h=h; }   /* 16lq-auxsize */
@@ -15637,12 +15642,13 @@ function cpApply(){
   } else if(colorPopTarget){
     // Save BG name if this is a preset override
     const pid=colorPopTarget.pid;
-    const sid=colorPopTarget.sid;
+    const sid=colorPopTarget.sid; let fresh='';
     if(pid){
       const nameInp=document.getElementById('cp-name');
-      if(nameInp) setBgName(pid,sid,nameInp.value);
+      if(nameInp){ const nm=nameInp.value.trim(); fresh=(nm&&_srcNameOrder().indexOf(nm)<0)?nm:''; setBgName(pid,sid,nameInp.value); }
     }
     setScreenColor(sid,hex,pid);
+    if(fresh&&_srcHex(hex)!=='#1a1a1a') srcColourSet(fresh,hex);   /* 16mb-onecol: a new name given together with a colour is a source of that colour; the dark of an empty destination is none (_lsBgInfo) */
   }
 }
 
@@ -26714,6 +26720,7 @@ function _fsSetContentColor(hex){
   srcColourSet(v,hex); _isDirty=true; _updateDirtyIndicator(); scheduleRender();   /* 16mb-onecol */
   const sw=document.querySelector('#fs-props .fs-color+.fs-info'); if(sw) sw.textContent=hex;
   document.querySelectorAll('#fs-props .fs-srcblk-thumb').forEach(function(x){ if(x.dataset.src===v&&!/url\(/.test(x.style.background)) x.style.background=hex; });   /* the panel's own picture of it, while the colour window is open */
+  document.querySelectorAll('#fs-right-panel .fs-info-sw').forEach(function(x){ x.style.background=hex; const t=x.nextSibling; if(t&&t.nodeType===3) t.nodeValue=hex; });   /* and Media Info */
 }
 function _fsTogglePanel(side){
   if(side!=='left'&&side!=='right') return;

@@ -233,7 +233,7 @@ function _lbfWcSet(k,id,field,value){
       _wireAdvEachPage(function(pg){ (pg.sources||[]).forEach(function(s){ if(s&&s.name===old) s.name=v; }); });
       if(typeof wireThumbnails==='object'&&wireThumbnails&&wireThumbnails['src:'+old]&&!wireThumbnails['src:'+v]){ wireThumbnails['src:'+v]=wireThumbnails['src:'+old]; delete wireThumbnails['src:'+old]; }
     }
-    it.name=v;
+    it.name=v; if(kd==='src'&&_srcIsType(v)) _srcPut(it,{wireColor:_srcHex(srcGet(v).colour)});   /* 16mb-onecol: named like a type (TIMER), it has the type's colour, as its layers */
   } else if(field==='resolution'){
     if(kd==='src'){ const v=String(value==null?'':value).trim(); if(v===String(it.resolution||'')) return false; _srcPut(it,{resolution:v}); if(typeof _bgsResFollow==='function') _bgsResFollow(it.name); }   /* 16li-fix (A4) */
     else { const m=/^(\d{2,5})\s*[x×X*]\s*(\d{2,5})$/.exec(String(value==null?'':value).trim()); if(!m) return false; const w=parseInt(m[1],10), h=parseInt(m[2],10); if(w===it.w&&h===it.h) return false; if(k==='wcaux'&&_auxSizeRefused(w,h)) return false; it.w=w; it.h=h; }   /* 16lq-auxsize */

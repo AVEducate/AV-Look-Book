@@ -680,13 +680,14 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `showInfo`: The show's own name, date, venue or canvas size
 
 ## engine/source-door.js
-the one door to a source: the only code that looks in the lists a source is kept in (21 functions, 66 lines)
+the one door to a source: the only code that looks in the lists a source is kept in (22 functions, 70 lines)
 
 - `_lbwCardCol`: Reads a source card's colour for its layers
 - `_srcBorn` ✎: Adds a source's I/O card to the show
 - `_srcColourKeep`: A renamed source keeps its colour; renamed into a type it takes the type's
 - `_srcColourOpen` ✎: When a show opens: writes down an older show's grey names, takes an older version's random card colours off
 - `_srcFiles`: Every picture and video file of the show
+- `_srcFills` ✎: Backgrounds and AUX boxes filled with a source follow its colour
 - `_srcFirstColour`: The colour a name starts with when it becomes an entry
 - `_srcGone` ✎: Takes a source's I/O card out of the show
 - `_srcHex`: Any colour as #rrggbb, empty when it is none
@@ -1093,7 +1094,7 @@ Video Presets, what happens: the Video tab, importing files, playback, fades, le
 - `_lbvPlay`: Plays or pauses a clip in its card's picture
 
 ## architect/video-presets/advanced.js
-Video Presets, what happens: the Advanced page: opening, its canvas, its side panels and properties (54 functions, 520 lines)
+Video Presets, what happens: the Advanced page: opening, its canvas, its side panels and properties (54 functions, 521 lines)
 
 - `_fsAddSource`: Old add button of Advanced's left panel; nothing uses it now.
 - `_fsApplyLook`: Shows the picked picture's colour settings on the canvas.
@@ -1593,7 +1594,7 @@ the one card all three tools share, the + Add cards, the delete and add windows 
 - `pickModalImage`: Picks a picture for the new destination's background.
 
 ## gui/colour-window.js
-the colour window (15 functions, 297 lines)
+the colour window (15 functions, 298 lines)
 
 - `closeColorPop`: Closes the colour window
 - `cpApply`: Apply button: gives the picked colour to what is being coloured

@@ -78,15 +78,20 @@ function srcColourSet(name,value){
   else if(lib) _srcPut(lib,file?{c:value,wireColor:h}:{c:value});
   else if(!wc&&!(io&&io.ioOnly)) _srcLibBorn({l:name,c:value});   /* a name typed as a background or on an AUX */
   if(io) _srcPut(io,{wireColor:h}); if(wc) _srcPut(wc,{wireColor:h});
+  _srcFills(name,was,value);
+  return true;
+}
+/* the backgrounds and AUX boxes filled with a source that wore one of its colours (was) take the new one; a colour the user gave a destination stays */
+function _srcFills(name,was,value){
   presets.forEach(function(p,i){ if(!p) return;
     screens.forEach(function(s){ if(!s||getBgName(p.id,s.id)!==name) return; if(p.colors&&was.has(_srcHex(p.colors[s.id]))) p.colors[s.id]=value; if(i===0&&was.has(_srcHex(s.color))) s.color=value; });
     if(p.dsmContent&&p.dsmColor) Object.keys(p.dsmContent).forEach(function(d){ if(p.dsmContent[d]===name&&was.has(_srcHex(p.dsmColor[d]))) p.dsmColor[d]=value; }); });
-  return true;
 }
 /* a renamed source keeps its colour; renamed INTO a type (LOGO, CAM) it is that type and has its colour. col = srcColour before the rename */
 function _srcColourKeep(name,col){
   if(!_srcIsType(name)||_fsMediaItem(name)){ if(_srcHex(srcGet(name).colour)!==col||srcColour(name)!==col) srcColourSet(name,col); return; }
   const c=_srcHex(srcGet(name).colour), io=_srcIo(name), wc=_srcWc(name); if(io&&io.wireColor) _srcPut(io,{wireColor:c}); if(wc) _srcPut(wc,{wireColor:c});
+  _srcFills(name,new Set([col]),srcGet(name).colour);
 }
 /* a show opens, before the clean baseline. One from before this rule: a name nobody had a colour for was drawn grey by default; that grey is
    written down, so the show looks as it was saved and the name can be coloured like any other. One made since, back from an older version that

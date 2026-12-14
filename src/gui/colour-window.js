@@ -133,12 +133,13 @@ function cpApply(){
   } else if(colorPopTarget){
     // Save BG name if this is a preset override
     const pid=colorPopTarget.pid;
-    const sid=colorPopTarget.sid;
+    const sid=colorPopTarget.sid; let fresh='';
     if(pid){
       const nameInp=document.getElementById('cp-name');
-      if(nameInp) setBgName(pid,sid,nameInp.value);
+      if(nameInp){ const nm=nameInp.value.trim(); fresh=(nm&&_srcNameOrder().indexOf(nm)<0)?nm:''; setBgName(pid,sid,nameInp.value); }
     }
     setScreenColor(sid,hex,pid);
+    if(fresh&&_srcHex(hex)!=='#1a1a1a') srcColourSet(fresh,hex);   /* 16mb-onecol: a new name given together with a colour is a source of that colour; the dark of an empty destination is none (_lsBgInfo) */
   }
 }
 

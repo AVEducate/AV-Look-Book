@@ -247,7 +247,6 @@ function _sysApplyGlobalRename(oldName,newName){
   // 16ju (Omar): a rename reaches everywhere. A built-in library item keeps its picture and colour under the new name
   // through a custom copy; Wire Advanced tiles (every page), custom Wire sources and uploaded thumbnails follow the name.
   if(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)&&typeof CONTENT!=='undefined'&&Array.isArray(CONTENT)&&!!!_srcLib(newName)){ const b=CONTENT.find(c=>c&&c.l===oldName); if(b) _srcLibBorn(Object.assign({},b,{l:newName})); }
-  _srcColourKeep(newName,_col);
   if(typeof wireAdvanced==='object'&&wireAdvanced){ const pages=[wireAdvanced].concat(Object.values(wireAdvanced._pageData||{})); pages.forEach(pg=>{ if(!pg||typeof pg!=='object') return; ['sources','customSources'].forEach(k=>{ (Array.isArray(pg[k])?pg[k]:[]).forEach(x=>{ if(x&&x.name===oldName) x.name=newName; }); }); }); }
   if(typeof wireThumbnails==='object'&&wireThumbnails&&wireThumbnails['src:'+oldName]!==undefined&&wireThumbnails['src:'+newName]===undefined){ wireThumbnails['src:'+newName]=wireThumbnails['src:'+oldName]; delete wireThumbnails['src:'+oldName]; }
   if(typeof _wireRenameFollowLayout==='function') _wireRenameFollowLayout(oldName,newName);
@@ -271,6 +270,7 @@ function _sysApplyGlobalRename(oldName,newName){
       }
     });
   }
+  _srcColourKeep(newName,_col);   /* 16mb-onecol: now the backgrounds and AUX boxes have the new name too */
   _srcKeepAfter(_soK,oldName,newName);   /* 16lo-srcorder */
   _isDirty=true; lbSay('show whether it is saved');
   scheduleRender();

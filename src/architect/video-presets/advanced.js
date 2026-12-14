@@ -530,6 +530,7 @@ function _fsSetContentColor(hex){
   srcColourSet(v,hex); _isDirty=true; _updateDirtyIndicator(); scheduleRender();   /* 16mb-onecol */
   const sw=document.querySelector('#fs-props .fs-color+.fs-info'); if(sw) sw.textContent=hex;
   document.querySelectorAll('#fs-props .fs-srcblk-thumb').forEach(function(x){ if(x.dataset.src===v&&!/url\(/.test(x.style.background)) x.style.background=hex; });   /* the panel's own picture of it, while the colour window is open */
+  document.querySelectorAll('#fs-right-panel .fs-info-sw').forEach(function(x){ x.style.background=hex; const t=x.nextSibling; if(t&&t.nodeType===3) t.nodeValue=hex; });   /* and Media Info */
 }
 function _fsTogglePanel(side){
   if(side!=='left'&&side!=='right') return;
