@@ -10,8 +10,8 @@
      alone       it stays, or goes along with the neighbour whose edge is nearest
    Nobody is run into who was clear before. The left and the top edge of the whole stay where they were.
    One single row keeps to its common line up and down, as + Destination lays it; one set by hand stays as it was set.
-   One that stands IN FRONT (wholly covered by bigger ones) belongs to the one behind it: those in front of one keep this same order among themselves and go
-   along with it. One TAKEN OFF the preset keeps the place that was kept for it; when the others have moved onto that place it counts for nobody. */
+   One that stands IN FRONT (wholly covered by bigger ones) belongs to the one behind it: those in front of one keep this same order among themselves and
+   their place on it, like a layer. One TAKEN OFF the preset keeps the place that was kept for it; when the others have moved onto that place it counts for nobody. */
 function _szOver(a,b,k,d){ return Math.min(a[k]+a[d],b[k]+b[d])-Math.max(a[k],b[k]); }   /* how much two boxes share on one side; below 0 the room between them */
 
 /* who belongs to whom: the same for every new size, so it is worked out once and kept with the picture */
@@ -98,18 +98,19 @@ function layoutAgain(m,now,line,inner){
     else if(off(a)===off(b)&&(w.sx[a][b]<=0||t>w.sx[a][b]+.02)) above[b].push({a:a,only:w.sy[a][b]>0?w.sy[a][b]:w.group[a]===w.group[b]?w.share[w.group[a]]:0}); }); });   /* it did not stand under that one before: it does not run into it (the screens of one blend may by the share the blend has) */
   let set=null; if(m.line===undefined) m.line=m.ids.reduce(function(h,b){ return Math.max(h,at[b].h); },1);
   if(w.single&&!inner&&(line!==m.line||m.ids.some(function(b){ return now[b].h!==at[b].h; }))){
-    /* a single row: its common line. ways = how the line may have been counted: with the ones taken off, or without them (Fit Canvas leaves them out), and with the
-       heights from before a turn. line0 = on the line as the row stands; ever = on the line it once had, before higher ones came to its right */
-    const ways=[['h',false],['h',true],['own',false],['own',true]], tall=function(v,upTo){ return m.ids.reduce(function(t,c,i){ return i<=upTo&&!(v[1]&&off(c))?Math.max(t,at[c][v[0]]):t; },0); }, on=function(b,v,upTo){ const top=tall(v,upTo); return top>0&&Math.abs(at[b].y-Math.round((top-at[b][v[0]])/2))<=1; };
-    const line0=function(b,v){ return on(b,v,m.ids.length); }, ever=function(b,v){ return m.ids.some(function(c,i){ return i>=m.ids.indexOf(b)&&on(b,v,i); }); }, shown=ids.filter(function(b){ return !off(b); });
-    const proof=function(v){ const top=tall(v,m.ids.length); return shown.filter(function(b){ return line0(b,v)&&at[b][v[0]]<top-2; }).length; };   /* the tallest stands on the line whatever the row is: only lower ones tell */
-    const all=ways.find(function(v){ return shown.every(function(b){ return ever(b,v); }); }), v=all||ways.reduce(function(m,w){ return proof(w)>proof(m)?w:m; }), now0=v[1]?m.ids.reduce(function(h,b){ return off(b)?h:Math.max(h,now[b].h); },1):line;
-    set={}; if(all||proof(v)) ids.forEach(function(b){ if(all?ever(b,v):line0(b,v)) set[b]=(now0-now[b].h)/2; });
+    /* a single row: its common line. ways = how the line may be counted: with the ones taken off, or without them (Fit Canvas leaves them out), and with the heights from
+       before a turn. The tallest stands on the line whatever the row is: only lower ones tell whether it is one */
+    const ways=[['h',false],['h',true],['own',false],['own',true]], tall=function(v){ return m.ids.reduce(function(t,c){ return v[1]&&off(c)?t:Math.max(t,at[c][v[0]]); },0); }, shown=ids.filter(function(b){ return !off(b); });
+    const on=function(b,v){ const top=tall(v); return top>0&&Math.abs(at[b].y-Math.round((top-at[b][v[0]])/2))<=1; }, proof=function(v){ const top=tall(v); return shown.filter(function(b){ return on(b,v)&&at[b][v[0]]<top-2; }).length; };
+    const all=ways.find(function(v){ return shown.every(function(b){ return on(b,v); }); }), v=all||ways.reduce(function(m,w){ return proof(w)>proof(m)?w:m; }), now0=v[1]?m.ids.reduce(function(h,b){ return off(b)?h:Math.max(h,now[b].h); },1):line;
+    set={}; if(all||proof(v)) ids.forEach(function(b){ if(on(b,v)) set[b]=(now0-now[b].h)/2; });
   }
   const y=_loWay(at,now,ids,'y','h',above,w.row,room('x','w'),set,w.single), lined=set&&Object.keys(set).length>0; put(y,Y,lined?Math.max(0,-least(y)):least(null,'y')-least(y));
-  /* those in front of one: laid out among themselves, then along with it, and kept inside what they stand in front of */
-  const along=function(c){ const G=w.inner[c]; if(G){ const r=layoutAgain(G,now,line,true), by=[X[c]-at[c].x,Y[c]-at[c].y]; [['x','w',X,r.X,by[0]],['y','h',Y,r.Y,by[1]]].forEach(function(s){ const k=s[0], d=s[1], P=s[2], lo=Math.min.apply(null,G.ids.map(function(b){ return s[3][b]; }))+s[4], hi=Math.max.apply(null,G.ids.map(function(b){ return s[3][b]+now[b][d]; }))+s[4];
-      const C=G.ids.reduce(function(L,b){ return L.concat(w.cover[b]); },[]).filter(function(b){ return P[b]!==undefined; }), from=Math.min.apply(null,C.map(function(b){ return P[b]; })), to=Math.max.apply(null,C.map(function(b){ return P[b]+now[b][d]; })), by2=s[4]+(hi-lo>to-from||lo<from?from-lo:hi>to?to-hi:0); G.ids.forEach(function(b){ P[b]=s[3][b]+by2; }); }); G.ids.forEach(along); }
+  /* those in front of one: laid out among themselves, then put where they stood on it: in line with it, else at the same share of its width (height), and never past its edge */
+  const ends=function(Q,L,k,d,P){ const lo=Math.min.apply(null,L.map(function(b){ return Q[b][k]!==undefined?Q[b][k]:Q[b]; })); return [lo,Math.max.apply(null,L.map(function(b){ return (Q[b][k]!==undefined?Q[b][k]:Q[b])+P[b][d]; }))-lo]; };   /* where a few together begin, and how long they are */
+  const along=function(c){ const G=w.inner[c]; if(G){ const r=layoutAgain(G,now,line,true), C=G.ids.reduce(function(L,b){ return L.concat(w.cover[b]); },[]).filter(function(b){ return X[b]!==undefined; });
+      [['x','w',X,r.X],['y','h',Y,r.Y]].forEach(function(s){ const k=s[0], d=s[1], P=s[2], a=ends(at,C,k,d,at), b=ends(at,G.ids,k,d,at), z=ends(P,C,k,d,now), g=ends(s[3],G.ids,k,d,now), gap=b[0]-a[0], free=a[1]-b[1], now1=z[1]-g[1];
+        const to=Math.abs(gap)<=1?gap:Math.abs(gap-free/2)<=1?now1/2+gap-free/2:Math.abs(gap-free)<=1?now1+gap-free:gap*z[1]/a[1], by=z[0]+(now1<0?0:Math.max(0,Math.min(now1,to)))-g[0]; G.ids.forEach(function(q){ P[q]=s[3][q]+by; }); }); G.ids.forEach(along); }
     m.ids.forEach(function(b){ if(w.host[b]===c&&!w.cover[b]){ X[b]=at[b].x+X[c]-at[c].x; Y[b]=at[b].y+Y[c]-at[c].y; } }); };   /* taken off: along with the one on its place */
   ids.forEach(along);
   if(!inner) m.ids.forEach(function(b){ X[b]=Math.round(X[b]); Y[b]=Math.round(Y[b]); });

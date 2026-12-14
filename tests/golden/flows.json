@@ -3521,7 +3521,7 @@
    "ok": true
   },
   {
-   "name": "Video Presets 16md-blendpct BP5: one in front of the other is no blend: nothing moves; one turned by 90 degrees counts with its sides swapped; one taken off a preset blends with nobody there; a blend never shrinks to nothing",
+   "name": "Video Presets 16md-blendpct BP5: one in front of the other is no blend: it keeps its place on it; one turned by 90 degrees counts with its sides swapped; one taken off a preset blends with nobody there; a blend never shrinks to nothing",
    "ok": true
   },
   {

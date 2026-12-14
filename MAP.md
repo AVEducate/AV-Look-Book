@@ -320,7 +320,7 @@ a layer's record: content, size, place, crop, mask, AOI, effects, rotation, orde
 - `toggleAOI` ✎: Turns a destination's AOI on or off
 
 ## engine/layout.js
-where everything stands after sizes have changed: from how it stood before and the new sizes to the new places. Only arithmetic (4 functions, 96 lines)
+where everything stands after sizes have changed: from how it stood before and the new sizes to the new places. Only arithmetic (4 functions, 97 lines)
 
 - `_loWay`: One way of the rule, left to right or top to bottom: joined, in line, a distance, alone
 - `_loWho`: Who belongs to whom in a layout: in front, side by side, one above the other, one blend (worked out once)

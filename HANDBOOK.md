@@ -1962,10 +1962,10 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     to right, then top to bottom (who stands above whom counts with the new places). Each destination goes by the first that fits: JOINED (it blends with the one before it: the
     same share of the narrower one; or touches it), IN LINE (same start, middle or end as a neighbour: those in line move as one; two of one size are in line every way, so the
     nearest of another size tells which), A DISTANCE (the gap to the nearest stays), ALONE (it stays, or goes along with the nearest neighbour's edge; the big ones stay, the small
-    ones follow). Nobody is run into who was clear before; the left and top edge of the whole stay. Wholly in front of BIGGER ones: laid out among their like, then along with the one
-    behind. Taken off the preset: its place is kept and counts, unless somebody stands on it now (Fit Canvas): then it counts for nobody.
+    ones follow). Nobody is run into who was clear before; the left and top edge of the whole stay. Wholly in front of BIGGER ones: laid out among their like, then put where they
+    stood on it (in line with it, else at the same share of its width and height, like a layer), never past its edge. Taken off the preset: its place is kept and counts, unless somebody stands on it now (Fit Canvas): then it counts for nobody.
   - **One single row** keeps its common line as + Destination lays it. Only a LOWER one standing in the middle proves a line (the tallest always stands on it); tops or bottoms
-    lined up by hand stay lined up. `ways` = the line counted with or without the ones taken off, and with the heights from before a turn.
+    lined up by hand, or by a higher one added later, stay lined up ("once stood on the line" counted until a whole stage made twice as large came out as another picture). `ways` = the line counted with or without the ones taken off, and with the heights from before a turn.
   - **The picture is the one from before the FIRST of several changes** (`_szMemory().pic`, per preset, for the open show), as long as a preset stands as the rule left it (every state it
     made is known, so Undo is fine too). It makes "there and back" exact to the pixel. The rule does not depend on it: a wall whose first screen was made 4K, saved, opened
     again and finished the next day still ends right, because the rows are in line.

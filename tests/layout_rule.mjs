@@ -4,6 +4,8 @@
 //   corner   the left and the top edge of the whole stay         order   the order of the destination list does not matter (a single row goes by it)
 //   off      one taken off whose place is in use now changes nothing for the others
 //   smooth   while sizes change step by step nobody jumps, unless somebody slides past another (a few of these in a thousand are let through)
+//   scale    a whole stage (rows, walls, floors, banners, towers, pyramids, screens in front of one) made f times as large, one destination after another in any order,
+//            is the same picture f times as large
 // node tests/layout_rule.mjs [layouts] [seed] shows what breaks; run_smoke.mjs runs 2,000 every time (a few seconds).
 import { readFileSync } from 'node:fs'; import { join, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
 
@@ -43,6 +45,20 @@ export function layoutRule(root, layouts = 2000, seed = 7) {
         const above = w.base.map(b => { const S = w.base.filter(a => a !== b && w.higher(a, b)).map(a => [a, (Math.min(z.X[a] + Q[a].w, z.X[b] + Q[b].w) - Math.max(z.X[a], z.X[b])) / Math.min(Q[a].w, Q[b].w)]).filter(s => s[1] > 0), top = Math.max(0, ...S.map(s => s[1])); return S.map(s => s[0] + (s[1] * 2 >= top) + (s[1] > w.sx[s[0]][b] + .02)).join(); }).join('/');
         if (was && was.above === above && !(w.single && i <= 2)) { checks++; const j = ids.find(b => Math.abs(z.X[b] - was.z.X[b]) > sum('w') + 3 || Math.abs(z.Y[b] - was.z.Y[b]) > sum('h') + 3); if (j) { note('smooth', say(j + ' at step ' + i + ' of ' + K)); break; } } was = { Q, z, above }; } }
   }
+  const RES = [[1920, 1080], [1280, 720], [2560, 1440], [1080, 1920], [1920, 1200], [3840, 1080], [1600, 900], [1920, 540]], mix = L => { for (let i = L.length - 1; i > 0; i--) { const k = rnd(i + 1); [L[i], L[k]] = [L[k], L[i]]; } return L; };
+  const row = (names, sizes, way, blend, x0, y0) => { const H = Math.max(...sizes.map(s => s[1])), L = []; let x = x0; names.forEach((n, i) => { const [w, h] = sizes[i], next = names[i + 1] && sizes[i + 1]; L.push([n, x, y0 + (way === 'top' ? 0 : way === 'bottom' ? H - h : (H - h) / 2), w, h]); x += w - (next ? Math.round(blend * Math.min(w, next[0])) : 0); }); return [L, H, Math.max(...L.map(q => q[1] + q[3])) - x0]; };
+  const stage = () => { const way = pick(['middle', 'middle', 'top', 'bottom']), bx = pick([0, 0, .1, .2]), by = pick([0, 0, .1]), C = pick(RES), S = pick(RES), kind = pick(['row', 'floor', 'banner', 'two rows', 'tower', 'front', 'pyramid', 'wall']); let L;
+    if (kind === 'row') L = row(['L', 'C', 'R'].slice(0, 2 + rnd(2)), [S, C, S], way, bx, 0, 0)[0];
+    else if (kind === 'floor' || kind === 'banner') { const [b, H, w] = row(['L', 'C', 'R'], [S, C, S], way, bx, 0, 0); L = b; if (kind === 'floor') L.push(['F', 0, H - Math.round(by * 400), w, 400]); else { L.forEach(q => { q[2] += 360 - Math.round(by * 360); }); L.push(['B', 0, 0, w, 360]); } }
+    else if (kind === 'two rows') { const [a, H] = row(['A1', 'A2', 'A3'].slice(0, 1 + rnd(3)), [S, S, S], way, bx, 0, 0); L = a.concat(row(['B1', 'B2', 'B3'].slice(0, 1 + rnd(3)), [C, C, C], way, bx, 0, H - Math.round(by * Math.min(S[1], C[1])))[0]); }
+    else if (kind === 'tower') { const h1 = pick([720, 1080]), h2 = pick([1080, 1440]), o = Math.round(by * h1); L = [['U', 0, 0, 1920, h1], ['D', 0, h1 - o, 1920, h2], ['T', 1920 - Math.round(bx * 1080), 0, 1080, h1 + h2 - o]]; }
+    else if (kind === 'pyramid') { L = [['T', C[0] - S[0] / 2, 0, ...S], ['L', 0, S[1], ...C], ['R', C[0], S[1], ...C]]; const lo = Math.min(...L.map(q => q[1])); L.forEach(q => { q[1] -= lo; }); }
+    else if (kind === 'wall') { L = []; const c = 2 + rnd(2), n = 1 + rnd(3); for (let y = 0; y < n; y++) for (let x = 0; x < c; x++) L.push(['W' + y + x, x * (1920 - Math.round(bx * 1920)), y * (1080 - Math.round(by * 1080)), 1920, 1080]); }
+    else L = [['BIG', 0, 0, 5760, 2160]].concat(row(['S1', 'S2', 'S3'].slice(0, 2 + rnd(2)), [[1280, 720], [1280, 720], [1280, 720]], way, bx, 400, 400)[0]);
+    return [kind + ' ' + way + ' ' + bx + ' ' + by, rnd(3) ? L : mix(L)]; };
+  for (let t = 0; t < layouts / 2; t++) { const [kind, L] = stage(), f = pick([2, 1.5, .5]), ids = L.map(q => q[0]), at = Object.fromEntries(L.map(q => [q[0], { x: q[1], y: q[2], w: q[3], h: q[4], own: q[4] }])), now = Object.fromEntries(ids.map(b => [b, { w: at[b].w, h: at[b].h }])), m = { ids, at, off: new Set() }, order = mix(ids.slice()); let R;
+    for (const b of order) { now[b] = { w: Math.round(at[b].w * f), h: Math.round(at[b].h * f) }; R = F.go(m, now, Math.max(...ids.map(q => now[q].h))); } checks++;
+    if (ids.some(b => Math.abs(R.X[b] - at[b].x * f) > 3 || Math.abs(R.Y[b] - at[b].y * f) > 3)) note('scale', kind + ' x ' + f + ', ' + order.join() + ': ' + ids.map(b => b + ' ' + at[b].w + 'x' + at[b].h + ' @' + at[b].x + ',' + at[b].y + ' -> ' + R.X[b] + ',' + R.Y[b]).join(' | ')); }
   if ((broke.smooth || 0) <= layouts * .004) delete broke.smooth;
   return { layouts, checks, broke, first };
 }
