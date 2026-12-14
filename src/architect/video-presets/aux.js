@@ -3,9 +3,6 @@
 // Removes the LAST DSM/AUX in the list. Mirrors addDSM but with a
 // destructive-confirm gate since this wipes the entry from every
 // preset's dsmOn / dsmContent / dsmColor maps.
-// Session flag: once the user confirms a DSM/AUX removal, skip the
-// confirmation dialog for the rest of the session. Reset on New Show.
-let _dsmRemoveConfirmed = false;
 // Controller seam (2026-06-22, Phase 1 — top toolbar). The view calls actions.*
 // instead of reaching for logic/data directly. Wrappers forward to the existing
 // functions (which still own their own redraw); Phase 2 swaps those inner
@@ -46,10 +43,6 @@ var actions={
    opens AUX PROPERTIES: the AUX stays as it was and no Undo step is made. A slow double-click whose first click had already switched it
    switches it back and takes that step away again. Enter / Space on the pill (no click count) switch at once. The phone keeps its own. */
 var _LBX_DBL=300, _lbxPillT=null, _lbxPillRan=null;
-/* ── 16lq-auxsize (#2, "should stop at a 4k resolution 3840x2160" / "continue that then"): an AUX is at most 3840 x 2160, wherever its
-   size is set: AUX Properties (says the range and stays open, as Destination Properties does since 16lm-whcheck), the I/O Patch and
-   Wire cards, A0, a hand-made AUX card, an I/O-only AUX; the resolution menus grey the sizes above. A size it already has stays. ── */
-var _AUX_MAX_W=3840, _AUX_MAX_H=2160, _AUX_SIZE_TIP='An AUX stops at 3840 × 2160 (a 4K resolution)';
 function removeLastDSM(){
   if(!Array.isArray(dsms) || dsms.length === 0) return;
   const last = dsms[dsms.length - 1];

@@ -1,4 +1,61 @@
 /* ═══ engine/wire-data.js ═══ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's layout, hand-made cards, clean-ups ═══ */
+// 16iu: the last page is always a spare — once it holds anything, the next one appears (up to 25), the I/O Patch rule.
+const _WIRE_ADV_MAX_PAGES = 25;
+/* ══ 16ld-tools (X) (Omar 2026-09-30 ~11:45, his mockup of a "RANDOM SWITCHER" router tile: "all the tools i want to update to add an
+   image ... that can be changed out at any time, the name placed it should make the thumbnail if no image is used ... all tools should
+   get a talller head to add images the same size has the tiles. this will work on both simple and advance. the left hand side is the
+   name center and the edit pencil first. i also want the top bar of the tiles to pick a color from the uploaded logo uploaded or select
+   a random color if none is uploaded"; the picture "Like the mockup" (on the RIGHT), the colour on "The whole header bar").
+   EVERY Wire tool tile (Advanced: a router, a switcher, a tile made from an I/O Patch page, a converter, a network switch; Simple: the
+   Generic Router, so Advanced page 1's router built from it too) has a TALLER header bar, _WTL_HDR = 110 (a tile's height; the router's
+   title bar was 56, a converter's / switch's 44):
+   - LEFT: the edit pencil first, then the tool's name, centred in the bar's height (a router's / switcher's pencil resizes it, as it
+     did from the bar's right end; a converter's, a switch's and Simple's router's pencil puts the cursor in the name box; a tile named
+     by its I/O Patch page shows its lock there instead, its name is set on that page);
+   - RIGHT: a PICTURE BOX, a Wire tile's picture (110 x 62, 13 in from the right end, drawn in the drawing like the tiles' pictures,
+     so it prints): the uploaded image, else the tool's NAME on the tool's colour; the upload icon on it; a click uploads or replaces an
+     image at any time (the resize _wireUploadThumbnail uses: 240 x 140 at most, JPEG .85), one undo step, Save lit; the x on a
+     hovered picture removes it (one undo step);
+   - THE WHOLE BAR in the tool's colour: with an image, the image's dominant colour (_wireDominantColor, as a source upload); without
+     one, the tool's palette colour: a random _WIRE_COLOR_PALETTE colour stored when the tool is made, or, for a tool made before this
+     build (and Simple's router, which is never "made"), a palette colour worked out from its id: nothing is written and nothing
+     re-rolls when a show opens or the drawing redraws. The name, the pencil and the picture's name are white or black, whichever
+     reads better on that colour (at least 4.58:1).
+   DATA on the tool: color (its palette colour), pic (the image, a data URL), picColor (the image's dominant colour); Simple's router
+   keeps pic / picColor in wireSettings.simple, next to its typed title. Rows, ports, counts, cables, the tile's width and every rule
+   are unchanged: a router's rows and their points sit 54 px lower (a converter's / switch's 66), on screen, in every sheet and in
+   every hit-test (_WTL_RT_TOP, _WTL_DV_TOP). ══ */
+/* 16ld-fix (X2) (Omar 2026-09-30 ~17:10, after the tool-header pictures: "the image thumbnail on the tools should be has big has the
+   source size and the I/O Patch they are way smaller in the preview photos. so that needs to be bigger"): the picture box was a
+   canvas tile's picture, 110 x 62, which is the size of a source card's and an I/O Patch card's picture only at 100 % zoom, so on a
+   drawing zoomed out it showed far smaller than them (his mockup, made at about 2/3 zoom, has it about 172 x 96). It is 176 x 99 now,
+   the card picture's shape 1.6 times over (at 62.5 % zoom it is on screen exactly the cards' 110 x 62), 13 in from the right end and
+   13 down like a tile's picture; the header grows to fit it, 125 high (13 + 99 + 13): a router's rows start at 213, a converter's /
+   a switch's at 161. */
+/* 16ld-fix2 (X2 REPLACED) (Omar 2026-09-30 21:45, after the 176 x 99 tool pictures: "Longer tool names let make this half the logo size
+   then to save on space"; he confirmed it is the TOOL'S picture box): every tool's picture box was HALF a Wire source tile's picture box
+   (55 x 31) in a header back at its old height (56; a converter's / network switch's 44). */
+/* 16lc-picsize (Omar 2026-10-02, after testing v0.8.0, his pictures of a switcher's and a router's small box next to the LED LEFT /
+   LED RIGHT tiles: "everything looks good minus the size, they should match the image size of the tiles, the converters being this
+   current smaller size it fine"): the picture box of a ROUTER (every size), a SWITCHER, a tile made from an I/O PATCH page, a NETWORK
+   SWITCH and Simple's GENERIC ROUTER (so Advanced page 1's router built from it) is a Wire tile's picture box again, _WTL_PW x _WTL_PH =
+   110 x 62 (a source tile's and a destination tile's on the same drawing), 13 in from the right end and 13 down like a tile's, with a
+   tile picture's look (_wtlPicSVG). Their header grows to hold it: _WTL_HDR 88 (13 + 62 + 13), so a router's rows start at 176 (were 144)
+   and a network switch's at 124 (were 80). A CONVERTER keeps 16ld-fix2's half-size box (_WTL_PW_S x _WTL_PH_S, 55 x 31) and its 44 bar
+   (_WTL_HDR_D): it is drawn exactly as before. A show saved with the smaller headers makes room once (_wtlSettle). */
+const _WTL_HDR = 88, _WTL_HDR_D = 44, _WTL_RT_TOP = _WTL_HDR + 44 + 44, _WTL_PW = 110, _WTL_PH = 62, _WTL_PW_S = 55, _WTL_PH_S = 31, _WTL_IN = 13;
+/* 16ld-fix (A4 / B2, both attackers 2026-09-30: a network switch's name was cut to "NETGEAR ..." on its tile, on the Wire sheet and in
+   the Look Book, and with a logo in the picture box the full name showed nowhere): the name in the bar is shown in its own block
+   (.wtl-nm-show); the one-line box you type in lies over it and shows while it has the focus (it is not printed: .wtl-ui).
+   16ld-fix2 (X2, Omar 21:45: "Longer tool names let make this half the logo size then to save on space"): the half-size picture gives
+   the name its width back (beside the pencil: 164 px on the 300-wide network switch, 16ld-fix: 79 under the pencil at 9 px; 304 on a
+   converter, was 183; 684 on a router, was 563) and the
+   name is drawn at the bar's own size again (18 px on a router / switcher / I/O Patch page tile / the Generic Router, 15 px on a
+   converter / network switch; never smaller): in full on one line, or on two where one is too short; a name longer than two lines is
+   cut with ... at the end of the second and the WHOLE name is the tooltip of the name (o.tip is added to it). 16ld-fix's _wtlNameFit
+   (three lines, letters down to 9 px) is gone. */
+const _WTL_RIGHT = _WTL_PW + _WTL_IN + 14;   /* the bar's right padding (_wtlBarStyle): the picture box and the gap before it */
+const _SLB = { TW: 260, TH: 110, GAP: 20, STEP: 130, HUB_GAP: 180, PAD: 30, SEC: 44, RW: 820, TOP: _WTL_RT_TOP, ROW: 44 };   /* 16ld-tools: TOP was 144 (a 56 px title) */
 var _LBF_WC_DEF={wcdst:'#0e7490',wcaux:'#2d8a5e'};   /* the colour a hand-made destination / AUX card and its tiles had before one was picked */
 const _WTL_HEX = /^#[0-9a-f]{6}$/i;
 /* the router's title: Generic Router until the user types a name (wireSettings.simple.title, _wireSetHubName: one undo step);

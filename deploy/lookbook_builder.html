@@ -4722,6 +4722,11 @@ function _ioBkAutoPair(pg){
   return 0;
 }
 /* ═══ engine/canvas.js ═══ where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps ═══ */
+// 2026-06-02: pixel-to-feet conversion derived from PPI.
+// Default: 16 PPI, because the most common LED tile is 192 px per foot (owner 2026-09-21; it was 96 PPI / 1152 px).
+// At 16 PPI, 1 foot = 16 × 12 = 192 pixels. A PPI the user stored (a11y settings, s.ppi) still wins: see _loadPPI.
+// User can change PPI in Help → Accessibility → Pixel-Feet Conversion.
+let _PPI = 16;
 var _bdDrawn=null;   /* the drawn extent {w,h} of the canvas when the show has a backdrop (the Canvas size leaves backdrops out); null otherwise */
 var _kzRestoring=false;   /* the app's own restore through doUndo (_ovlRevert, a refused overlap) is never refused */
 /* ══ 16lg-blend-fix (r16lo fix step, 2026-10-08: the attack's findings and Omar's answer A1) ══
@@ -6003,6 +6008,56 @@ function _lbLookBookCheck(){
 }
 function _fsSpeedLabel(pct){ const n=Number(pct); if(!isFinite(n)) return '1.0'; if(n===0) return '0'; const x=n/100; return (Math.round(x*100)%100===0)?x.toFixed(1):String(Math.round(x*100)/100); }
 /* ═══ engine/connectors.js ═══ connector, cable and device types and their colours, resolution lists and parsing, refresh rates, IP addresses ═══ */
+// ── Resolution Standards Library ─────────────────────────────────────────
+// Sources: SMPTE ST 2036, VESA DMT/CVT, CEA-861, DCI, ITU-R BT.2020
+// 2026-06-08: added `category` field so the categorized dropdown
+// (Quick Setup, Destination table, Wire Mode source/dest tiles) can all
+// pull from one source. _SYS_RES is now derived from this list instead
+// of duplicating ten of its rows.
+const RES_STANDARDS=[
+  // SD
+  {w:640,h:480,label:'VGA / NTSC SD',std:'VESA',category:'SD'},
+  {w:720,h:480,label:'NTSC DV',std:'SMPTE',category:'SD'},
+  {w:720,h:576,label:'PAL DV',std:'SMPTE',category:'SD'},
+  {w:800,h:600,label:'SVGA',std:'VESA',category:'SD'},
+  // HD — XGA family + 720p + 1080p
+  {w:1024,h:768,label:'XGA',std:'VESA',category:'HD'},
+  {w:1280,h:720,label:'720p HD',std:'SMPTE',category:'HD'},
+  {w:1280,h:800,label:'WXGA',std:'VESA',category:'HD'},
+  {w:1280,h:1024,label:'SXGA',std:'VESA',category:'HD'},
+  {w:1366,h:768,label:'WXGA+',std:'VESA',category:'HD'},
+  {w:1400,h:1050,label:'SXGA+',std:'VESA',category:'HD'},
+  {w:1440,h:900,label:'WXGA++',std:'VESA',category:'HD'},
+  {w:1600,h:900,label:'HD+',std:'VESA',category:'HD'},
+  {w:1600,h:1200,label:'UXGA',std:'VESA',category:'HD'},
+  {w:1680,h:1050,label:'WSXGA+',std:'VESA',category:'HD'},
+  {w:1920,h:1080,label:'1080p Full HD',std:'SMPTE',category:'HD'},
+  {w:1920,h:1200,label:'WUXGA',std:'VESA',category:'HD'},
+  // DCI / Cinema — 2K + 4K DCI variants
+  {w:2048,h:1080,label:'2K DCI',std:'SMPTE/DCI',category:'DCI'},
+  {w:2048,h:1152,label:'2K Flat DCI',std:'SMPTE/DCI',category:'DCI'},
+  {w:4096,h:2160,label:'4K DCI',std:'SMPTE/DCI',category:'DCI'},
+  {w:4096,h:2304,label:'4K Full Aperture',std:'SMPTE/DCI',category:'DCI'},
+  // QHD / Ultra-wide
+  {w:2560,h:1080,label:'UW-FHD',std:'VESA',category:'QHD'},
+  {w:2560,h:1440,label:'QHD / 1440p',std:'VESA',category:'QHD'},
+  {w:2560,h:1600,label:'WQXGA',std:'VESA',category:'QHD'},
+  {w:3440,h:1440,label:'UW-QHD',std:'VESA',category:'QHD'},
+  // 4K UHD (consumer / broadcast)
+  {w:3840,h:2160,label:'4K UHD',std:'SMPTE/CEA',category:'UHD'},
+  // 5K / 6K / 8K
+  {w:5120,h:2160,label:'5K UW',std:'VESA',category:'5K_UP'},
+  {w:5120,h:2880,label:'5K Retina',std:'VESA',category:'5K_UP'},
+  {w:6016,h:3384,label:'6K',std:'VESA',category:'5K_UP'},
+  {w:7680,h:4320,label:'8K UHD',std:'SMPTE/CEA',category:'5K_UP'},
+  // LED / AV — non-standard panel sizes widely used in event production
+  {w:1536,h:1152,label:'LED Panel 4:3',std:'AV',category:'LED'},
+  {w:1920,h:1152,label:'LED 5:3',std:'AV',category:'LED'},
+  {w:3072,h:1152,label:'LED 8:3',std:'AV',category:'LED'},
+  {w:4224,h:1152,label:'LED Wide',std:'AV',category:'LED'},
+  {w:1920,h:1440,label:'LED 4:3 HD',std:'AV',category:'LED'},
+  {w:3840,h:1080,label:'Dual 1080p Wide',std:'AV',category:'LED'},
+];
 
 // Category display order + human-readable header labels for the
 // categorized dropdown. "USED" and "CUSTOM" are pseudo-categories
@@ -7388,6 +7443,23 @@ function _fsFmtTime(t){ t=Math.max(0,Math.floor(t||0)); const h=Math.floor(t/360
 function _fsFmtType(t){ t=String(t||''); const m=t.split('/')[1]||''; return (m==='quicktime'?'MOV':m.toUpperCase()).replace('X-','').slice(0,6)||'FILE'; }
 function _fsFmtTC(t,fps){ t=Math.max(0,t||0); fps=fps||30; const s=Math.floor(t+1e-6); const ff=Math.min(Math.round(fps)-1,Math.floor((t-s)*fps+1e-6)); const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60; const p=function(x,n){ return String(x).padStart(n||2,'0'); }; return p(h)+':'+p(m)+':'+p(sec)+':'+p(ff,fps>=100?3:2); }
 /* ═══ engine/layers.js ═══ a layer's record: content, size, place, crop, mask, AOI, effects, rotation, order, name ═══ */
+// ── Layer FX (2026-09-13, 16fo) ─────────────────────────────────────────────
+// Per-preset, per-destination, per-layer properties beyond crop, modelled on
+// a switcher's layer Properties panel (Omar's "advance controls" photos):
+//   op            opacity 0..256 (switcher scale; the panel also shows 0..100 %)
+//   flipH / flipV mirror the source
+//   edge          {on,color,op,h,v,round,radius}  border drawn OUTSIDE the visible area
+//   shadow        {on,color,op,x,y}               drop shadow of the visible area
+// Stored under p.layerFx[sid][n] and rides the preset object (schema v3 stays —
+// additive keys; older builds ignore them). Only NON-default records are kept, so
+// an untouched layer has no record and renders byte-for-byte as before. Mirrors
+// the crop bucket at every lifecycle site: duplicate preset (both clones), copy
+// destination, remove destination (both paths), remove layer everywhere; undo is
+// the JSON snapshot, so it needs nothing.
+const _LFX_DEF = Object.freeze({op:256, flipH:false, flipV:false,
+  edge:{on:false, color:'#ffffff', op:256, h:10, v:10, round:false, radius:20},
+  shadow:{on:false, color:'#000000', op:160, x:12, y:12}});
+var _FS_LM_DEF=Object.freeze({fit:'fit',in:0,out:null,speed:100,loop:true,level:100,hue:0,sat:0,bri:0,con:0,bw:false,neg:false,sepia:false,fadeIn:0,fadeOut:0,crop:null,zoom:100,zoomV:null,panX:0,panY:0});   // 16jq: crop = {x,y,w,h} source px; zoom %; pan px
 let _copiedAOI=null;
 
 
@@ -8059,6 +8131,17 @@ function fsResetProp(type,pid,sid,n){
   scheduleRender();
 }
 /* ═══ engine/media.js ═══ picture and video files: storing, reading their details, covers, relink, trash ═══ */
+/* the files of the open show, by name: their bytes and the address the player gets (session only, never in the show file) */
+var _fsMediaURL={}, _fsMediaBlob={};
+/* A7: remove a video / picture file from the show. Empties every layer, BG and AUX that uses it (with their clip settings), takes the BG poster with it, deletes the stored copy, one undo step. The file bytes wait in memory for the session so Undo brings everything back. */
+var _fsTrash={};
+/* emptied = the list of sources on the Advanced page is drawn again at its next draw */
+var _fsSrcSig='';
+/* ── 16lq-webmdur (#14, "a WebM with no length gets a real length"): a clip whose file holds no length (a MediaRecorder WebM) reads
+   Infinity; seeking far past its end makes the browser find the real length (as the frame strip already does). A clip imported before
+   with 00:00 gets its length on open (filled in, not an edit), tried once a session. ── */
+var _lbqDurTried={};
+var _lbtSizeTried={};   /* 16lt-prores: an older clip's size is read from its header once a session */
 var _fsRehydrating=false;
 /* a file's cover, the picture its source card and Wire tile show when no picture was uploaded for it (desktop) */
 function _lbvCover(n){  const it=(typeof _fsMediaItem==='function')?_fsMediaItem(n):null; return (it&&it.img)||null; }
@@ -8615,6 +8698,13 @@ function _fsRenameContent(old,nn){
   scheduleRender(); renderFullscreen();
 }
 /* ═══ engine/outputs.js ═══ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches ═══ */
+/* ── 16lq-auxsize (#2, "should stop at a 4k resolution 3840x2160" / "continue that then"): an AUX is at most 3840 x 2160, wherever its
+   size is set: AUX Properties (says the range and stays open, as Destination Properties does since 16lm-whcheck), the I/O Patch and
+   Wire cards, A0, a hand-made AUX card, an I/O-only AUX; the resolution menus grey the sizes above. A size it already has stays. ── */
+var _AUX_MAX_W=3840, _AUX_MAX_H=2160, _AUX_SIZE_TIP='An AUX stops at 3840 × 2160 (a 4K resolution)';
+/* what a backdrop may not carry, per preset: BG, layers and everything a layer carries, AOI, the EDID note, a turn */
+var _BD_KEYS=['layers','active','layerSizes','crops','layerFx','layerMedia','colors','bgs','bgNames','opacities','bgColors','aoi','edidNotes','rotations'];
+var _KZ_ONE_SCREEN='A show needs at least one screen';
 
 // Check a single screen resolution — returns {ok, warning, label, approved}
 
@@ -9562,6 +9652,7 @@ function _lbDestDim(v,dim){
 // pages; each page owns its own Sources / Destinations rows and prints as its own sheet in Export I/O. Rows use the
 // same row builder, pickers and handlers as Simple, with kinds 'adv-src' / 'adv-dst' routed to ioAdvanced.
 const _IO_ADV_MAX_PAGES=25;
+let ioAdvanced = _ioAdvDefault();   // 16hm: standalone I/O Patch pages (see _ioAdvDefault)
 function _bdSeedDropIo(seed,low,pre,post,at){   /* 16kx-r2fix: at = its place among the screens page 1 was built from */
   try{ var a=JSON.parse(seed); if(!Array.isArray(a)||!Array.isArray(a[1])) return seed;
     var d0=(at>=0)?a[1][at]:null; if(Array.isArray(d0)&&low[String(d0[0]||'').trim().toLowerCase()]) a[1].splice(at,1); else   /* 16kx-r2fix */
@@ -10501,6 +10592,11 @@ function renumberPresets(){
 function collapseAllPresets(){ presets.forEach(p=>p.minimized=true); scheduleRender(); }
 function expandAllPresets(){ presets.forEach(p=>p.minimized=false); scheduleRender(); }
 /* ═══ engine/show.js ═══ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the clean baseline, "looking is not a change", asking for a redraw ═══ */
+/* the show as it was when a slider or a number box was picked up: its Undo step */
+var _lfxSnap=null;
+// Session flag: once the user confirms a DSM/AUX removal, skip the
+// confirmation dialog for the rest of the session. Reset on New Show.
+let _dsmRemoveConfirmed = false;
 
 // Custom labels added by user — persists for session
 let customLibrary=[];
@@ -10628,6 +10724,31 @@ let showMeta={client:'',jobNo:'',designer:'',drawnBy:'',projectVer:'',logo:'',da
    Never stored in the show, so never touched either: Wire pan (the scroller), the Advanced Video Presets zoom and pan
    (fsZoom, fsPanX, fsPanY) and which page / overlay is open. ── */
 var _LB_VIEW_KEYS={ wireSettings:['wireView','wireStyle','panes','rpanes','panelCollapse','tool','zoom','alignPanelPos'], ioAdvanced:['view','page'], eachPreset:['minimized'], wireSettingsUndoOnly:['sheet'] };
+var _LB_VIEW_WIRE_KEYS=_LB_VIEW_KEYS.wireSettings.concat(_LB_VIEW_KEYS.wireSettingsUndoOnly);   /* what Undo and the undo safety net leave alone in wireSettings */
+var _LB_UN_VIEW_KEYS=_LB_VIEW_WIRE_KEYS;   /* 16ks: ONE list, next to _snapshot */
+/* LOOKING IS NOT A CHANGE (patch unsaved-16kr). Owner's decision 2026-09-21: the unsaved warning (gold Save button, the New / Load / close
+   question, _isDirty) appears ONLY when the user really changed something.
+   (b) VIEW SETTINGS are written to the show file exactly as before (getProjectState is untouched) and are left out of
+       the unsaved comparison ONLY. This is the whole list; keep it small:
+         wireSettings: Simple / Advanced view, the retired cable style the app rewrites by itself, folded panes (left
+                       and right), collapsed side panels, selected tool, zoom, where the Align panel floats;
+         ioAdvanced:   Simple / Advanced view, the open page tab;
+         any key named "minimized": collapsed preset tiles (Collapse all / Expand all).
+       Not in the list on purpose: wireSettings.sheet (the print sheet size is a choice made in the export window),
+       .hub, .edgeOffsets, .edgeYOffsets (real wiring data). The open Wire Advanced page tab cannot be a list entry,
+       because switching tabs moves a page's tiles between wireAdvanced and wireAdvanced._pageData: _wireSwitchPage
+       runs through _lbNotAChange below instead. The phone's Wire override (a non-enumerable toJSON on wireSettings,
+       PHONE.md "Wire view") is applied by JSON.stringify BEFORE the replacer sees the value, and the replacer only
+       ever returns a COPY, so the live settings object and everything that is written stay as they were.
+   (a) AUTOMATIC FIRST-LOOK WRITES (random cable colours, Wire / I/O Patch Advanced page 1 built from Simple, the
+       "asked once" note of the rebuild question, the empty default pages of Wire Advanced, the default print sheet
+       the Wire export window writes when it opens) run through _lbNotAChange(fn): when the show was clean immediately
+       before fn, the baseline is taken again immediately after it, in the same tick; when the show was already
+       unsaved nothing is re-captured. The values stay in memory and go out with the next save like everything else.
+       Only wrap code that holds NO user edit. The baselines replaced this way are kept (_savedAlso, with the undo
+       steps a first look records for itself: pushUndo) so that Undo back past a first look still reads as the saved
+       show. Every save, load and New clears them (_captureCleanBaseline). */
+var _LB_DIRTY_VIEW_KEYS=_LB_VIEW_KEYS;   /* 16ks: ONE list, next to _snapshot (its wireSettings and ioAdvanced entries are the list described above) */
 var _LB_WIRE_PAGE_KEYS=['sources','dests','dsms','wires','routers','devices'];   /* 28a: customSources / customDests / customDsms belong to the show, not to a page */
 var _lbFoldsSeen={};   /* 16ks-merge: the fold of every preset as last snapped, so a tile a restore brings back comes back the way it was (folds are never a step) */
 var _lbTabFreeMemo=[];
@@ -11169,6 +11290,27 @@ function _srcPut(rec,patch){ return Object.assign(rec,patch); }   /* a field of 
 function _srcGone(n){ if(Array.isArray(sources)) for(let i=sources.length-1;i>=0;i--){ if(sources[i]&&sources[i].name===n) sources.splice(i,1); } }
 function _srcLibGone(n){ if(Array.isArray(customLibrary)) for(let i=customLibrary.length-1;i>=0;i--){ if(customLibrary[i]&&customLibrary[i].l===n) customLibrary.splice(i,1); } }
 /* ═══ engine/sources.js ═══ the sources: order and S numbers, a source's record (type, connector, resolution, refresh, notes, colour), library items, built-in content types and their colours, on / off the I/O Patch ═══ */
+// ── Common content types (user spec 2026-05-21) ─────────────────────────
+// Showed at the top of the layer-panel Content Type section as a 3×2
+// color-coded button grid. When picked, lpPickCommonContent adds the
+// label to customLibrary (with the default color) if not present, then
+// setL writes the value to the layer.
+const _LP_COMMON_CONTENT = [
+  {label:'LOGO',  color:'#ff4d5a'},  // Red
+  {label:'GFX A', color:'#4ddc8a'},  // Light green
+  {label:'GFX B', color:'#2d8a5e'},  // Dark green
+  {label:'PBP A', color:'#5aa9ff'},  // Light blue
+  {label:'PBP B', color:'#2563eb'},  // Dark blue
+  {label:'IMAG',  color:'#f0c060'},  // Yellow / amber
+];
+// Pressing Enter in the Custom Name field — or clicking Apply when the
+// field has text — creates the layer with that custom label in grey.
+// Mirrors lpPickCommonContent but with no preset color, just a neutral
+// grey to distinguish from the named common types.
+const _LP_CUSTOM_GREY = '#6b7280'; // medium slate grey
+// Muted palette for custom labels
+const CUSTOM_COLORS=['#7a5c3a','#3a5c6e','#4a3a6e','#3a6e4a','#6e3a4a','#5c6e3a','#3a5a5a','#6e5a3a'];
+const _LBN_KINDS=['src','dst','aux'], _LBN_L={src:'S',dst:'D',aux:'A'};
 
 const CONTENT=[
   {l:'AUX', c:'#d4a040'}, {l:'BACKUP', c:'#5a8a3a'},
@@ -11825,6 +11967,63 @@ function _fsSourceNames(){
 }
 function _fsSetContentNotes(val){ if(!selLayer) return; const v=_fsPickedSrcName(); const it=_srcLib(v); if(!it) return; if(typeof pushUndo==='function') pushUndo(); _srcPut(it,{notes:(val||'').slice(0,200)}); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
 /* ═══ engine/wire-data.js ═══ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's layout, hand-made cards, clean-ups ═══ */
+// 16iu: the last page is always a spare — once it holds anything, the next one appears (up to 25), the I/O Patch rule.
+const _WIRE_ADV_MAX_PAGES = 25;
+/* ══ 16ld-tools (X) (Omar 2026-09-30 ~11:45, his mockup of a "RANDOM SWITCHER" router tile: "all the tools i want to update to add an
+   image ... that can be changed out at any time, the name placed it should make the thumbnail if no image is used ... all tools should
+   get a talller head to add images the same size has the tiles. this will work on both simple and advance. the left hand side is the
+   name center and the edit pencil first. i also want the top bar of the tiles to pick a color from the uploaded logo uploaded or select
+   a random color if none is uploaded"; the picture "Like the mockup" (on the RIGHT), the colour on "The whole header bar").
+   EVERY Wire tool tile (Advanced: a router, a switcher, a tile made from an I/O Patch page, a converter, a network switch; Simple: the
+   Generic Router, so Advanced page 1's router built from it too) has a TALLER header bar, _WTL_HDR = 110 (a tile's height; the router's
+   title bar was 56, a converter's / switch's 44):
+   - LEFT: the edit pencil first, then the tool's name, centred in the bar's height (a router's / switcher's pencil resizes it, as it
+     did from the bar's right end; a converter's, a switch's and Simple's router's pencil puts the cursor in the name box; a tile named
+     by its I/O Patch page shows its lock there instead, its name is set on that page);
+   - RIGHT: a PICTURE BOX, a Wire tile's picture (110 x 62, 13 in from the right end, drawn in the drawing like the tiles' pictures,
+     so it prints): the uploaded image, else the tool's NAME on the tool's colour; the upload icon on it; a click uploads or replaces an
+     image at any time (the resize _wireUploadThumbnail uses: 240 x 140 at most, JPEG .85), one undo step, Save lit; the x on a
+     hovered picture removes it (one undo step);
+   - THE WHOLE BAR in the tool's colour: with an image, the image's dominant colour (_wireDominantColor, as a source upload); without
+     one, the tool's palette colour: a random _WIRE_COLOR_PALETTE colour stored when the tool is made, or, for a tool made before this
+     build (and Simple's router, which is never "made"), a palette colour worked out from its id: nothing is written and nothing
+     re-rolls when a show opens or the drawing redraws. The name, the pencil and the picture's name are white or black, whichever
+     reads better on that colour (at least 4.58:1).
+   DATA on the tool: color (its palette colour), pic (the image, a data URL), picColor (the image's dominant colour); Simple's router
+   keeps pic / picColor in wireSettings.simple, next to its typed title. Rows, ports, counts, cables, the tile's width and every rule
+   are unchanged: a router's rows and their points sit 54 px lower (a converter's / switch's 66), on screen, in every sheet and in
+   every hit-test (_WTL_RT_TOP, _WTL_DV_TOP). ══ */
+/* 16ld-fix (X2) (Omar 2026-09-30 ~17:10, after the tool-header pictures: "the image thumbnail on the tools should be has big has the
+   source size and the I/O Patch they are way smaller in the preview photos. so that needs to be bigger"): the picture box was a
+   canvas tile's picture, 110 x 62, which is the size of a source card's and an I/O Patch card's picture only at 100 % zoom, so on a
+   drawing zoomed out it showed far smaller than them (his mockup, made at about 2/3 zoom, has it about 172 x 96). It is 176 x 99 now,
+   the card picture's shape 1.6 times over (at 62.5 % zoom it is on screen exactly the cards' 110 x 62), 13 in from the right end and
+   13 down like a tile's picture; the header grows to fit it, 125 high (13 + 99 + 13): a router's rows start at 213, a converter's /
+   a switch's at 161. */
+/* 16ld-fix2 (X2 REPLACED) (Omar 2026-09-30 21:45, after the 176 x 99 tool pictures: "Longer tool names let make this half the logo size
+   then to save on space"; he confirmed it is the TOOL'S picture box): every tool's picture box was HALF a Wire source tile's picture box
+   (55 x 31) in a header back at its old height (56; a converter's / network switch's 44). */
+/* 16lc-picsize (Omar 2026-10-02, after testing v0.8.0, his pictures of a switcher's and a router's small box next to the LED LEFT /
+   LED RIGHT tiles: "everything looks good minus the size, they should match the image size of the tiles, the converters being this
+   current smaller size it fine"): the picture box of a ROUTER (every size), a SWITCHER, a tile made from an I/O PATCH page, a NETWORK
+   SWITCH and Simple's GENERIC ROUTER (so Advanced page 1's router built from it) is a Wire tile's picture box again, _WTL_PW x _WTL_PH =
+   110 x 62 (a source tile's and a destination tile's on the same drawing), 13 in from the right end and 13 down like a tile's, with a
+   tile picture's look (_wtlPicSVG). Their header grows to hold it: _WTL_HDR 88 (13 + 62 + 13), so a router's rows start at 176 (were 144)
+   and a network switch's at 124 (were 80). A CONVERTER keeps 16ld-fix2's half-size box (_WTL_PW_S x _WTL_PH_S, 55 x 31) and its 44 bar
+   (_WTL_HDR_D): it is drawn exactly as before. A show saved with the smaller headers makes room once (_wtlSettle). */
+const _WTL_HDR = 88, _WTL_HDR_D = 44, _WTL_RT_TOP = _WTL_HDR + 44 + 44, _WTL_PW = 110, _WTL_PH = 62, _WTL_PW_S = 55, _WTL_PH_S = 31, _WTL_IN = 13;
+/* 16ld-fix (A4 / B2, both attackers 2026-09-30: a network switch's name was cut to "NETGEAR ..." on its tile, on the Wire sheet and in
+   the Look Book, and with a logo in the picture box the full name showed nowhere): the name in the bar is shown in its own block
+   (.wtl-nm-show); the one-line box you type in lies over it and shows while it has the focus (it is not printed: .wtl-ui).
+   16ld-fix2 (X2, Omar 21:45: "Longer tool names let make this half the logo size then to save on space"): the half-size picture gives
+   the name its width back (beside the pencil: 164 px on the 300-wide network switch, 16ld-fix: 79 under the pencil at 9 px; 304 on a
+   converter, was 183; 684 on a router, was 563) and the
+   name is drawn at the bar's own size again (18 px on a router / switcher / I/O Patch page tile / the Generic Router, 15 px on a
+   converter / network switch; never smaller): in full on one line, or on two where one is too short; a name longer than two lines is
+   cut with ... at the end of the second and the WHOLE name is the tooltip of the name (o.tip is added to it). 16ld-fix's _wtlNameFit
+   (three lines, letters down to 9 px) is gone. */
+const _WTL_RIGHT = _WTL_PW + _WTL_IN + 14;   /* the bar's right padding (_wtlBarStyle): the picture box and the gap before it */
+const _SLB = { TW: 260, TH: 110, GAP: 20, STEP: 130, HUB_GAP: 180, PAD: 30, SEC: 44, RW: 820, TOP: _WTL_RT_TOP, ROW: 44 };   /* 16ld-tools: TOP was 144 (a 56 px title) */
 var _LBF_WC_DEF={wcdst:'#0e7490',wcaux:'#2d8a5e'};   /* the colour a hand-made destination / AUX card and its tiles had before one was picked */
 const _WTL_HEX = /^#[0-9a-f]{6}$/i;
 /* the router's title: Generic Router until the user types a name (wireSettings.simple.title, _wireSetHubName: one undo step);
@@ -14773,7 +14972,6 @@ var _lbcSysPend=false;
      page it is on ticked. The I/O Patch is their home, so it is everywhere (as Video Presets is for a destination); Wire alone takes its
      tiles off every drawing. Desktop only: the phone keeps its ways (frozen). ══ */
 var _lbhcGo=false;   /* the window's Delete with the I/O Patch ticked: the I/O-only row's own delete runs, no second question */
-const _LBN_KINDS=['src','dst','aux'], _LBN_L={src:'S',dst:'D',aux:'A'};
 // Defer first render so layout is painted and offsetWidth is accurate
 // ---- Modal screen color swatches ----
 let selModalColor='#1a1a1a';
@@ -15585,29 +15783,11 @@ function openModalColorPicker(){
 // surface. Each helper returns a chunk of HTML; the assembler joins them.
 // Class names + element IDs must stay in sync with wireEvents() below.
 
-// ── Common content types (user spec 2026-05-21) ─────────────────────────
-// Showed at the top of the layer-panel Content Type section as a 3×2
-// color-coded button grid. When picked, lpPickCommonContent adds the
-// label to customLibrary (with the default color) if not present, then
-// setL writes the value to the layer.
-const _LP_COMMON_CONTENT = [
-  {label:'LOGO',  color:'#ff4d5a'},  // Red
-  {label:'GFX A', color:'#4ddc8a'},  // Light green
-  {label:'GFX B', color:'#2d8a5e'},  // Dark green
-  {label:'PBP A', color:'#5aa9ff'},  // Light blue
-  {label:'PBP B', color:'#2563eb'},  // Dark blue
-  {label:'IMAG',  color:'#f0c060'},  // Yellow / amber
-];
 
 // 2026-06-02: Free Position drag on Video Presets canvas. Only fires when
 // body has 'adv-free-position' class (set by Advanced > Free Position
 // toggle). Updates p.positions[sid] live, pushes undo once when
 // actual drag starts.
-// 2026-06-02: pixel-to-feet conversion derived from PPI.
-// Default: 16 PPI, because the most common LED tile is 192 px per foot (owner 2026-09-21; it was 96 PPI / 1152 px).
-// At 16 PPI, 1 foot = 16 × 12 = 192 pixels. A PPI the user stored (a11y settings, s.ppi) still wins: see _loadPPI.
-// User can change PPI in Help → Accessibility → Pixel-Feet Conversion.
-let _PPI = 16;
 // 2026-09-14 (16fx): the Pink ("raycast") skin is retired — pink is now the
 // Outputs colour in the status bar and a pink accent skin would collide with it.
 // One skin ships (Black); the picker button (#lb-skin-btn) is hidden via CSS and
@@ -21822,56 +22002,6 @@ function _fsGeomVizUpdate(g){
 }
 /* ═══ gui/video-presets/quick-setup.js ═══ Video Presets, what is drawn: Quick Show Setup and Edit Show Info ═══ */
 
-// ── Resolution Standards Library ─────────────────────────────────────────
-// Sources: SMPTE ST 2036, VESA DMT/CVT, CEA-861, DCI, ITU-R BT.2020
-// 2026-06-08: added `category` field so the categorized dropdown
-// (Quick Setup, Destination table, Wire Mode source/dest tiles) can all
-// pull from one source. _SYS_RES is now derived from this list instead
-// of duplicating ten of its rows.
-const RES_STANDARDS=[
-  // SD
-  {w:640,h:480,label:'VGA / NTSC SD',std:'VESA',category:'SD'},
-  {w:720,h:480,label:'NTSC DV',std:'SMPTE',category:'SD'},
-  {w:720,h:576,label:'PAL DV',std:'SMPTE',category:'SD'},
-  {w:800,h:600,label:'SVGA',std:'VESA',category:'SD'},
-  // HD — XGA family + 720p + 1080p
-  {w:1024,h:768,label:'XGA',std:'VESA',category:'HD'},
-  {w:1280,h:720,label:'720p HD',std:'SMPTE',category:'HD'},
-  {w:1280,h:800,label:'WXGA',std:'VESA',category:'HD'},
-  {w:1280,h:1024,label:'SXGA',std:'VESA',category:'HD'},
-  {w:1366,h:768,label:'WXGA+',std:'VESA',category:'HD'},
-  {w:1400,h:1050,label:'SXGA+',std:'VESA',category:'HD'},
-  {w:1440,h:900,label:'WXGA++',std:'VESA',category:'HD'},
-  {w:1600,h:900,label:'HD+',std:'VESA',category:'HD'},
-  {w:1600,h:1200,label:'UXGA',std:'VESA',category:'HD'},
-  {w:1680,h:1050,label:'WSXGA+',std:'VESA',category:'HD'},
-  {w:1920,h:1080,label:'1080p Full HD',std:'SMPTE',category:'HD'},
-  {w:1920,h:1200,label:'WUXGA',std:'VESA',category:'HD'},
-  // DCI / Cinema — 2K + 4K DCI variants
-  {w:2048,h:1080,label:'2K DCI',std:'SMPTE/DCI',category:'DCI'},
-  {w:2048,h:1152,label:'2K Flat DCI',std:'SMPTE/DCI',category:'DCI'},
-  {w:4096,h:2160,label:'4K DCI',std:'SMPTE/DCI',category:'DCI'},
-  {w:4096,h:2304,label:'4K Full Aperture',std:'SMPTE/DCI',category:'DCI'},
-  // QHD / Ultra-wide
-  {w:2560,h:1080,label:'UW-FHD',std:'VESA',category:'QHD'},
-  {w:2560,h:1440,label:'QHD / 1440p',std:'VESA',category:'QHD'},
-  {w:2560,h:1600,label:'WQXGA',std:'VESA',category:'QHD'},
-  {w:3440,h:1440,label:'UW-QHD',std:'VESA',category:'QHD'},
-  // 4K UHD (consumer / broadcast)
-  {w:3840,h:2160,label:'4K UHD',std:'SMPTE/CEA',category:'UHD'},
-  // 5K / 6K / 8K
-  {w:5120,h:2160,label:'5K UW',std:'VESA',category:'5K_UP'},
-  {w:5120,h:2880,label:'5K Retina',std:'VESA',category:'5K_UP'},
-  {w:6016,h:3384,label:'6K',std:'VESA',category:'5K_UP'},
-  {w:7680,h:4320,label:'8K UHD',std:'SMPTE/CEA',category:'5K_UP'},
-  // LED / AV — non-standard panel sizes widely used in event production
-  {w:1536,h:1152,label:'LED Panel 4:3',std:'AV',category:'LED'},
-  {w:1920,h:1152,label:'LED 5:3',std:'AV',category:'LED'},
-  {w:3072,h:1152,label:'LED 8:3',std:'AV',category:'LED'},
-  {w:4224,h:1152,label:'LED Wide',std:'AV',category:'LED'},
-  {w:1920,h:1440,label:'LED 4:3 HD',std:'AV',category:'LED'},
-  {w:3840,h:1080,label:'Dual 1080p Wide',std:'AV',category:'LED'},
-];
 var _qsBd={};        /* Quick Setup: row index -> {L,H,img} for the rows that are backdrops */
 /* ══ 16kx-r2fix (2026-09-27): what the three reviews of 16kx-r2 found, fixed the way Omar's four answers read ═══════════════
    1. A MIS-CLICK on Quick Setup's / Edit Show Info's Backdrop switch (on, then off again before Build My Show / Update Show)
@@ -25598,12 +25728,6 @@ function _iogAfterWire(){
   _iogWirePend=true; setTimeout(function(){ _iogWirePend=false; if(s.classList.contains('open')) _sysRender(); },0);
 }
 /* ═══ architect/video-presets/advanced-media.js ═══ Video Presets, what happens: the Video tab, importing files, playback, fades, level line ═══ */
-// Muted palette for custom labels
-const CUSTOM_COLORS=['#7a5c3a','#3a5c6e','#4a3a6e','#3a6e4a','#6e3a4a','#5c6e3a','#3a5a5a','#6e5a3a'];
-/* ── 16lq-webmdur (#14, "a WebM with no length gets a real length"): a clip whose file holds no length (a MediaRecorder WebM) reads
-   Infinity; seeking far past its end makes the browser find the real length (as the frame strip already does). A clip imported before
-   with 00:00 gets its length on open (filled in, not an edit), tried once a session. ── */
-var _lbqDurTried={};
 
 // ══════════════════════════════════════════════════════════════════════
 // 16hu (Omar): Video Presets → Advanced is the "video look" page. All Sources (left, switcher-style
@@ -25612,9 +25736,6 @@ var _lbqDurTried={};
 // Fit Canvas, the four pods) are retired here; they live on Simple. Phase 1 = layout + real data +
 // drag a source onto a layer or a BG. Phase 2 = video files, posters and playback.
 // ══════════════════════════════════════════════════════════════════════
-var _fsSrcSig='';
-/* A7: remove a video / picture file from the show. Empties every layer, BG and AUX that uses it (with their clip settings), takes the BG poster with it, deletes the stored copy, one undo step. The file bytes wait in memory for the session so Undo brings everything back. */
-var _fsTrash={};
 // ══════════════════════════════════════════════════════════════════════
 // 16hy (Omar): VIDEO. Video / image files become content items in customLibrary
 // ({l, c, kind:'video'|'image', img:cover, media:{w,h,dur,type,size,hasAudio,coverTime,peaks}}), so
@@ -25626,14 +25747,13 @@ var _fsTrash={};
 // box. The timeline under the canvas follows the picked layer: transport, scrub, In / Out,
 // loop, audio level, cover frame. Per-layer playback settings: p.layerMedia[sid][n] (n=0 = BG).
 // ══════════════════════════════════════════════════════════════════════
-var _fsMediaURL={}, _fsMediaBlob={}, _fsVideoEls={}, _fsWantPlay={}, _fsTlKey='', _fsTlRaf=0;
+var _fsVideoEls={}, _fsWantPlay={}, _fsTlKey='', _fsTlRaf=0;
 // ── 16im: CLIP buttons act on the picked video, PRESET buttons on every video in the preset together; Space / the Play
 // button follow whichever mode is running. 30 / 20 / 10 jump to the last N seconds before Out (rehearsal cue calls).
 var _fsPresetPlaying=false;
 var _fsVolFineRef=null;
 /* 16kf (Omar): speed is picked from fixed steps, like a video player's speed menu. Stored as a percentage (100 = 1.0). */
 var _FS_SPEED_STEPS=[0,100,125,150,200,300];
-var _lbtSizeTried={};   /* 16lt-prores: an older clip's size is read from its header once a session */
 /* Advanced: a combined screen's BG clip / picture is mounted once over the whole screen; a slave's own is not mounted */
 function _cbMountBg(p,s,canvas,prev,it,url){
   const c=_cbFind(p,s.id); if(!c) return false;
@@ -26522,9 +26642,6 @@ function fsSetBlendW(inp){
 // Removes the LAST DSM/AUX in the list. Mirrors addDSM but with a
 // destructive-confirm gate since this wipes the entry from every
 // preset's dsmOn / dsmContent / dsmColor maps.
-// Session flag: once the user confirms a DSM/AUX removal, skip the
-// confirmation dialog for the rest of the session. Reset on New Show.
-let _dsmRemoveConfirmed = false;
 // Controller seam (2026-06-22, Phase 1 — top toolbar). The view calls actions.*
 // instead of reaching for logic/data directly. Wrappers forward to the existing
 // functions (which still own their own redraw); Phase 2 swaps those inner
@@ -26565,10 +26682,6 @@ var actions={
    opens AUX PROPERTIES: the AUX stays as it was and no Undo step is made. A slow double-click whose first click had already switched it
    switches it back and takes that step away again. Enter / Space on the pill (no click count) switch at once. The phone keeps its own. */
 var _LBX_DBL=300, _lbxPillT=null, _lbxPillRan=null;
-/* ── 16lq-auxsize (#2, "should stop at a 4k resolution 3840x2160" / "continue that then"): an AUX is at most 3840 x 2160, wherever its
-   size is set: AUX Properties (says the range and stays open, as Destination Properties does since 16lm-whcheck), the I/O Patch and
-   Wire cards, A0, a hand-made AUX card, an I/O-only AUX; the resolution menus grey the sizes above. A size it already has stays. ── */
-var _AUX_MAX_W=3840, _AUX_MAX_H=2160, _AUX_SIZE_TIP='An AUX stops at 3840 × 2160 (a 4K resolution)';
 function removeLastDSM(){
   if(!Array.isArray(dsms) || dsms.length === 0) return;
   const last = dsms[dsms.length - 1];
@@ -29463,18 +29576,10 @@ function _fsCanvasDrop(ev){
   else _fsAssignBg(tgt.pid,tgt.sid,name);
 }
 /* ═══ architect/video-presets/layer-panel.js ═══ Video Presets, what happens: the Layer panel, the layer strip and the see-through view ═══ */
-/* what a backdrop may not carry, per preset: BG, layers and everything a layer carries, AOI, the EDID note, a turn */
-var _BD_KEYS=['layers','active','layerSizes','crops','layerFx','layerMedia','colors','bgs','bgNames','opacities','bgColors','aoi','edidNotes','rotations'];
 let pickerTarget=null;
 
-// Pressing Enter in the Custom Name field — or clicking Apply when the
-// field has text — creates the layer with that custom label in grey.
-// Mirrors lpPickCommonContent but with no preset color, just a neutral
-// grey to distinguish from the named common types.
-const _LP_CUSTOM_GREY = '#6b7280'; // medium slate grey
 var _lfxLock=true;   // 16js: a layer keeps the picture's shape unless you unlock it
 var _lfxClip={};
-var _lfxSnap=null;
 function _bdStrip(s){
   var sid=s.id;
   presets.forEach(function(p){ _BD_KEYS.forEach(function(k){ if(p[k]&&typeof p[k]==='object'&&Object.prototype.hasOwnProperty.call(p[k],sid)) delete p[k][sid]; }); });
@@ -30152,7 +30257,6 @@ var _bdQsWas={};   /* Edit Show Info: destination id -> its name when the window
        a show with no screen.
    (G) answer 14 ("yes"): when Quick Setup's first row is a backdrop it reads Backdrop, and the first SCREEN row reads All
        Destinations (sets default for all): its resolution sets the other rows' default. ══ */
-var _KZ_ONE_SCREEN='A show needs at least one screen';
 let _qsScreenNames={};       // index → custom screen name
 // Edit mode: when true, openQSEdit() pre-filled the wizard from the live
 // show and confirmQS() must RECONCILE (update in place + add/remove only
@@ -32884,8 +32988,6 @@ let _wireState = { activePreset: null, selectedNodes: new Set(), selectedEdgeKey
 // Snapshot the live editing arrays into the inactive-page store, then
 // load the requested page's arrays into the live position. Selection
 // state is cleared so wires from the old page can't leak into the new.
-// 16iu: the last page is always a spare — once it holds anything, the next one appears (up to 25), the I/O Patch rule.
-const _WIRE_ADV_MAX_PAGES = 25;
 
 // Build the foreignObject HTML for a router instance. Read-only-display
 // is false here — the inner inputs/selects ARE editable (typing names,
@@ -37164,22 +37266,6 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Enter'||e.key===' '||(e.key==='ArrowDown'&&e.altKey)){ e.preventDefault(); e.stopPropagation(); _nwOpen(t); }
 },true);
 
-// ── Layer FX (2026-09-13, 16fo) ─────────────────────────────────────────────
-// Per-preset, per-destination, per-layer properties beyond crop, modelled on
-// a switcher's layer Properties panel (Omar's "advance controls" photos):
-//   op            opacity 0..256 (switcher scale; the panel also shows 0..100 %)
-//   flipH / flipV mirror the source
-//   edge          {on,color,op,h,v,round,radius}  border drawn OUTSIDE the visible area
-//   shadow        {on,color,op,x,y}               drop shadow of the visible area
-// Stored under p.layerFx[sid][n] and rides the preset object (schema v3 stays —
-// additive keys; older builds ignore them). Only NON-default records are kept, so
-// an untouched layer has no record and renders byte-for-byte as before. Mirrors
-// the crop bucket at every lifecycle site: duplicate preset (both clones), copy
-// destination, remove destination (both paths), remove layer everywhere; undo is
-// the JSON snapshot, so it needs nothing.
-const _LFX_DEF = Object.freeze({op:256, flipH:false, flipV:false,
-  edge:{on:false, color:'#ffffff', op:256, h:10, v:10, round:false, radius:20},
-  shadow:{on:false, color:'#000000', op:160, x:12, y:12}});
 if(document.body) _u2Watch(); else document.addEventListener('DOMContentLoaded',_u2Watch);
 /* Escape: closes the colour picker (only the picker, not the panel under it); in a table or preset-header cell it cancels the edit (Help: "Escape (in cell) Cancel edit") */
 document.addEventListener('keydown',function(e){
@@ -37776,61 +37862,6 @@ window.addEventListener('keydown', function(e){ if(e.key === 'Escape') _wireEscT
    of the show and that key (_slbState, _slbGeo); until the first edit the rows are derived exactly as the old switcher's
    (source i on row i, then destinations, AUX, multiviewers). The FIRST edit writes the rows as drawn (_slbMaterialize) and
    freezes the layout (_slbFreeze), inside its own undo step. ══ */
-/* ══ 16ld-tools (X) (Omar 2026-09-30 ~11:45, his mockup of a "RANDOM SWITCHER" router tile: "all the tools i want to update to add an
-   image ... that can be changed out at any time, the name placed it should make the thumbnail if no image is used ... all tools should
-   get a talller head to add images the same size has the tiles. this will work on both simple and advance. the left hand side is the
-   name center and the edit pencil first. i also want the top bar of the tiles to pick a color from the uploaded logo uploaded or select
-   a random color if none is uploaded"; the picture "Like the mockup" (on the RIGHT), the colour on "The whole header bar").
-   EVERY Wire tool tile (Advanced: a router, a switcher, a tile made from an I/O Patch page, a converter, a network switch; Simple: the
-   Generic Router, so Advanced page 1's router built from it too) has a TALLER header bar, _WTL_HDR = 110 (a tile's height; the router's
-   title bar was 56, a converter's / switch's 44):
-   - LEFT: the edit pencil first, then the tool's name, centred in the bar's height (a router's / switcher's pencil resizes it, as it
-     did from the bar's right end; a converter's, a switch's and Simple's router's pencil puts the cursor in the name box; a tile named
-     by its I/O Patch page shows its lock there instead, its name is set on that page);
-   - RIGHT: a PICTURE BOX, a Wire tile's picture (110 x 62, 13 in from the right end, drawn in the drawing like the tiles' pictures,
-     so it prints): the uploaded image, else the tool's NAME on the tool's colour; the upload icon on it; a click uploads or replaces an
-     image at any time (the resize _wireUploadThumbnail uses: 240 x 140 at most, JPEG .85), one undo step, Save lit; the x on a
-     hovered picture removes it (one undo step);
-   - THE WHOLE BAR in the tool's colour: with an image, the image's dominant colour (_wireDominantColor, as a source upload); without
-     one, the tool's palette colour: a random _WIRE_COLOR_PALETTE colour stored when the tool is made, or, for a tool made before this
-     build (and Simple's router, which is never "made"), a palette colour worked out from its id: nothing is written and nothing
-     re-rolls when a show opens or the drawing redraws. The name, the pencil and the picture's name are white or black, whichever
-     reads better on that colour (at least 4.58:1).
-   DATA on the tool: color (its palette colour), pic (the image, a data URL), picColor (the image's dominant colour); Simple's router
-   keeps pic / picColor in wireSettings.simple, next to its typed title. Rows, ports, counts, cables, the tile's width and every rule
-   are unchanged: a router's rows and their points sit 54 px lower (a converter's / switch's 66), on screen, in every sheet and in
-   every hit-test (_WTL_RT_TOP, _WTL_DV_TOP). ══ */
-/* 16ld-fix (X2) (Omar 2026-09-30 ~17:10, after the tool-header pictures: "the image thumbnail on the tools should be has big has the
-   source size and the I/O Patch they are way smaller in the preview photos. so that needs to be bigger"): the picture box was a
-   canvas tile's picture, 110 x 62, which is the size of a source card's and an I/O Patch card's picture only at 100 % zoom, so on a
-   drawing zoomed out it showed far smaller than them (his mockup, made at about 2/3 zoom, has it about 172 x 96). It is 176 x 99 now,
-   the card picture's shape 1.6 times over (at 62.5 % zoom it is on screen exactly the cards' 110 x 62), 13 in from the right end and
-   13 down like a tile's picture; the header grows to fit it, 125 high (13 + 99 + 13): a router's rows start at 213, a converter's /
-   a switch's at 161. */
-/* 16ld-fix2 (X2 REPLACED) (Omar 2026-09-30 21:45, after the 176 x 99 tool pictures: "Longer tool names let make this half the logo size
-   then to save on space"; he confirmed it is the TOOL'S picture box): every tool's picture box was HALF a Wire source tile's picture box
-   (55 x 31) in a header back at its old height (56; a converter's / network switch's 44). */
-/* 16lc-picsize (Omar 2026-10-02, after testing v0.8.0, his pictures of a switcher's and a router's small box next to the LED LEFT /
-   LED RIGHT tiles: "everything looks good minus the size, they should match the image size of the tiles, the converters being this
-   current smaller size it fine"): the picture box of a ROUTER (every size), a SWITCHER, a tile made from an I/O PATCH page, a NETWORK
-   SWITCH and Simple's GENERIC ROUTER (so Advanced page 1's router built from it) is a Wire tile's picture box again, _WTL_PW x _WTL_PH =
-   110 x 62 (a source tile's and a destination tile's on the same drawing), 13 in from the right end and 13 down like a tile's, with a
-   tile picture's look (_wtlPicSVG). Their header grows to hold it: _WTL_HDR 88 (13 + 62 + 13), so a router's rows start at 176 (were 144)
-   and a network switch's at 124 (were 80). A CONVERTER keeps 16ld-fix2's half-size box (_WTL_PW_S x _WTL_PH_S, 55 x 31) and its 44 bar
-   (_WTL_HDR_D): it is drawn exactly as before. A show saved with the smaller headers makes room once (_wtlSettle). */
-const _WTL_HDR = 88, _WTL_HDR_D = 44, _WTL_RT_TOP = _WTL_HDR + 44 + 44, _WTL_PW = 110, _WTL_PH = 62, _WTL_PW_S = 55, _WTL_PH_S = 31, _WTL_IN = 13;
-/* 16ld-fix (A4 / B2, both attackers 2026-09-30: a network switch's name was cut to "NETGEAR ..." on its tile, on the Wire sheet and in
-   the Look Book, and with a logo in the picture box the full name showed nowhere): the name in the bar is shown in its own block
-   (.wtl-nm-show); the one-line box you type in lies over it and shows while it has the focus (it is not printed: .wtl-ui).
-   16ld-fix2 (X2, Omar 21:45: "Longer tool names let make this half the logo size then to save on space"): the half-size picture gives
-   the name its width back (beside the pencil: 164 px on the 300-wide network switch, 16ld-fix: 79 under the pencil at 9 px; 304 on a
-   converter, was 183; 684 on a router, was 563) and the
-   name is drawn at the bar's own size again (18 px on a router / switcher / I/O Patch page tile / the Generic Router, 15 px on a
-   converter / network switch; never smaller): in full on one line, or on two where one is too short; a name longer than two lines is
-   cut with ... at the end of the second and the WHOLE name is the tooltip of the name (o.tip is added to it). 16ld-fix's _wtlNameFit
-   (three lines, letters down to 9 px) is gone. */
-const _WTL_RIGHT = _WTL_PW + _WTL_IN + 14;   /* the bar's right padding (_wtlBarStyle): the picture box and the gap before it */
-const _SLB = { TW: 260, TH: 110, GAP: 20, STEP: 130, HUB_GAP: 180, PAD: 30, SEC: 44, RW: 820, TOP: _WTL_RT_TOP, ROW: 44 };   /* 16ld-tools: TOP was 144 (a 56 px title) */
 document.addEventListener('keydown', _slbPtTabKey, true);
 document.addEventListener('keydown', _wireAdvPtTabKey, true);
 document.addEventListener('keydown', _wireAdvTabKeep, true);
@@ -37859,9 +37890,6 @@ window.addEventListener('beforeunload',function(e){
   try{ if(typeof _recomputeDirty==='function') _recomputeDirty(); }catch(err){}
   if(typeof _isDirty!=='undefined' && _isDirty){ e.preventDefault(); e.returnValue=''; }
 });
-let ioAdvanced = _ioAdvDefault();   // 16hm: standalone I/O Patch pages (see _ioAdvDefault)
-var _LB_VIEW_WIRE_KEYS=_LB_VIEW_KEYS.wireSettings.concat(_LB_VIEW_KEYS.wireSettingsUndoOnly);   /* what Undo and the undo safety net leave alone in wireSettings */
-var _LB_UN_VIEW_KEYS=_LB_VIEW_WIRE_KEYS;   /* 16ks: ONE list, next to _snapshot */
 (function _lbUNInit(){
   if(typeof window==='undefined'||window._lbUNBound) return; window._lbUNBound=true;
   var on=function(type,fn){ window.addEventListener(type,function(e){ try{ fn(e); }catch(err){} },true); };
@@ -37893,29 +37921,6 @@ var _LB_UN_VIEW_KEYS=_LB_VIEW_WIRE_KEYS;   /* 16ks: ONE list, next to _snapshot 
     _lbUN.keyT=setTimeout(_lbUNCloseKey,500);
   });
 })();
-/* LOOKING IS NOT A CHANGE (patch unsaved-16kr). Owner's decision 2026-09-21: the unsaved warning (gold Save button, the New / Load / close
-   question, _isDirty) appears ONLY when the user really changed something.
-   (b) VIEW SETTINGS are written to the show file exactly as before (getProjectState is untouched) and are left out of
-       the unsaved comparison ONLY. This is the whole list; keep it small:
-         wireSettings: Simple / Advanced view, the retired cable style the app rewrites by itself, folded panes (left
-                       and right), collapsed side panels, selected tool, zoom, where the Align panel floats;
-         ioAdvanced:   Simple / Advanced view, the open page tab;
-         any key named "minimized": collapsed preset tiles (Collapse all / Expand all).
-       Not in the list on purpose: wireSettings.sheet (the print sheet size is a choice made in the export window),
-       .hub, .edgeOffsets, .edgeYOffsets (real wiring data). The open Wire Advanced page tab cannot be a list entry,
-       because switching tabs moves a page's tiles between wireAdvanced and wireAdvanced._pageData: _wireSwitchPage
-       runs through _lbNotAChange below instead. The phone's Wire override (a non-enumerable toJSON on wireSettings,
-       PHONE.md "Wire view") is applied by JSON.stringify BEFORE the replacer sees the value, and the replacer only
-       ever returns a COPY, so the live settings object and everything that is written stay as they were.
-   (a) AUTOMATIC FIRST-LOOK WRITES (random cable colours, Wire / I/O Patch Advanced page 1 built from Simple, the
-       "asked once" note of the rebuild question, the empty default pages of Wire Advanced, the default print sheet
-       the Wire export window writes when it opens) run through _lbNotAChange(fn): when the show was clean immediately
-       before fn, the baseline is taken again immediately after it, in the same tick; when the show was already
-       unsaved nothing is re-captured. The values stay in memory and go out with the next save like everything else.
-       Only wrap code that holds NO user edit. The baselines replaced this way are kept (_savedAlso, with the undo
-       steps a first look records for itself: pushUndo) so that Undo back past a first look still reads as the saved
-       show. Every save, load and New clears them (_captureCleanBaseline). */
-var _LB_DIRTY_VIEW_KEYS=_LB_VIEW_KEYS;   /* 16ks: ONE list, next to _snapshot (its wireSettings and ioAdvanced entries are the list described above) */
 document.addEventListener('keydown',_lbShellEscape,true);
 document.addEventListener('keydown',_lbShellSaveKey,true);
 /* S7  the Advanced overlays menu closes on ANY click outside it. Destinations, layer chips and table rows stop their click, so the
@@ -38081,7 +38086,6 @@ document.addEventListener('focusout',function(e){
 var _lbtGh=null, _LBT_BLANK=(function(){ const i=new Image(); i.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; return i; })();
 
 if(typeof _lfxOpen==='object'&&_lfxOpen){ if(_lfxOpen.geometry===undefined) _lfxOpen.geometry=true; if(_lfxOpen.source===undefined) _lfxOpen.source=true; if(_lfxOpen.info===undefined) _lfxOpen.info=true; if(_lfxOpen.general===undefined) _lfxOpen.general=false; }   // Video + Media Info start open
-var _FS_LM_DEF=Object.freeze({fit:'fit',in:0,out:null,speed:100,loop:true,level:100,hue:0,sat:0,bri:0,con:0,bw:false,neg:false,sepia:false,fadeIn:0,fadeOut:0,crop:null,zoom:100,zoomV:null,panX:0,panY:0});   // 16jq: crop = {x,y,w,h} source px; zoom %; pan px
 window.addEventListener('resize',function(){ clearTimeout(window._fsTlRz); window._fsTlRz=setTimeout(function(){ if(typeof fsPresetId!=='undefined'&&fsPresetId&&document.getElementById('fs-timeline')) _fsRenderTimeline(true); },200); });
 document.addEventListener('keydown',function(e){ if(typeof fsPresetId==='undefined'||!fsPresetId) return; const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)) return; if(e.key===','){ _fsStepFrame(-1); e.preventDefault(); } else if(e.key==='.'){ _fsStepFrame(1); e.preventDefault(); } else if((e.key==='i'||e.key==='I'||e.key==='o'||e.key==='O')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat&&!document.querySelector('#dlg-overlay.show')&&_fsVideoEls[_fsTargetKey()]){ if(e.key==='i'||e.key==='I') _fsSetIn(); else _fsSetOut(); e.preventDefault(); } });
 // 16jt (Omar): collapse either side panel to a 38 px strip, the way Wire does, so a laptop gets a bigger working area.

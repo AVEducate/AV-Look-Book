@@ -1,10 +1,4 @@
 /* ═══ architect/video-presets/advanced-media.js ═══ Video Presets, what happens: the Video tab, importing files, playback, fades, level line ═══ */
-// Muted palette for custom labels
-const CUSTOM_COLORS=['#7a5c3a','#3a5c6e','#4a3a6e','#3a6e4a','#6e3a4a','#5c6e3a','#3a5a5a','#6e5a3a'];
-/* ── 16lq-webmdur (#14, "a WebM with no length gets a real length"): a clip whose file holds no length (a MediaRecorder WebM) reads
-   Infinity; seeking far past its end makes the browser find the real length (as the frame strip already does). A clip imported before
-   with 00:00 gets its length on open (filled in, not an edit), tried once a session. ── */
-var _lbqDurTried={};
 
 // ══════════════════════════════════════════════════════════════════════
 // 16hu (Omar): Video Presets → Advanced is the "video look" page. All Sources (left, switcher-style
@@ -13,9 +7,6 @@ var _lbqDurTried={};
 // Fit Canvas, the four pods) are retired here; they live on Simple. Phase 1 = layout + real data +
 // drag a source onto a layer or a BG. Phase 2 = video files, posters and playback.
 // ══════════════════════════════════════════════════════════════════════
-var _fsSrcSig='';
-/* A7: remove a video / picture file from the show. Empties every layer, BG and AUX that uses it (with their clip settings), takes the BG poster with it, deletes the stored copy, one undo step. The file bytes wait in memory for the session so Undo brings everything back. */
-var _fsTrash={};
 // ══════════════════════════════════════════════════════════════════════
 // 16hy (Omar): VIDEO. Video / image files become content items in customLibrary
 // ({l, c, kind:'video'|'image', img:cover, media:{w,h,dur,type,size,hasAudio,coverTime,peaks}}), so
@@ -27,14 +18,13 @@ var _fsTrash={};
 // box. The timeline under the canvas follows the picked layer: transport, scrub, In / Out,
 // loop, audio level, cover frame. Per-layer playback settings: p.layerMedia[sid][n] (n=0 = BG).
 // ══════════════════════════════════════════════════════════════════════
-var _fsMediaURL={}, _fsMediaBlob={}, _fsVideoEls={}, _fsWantPlay={}, _fsTlKey='', _fsTlRaf=0;
+var _fsVideoEls={}, _fsWantPlay={}, _fsTlKey='', _fsTlRaf=0;
 // ── 16im: CLIP buttons act on the picked video, PRESET buttons on every video in the preset together; Space / the Play
 // button follow whichever mode is running. 30 / 20 / 10 jump to the last N seconds before Out (rehearsal cue calls).
 var _fsPresetPlaying=false;
 var _fsVolFineRef=null;
 /* 16kf (Omar): speed is picked from fixed steps, like a video player's speed menu. Stored as a percentage (100 = 1.0). */
 var _FS_SPEED_STEPS=[0,100,125,150,200,300];
-var _lbtSizeTried={};   /* 16lt-prores: an older clip's size is read from its header once a session */
 /* Advanced: a combined screen's BG clip / picture is mounted once over the whole screen; a slave's own is not mounted */
 function _cbMountBg(p,s,canvas,prev,it,url){
   const c=_cbFind(p,s.id); if(!c) return false;

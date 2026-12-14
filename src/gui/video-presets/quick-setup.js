@@ -1,55 +1,5 @@
 /* ═══ gui/video-presets/quick-setup.js ═══ Video Presets, what is drawn: Quick Show Setup and Edit Show Info ═══ */
 
-// ── Resolution Standards Library ─────────────────────────────────────────
-// Sources: SMPTE ST 2036, VESA DMT/CVT, CEA-861, DCI, ITU-R BT.2020
-// 2026-06-08: added `category` field so the categorized dropdown
-// (Quick Setup, Destination table, Wire Mode source/dest tiles) can all
-// pull from one source. _SYS_RES is now derived from this list instead
-// of duplicating ten of its rows.
-const RES_STANDARDS=[
-  // SD
-  {w:640,h:480,label:'VGA / NTSC SD',std:'VESA',category:'SD'},
-  {w:720,h:480,label:'NTSC DV',std:'SMPTE',category:'SD'},
-  {w:720,h:576,label:'PAL DV',std:'SMPTE',category:'SD'},
-  {w:800,h:600,label:'SVGA',std:'VESA',category:'SD'},
-  // HD — XGA family + 720p + 1080p
-  {w:1024,h:768,label:'XGA',std:'VESA',category:'HD'},
-  {w:1280,h:720,label:'720p HD',std:'SMPTE',category:'HD'},
-  {w:1280,h:800,label:'WXGA',std:'VESA',category:'HD'},
-  {w:1280,h:1024,label:'SXGA',std:'VESA',category:'HD'},
-  {w:1366,h:768,label:'WXGA+',std:'VESA',category:'HD'},
-  {w:1400,h:1050,label:'SXGA+',std:'VESA',category:'HD'},
-  {w:1440,h:900,label:'WXGA++',std:'VESA',category:'HD'},
-  {w:1600,h:900,label:'HD+',std:'VESA',category:'HD'},
-  {w:1600,h:1200,label:'UXGA',std:'VESA',category:'HD'},
-  {w:1680,h:1050,label:'WSXGA+',std:'VESA',category:'HD'},
-  {w:1920,h:1080,label:'1080p Full HD',std:'SMPTE',category:'HD'},
-  {w:1920,h:1200,label:'WUXGA',std:'VESA',category:'HD'},
-  // DCI / Cinema — 2K + 4K DCI variants
-  {w:2048,h:1080,label:'2K DCI',std:'SMPTE/DCI',category:'DCI'},
-  {w:2048,h:1152,label:'2K Flat DCI',std:'SMPTE/DCI',category:'DCI'},
-  {w:4096,h:2160,label:'4K DCI',std:'SMPTE/DCI',category:'DCI'},
-  {w:4096,h:2304,label:'4K Full Aperture',std:'SMPTE/DCI',category:'DCI'},
-  // QHD / Ultra-wide
-  {w:2560,h:1080,label:'UW-FHD',std:'VESA',category:'QHD'},
-  {w:2560,h:1440,label:'QHD / 1440p',std:'VESA',category:'QHD'},
-  {w:2560,h:1600,label:'WQXGA',std:'VESA',category:'QHD'},
-  {w:3440,h:1440,label:'UW-QHD',std:'VESA',category:'QHD'},
-  // 4K UHD (consumer / broadcast)
-  {w:3840,h:2160,label:'4K UHD',std:'SMPTE/CEA',category:'UHD'},
-  // 5K / 6K / 8K
-  {w:5120,h:2160,label:'5K UW',std:'VESA',category:'5K_UP'},
-  {w:5120,h:2880,label:'5K Retina',std:'VESA',category:'5K_UP'},
-  {w:6016,h:3384,label:'6K',std:'VESA',category:'5K_UP'},
-  {w:7680,h:4320,label:'8K UHD',std:'SMPTE/CEA',category:'5K_UP'},
-  // LED / AV — non-standard panel sizes widely used in event production
-  {w:1536,h:1152,label:'LED Panel 4:3',std:'AV',category:'LED'},
-  {w:1920,h:1152,label:'LED 5:3',std:'AV',category:'LED'},
-  {w:3072,h:1152,label:'LED 8:3',std:'AV',category:'LED'},
-  {w:4224,h:1152,label:'LED Wide',std:'AV',category:'LED'},
-  {w:1920,h:1440,label:'LED 4:3 HD',std:'AV',category:'LED'},
-  {w:3840,h:1080,label:'Dual 1080p Wide',std:'AV',category:'LED'},
-];
 var _qsBd={};        /* Quick Setup: row index -> {L,H,img} for the rows that are backdrops */
 /* ══ 16kx-r2fix (2026-09-27): what the three reviews of 16kx-r2 found, fixed the way Omar's four answers read ═══════════════
    1. A MIS-CLICK on Quick Setup's / Edit Show Info's Backdrop switch (on, then off again before Build My Show / Update Show)

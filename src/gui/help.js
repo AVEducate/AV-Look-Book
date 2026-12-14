@@ -4,29 +4,11 @@
 // surface. Each helper returns a chunk of HTML; the assembler joins them.
 // Class names + element IDs must stay in sync with wireEvents() below.
 
-// ── Common content types (user spec 2026-05-21) ─────────────────────────
-// Showed at the top of the layer-panel Content Type section as a 3×2
-// color-coded button grid. When picked, lpPickCommonContent adds the
-// label to customLibrary (with the default color) if not present, then
-// setL writes the value to the layer.
-const _LP_COMMON_CONTENT = [
-  {label:'LOGO',  color:'#ff4d5a'},  // Red
-  {label:'GFX A', color:'#4ddc8a'},  // Light green
-  {label:'GFX B', color:'#2d8a5e'},  // Dark green
-  {label:'PBP A', color:'#5aa9ff'},  // Light blue
-  {label:'PBP B', color:'#2563eb'},  // Dark blue
-  {label:'IMAG',  color:'#f0c060'},  // Yellow / amber
-];
 
 // 2026-06-02: Free Position drag on Video Presets canvas. Only fires when
 // body has 'adv-free-position' class (set by Advanced > Free Position
 // toggle). Updates p.positions[sid] live, pushes undo once when
 // actual drag starts.
-// 2026-06-02: pixel-to-feet conversion derived from PPI.
-// Default: 16 PPI, because the most common LED tile is 192 px per foot (owner 2026-09-21; it was 96 PPI / 1152 px).
-// At 16 PPI, 1 foot = 16 × 12 = 192 pixels. A PPI the user stored (a11y settings, s.ppi) still wins: see _loadPPI.
-// User can change PPI in Help → Accessibility → Pixel-Feet Conversion.
-let _PPI = 16;
 // 2026-09-14 (16fx): the Pink ("raycast") skin is retired — pink is now the
 // Outputs colour in the status bar and a pink accent skin would collide with it.
 // One skin ships (Black); the picker button (#lb-skin-btn) is hidden via CSS and

@@ -1,16 +1,8 @@
 /* ═══ architect/video-presets/layer-panel.js ═══ Video Presets, what happens: the Layer panel, the layer strip and the see-through view ═══ */
-/* what a backdrop may not carry, per preset: BG, layers and everything a layer carries, AOI, the EDID note, a turn */
-var _BD_KEYS=['layers','active','layerSizes','crops','layerFx','layerMedia','colors','bgs','bgNames','opacities','bgColors','aoi','edidNotes','rotations'];
 let pickerTarget=null;
 
-// Pressing Enter in the Custom Name field — or clicking Apply when the
-// field has text — creates the layer with that custom label in grey.
-// Mirrors lpPickCommonContent but with no preset color, just a neutral
-// grey to distinguish from the named common types.
-const _LP_CUSTOM_GREY = '#6b7280'; // medium slate grey
 var _lfxLock=true;   // 16js: a layer keeps the picture's shape unless you unlock it
 var _lfxClip={};
-var _lfxSnap=null;
 function _bdStrip(s){
   var sid=s.id;
   presets.forEach(function(p){ _BD_KEYS.forEach(function(k){ if(p[k]&&typeof p[k]==='object'&&Object.prototype.hasOwnProperty.call(p[k],sid)) delete p[k][sid]; }); });

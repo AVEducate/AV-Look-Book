@@ -1,4 +1,15 @@
 /* ═══ engine/media.js ═══ picture and video files: storing, reading their details, covers, relink, trash ═══ */
+/* the files of the open show, by name: their bytes and the address the player gets (session only, never in the show file) */
+var _fsMediaURL={}, _fsMediaBlob={};
+/* A7: remove a video / picture file from the show. Empties every layer, BG and AUX that uses it (with their clip settings), takes the BG poster with it, deletes the stored copy, one undo step. The file bytes wait in memory for the session so Undo brings everything back. */
+var _fsTrash={};
+/* emptied = the list of sources on the Advanced page is drawn again at its next draw */
+var _fsSrcSig='';
+/* ── 16lq-webmdur (#14, "a WebM with no length gets a real length"): a clip whose file holds no length (a MediaRecorder WebM) reads
+   Infinity; seeking far past its end makes the browser find the real length (as the frame strip already does). A clip imported before
+   with 00:00 gets its length on open (filled in, not an edit), tried once a session. ── */
+var _lbqDurTried={};
+var _lbtSizeTried={};   /* 16lt-prores: an older clip's size is read from its header once a session */
 var _fsRehydrating=false;
 /* a file's cover, the picture its source card and Wire tile show when no picture was uploaded for it (desktop) */
 function _lbvCover(n){  const it=(typeof _fsMediaItem==='function')?_fsMediaItem(n):null; return (it&&it.img)||null; }

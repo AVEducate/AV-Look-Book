@@ -23,7 +23,6 @@ var _bdQsWas={};   /* Edit Show Info: destination id -> its name when the window
        a show with no screen.
    (G) answer 14 ("yes"): when Quick Setup's first row is a backdrop it reads Backdrop, and the first SCREEN row reads All
        Destinations (sets default for all): its resolution sets the other rows' default. ══ */
-var _KZ_ONE_SCREEN='A show needs at least one screen';
 let _qsScreenNames={};       // index → custom screen name
 // Edit mode: when true, openQSEdit() pre-filled the wizard from the live
 // show and confirmQS() must RECONCILE (update in place + add/remove only

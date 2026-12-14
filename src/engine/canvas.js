@@ -1,4 +1,9 @@
 /* ═══ engine/canvas.js ═══ where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps ═══ */
+// 2026-06-02: pixel-to-feet conversion derived from PPI.
+// Default: 16 PPI, because the most common LED tile is 192 px per foot (owner 2026-09-21; it was 96 PPI / 1152 px).
+// At 16 PPI, 1 foot = 16 × 12 = 192 pixels. A PPI the user stored (a11y settings, s.ppi) still wins: see _loadPPI.
+// User can change PPI in Help → Accessibility → Pixel-Feet Conversion.
+let _PPI = 16;
 var _bdDrawn=null;   /* the drawn extent {w,h} of the canvas when the show has a backdrop (the Canvas size leaves backdrops out); null otherwise */
 var _kzRestoring=false;   /* the app's own restore through doUndo (_ovlRevert, a refused overlap) is never refused */
 /* ══ 16lg-blend-fix (r16lo fix step, 2026-10-08: the attack's findings and Omar's answer A1) ══

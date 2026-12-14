@@ -1,4 +1,9 @@
 /* ═══ engine/show.js ═══ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the clean baseline, "looking is not a change", asking for a redraw ═══ */
+/* the show as it was when a slider or a number box was picked up: its Undo step */
+var _lfxSnap=null;
+// Session flag: once the user confirms a DSM/AUX removal, skip the
+// confirmation dialog for the rest of the session. Reset on New Show.
+let _dsmRemoveConfirmed = false;
 
 // Custom labels added by user — persists for session
 let customLibrary=[];
@@ -126,6 +131,31 @@ let showMeta={client:'',jobNo:'',designer:'',drawnBy:'',projectVer:'',logo:'',da
    Never stored in the show, so never touched either: Wire pan (the scroller), the Advanced Video Presets zoom and pan
    (fsZoom, fsPanX, fsPanY) and which page / overlay is open. ── */
 var _LB_VIEW_KEYS={ wireSettings:['wireView','wireStyle','panes','rpanes','panelCollapse','tool','zoom','alignPanelPos'], ioAdvanced:['view','page'], eachPreset:['minimized'], wireSettingsUndoOnly:['sheet'] };
+var _LB_VIEW_WIRE_KEYS=_LB_VIEW_KEYS.wireSettings.concat(_LB_VIEW_KEYS.wireSettingsUndoOnly);   /* what Undo and the undo safety net leave alone in wireSettings */
+var _LB_UN_VIEW_KEYS=_LB_VIEW_WIRE_KEYS;   /* 16ks: ONE list, next to _snapshot */
+/* LOOKING IS NOT A CHANGE (patch unsaved-16kr). Owner's decision 2026-09-21: the unsaved warning (gold Save button, the New / Load / close
+   question, _isDirty) appears ONLY when the user really changed something.
+   (b) VIEW SETTINGS are written to the show file exactly as before (getProjectState is untouched) and are left out of
+       the unsaved comparison ONLY. This is the whole list; keep it small:
+         wireSettings: Simple / Advanced view, the retired cable style the app rewrites by itself, folded panes (left
+                       and right), collapsed side panels, selected tool, zoom, where the Align panel floats;
+         ioAdvanced:   Simple / Advanced view, the open page tab;
+         any key named "minimized": collapsed preset tiles (Collapse all / Expand all).
+       Not in the list on purpose: wireSettings.sheet (the print sheet size is a choice made in the export window),
+       .hub, .edgeOffsets, .edgeYOffsets (real wiring data). The open Wire Advanced page tab cannot be a list entry,
+       because switching tabs moves a page's tiles between wireAdvanced and wireAdvanced._pageData: _wireSwitchPage
+       runs through _lbNotAChange below instead. The phone's Wire override (a non-enumerable toJSON on wireSettings,
+       PHONE.md "Wire view") is applied by JSON.stringify BEFORE the replacer sees the value, and the replacer only
+       ever returns a COPY, so the live settings object and everything that is written stay as they were.
+   (a) AUTOMATIC FIRST-LOOK WRITES (random cable colours, Wire / I/O Patch Advanced page 1 built from Simple, the
+       "asked once" note of the rebuild question, the empty default pages of Wire Advanced, the default print sheet
+       the Wire export window writes when it opens) run through _lbNotAChange(fn): when the show was clean immediately
+       before fn, the baseline is taken again immediately after it, in the same tick; when the show was already
+       unsaved nothing is re-captured. The values stay in memory and go out with the next save like everything else.
+       Only wrap code that holds NO user edit. The baselines replaced this way are kept (_savedAlso, with the undo
+       steps a first look records for itself: pushUndo) so that Undo back past a first look still reads as the saved
+       show. Every save, load and New clears them (_captureCleanBaseline). */
+var _LB_DIRTY_VIEW_KEYS=_LB_VIEW_KEYS;   /* 16ks: ONE list, next to _snapshot (its wireSettings and ioAdvanced entries are the list described above) */
 var _LB_WIRE_PAGE_KEYS=['sources','dests','dsms','wires','routers','devices'];   /* 28a: customSources / customDests / customDsms belong to the show, not to a page */
 var _lbFoldsSeen={};   /* 16ks-merge: the fold of every preset as last snapped, so a tile a restore brings back comes back the way it was (folds are never a step) */
 var _lbTabFreeMemo=[];

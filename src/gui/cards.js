@@ -92,7 +92,6 @@ var _lbcSysPend=false;
      page it is on ticked. The I/O Patch is their home, so it is everywhere (as Video Presets is for a destination); Wire alone takes its
      tiles off every drawing. Desktop only: the phone keeps its ways (frozen). ══ */
 var _lbhcGo=false;   /* the window's Delete with the I/O Patch ticked: the I/O-only row's own delete runs, no second question */
-const _LBN_KINDS=['src','dst','aux'], _LBN_L={src:'S',dst:'D',aux:'A'};
 // Defer first render so layout is painted and offsetWidth is accurate
 // ---- Modal screen color swatches ----
 let selModalColor='#1a1a1a';

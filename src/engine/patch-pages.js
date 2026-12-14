@@ -4,6 +4,7 @@
 // pages; each page owns its own Sources / Destinations rows and prints as its own sheet in Export I/O. Rows use the
 // same row builder, pickers and handlers as Simple, with kinds 'adv-src' / 'adv-dst' routed to ioAdvanced.
 const _IO_ADV_MAX_PAGES=25;
+let ioAdvanced = _ioAdvDefault();   // 16hm: standalone I/O Patch pages (see _ioAdvDefault)
 function _bdSeedDropIo(seed,low,pre,post,at){   /* 16kx-r2fix: at = its place among the screens page 1 was built from */
   try{ var a=JSON.parse(seed); if(!Array.isArray(a)||!Array.isArray(a[1])) return seed;
     var d0=(at>=0)?a[1][at]:null; if(Array.isArray(d0)&&low[String(d0[0]||'').trim().toLowerCase()]) a[1].splice(at,1); else   /* 16kx-r2fix */

@@ -1,4 +1,25 @@
 /* ═══ engine/sources.js ═══ the sources: order and S numbers, a source's record (type, connector, resolution, refresh, notes, colour), library items, built-in content types and their colours, on / off the I/O Patch ═══ */
+// ── Common content types (user spec 2026-05-21) ─────────────────────────
+// Showed at the top of the layer-panel Content Type section as a 3×2
+// color-coded button grid. When picked, lpPickCommonContent adds the
+// label to customLibrary (with the default color) if not present, then
+// setL writes the value to the layer.
+const _LP_COMMON_CONTENT = [
+  {label:'LOGO',  color:'#ff4d5a'},  // Red
+  {label:'GFX A', color:'#4ddc8a'},  // Light green
+  {label:'GFX B', color:'#2d8a5e'},  // Dark green
+  {label:'PBP A', color:'#5aa9ff'},  // Light blue
+  {label:'PBP B', color:'#2563eb'},  // Dark blue
+  {label:'IMAG',  color:'#f0c060'},  // Yellow / amber
+];
+// Pressing Enter in the Custom Name field — or clicking Apply when the
+// field has text — creates the layer with that custom label in grey.
+// Mirrors lpPickCommonContent but with no preset color, just a neutral
+// grey to distinguish from the named common types.
+const _LP_CUSTOM_GREY = '#6b7280'; // medium slate grey
+// Muted palette for custom labels
+const CUSTOM_COLORS=['#7a5c3a','#3a5c6e','#4a3a6e','#3a6e4a','#6e3a4a','#5c6e3a','#3a5a5a','#6e5a3a'];
+const _LBN_KINDS=['src','dst','aux'], _LBN_L={src:'S',dst:'D',aux:'A'};
 
 const CONTENT=[
   {l:'AUX', c:'#d4a040'}, {l:'BACKUP', c:'#5a8a3a'},

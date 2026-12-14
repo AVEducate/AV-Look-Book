@@ -1,4 +1,21 @@
 /* ═══ engine/layers.js ═══ a layer's record: content, size, place, crop, mask, AOI, effects, rotation, order, name ═══ */
+// ── Layer FX (2026-09-13, 16fo) ─────────────────────────────────────────────
+// Per-preset, per-destination, per-layer properties beyond crop, modelled on
+// a switcher's layer Properties panel (Omar's "advance controls" photos):
+//   op            opacity 0..256 (switcher scale; the panel also shows 0..100 %)
+//   flipH / flipV mirror the source
+//   edge          {on,color,op,h,v,round,radius}  border drawn OUTSIDE the visible area
+//   shadow        {on,color,op,x,y}               drop shadow of the visible area
+// Stored under p.layerFx[sid][n] and rides the preset object (schema v3 stays —
+// additive keys; older builds ignore them). Only NON-default records are kept, so
+// an untouched layer has no record and renders byte-for-byte as before. Mirrors
+// the crop bucket at every lifecycle site: duplicate preset (both clones), copy
+// destination, remove destination (both paths), remove layer everywhere; undo is
+// the JSON snapshot, so it needs nothing.
+const _LFX_DEF = Object.freeze({op:256, flipH:false, flipV:false,
+  edge:{on:false, color:'#ffffff', op:256, h:10, v:10, round:false, radius:20},
+  shadow:{on:false, color:'#000000', op:160, x:12, y:12}});
+var _FS_LM_DEF=Object.freeze({fit:'fit',in:0,out:null,speed:100,loop:true,level:100,hue:0,sat:0,bri:0,con:0,bw:false,neg:false,sepia:false,fadeIn:0,fadeOut:0,crop:null,zoom:100,zoomV:null,panX:0,panY:0});   // 16jq: crop = {x,y,w,h} source px; zoom %; pan px
 let _copiedAOI=null;
 
 

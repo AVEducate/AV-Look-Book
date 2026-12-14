@@ -4,8 +4,6 @@ let _wireState = { activePreset: null, selectedNodes: new Set(), selectedEdgeKey
 // Snapshot the live editing arrays into the inactive-page store, then
 // load the requested page's arrays into the live position. Selection
 // state is cleared so wires from the old page can't leak into the new.
-// 16iu: the last page is always a spare — once it holds anything, the next one appears (up to 25), the I/O Patch rule.
-const _WIRE_ADV_MAX_PAGES = 25;
 
 // Build the foreignObject HTML for a router instance. Read-only-display
 // is false here — the inner inputs/selects ARE editable (typing names,

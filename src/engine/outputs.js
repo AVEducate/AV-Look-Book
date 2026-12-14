@@ -1,4 +1,11 @@
 /* ═══ engine/outputs.js ═══ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches ═══ */
+/* ── 16lq-auxsize (#2, "should stop at a 4k resolution 3840x2160" / "continue that then"): an AUX is at most 3840 x 2160, wherever its
+   size is set: AUX Properties (says the range and stays open, as Destination Properties does since 16lm-whcheck), the I/O Patch and
+   Wire cards, A0, a hand-made AUX card, an I/O-only AUX; the resolution menus grey the sizes above. A size it already has stays. ── */
+var _AUX_MAX_W=3840, _AUX_MAX_H=2160, _AUX_SIZE_TIP='An AUX stops at 3840 × 2160 (a 4K resolution)';
+/* what a backdrop may not carry, per preset: BG, layers and everything a layer carries, AOI, the EDID note, a turn */
+var _BD_KEYS=['layers','active','layerSizes','crops','layerFx','layerMedia','colors','bgs','bgNames','opacities','bgColors','aoi','edidNotes','rotations'];
+var _KZ_ONE_SCREEN='A show needs at least one screen';
 
 // Check a single screen resolution — returns {ok, warning, label, approved}
 

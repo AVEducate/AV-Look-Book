@@ -6,22 +6,6 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Enter'||e.key===' '||(e.key==='ArrowDown'&&e.altKey)){ e.preventDefault(); e.stopPropagation(); _nwOpen(t); }
 },true);
 
-// ── Layer FX (2026-09-13, 16fo) ─────────────────────────────────────────────
-// Per-preset, per-destination, per-layer properties beyond crop, modelled on
-// a switcher's layer Properties panel (Omar's "advance controls" photos):
-//   op            opacity 0..256 (switcher scale; the panel also shows 0..100 %)
-//   flipH / flipV mirror the source
-//   edge          {on,color,op,h,v,round,radius}  border drawn OUTSIDE the visible area
-//   shadow        {on,color,op,x,y}               drop shadow of the visible area
-// Stored under p.layerFx[sid][n] and rides the preset object (schema v3 stays —
-// additive keys; older builds ignore them). Only NON-default records are kept, so
-// an untouched layer has no record and renders byte-for-byte as before. Mirrors
-// the crop bucket at every lifecycle site: duplicate preset (both clones), copy
-// destination, remove destination (both paths), remove layer everywhere; undo is
-// the JSON snapshot, so it needs nothing.
-const _LFX_DEF = Object.freeze({op:256, flipH:false, flipV:false,
-  edge:{on:false, color:'#ffffff', op:256, h:10, v:10, round:false, radius:20},
-  shadow:{on:false, color:'#000000', op:160, x:12, y:12}});
 if(document.body) _u2Watch(); else document.addEventListener('DOMContentLoaded',_u2Watch);
 /* Escape: closes the colour picker (only the picker, not the panel under it); in a table or preset-header cell it cancels the edit (Help: "Escape (in cell) Cancel edit") */
 document.addEventListener('keydown',function(e){
@@ -618,61 +602,6 @@ window.addEventListener('keydown', function(e){ if(e.key === 'Escape') _wireEscT
    of the show and that key (_slbState, _slbGeo); until the first edit the rows are derived exactly as the old switcher's
    (source i on row i, then destinations, AUX, multiviewers). The FIRST edit writes the rows as drawn (_slbMaterialize) and
    freezes the layout (_slbFreeze), inside its own undo step. ══ */
-/* ══ 16ld-tools (X) (Omar 2026-09-30 ~11:45, his mockup of a "RANDOM SWITCHER" router tile: "all the tools i want to update to add an
-   image ... that can be changed out at any time, the name placed it should make the thumbnail if no image is used ... all tools should
-   get a talller head to add images the same size has the tiles. this will work on both simple and advance. the left hand side is the
-   name center and the edit pencil first. i also want the top bar of the tiles to pick a color from the uploaded logo uploaded or select
-   a random color if none is uploaded"; the picture "Like the mockup" (on the RIGHT), the colour on "The whole header bar").
-   EVERY Wire tool tile (Advanced: a router, a switcher, a tile made from an I/O Patch page, a converter, a network switch; Simple: the
-   Generic Router, so Advanced page 1's router built from it too) has a TALLER header bar, _WTL_HDR = 110 (a tile's height; the router's
-   title bar was 56, a converter's / switch's 44):
-   - LEFT: the edit pencil first, then the tool's name, centred in the bar's height (a router's / switcher's pencil resizes it, as it
-     did from the bar's right end; a converter's, a switch's and Simple's router's pencil puts the cursor in the name box; a tile named
-     by its I/O Patch page shows its lock there instead, its name is set on that page);
-   - RIGHT: a PICTURE BOX, a Wire tile's picture (110 x 62, 13 in from the right end, drawn in the drawing like the tiles' pictures,
-     so it prints): the uploaded image, else the tool's NAME on the tool's colour; the upload icon on it; a click uploads or replaces an
-     image at any time (the resize _wireUploadThumbnail uses: 240 x 140 at most, JPEG .85), one undo step, Save lit; the x on a
-     hovered picture removes it (one undo step);
-   - THE WHOLE BAR in the tool's colour: with an image, the image's dominant colour (_wireDominantColor, as a source upload); without
-     one, the tool's palette colour: a random _WIRE_COLOR_PALETTE colour stored when the tool is made, or, for a tool made before this
-     build (and Simple's router, which is never "made"), a palette colour worked out from its id: nothing is written and nothing
-     re-rolls when a show opens or the drawing redraws. The name, the pencil and the picture's name are white or black, whichever
-     reads better on that colour (at least 4.58:1).
-   DATA on the tool: color (its palette colour), pic (the image, a data URL), picColor (the image's dominant colour); Simple's router
-   keeps pic / picColor in wireSettings.simple, next to its typed title. Rows, ports, counts, cables, the tile's width and every rule
-   are unchanged: a router's rows and their points sit 54 px lower (a converter's / switch's 66), on screen, in every sheet and in
-   every hit-test (_WTL_RT_TOP, _WTL_DV_TOP). ══ */
-/* 16ld-fix (X2) (Omar 2026-09-30 ~17:10, after the tool-header pictures: "the image thumbnail on the tools should be has big has the
-   source size and the I/O Patch they are way smaller in the preview photos. so that needs to be bigger"): the picture box was a
-   canvas tile's picture, 110 x 62, which is the size of a source card's and an I/O Patch card's picture only at 100 % zoom, so on a
-   drawing zoomed out it showed far smaller than them (his mockup, made at about 2/3 zoom, has it about 172 x 96). It is 176 x 99 now,
-   the card picture's shape 1.6 times over (at 62.5 % zoom it is on screen exactly the cards' 110 x 62), 13 in from the right end and
-   13 down like a tile's picture; the header grows to fit it, 125 high (13 + 99 + 13): a router's rows start at 213, a converter's /
-   a switch's at 161. */
-/* 16ld-fix2 (X2 REPLACED) (Omar 2026-09-30 21:45, after the 176 x 99 tool pictures: "Longer tool names let make this half the logo size
-   then to save on space"; he confirmed it is the TOOL'S picture box): every tool's picture box was HALF a Wire source tile's picture box
-   (55 x 31) in a header back at its old height (56; a converter's / network switch's 44). */
-/* 16lc-picsize (Omar 2026-10-02, after testing v0.8.0, his pictures of a switcher's and a router's small box next to the LED LEFT /
-   LED RIGHT tiles: "everything looks good minus the size, they should match the image size of the tiles, the converters being this
-   current smaller size it fine"): the picture box of a ROUTER (every size), a SWITCHER, a tile made from an I/O PATCH page, a NETWORK
-   SWITCH and Simple's GENERIC ROUTER (so Advanced page 1's router built from it) is a Wire tile's picture box again, _WTL_PW x _WTL_PH =
-   110 x 62 (a source tile's and a destination tile's on the same drawing), 13 in from the right end and 13 down like a tile's, with a
-   tile picture's look (_wtlPicSVG). Their header grows to hold it: _WTL_HDR 88 (13 + 62 + 13), so a router's rows start at 176 (were 144)
-   and a network switch's at 124 (were 80). A CONVERTER keeps 16ld-fix2's half-size box (_WTL_PW_S x _WTL_PH_S, 55 x 31) and its 44 bar
-   (_WTL_HDR_D): it is drawn exactly as before. A show saved with the smaller headers makes room once (_wtlSettle). */
-const _WTL_HDR = 88, _WTL_HDR_D = 44, _WTL_RT_TOP = _WTL_HDR + 44 + 44, _WTL_PW = 110, _WTL_PH = 62, _WTL_PW_S = 55, _WTL_PH_S = 31, _WTL_IN = 13;
-/* 16ld-fix (A4 / B2, both attackers 2026-09-30: a network switch's name was cut to "NETGEAR ..." on its tile, on the Wire sheet and in
-   the Look Book, and with a logo in the picture box the full name showed nowhere): the name in the bar is shown in its own block
-   (.wtl-nm-show); the one-line box you type in lies over it and shows while it has the focus (it is not printed: .wtl-ui).
-   16ld-fix2 (X2, Omar 21:45: "Longer tool names let make this half the logo size then to save on space"): the half-size picture gives
-   the name its width back (beside the pencil: 164 px on the 300-wide network switch, 16ld-fix: 79 under the pencil at 9 px; 304 on a
-   converter, was 183; 684 on a router, was 563) and the
-   name is drawn at the bar's own size again (18 px on a router / switcher / I/O Patch page tile / the Generic Router, 15 px on a
-   converter / network switch; never smaller): in full on one line, or on two where one is too short; a name longer than two lines is
-   cut with ... at the end of the second and the WHOLE name is the tooltip of the name (o.tip is added to it). 16ld-fix's _wtlNameFit
-   (three lines, letters down to 9 px) is gone. */
-const _WTL_RIGHT = _WTL_PW + _WTL_IN + 14;   /* the bar's right padding (_wtlBarStyle): the picture box and the gap before it */
-const _SLB = { TW: 260, TH: 110, GAP: 20, STEP: 130, HUB_GAP: 180, PAD: 30, SEC: 44, RW: 820, TOP: _WTL_RT_TOP, ROW: 44 };   /* 16ld-tools: TOP was 144 (a 56 px title) */
 document.addEventListener('keydown', _slbPtTabKey, true);
 document.addEventListener('keydown', _wireAdvPtTabKey, true);
 document.addEventListener('keydown', _wireAdvTabKeep, true);
@@ -701,9 +630,6 @@ window.addEventListener('beforeunload',function(e){
   try{ if(typeof _recomputeDirty==='function') _recomputeDirty(); }catch(err){}
   if(typeof _isDirty!=='undefined' && _isDirty){ e.preventDefault(); e.returnValue=''; }
 });
-let ioAdvanced = _ioAdvDefault();   // 16hm: standalone I/O Patch pages (see _ioAdvDefault)
-var _LB_VIEW_WIRE_KEYS=_LB_VIEW_KEYS.wireSettings.concat(_LB_VIEW_KEYS.wireSettingsUndoOnly);   /* what Undo and the undo safety net leave alone in wireSettings */
-var _LB_UN_VIEW_KEYS=_LB_VIEW_WIRE_KEYS;   /* 16ks: ONE list, next to _snapshot */
 (function _lbUNInit(){
   if(typeof window==='undefined'||window._lbUNBound) return; window._lbUNBound=true;
   var on=function(type,fn){ window.addEventListener(type,function(e){ try{ fn(e); }catch(err){} },true); };
@@ -735,29 +661,6 @@ var _LB_UN_VIEW_KEYS=_LB_VIEW_WIRE_KEYS;   /* 16ks: ONE list, next to _snapshot 
     _lbUN.keyT=setTimeout(_lbUNCloseKey,500);
   });
 })();
-/* LOOKING IS NOT A CHANGE (patch unsaved-16kr). Owner's decision 2026-09-21: the unsaved warning (gold Save button, the New / Load / close
-   question, _isDirty) appears ONLY when the user really changed something.
-   (b) VIEW SETTINGS are written to the show file exactly as before (getProjectState is untouched) and are left out of
-       the unsaved comparison ONLY. This is the whole list; keep it small:
-         wireSettings: Simple / Advanced view, the retired cable style the app rewrites by itself, folded panes (left
-                       and right), collapsed side panels, selected tool, zoom, where the Align panel floats;
-         ioAdvanced:   Simple / Advanced view, the open page tab;
-         any key named "minimized": collapsed preset tiles (Collapse all / Expand all).
-       Not in the list on purpose: wireSettings.sheet (the print sheet size is a choice made in the export window),
-       .hub, .edgeOffsets, .edgeYOffsets (real wiring data). The open Wire Advanced page tab cannot be a list entry,
-       because switching tabs moves a page's tiles between wireAdvanced and wireAdvanced._pageData: _wireSwitchPage
-       runs through _lbNotAChange below instead. The phone's Wire override (a non-enumerable toJSON on wireSettings,
-       PHONE.md "Wire view") is applied by JSON.stringify BEFORE the replacer sees the value, and the replacer only
-       ever returns a COPY, so the live settings object and everything that is written stay as they were.
-   (a) AUTOMATIC FIRST-LOOK WRITES (random cable colours, Wire / I/O Patch Advanced page 1 built from Simple, the
-       "asked once" note of the rebuild question, the empty default pages of Wire Advanced, the default print sheet
-       the Wire export window writes when it opens) run through _lbNotAChange(fn): when the show was clean immediately
-       before fn, the baseline is taken again immediately after it, in the same tick; when the show was already
-       unsaved nothing is re-captured. The values stay in memory and go out with the next save like everything else.
-       Only wrap code that holds NO user edit. The baselines replaced this way are kept (_savedAlso, with the undo
-       steps a first look records for itself: pushUndo) so that Undo back past a first look still reads as the saved
-       show. Every save, load and New clears them (_captureCleanBaseline). */
-var _LB_DIRTY_VIEW_KEYS=_LB_VIEW_KEYS;   /* 16ks: ONE list, next to _snapshot (its wireSettings and ioAdvanced entries are the list described above) */
 document.addEventListener('keydown',_lbShellEscape,true);
 document.addEventListener('keydown',_lbShellSaveKey,true);
 /* S7  the Advanced overlays menu closes on ANY click outside it. Destinations, layer chips and table rows stop their click, so the
@@ -923,7 +826,6 @@ document.addEventListener('focusout',function(e){
 var _lbtGh=null, _LBT_BLANK=(function(){ const i=new Image(); i.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; return i; })();
 
 if(typeof _lfxOpen==='object'&&_lfxOpen){ if(_lfxOpen.geometry===undefined) _lfxOpen.geometry=true; if(_lfxOpen.source===undefined) _lfxOpen.source=true; if(_lfxOpen.info===undefined) _lfxOpen.info=true; if(_lfxOpen.general===undefined) _lfxOpen.general=false; }   // Video + Media Info start open
-var _FS_LM_DEF=Object.freeze({fit:'fit',in:0,out:null,speed:100,loop:true,level:100,hue:0,sat:0,bri:0,con:0,bw:false,neg:false,sepia:false,fadeIn:0,fadeOut:0,crop:null,zoom:100,zoomV:null,panX:0,panY:0});   // 16jq: crop = {x,y,w,h} source px; zoom %; pan px
 window.addEventListener('resize',function(){ clearTimeout(window._fsTlRz); window._fsTlRz=setTimeout(function(){ if(typeof fsPresetId!=='undefined'&&fsPresetId&&document.getElementById('fs-timeline')) _fsRenderTimeline(true); },200); });
 document.addEventListener('keydown',function(e){ if(typeof fsPresetId==='undefined'||!fsPresetId) return; const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)) return; if(e.key===','){ _fsStepFrame(-1); e.preventDefault(); } else if(e.key==='.'){ _fsStepFrame(1); e.preventDefault(); } else if((e.key==='i'||e.key==='I'||e.key==='o'||e.key==='O')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat&&!document.querySelector('#dlg-overlay.show')&&_fsVideoEls[_fsTargetKey()]){ if(e.key==='i'||e.key==='I') _fsSetIn(); else _fsSetOut(); e.preventDefault(); } });
 // 16jt (Omar): collapse either side panel to a 38 px strip, the way Wire does, so a laptop gets a bigger working area.
