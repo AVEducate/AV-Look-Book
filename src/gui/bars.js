@@ -4,6 +4,9 @@
 var _LB_INFO_BOX={name:'show-name',date:'show-date',venue:'show-venue',w:'cv-w',h:'cv-h'};
 function _lbInfoBox(k,v){ const e=document.getElementById(_LB_INFO_BOX[k]); if(e&&e.value!==v) e.value=v; }
 function _lbInfoTake(){ Object.keys(_LB_INFO_BOX).forEach(function(k){ const e=document.getElementById(_LB_INFO_BOX[k]); if(e&&e.value!==showInfo(k)) setShowInfo(k,e.value); }); }   /* at the start: what the page came with (1920 x 1080, or what the browser put back into the boxes on a reload) */
+/* whoever writes one of these boxes writes the show, as it always was: what stands in the box is what is saved and printed */
+function _lbInfoLive(){ const V=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'); Object.keys(_LB_INFO_BOX).forEach(function(k){ const e=document.getElementById(_LB_INFO_BOX[k]); if(!e) return;
+  Object.defineProperty(e,'value',{configurable:true,enumerable:true,get:function(){ return V.get.call(e); },set:function(v){ V.set.call(e,v); const now=V.get.call(e); if(now!==showInfo(k)) setShowInfo(k,now); }}); }); }
 function _lbNameTyped(){ const e=document.getElementById(_LB_INFO_BOX.name); if(e) e.dispatchEvent(new Event('input',{bubbles:true})); }   /* the name set in Wire's Project Info counts as typed in the toolbar */
 // ── Universal sliding thumb for segmented controls (2026-06-23) ──
 // .lb-seg + .lp-mode-toggle slide like the 3-way tool-nav. A registry keyed by

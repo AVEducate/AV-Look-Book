@@ -1447,7 +1447,7 @@ Wire, what happens: routers, switchers, converters, network switches, the I/O pa
 - `_wtlUpload` ✎ ✂: Lets the user pick a picture and puts it on a tool
 
 ## gui/bars.js
-top bar, bottom bar, switching between the tools, the Modifiers menu, zoom, tooltips, the autosave note (44 functions, 469 lines)
+top bar, bottom bar, switching between the tools, the Modifiers menu, zoom, tooltips, the autosave note (45 functions, 471 lines)
 
 - `_advApply`: Turns the Modifiers on or off to match saved settings.
 - `_advClearToggles`: Turns the Modifiers button's arrow back.
@@ -1461,6 +1461,7 @@ top bar, bottom bar, switching between the tools, the Modifiers menu, zoom, tool
 - `_lbCvFit`: Makes long numbers fit in the top bar's Canvas boxes
 - `_lbDelPage`: Says which tool is open: Wire, I/O Patch or Video Presets
 - `_lbInfoBox`: Puts the show's name, date, venue or size into its box in the toolbar
+- `_lbInfoLive`: A write into one of the toolbar's five boxes is a write into the show
 - `_lbInfoTake`: Takes what is in the toolbar's boxes into the show (typing, and what the browser put back on a reload)
 - `_lbNameTyped`: A name set in Wire's Project Info counts as typed in the toolbar
 - `_lbNavLitSoon`: Turns the open tool's button white as the highlight lands
