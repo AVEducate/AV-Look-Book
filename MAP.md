@@ -114,6 +114,30 @@ the checks before an export, and what a value prints as (8 functions, 147 lines)
 - `checkRes`: Says whether a destination's resolution is standard, custom or approved
 - `validateProject`: Checks the show before an export: name, sizes, presets, canvas
 
+## engine/clips.js
+the picture and video files of the open show: their keys, the store, finding one, keeping one, taking one out (20 functions, 72 lines)
+
+- `_fileDrop`: Takes a file's bytes out of the open show's memory
+- `_fileFetch`: Finds a file's bytes in the store: its key, then the old name, always with the right size
+- `_fileKey`: The key of a file's entry
+- `_fileKeyNew`: A key no other file can have
+- `_filePut`: Puts a file's bytes into the open show's memory, with an address the player gets
+- `_fileTried`: Was this looked for once already? Asking marks it
+- `_filesKeysOpen`: Gives the files of an older show their key while it opens
+- `_filesNew`: An empty memory for the files of one show
+- `_fsIsVideo`: Says whether a name is a video file.
+- `_fsMediaGone`: Has the store answered that this clip is not on this computer? Only then a card says RELINK
+- `_fsMediaItem`: Finds a picture or video in the library by name.
+- `_fsMediaRehydrate`: Brings the picture and video files back after a show opens.
+- `_fsMediaUrl`: Gives the link a file plays from, if it is here.
+- `_fsMediaUses` ≈ _lpNameRemoveAsk: Lists every layer, BG and AUX that shows a file.
+- `_fsRemoveMedia` ✎: Removes a file from the show and everywhere it is used.
+- `_lbShowTaken`: Another show is open: a new memory for its files, nothing of the last one stays
+- `_mdbAdd`: Keeps a file's bytes under a new key, never over another; false when there is no room
+- `_mdbDel`: Deletes a stored picture or video file.
+- `_mdbGet`: Gets a stored picture or video file back by name.
+- `_mdbOpen`: Opens this computer's store of picture and video files.
+
 ## engine/connectors.js
 connector, cable and device types and their colours, resolution lists and parsing, refresh rates, IP addresses (53 functions, 352 lines)
 
@@ -172,7 +196,7 @@ connector, cable and device types and their colours, resolution lists and parsin
 - `getResolutionsInUse`: Lists every resolution the show's destinations, AUX and sources use
 
 ## engine/files.js
-open, save, autosave, drafts, the desktop app's file link, example shows, new show, conversions of older files on opening (33 functions, 651 lines)
+open, save, autosave, drafts, the desktop app's file link, example shows, new show, conversions of older files on opening (33 functions, 653 lines)
 
 - `_applyProjectText` ✎: Opens a show from its file, converting older ones
 - `_desktopAfterWrite`: After a desktop save: marks the show as saved or not
@@ -290,19 +314,13 @@ a layer's record: content, size, place, crop, mask, AOI, effects, rotation, orde
 - `toggleAOI` ✎: Turns a destination's AOI on or off
 
 ## engine/media.js
-picture and video files: storing, reading their details, covers, relink, trash (32 functions, 200 lines)
+picture and video files: storing, reading their details, covers, relink, trash (18 functions, 151 lines)
 
-- `_fsApplyBoxInfo` ✎: Copies the details read from a file onto its record.
-- `_fsAttachBlob`: Links a file to its name so it can play.
+- `_fsApplyBoxInfo`: Copies the details read from a file onto its record.
 - `_fsAudioPeaks`: Reads a clip's sound level for drawing its wave.
 - `_fsBoxCodec`: Turns a file's codec code into its name, like ProRes.
 - `_fsClipFps`: Gives a clip's frame rate, or 30 when unknown.
-- `_fsIsVideo`: Says whether a name is a video file.
-- `_fsMediaItem`: Finds a picture or video in the library by name.
 - `_fsMediaLacksInfo`: Says whether a file's details are still missing.
-- `_fsMediaRehydrate`: Brings the picture and video files back after a show opens.
-- `_fsMediaUrl`: Gives the link a file plays from, if it is here.
-- `_fsMediaUses` ≈ _lpNameRemoveAsk: Lists every layer, BG and AUX that shows a file.
 - `_fsParseIsoBmff`: Reads codec, size, frame rate and sound from a video file.
 - `_fsPathFor`: Asks the desktop app where a file sits on disk.
 - `_fsPresetHasVideo`: Says whether a preset shows any video.
@@ -310,23 +328,15 @@ picture and video files: storing, reading their details, covers, relink, trash (
 - `_fsProbeFps`: Measures a video's frame rate by playing it silently.
 - `_fsSnapFps`: Rounds a measured frame rate to the nearest standard one.
 - `_fsSnapFrame`: Rounds a time to a whole frame.
-- `_fsTrashSync`: Gives a removed file back after Undo, removes it after Redo.
 - `_fsVideoBits`: Reads a video's bit depth from the file.
 - `_lbnMedia`: Lists the names of the show's video and picture files
 - `_lbtCantShow`: Says whether a clip's picture cannot be shown, like ProRes.
 - `_lbtNoPic`: Marks a clip whose picture the app cannot show.
 - `_lbvCover`: Gives the cover picture of a video or picture file
-- `_lbvFind`: Finds a file's stored copy again after undoing a rename
-- `_lbvMoveFile`: When a file is renamed, its stored copy follows
-- `_lbvShared`: Says if another file name uses the same stored copy
-- `_mdbDel`: Deletes a stored picture or video file.
-- `_mdbGet`: Gets a stored picture or video file back by name.
-- `_mdbOpen`: Opens this computer's store of picture and video files.
-- `_mdbPut`: Keeps a copy of a picture or video on this computer.
 - `_wireDominantColor`: Finds the main colour in a picture
 
 ## engine/names.js
-rules for any name: next free default name, clashes, capitals, length, refusing a used name, a rename that reaches everywhere (36 functions, 257 lines)
+rules for any name: next free default name, clashes, capitals, length, refusing a used name, a rename that reaches everywhere (36 functions, 256 lines)
 
 - `_bdAutoName`: Gives the next free BACKDROP name
 - `_bdTaken` ≈ _kzOutTaken: Lists every output name already in use in the show
@@ -595,7 +605,7 @@ how the Engine talks to the rest of the app: it says WHAT HAPPENED, never who mu
 - `lbSay`: The Engine says what happened, or asks; architect/listens.js answers
 
 ## engine/show.js
-the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the clean baseline, "looking is not a change", asking for a redraw (70 functions, 402 lines)
+the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the clean baseline, "looking is not a change", asking for a redraw (70 functions, 400 lines)
 
 - `_captureCleanBaseline`: Remembers the show as saved, to spot later changes
 - `_dirtyStateString`: Writes the show as text for the unsaved check
@@ -669,10 +679,11 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `showInfo`: The show's own name, date, venue or canvas size
 
 ## engine/source-door.js
-the one door to a source: the only code that looks in the lists a source is kept in (11 functions, 24 lines)
+the one door to a source: the only code that looks in the lists a source is kept in (12 functions, 26 lines)
 
 - `_lbwCardCol`: Reads a source card's colour for its layers
 - `_srcBorn` ✎: Adds a source's I/O card to the show
+- `_srcFiles`: Every picture and video file of the show
 - `_srcGone` ✎: Takes a source's I/O card out of the show
 - `_srcIo`: Finds a source's I/O card by its exact name
 - `_srcLib`: Finds a source's content entry (a typed name or a file) by its exact name
@@ -684,7 +695,7 @@ the one door to a source: the only code that looks in the lists a source is kept
 - `srcGet`: Everything the show knows of a source, as a copy: colours, picture, cable type, resolution, notes, address
 
 ## engine/sources.js
-the sources: order and S numbers, a source's record (type, connector, resolution, refresh, notes, colour), library items, built-in content types and their colours, on / off the I/O Patch (68 functions, 461 lines)
+the sources: order and S numbers, a source's record (type, connector, resolution, refresh, notes, colour), library items, built-in content types and their colours, on / off the I/O Patch (68 functions, 460 lines)
 
 - `_bgNameFromImage`: Finds the library item a background picture comes from
 - `_bgsRes`: Gives a source's own resolution, from its card or its file
@@ -998,24 +1009,29 @@ I/O Patch, what happens: the card grid (5 functions, 134 lines)
 - `_sysRender` ✎ ✂: Redraws the I/O Patch page; adds a multiviewer when none exists
 
 ## architect/listens.js
-when the Engine says something happened, this is who reacts: the one link from the Engine to the tools and the screen (4 functions, 70 lines)
+when the Engine says something happened, this is who reacts: the one link from the Engine to the tools and the screen (7 functions, 83 lines)
 
+- `_copiedPresetRename`: A copied preset follows a source's new name
 - `_lbDownload`: Hands a file to the browser as a download
 - `_lbHears`: Who reacts to each sentence of the Engine: the one link from the rules to the tools and the screen
+- `_lbOtherShow`: Empties what a browser tab carried over: copied things, export choices, what plays or is picked
 - `_lbPanelGoneWith`: Closes the Layer panel when its destination just became a backdrop
 - `_lbPanelsGone`: Closes the open panels and the colour window after an Undo
+- `_lbPreviewsStop`: Pauses the previews on the file cards
 
 ## architect/video-presets/advanced-media.js
-Video Presets, what happens: the Video tab, importing files, playback, fades, level line (55 functions, 282 lines)
+Video Presets, what happens: the Video tab, importing files, playback, fades, level line (58 functions, 261 lines)
 
 - `_cbMountBg`: Puts the background clip or picture across a combined screen
+- `_fileRead`: Reads a file's length, size, sound and cover; refuses one the app cannot read
 - `_fsApplyGain`: Boosts a clip's sound when its level is above 100 percent.
 - `_fsClearInOut`: Clears the clip's In and Out points.
 - `_fsClipPlayToggle`: Play button: plays or pauses the picked clip.
-- `_fsEnrichMedia` ✎ ✂: Fills in missing details of files added in older versions.
+- `_fsEnrichMedia`: Fills in missing details of files added in older versions.
 - `_fsGoToLast`: Jumps the picked clip to its last 30, 20 or 10 seconds.
 - `_fsImportFiles`: Brings picked or dropped files in, as one Undo step.
 - `_fsImportOne`: Adds one file to the library and reads its details.
+- `_fsImportSay`: Names the files that could not be read or kept, in one window
 - `_fsKeyParts`: Reads a player's label back into preset, destination and layer.
 - `_fsLayerKey`: Makes the label that ties a player to its layer.
 - `_fsLookFilter`: Turns a layer's colour and filter settings into the picture's look.
@@ -1034,19 +1050,20 @@ Video Presets, what happens: the Video tab, importing files, playback, fades, le
 - `_fsPresetStop`: Stops every clip in the preset, back to In.
 - `_fsPreviewToggle` ≈ _lbvPlay: Plays or pauses a clip right on its picture.
 - `_fsRateOf`: Turns a saved speed into the player's speed.
+- `_fsRelinkAny`: RELINK: offers the file this app keeps under an older clip's name first, else asks for one
 - `_fsRelinkAsk`: Asks before a different file replaces a missing one.
 - `_fsRelinkFile`: Links a missing file again to the one you picked.
-- `_fsRelinkTake` ✎ ✂ ≈ _fsImportOne: Takes a different file for a clip, with its own details.
-- `_fsRemoveMedia` ✎ ✂: Removes a file from the show and everywhere it is used.
+- `_fsRelinkTake` ✎ ≈ _fsImportOne: Takes a different file for a clip, with its own details.
 - `_fsRemoveMediaAsk`: Asks before a file is removed from the show.
 - `_fsSeekFrac`: Moves the playhead to a spot on the timeline.
-- `_fsSetCover` ✎: Makes the frame at the playhead the clip's cover.
+- `_fsSetCover`: Makes the frame at the playhead the clip's cover.
 - `_fsSetFade`: Sets the clip's fade in or fade out time.
 - `_fsSetIn`: Sets the clip's In point at the playhead.
 - `_fsSetLM`: Changes a clip setting of the picked layer, with Undo.
 - `_fsSetLevel`: Sets the picked clip's sound level, 0 to 200 percent.
 - `_fsSetOut` ≈ _fsTlTrimStart: Sets the clip's Out point at the playhead.
 - `_fsSetSpeed`: Sets the picked clip's playing speed.
+- `_fsSizeSay`: A file size in words
 - `_fsSpeedOptions`: Lists the speeds the Speed menu offers.
 - `_fsSrcListDragLeave`: Clears the left panel's highlight when dragged files leave.
 - `_fsSrcListDragOver`: Highlights the left panel when files are dragged over it.
@@ -1780,7 +1797,7 @@ fitting names on cards and tiles, measuring text (21 functions, 133 lines)
 - `_wireTextWidth`: Measures how wide a text is on the printed sheet
 
 ## gui/video-presets/advanced-media.js
-Video Presets, what is drawn: the Video tab, importing files, playback, fades, level line (50 functions, 324 lines)
+Video Presets, what is drawn: the Video tab, importing files, playback, fades, level line (50 functions, 325 lines)
 
 - `_fsApplyFit`: Fits a clip or picture into its layer on the canvas.
 - `_fsBands`: Marks in red where a picture runs past its layer.
@@ -1834,7 +1851,7 @@ Video Presets, what is drawn: the Video tab, importing files, playback, fades, l
 - `_lbvWave`: Draws a clip's sound as bars on its card
 
 ## gui/video-presets/advanced.js
-Video Presets, what is drawn: the Advanced page: opening, its canvas, its side panels and properties (49 functions, 960 lines)
+Video Presets, what is drawn: the Advanced page: opening, its canvas, its side panels and properties (49 functions, 959 lines)
 
 - `_bdFsRow`: Draws a backdrop's row in the Advanced page's right list
 - `_cbFsRow`: Draws a blended destination's greyed row in the Advanced layer list

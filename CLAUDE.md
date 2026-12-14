@@ -272,7 +272,7 @@ Details: HANDBOOK section 5
 `16lq-cropreset`, `16lq-webmdur`, `16lq-bgone`, `16lq-ptabs`; `16lr-wirebar`, `16lr-sheetfit`, `16lr-twoout`, `16lr-menuzoom`,
 `16lr-bookprint`, `16lr-cvcheck`, `16lr-noneticked`, `16lr-kbvcal`, `16lr-exportundo`, `16lr-mailtext`; `16ls-vponly`,
 `16ls-delsize`, `16ls-onename`, `16ls-greyfocus`, `16ls-qsgrey`; `16lt-wirefit`, `16lt-wiregrid`,
-`16lt-dragshrink`, `16lt-prores`, `16lt-thumbdrag`; `16lu-nobars`, `16lu-modmenu`, `16lu-cablekey`; `16lv-names`, `16lv-newnames`, `16lv-qshover`; `16lw-cardcol`, `16lw-typedlib`; `16lx-openguard`, `16lx-keysbehind`, `16lx-entercancel`).
+`16lt-dragshrink`, `16lt-prores`, `16lt-thumbdrag`; `16lu-nobars`, `16lu-modmenu`, `16lu-cablekey`; `16lv-names`, `16lv-newnames`, `16lv-qshover`; `16lw-cardcol`, `16lw-typedlib`; `16lx-openguard`, `16lx-keysbehind`, `16lx-entercancel`; `16ma-sealed`).
 
 **One card (16lc-vpcards, 2026-10-06)** — the I/O Patch > Simple card (`_iogCardHTML` + `_iogSrcObj` / `_iogOutObj`) is also the card of
 Wire's left panel (desktop; the phone keeps Wire's own) and of the Video Presets > Advanced left panel (Wire > Simple's sections:
@@ -286,9 +286,18 @@ on in every preset from every add. Details: HANDBOOK section 5 (`16lc-vpcards`).
 **Files are sources (16lc-vpvideo, 2026-10-06)** — the Video tab's cards are Option C on the same frame (`_fsMediaCardHTML`, class `vc`;
 a click on the picture plays it, on Video Presets > Advanced only). A video / picture file is a source on every page: its cover is the
 picture of its I/O / Wire card and Wire tile (`_lbvCover`, via `_iogCardHTML` and `_wireSrcThumb`), Wire's panel lists it
-(`_lbvWireNames`), and a drop on the Wire drawing makes it a show source. Every rename of a file must go through `_lbvMoveFile` (the
-stored copy is keyed by name). Simple's content lists also show the I/O Patch's own sources (`_lbvIoItems`). Details: HANDBOOK section 5
+(`_lbvWireNames`), and a drop on the Wire drawing makes it a show source. A file's bytes lie under a KEY of its
+own since 16ma-sealed (next paragraph). Simple's content lists also show the I/O Patch's own sources (`_lbvIoItems`). Details: HANDBOOK section 5
 (`16lc-vpvideo`).
+
+**Every show is sealed (16ma-sealed, 2026-12-13)** — Omar: "every show is complete new and seperate from any other show, they should not be
+sharing anything". `src/engine/clips.js` owns the files: `customLibrary[].media.key` (a new file `f_…`; an older show's `<name>|<size>`, given
+in `_filesKeysOpen` before the clean baseline) is the only way to the bytes. RULES: bytes are written once (`_mdbAdd`), never over, never
+deleted for another show (`_mdbDel` only for an import that never landed); nothing is ever stored or looked up by a bare name, except an older
+show's copy, and then only with the size the show knows (`_fileFetch`); a card says RELINK only when the store has answered (`_fsMediaGone`);
+an import or a relink ends on the key it began with and checks `F===_files` (another show may be open by then). Anything a window remembers
+ABOUT A SHOW must be emptied where a show is taken: `_lbShowTaken` (Engine) / `_lbOtherShow` (listens.js), called at the END of every door
+(a file, an example, a restored draft, New), never before. Nothing about a show may go into localStorage. HANDBOOK › 16ma-sealed.
 
 **Names and AUX boxes (16lc-vpaux, 2026-10-06)** — a destination or AUX / DSM renamed from any place is renamed in every preset: every
 global rename must also call `_lbxOwnNamesGo(kind,id)` (an older show's `p.screenName` / `p.dsmName` stay until then; never write a new

@@ -1101,7 +1101,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   `16lc-vpcards-fix2`). Every × in the Layer panel's Other library items list (openLayerPanelWithMode > wireEvents, `.lp-del`) asks
   first on the desktop (`_lbcOn`): it closes the panel, then a file (`_fsMediaItem`) goes to `_fsRemoveMediaAsk` (the Video tab card
   trash's own window; Remove = `_fsRemoveMedia`: layers, BGs, AUX, clip settings, the stored copy, one Undo step, `_fsTrash` gives the
-  file back) and a typed name to `_lpNameRemoveAsk` (the same showConfirm window, destructive, "Remove name": the layers
+  file back; since 16ma-sealed the copy stays and `_fsTrash` is gone) and a typed name to `_lpNameRemoveAsk` (the same showConfirm window, destructive, "Remove name": the layers
   `deleteCustomLabel` empties, any BG / AUX that keeps the name; Remove = `deleteCustomLabel`, unchanged, one Undo step). Cancel /
   Escape change nothing. The phone keeps the old at-once ×. Checks: new VX1 (the file ×: the card trash's window, Cancel, Remove, Undo)
   and VX2 (the typed-name ×); nothing renamed; snapshots unchanged. Known and NOT changed (a question for the owner): a file's
@@ -1522,7 +1522,8 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     Patch ticked; a multiviewer's row goes at once; a row typed by hand, or on another page, as before). A file taken off Video Presets
     from any page goes the Video tab's way (`_fsRemoveMedia`: its stored copy waits in `_fsTrash`), and Undo / Redo now give it back
     or take it away at once (`_fsTrashSync` in `_lbRestoreData`; before, only the Video tab's draw did, VPADV A7, so after an Undo
-    on the I/O Patch the file had no picture and no stored copy until the Video tab drew). Checks DW1-DW9.
+    on the I/O Patch the file had no picture and no stored copy until the Video tab drew). Checks DW1-DW9. (Since 16ma-sealed the copy is
+    never taken away: `_fsTrash` and `_fsTrashSync` are gone.)
   - **16lo-addback** ("+ Add source lists it"): + Add source / destination / AUX on the I/O Patch opens the menu chrome when
     something is off the patch (New first, then each with its number; the `io-add` field of `_sysOpenDropdown`); with nothing off
     the patch it adds at once as before. In DW1, DW5, DW7.
@@ -1865,6 +1866,27 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     Tab and Cmd + D reached the hidden page, and Cmd + C / V did under both. `_lbToolOver()` = Wire or the I/O Patch is up.
   - **16lx-entercancel**. Enter pressed the main button even with Cancel lit (Tab): the tick-box windows' rule (`_dlgTicksKey`) is every
     window's now. SF1-SF4.
+
+- **16ma-sealed** (2026-12-13, build 16ma on the split, phone-free app; search `16ma-sealed`). Omar, told that clips of one name shared one stored
+  copy: "this should not even be an issue, every show is complete new and seperate from any other show, they should not be sharing anything ...
+  now if the user use the same content then that is different but the system should not be reading new session from old sessions".
+  - **Before**: the bytes lay in IndexedDB `lb-media` / `files` under the clip's bare NAME, one store for every show and window of the computer.
+    A second import of that name replaced the first show's clip, a trash took it from both, a show opened later played whatever lay there.
+  - **Now** `engine/clips.js`: a key per entry (`media.key`, kept by every released version that saves the show), bytes written once. A RELINK of
+    the SAME file stores under the key the entry has: the show does not change, so two computers and every Undo step keep the link. Another file =
+    a new key in the one Undo step it always had; Undo gives the old FILE back (16lm-relink kept the new one linked). An older show's clip gets
+    `<name>|<size>` while it opens; its bytes are looked for under the key, the bare old name, the clip's name today, always with that size. What
+    lies there with another size is offered by RELINK (`_fsRelinkAny`: up to v0.8.7 a relink took any file and left the old size in the show).
+  - **Store first, card last**: the card lands when its bytes are kept and its details are read; its name is chosen then (two files of one name
+    dropped at once landed as one clip). A full disk ends a write with `abort`, which nobody listened to: the drop stopped without a word. Now
+    the rest arrives and one window names what was not kept or could not be read (`_fsImportSay`). An edit made meanwhile keeps its Undo step.
+  - **Another show in the same browser tab**: `_files` is replaced as one object at the END of a successful open (`_lbShowTaken`), so a damaged
+    file touches nothing and a late import cannot reach the new show; `_lbOtherShow` empties what the tab carried over.
+  - With it: BG > VIDEO takes the clip that was picked (it took the first that landed); deleting a clip clears its picture on presets that follow
+    P01 and its SOURCE box; a preset copied before a rename pastes the new name; a file named like a quick pick shows its cover.
+  - **Nothing cleans up the store by itself, on purpose**: the first design did (30 days) and would have deleted the clips of a finished show whose
+    file name was used again. If room ever matters: a window that lists the stored files, where the USER deletes.
+  - Checks SE1-SE10. Not in it: Save As onto a file another window has open (shell); two browser tabs share one draft.
 
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
   interpolation filter toggles, upscale-factor notes, per-layer "sharp pixels", any licence mention.
