@@ -365,35 +365,34 @@ function _cbClampOwn(p,sid){
   const s=screens.find(function(x){ return x.id===sid; }), sw=Math.max(1,parseInt(s&&s.w)||1920), sh=Math.max(1,parseInt(s&&s.h)||1080);
   const mw=Math.min(1,67/sw), mh=Math.min(1,67/sh);
   Object.keys(L).forEach(function(n){
-    const r=L[n]; if(!r||typeof r!=='object') return;
+    const r=L[n]; if(!r||typeof r!=='object') return; const was=_szCut&&{xf:r.xf||0,yf:r.yf||0,wf:r.wf,hf:r.hf};
     if(typeof r.wf==='number') r.wf=Math.max(mw,Math.min(1,r.wf));
     if(typeof r.hf==='number') r.hf=Math.max(mh,Math.min(1,r.hf));
     const cr=(p.crops&&p.crops[sid]&&p.crops[sid][n])||{}, wf=(typeof r.wf==='number')?r.wf:0.5, hf=(typeof r.hf==='number')?r.hf:0.5;
     if(typeof r.xf==='number') r.xf=Math.max(-wf*(cr.l||0)/100,Math.min(1-wf*(1-(cr.r||0)/100),r.xf));
     if(typeof r.yf==='number') r.yf=Math.max(-hf*(cr.t||0)/100,Math.min(1-hf*(1-(cr.b||0)/100),r.yf));
+    if(was) _szNote(p.id,sid,n,was,r);
   });
 }
 /* there is no layer on / off switch in the app today: p.active is kept empty. The strip and the top-layer tag honour it the day it is written */
 function _lsLayerOff(p,sid,n){ return !!(p&&p.active&&p.active[sid]&&p.active[sid][n]===false); }
 function _lsAnyLayer(g){ var p=presets.find(function(x){ return x.id===g.pid; }), L=(p&&p.layers&&p.layers[g.sid])||{}; return Object.keys(L).some(function(k){ return !!L[k]; }); }
 
-function reclampLayers(sid,more){
-  const s=screens.find(x=>x.id===sid);if(!s)return;
-  if(!more) new Set(Object.keys(_szMemory().layer).map(function(k){ return k.split('|')[1]; })).forEach(function(id){ if(id!==sid) reclampLayers(id,true); });   /* those a size in between cut, on a combined screen also by its neighbour's */
-  const sw=parseInt(s.w),sh=parseInt(s.h);
-  const minWf=Math.min(1,67/sw),minHf=Math.min(1,67/sh);
-  presets.forEach(p=>{
-    if(!p.layerSizes||!p.layerSizes[sid])return;
-    Object.keys(p.layerSizes[sid]).forEach(ln=>{
-      const lsz=p.layerSizes[sid][ln], kept=_szMemory().layer, key=[p.id,sid,ln].join('|'), k=kept[key], box=function(){ return [lsz.xf||0,lsz.yf||0,lsz.wf,lsz.hf].join(); };
-      if(k&&k.cut===box()) Object.assign(lsz,k.was);   /* 16md-blendpct: nobody touched it since a size in between cut it: start from where it was put */
-      const was={xf:lsz.xf||0,yf:lsz.yf||0,wf:lsz.wf,hf:lsz.hf}, full=box();
-      lsz.wf=Math.max(minWf,Math.min(_cbMaxF(p.id,sid).w,lsz.wf));   /* 16lg-blend (R5) */
-      lsz.hf=Math.max(minHf,Math.min(_cbMaxF(p.id,sid).h,lsz.hf));
-      const _c=_clampLayerPos(p.id,sid,parseInt(ln),lsz.wf,lsz.hf,lsz.xf||0,lsz.yf||0);
-      lsz.xf=_c.xf; lsz.yf=_c.yf; if(box()===full) delete kept[key]; else kept[key]={was:was,cut:box()};
-    });
+function layersInside(p,sid,note){   /* one destination's layers in one preset, kept inside it, on a combined screen inside that. note: after a size change, so one that was cut before starts from where it had been put */
+  const s=screens.find(function(x){ return x.id===sid; }), L=p.layerSizes&&p.layerSizes[sid]; if(!s||!L) return;
+  const minWf=Math.min(1,67/parseInt(s.w)), minHf=Math.min(1,67/parseInt(s.h)), most=_cbMaxF(p.id,sid), kept=_szMemory().layer;   /* 16lg-blend (R5) */
+  Object.keys(L).forEach(function(ln){
+    const z=L[ln], k=kept[[p.id,sid,ln].join('|')]; if(!z||typeof z!=='object') return;
+    if(note&&k&&k.cut===_szBox(z)) Object.assign(z,k.was);
+    const was={xf:z.xf||0,yf:z.yf||0,wf:z.wf,hf:z.hf}, set=function(q,v){ if(!(Math.abs(v-z[q])<1e-9)) z[q]=v; };   /* not for the last digit */
+    set('wf',Math.max(minWf,Math.min(most.w,z.wf))); set('hf',Math.max(minHf,Math.min(most.h,z.hf)));
+    const c=_clampLayerPos(p.id,sid,parseInt(ln),z.wf,z.hf,z.xf||0,z.yf||0); set('xf',c.xf); set('yf',c.yf); if(note) _szNote(p.id,sid,ln,was,z);
   });
+}
+/* after a size change: the layers of the destinations that changed (ids: one or a list), of the combined screens they belong to, and of those a size in between cut */
+function reclampLayers(ids){
+  ids=[].concat(ids); const cut={}; Object.keys(_szMemory().layer).forEach(function(k){ const q=k.split('|'); (cut[q[0]]=cut[q[0]]||[]).push(q[1]); });
+  _cbSure=new Map(); try{ presets.forEach(function(p){ if(!p.layerSizes) return; const all=new Set(ids.concat(cut[p.id]||[])); ids.forEach(function(id){ const c=_cbFind(p,id); if(c) all.add(c.g.master); }); all.forEach(function(sid){ layersInside(p,sid,true); }); }); } finally{ _cbSure=null; }
 }
 // ── Layer-chip nudge helper (used by arrow keys) ───────────────────────
 // Moves the currently-selected canvas layer chip by (dxPx, dyPx) in

@@ -70,5 +70,17 @@
  "16lo-delwin DW9": {
   "now": "SE9 (every show is sealed): the app keeps its copy of a deleted file on this computer, so Undo and an older save find it; the check wants it thrown away",
   "says": "threw: _fsTrash is not defined"
+ },
+ "Simple: Destination Properties copies and pastes Size, Position and Rotation between": {
+  "now": "BP1 to BP3: the blend keeps its share, the gap and the place by hand stay (Omar 2026-12-13: \"the blend zone should keep it percentage size of the new overall destinations\"): a size reset no longer moves the destination back to the middle line, so the position reset after it has something to do: one step more",
+  "says": "aspect / pasted / fields follow / one undo step per paste / reset returns to as-opened / five steps in all (the size reset re-centres the destination, so the position reset has nothing left to change and leaves no empty step): expected [[\"Aspect 16:9\",\"Aspect 32:9\"],[1280,720,0,20,180],[\"1280\",\"0\",\"180\"],[1,2,3],true,5], got [[\"Aspect 16:9\",\"Aspect 32:9\"],[1280,720,0,20,180],[\"1280\",\"0\",\"180\"],[1,2,3],true,6]"
+ },
+ "no overlap rule: an arrow key held down on a destination that has a second row under it": {
+  "now": "BP4, BP11: the blend keeps its share, the gap and the place by hand stay (Omar 2026-12-13: \"the blend zone should keep it percentage size of the new overall destinations\"): the second row moves down along with the first, so nothing has to be refused",
+  "says": "after 12 repeats [alert, times a dialog opened, everything back] / after one more press under the alert / after OK [dialog up, times opened, everything back, undo steps]: expected [[\"Destinations can't overlap\",1,true],[\"Destinations can't overlap\",1,true],[false,1,true,0]], got [[\"\",0,false],[\"\",0,false],[false,0,false,1]]"
+ },
+ "no overlap: with a second row under destination 1, a height change": {
+  "now": "BP4, BP11: the same for the corner, a typed height and the I/O Patch",
+  "says": "per path and Blend Zones state: [path, Blend Zones, what came up, everything back, undo steps left]: expected [[\"corner handle\",\"off\",\"blocked\",true,0],[\"typed H\",\"off\",\"blocked\",true,0],[\"I/O Patch resolution\",\"off\",\"blocked\",true,0],[\"corner handle\",\"on\",\"asked\",true,0],[\"typed H\",\"on\",\"asked\",true,0],[\"I/O Patch resolution\",\"on\",\"asked\",true,0]], got [[\"corner handle\",\"off\",\"silent no overlap\",false,1],[\"typed H\",\"off\",\"silent no overlap\",false,1],[\"I/O Patch resolution\",\"off\",\"silent no overlap\",false,0],[\"corner handle\",\"on\",\"silent no overlap\",false,1],[\"typed H\",\"on\",\"silent no overlap\",false,1],[\"I/O Patch resolution\",\"on\",\"silent no overlap\",false,0]]"
  }
 }

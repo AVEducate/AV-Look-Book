@@ -1954,26 +1954,35 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   one's, `_blendPairInfo`).
   - **Why it was so**: five cascades, one per way to change a size. `updateScreenSize` and `_sysReflowAfterResize` moved only what stood past the old
     edge, so a blended neighbour stayed and the blend grew to 672 px; the blend window and the corner drag kept the pixels.
-  - **Now one rule** (`engine/sizes.js`): `sizesPicture()` notes every place and size in every preset, the sizes change, `sizesPlace()` places everything again
-    from that picture. `sizesChange(fn)` = both; `destSize(s,w,h)` = a resolution, wherever it is typed; the corner drag = `destSizing`. A NEW way to change a
-    size must go through one of these: never write `s.w` and move others yourself.
-  - **Who goes by whom** (the first version sorted by left edges and added up; a reviewer broke it with walls, stacks and arrow keys, 16 findings): a destination
-    is placed by the ones it really stands beside (x) or under (y), measured by the smaller one's side; a mere corner of somebody else places nobody. A blend =
-    the same share of the narrower one; the nearest one = the same gap; everybody else is just not run into. Wholly in front of bigger ones: it goes along with
-    the one behind it. Nobody before it: it stays, or goes along with its column (row). One row: on its common line, when its place is one the strip ever gave it.
-  - **The picture is the one from before the FIRST of several changes** (`_szMemory().pic`, per preset, for the open show): as long as a preset stands as the rule
-    left it (every state it made is known, so Undo is fine too). Without it an in-between state (one screen of a wall bigger, the others not yet) had lost who
-    belonged to whom, 1 px arrow presses rounded the blend back to its old pixels, and an emptied box lost it. `reclampLayers` keeps the place of a layer before a
-    smaller size cut it, the same way (`_szMemory().layer`); `updateScreenSize` had a second copy of that clamp, gone.
+  - **Now one rule, in a file of its own: `engine/layout.js`, `layoutAgain(m, now, line)`.** Only arithmetic: how one preset stood + the new sizes = the new places; it
+    knows no show, so `tests/layout_rule.mjs` can throw thousands of random layouts at it (run_smoke.mjs does, every time). `engine/sizes.js` takes the pictures and puts
+    the places into the show: `sizesChange(fn)`, `destSize(s,w,h)` = a resolution wherever it is typed, `destSizing` = the corner drag, `destTurned` = a turn by 90 degrees,
+    `sizesPasted` = a preset copied before sizes changed. A NEW way to change a size must go through one of these: never write `s.w` and move others yourself.
+  - **Who goes by whom** (third version; the first added up left edges, the second moved everybody by "its column"; two reviewers broke them with 16 and 21 findings). First left
+    to right, then top to bottom (who stands above whom counts with the new places). Each destination goes by the first that fits: JOINED (it blends with the one before it: the
+    same share of the narrower one; or touches it), IN LINE (same start, middle or end as a neighbour: those in line move as one; two of one size are in line every way, so the
+    nearest of another size tells which), A DISTANCE (the gap to the nearest stays), ALONE (it stays, or goes along with the nearest neighbour's edge; the big ones stay, the small
+    ones follow). Nobody is run into who was clear before; the left and top edge of the whole stay. Wholly in front of BIGGER ones: laid out among their like, then along with the one
+    behind. Taken off the preset: its place is kept and counts, unless somebody stands on it now (Fit Canvas): then it counts for nobody.
+  - **One single row** keeps its common line as + Destination lays it. Only a LOWER one standing in the middle proves a line (the tallest always stands on it); tops or bottoms
+    lined up by hand stay lined up. `ways` = the line counted with or without the ones taken off, and with the heights from before a turn.
+  - **The picture is the one from before the FIRST of several changes** (`_szMemory().pic`, per preset, for the open show), as long as a preset stands as the rule left it (every state it
+    made is known, so Undo is fine too). It makes "there and back" exact to the pixel. The rule does not depend on it: a wall whose first screen was made 4K, saved, opened
+    again and finished the next day still ends right, because the rows are in line.
+  - **After the places always in this order** (`_szSettle`): the combined screens (`_cbNorm`), then the layers (`reclampLayers`: of the ones that changed, of the masters of their
+    combined screens, and of those cut before). What a size in between cuts is noted (`_szMemory().layer`, `.combo`) and comes back with the size: a layer's place, the switch of a
+    combined screen that breaks up for a moment because a width box was emptied.
   - A wall asks no "Create Blend Zone?" for two of its own screens that only come to touch in between (`sizesSameBlend`, in `_ovlNew`).
   - With it: a height no longer re-centres a stack somebody built by hand; a turned destination counts with its sides swapped; `_blendAxisOf` reads above / below for
     a narrow one wholly under a wide one (it read side by side, 100 %).
   - Set for all > Resolution (`destsSetAll`) and Edit Show Info > Update Show (`confirmQSEdit`) laid the strip again and threw every blend away; they go
     through the rule too. A destination that comes in stands at the end (`initStripPositions`, as + Destination). Open question A of the fault list is what is
     left: deleting or duplicating a destination, and fewer of them in Update Show, still lay the strip again (`repackPositions`).
-  - Checks BP1-BP10 (`tests/more/blend.js`); `tools/blendpct/` beside the redesign copy: 49 cases by every way (the version before: 24 of the first 38 wrong), 3,400
-    random rows (without a blend exactly the old result, with blends every share holds), 1,768 walls and stacks (walls.mjs: changed one by one in any order =
-    the exact wall, and back), 1,500 layouts of any kind (any.mjs: the order makes no difference, back is exactly back).
+  - A corner drag sizes only what blends with the dragged one; one behind it, in front of it or taken off that preset keeps its resolution (an LED behind a small
+    screen grew along, in every version before).
+  - Checks BP1-BP17 (`tests/more/blend.js`), `tests/layout_rule.mjs`; `tools/blendpct/` beside the redesign copy: 49 cases by every way, 3,400 random rows (without a blend
+    exactly the old result), walls.mjs (changed one by one in any order = the exact wall, and back), any.mjs. LESSON: a home-made random generator `(r * 1103515245 + 12345) &
+    0x7fffffff` runs in a circle of 14,000 numbers in JavaScript (the product does not fit a double): use `Math.imul`. The tests before that looked at a fraction of what they said.
 
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
   interpolation filter toggles, upscale-factor notes, per-layer "sharp pixels", any licence mention.

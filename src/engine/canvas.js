@@ -75,16 +75,6 @@ function _bdDrawH(v){ return (_bdDrawn&&_bdDrawn.h>v)?_bdDrawn.h:v; }
 // (Keep my layout / Re-arrange everything) when deliberate positioning exists.
 // Paste + snapshot-restore keep calling setRotation directly — never prompt.
 
-// Effective dims at an EXPLICIT rotation (getEffectiveDims math, injectable rot).
-function _effDimsAt(s, rot){
-  const w=parseInt(s.w)||0, h=parseInt(s.h)||0;
-  const r=((rot%360)+360)%360;
-  if(r===0||r===180)return{w,h};
-  if(r===90||r===270)return{w:h,h:w};
-  const rad=r*Math.PI/180;
-  const c=Math.abs(Math.cos(rad)), si=Math.abs(Math.sin(rad));
-  return{w:Math.round(w*c+h*si), h:Math.round(w*si+h*c)};
-}
 
 // True when pid's stored positions still match the untouched auto strip that
 // repackPositions would produce. sid/baseRot evaluate THAT screen at its
@@ -93,7 +83,7 @@ function _effDimsAt(s, rot){
 function _isAutoStripLayout(pid, sid, baseRot){
   const p=presets.find(x=>x.id===pid); if(!p) return true;
   if(!p.positions || !Object.keys(p.positions).length) return true;
-  const dims=s=>(s.id===sid && baseRot!==undefined)?_effDimsAt(s,baseRot):getEffectiveDims(s,pid);
+  const dims=s=>(s.id===sid && baseRot!==undefined)?effDimsTurned(parseInt(s.w)||0,parseInt(s.h)||0,baseRot):getEffectiveDims(s,pid);
   const maxH=screens.reduce((a,s)=>Math.max(a,dims(s).h),1);
   let curX=0;
   for(const s of screens){
@@ -105,44 +95,6 @@ function _isAutoStripLayout(pid, sid, baseRot){
   return true;
 }
 
-// "Keep my layout": re-flow the rotated screen's ROW so its new footprint
-// slots in with every adjacent relationship preserved verbatim — blend
-// overlaps (negative gaps) and deliberate dead space (positive gaps) keep
-// their exact pixel values, so rotation can never open an accidental gap
-// (2026-08-20, 16dq — was a naive centre-swap that left width-delta holes).
-// Screens in other rows (no y-range overlap with the rotated screen) and
-// other presets stay exactly where the user put them.
-function _rotKeepInPlace(pid, sid, prevDims){
-  const p=presets.find(x=>x.id===pid); if(!p||!p.positions||!p.positions[sid]) return;
-  const s=screens.find(x=>x.id===sid); if(!s) return;
-  const nd=getEffectiveDims(s,pid);
-  const rp=p.positions[sid];
-  // Row = every positioned screen whose PRE-rotation y-range overlaps the
-  // rotated screen's pre-rotation y-range.
-  const oldD=o=> o.id===sid ? prevDims : getEffectiveDims(o,pid);
-  const y1=rp.y, y2=rp.y+prevDims.h;
-  const row=screens.filter(o=>{
-    const op=p.positions[o.id]; if(!op) return false;
-    const d=oldD(o);
-    return op.y<y2 && y1<op.y+d.h;
-  }).sort((a,b)=>p.positions[a.id].x-p.positions[b.id].x);
-  if(!row.length) return;
-  // Capture each adjacent pair's OLD gap before any move.
-  const gaps=[];
-  for(let i=0;i<row.length-1;i++){
-    gaps.push(p.positions[row[i+1].id].x-(p.positions[row[i].id].x+oldD(row[i]).w));
-  }
-  // Vertical: keep the rotated screen's centre. Horizontal is owned by the
-  // strip re-flow below (a centre-swap there would change neighbour gaps).
-  setPosition(p, sid, rp.x, Math.max(0, Math.round(rp.y+(prevDims.h-nd.h)/2)));
-  // Re-flow the row left-to-right: NEW widths, identical gaps.
-  let curX=p.positions[row[0].id].x;
-  for(let i=0;i<row.length;i++){
-    const o=row[i];
-    setPosition(p, o.id, Math.round(curX), p.positions[o.id].y);
-    if(i<row.length-1) curX+=getEffectiveDims(o,pid).w+gaps[i];
-  }
-}
 
 // Effective layout dimensions accounting for rotation.
 // For 0/180 → raw {w,h}; for 90/270 → swapped; arbitrary → AABB of rotated rect.
@@ -573,8 +525,12 @@ function _cbRotLock(pid,sid){
   }
   return null;
 }
+let _cbSure=null;   /* a Map while nothing can move (only layers change): the groups of each preset, worked out once */
 function _cbGroups(p){
   p=_cbP(p); if(!p||typeof screens==='undefined'||!Array.isArray(screens)) return [];
+  if(!_cbSure) return _cbGroupsNow(p); let g=_cbSure.get(p); if(!g) _cbSure.set(p,g=_cbGroupsNow(p)); return g;
+}
+function _cbGroupsNow(p){
   const pos=p.positions||{};
   const list=screens.filter(function(s){ return s&&!_bdIs(s)&&!_screenHidden(p,s.id)&&pos[s.id]; });
   const r=list.map(function(s){ const q=pos[s.id], e=getEffectiveDims(s,p.id); return {x:+q.x||0,y:+q.y||0,w:+e.w||0,h:+e.h||0}; });
@@ -640,21 +596,22 @@ function _cbNorm(asOpen){
     if(!p) return;
     const c=p.combo||null, gs=_cbGroups(p);
     if(!c&&!gs.length) return;
-    const out={}, used={}; let ch=false;
+    const out={}, used={}, back=[]; let ch=false;
     gs.forEach(function(g){
       const k=_cbMatch(c,g,used); let e;
-      if(k===null){ e={on:!asOpen&&!g.rot,ids:g.ids.slice()}; if(g.rot&&!asOpen) e.rot=1; ch=true; }   /* 16lg-blend-fix (D4): made now with a turned member: one screen once it is turned back */
+      if(k===null){ const was=_szCut&&_szCut.combo[p.id+'|'+g.ids.join('|')]; e=was?JSON.parse(was):{on:!asOpen&&!g.rot,ids:g.ids.slice()}; if(!was&&g.rot&&!asOpen) e.rot=1; ch=true; }   /* 16lg-blend-fix (D4): made now with a turned member: one screen once it is turned back */
       else {
         used[k]=1; e=c[k];
         if(k!==g.master){ ch=true; if(e&&e.on) _cbClampOwn(p,k); e=Object.assign({},e); delete e.keep; }   /* a new master (the list reordered, the old one deleted): the old one's layers back inside it */
         if(!Array.isArray(e.ids)||e.ids.join('|')!==g.ids.join('|')){ e=Object.assign({},e,{ids:g.ids.slice()}); ch=true; }
         if(g.rot&&e.on){ e=Object.assign({},e,{on:false,rot:1}); _cbPause(p,g.master,e); ch=true; }   /* 16lg-blend-fix (D4): a member turned: separate screens, the master's layers back inside it, their combined places kept */
-        else if(!g.rot&&e.rot){ e=Object.assign({},e,{on:true}); delete e.rot; _cbResume(p,g.master,e); ch=true; }   /* turned back: one combined screen again, the places back */
+        else if(!g.rot&&e.rot){ e=Object.assign({},e,{on:true}); delete e.rot; _cbResume(p,g.master,e); back.push(g.master); ch=true; }   /* turned back: one combined screen again, the places back */
       }
       out[g.master]=e;
     });
-    if(c) Object.keys(c).forEach(function(k){ if(!used[k]){ ch=true; if(c[k]&&c[k].on&&!out[k]) _cbClampOwn(p,k); } });
+    if(c) Object.keys(c).forEach(function(k){ if(!used[k]){ ch=true; if(_szCut&&c[k]&&Array.isArray(c[k].ids)) _szCut.combo[p.id+'|'+c[k].ids.join('|')]=JSON.stringify(c[k]); if(c[k]&&c[k].on&&!out[k]) _cbClampOwn(p,k); } });
     if(ch){ if(Object.keys(out).length) p.combo=out; else delete p.combo; }
+    back.forEach(function(k){ layersInside(p,k); });   /* sizes may have changed while it was apart */
   });
 }
 function _cbOpen(){ _cbNorm(true); }
@@ -666,7 +623,7 @@ function _cbToggle(pid,aSid){
   pushUndo();
   const ne=Object.assign({},e);
   if(e.on){ ne.on=false; p.combo[g.master]=ne; _cbPause(p,g.master,ne); }   /* 16lg-blend-fix (D4): the same keep as a turned member */
-  else { ne.on=true; p.combo[g.master]=ne; _cbResume(p,g.master,ne); }   /* a layer moved while it was off stays where it was put */
+  else { ne.on=true; p.combo[g.master]=ne; _cbResume(p,g.master,ne); layersInside(p,g.master); }   /* a layer moved while it was off stays where it was put; sizes may have changed meanwhile */
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   scheduleRender();
   lbSay('a combined screen was switched');

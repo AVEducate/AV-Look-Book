@@ -19,6 +19,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { WATCH, outside } from './who_writes.mjs';
+import { layoutRule } from './layout_rule.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEPLOY = process.env.LB_DEPLOY || join(ROOT, 'deploy');   // LB_DEPLOY / LB_HTTP / LB_CDP / LB_OUT let a second copy of the gate test another page folder (bisecting a merge) without touching the goldens
@@ -130,6 +131,7 @@ function diffText(a, b) {
 }
 
 let failed = false, known = 0;
+if (!process.env.LB_DEPLOY && !golden && !process.argv.includes('--examples')) { const q = layoutRule(ROOT); if (Object.keys(q.broke).length) { failed = true; console.log('✗ the rule for new sizes (tests/layout_rule.mjs): ' + JSON.stringify(q.broke)); for (const k in q.broke) console.log('    ' + k + ': ' + q.first[k]); } else console.log('✓ the rule for new sizes: ' + q.layouts + ' random layouts, every property holds'); }
 try {
   const t = await target();
   const { ws, send } = await connect(t.webSocketDebuggerUrl);

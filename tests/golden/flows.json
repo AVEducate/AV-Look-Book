@@ -3545,6 +3545,34 @@
    "ok": true
   },
   {
+   "name": "Video Presets 16md-blendpct BP11: those in line stay in line and nothing is asked: three over a floor, a big screen with two beside it and a floor, a tower beside a stack, a banner, one over a row, tops and bottoms lined up by hand; a delay screen lower right is not run into",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP12: a destination taken off a preset: the others keep their blend, their gap and stay clear there too, also after Fit Canvas; the eye button still refuses when its place is taken; two that take turns on one place",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP13: two in front of a wall keep their blend (10 %) or stay side by side; double-stacked projectors push the next one; a small one in front goes along up and down; its corner dragged leaves the big one behind it at its resolution",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP14: a wall made 4K one by one ends right also when the show is opened again, a preset is added, another destination is moved by hand or added in between; an uneven wall made even",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP15: layers on one combined screen stay on it after every new size (Edit Show Info, the neighbour smaller, switched off meanwhile); a width emptied or mistyped in the blend window and then typed right: the layer and the switch are as before",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP16: a preset copied before the sizes changed and pasted after: the same blend (10 %) as in the preset it came from; a layer cut in between comes back to the place it has there, not to one of the preset that was overwritten",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP17: a destination turned by 90 degrees with \"Keep my layout\" blends by the same share of its new width, the others keep their line; turned back everything stands as before",
+   "ok": true
+  },
+  {
    "name": "I/O Patch 16mb-onecol LX16: a show from before one colour per source keeps the colours it was saved with through a rename (CAM 1: red layers, a pink card) also after saving and opening; a name typed on an AUX or as a background in it keeps its colour too (it turned grey at the next opening)",
    "ok": true
   },

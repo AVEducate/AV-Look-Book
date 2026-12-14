@@ -4,6 +4,7 @@
  "gui/page.html",
  "engine/backups.js",
  "engine/canvas.js",
+ "engine/layout.js",
  "engine/sizes.js",
  "engine/checks.js",
  "engine/clips.js",

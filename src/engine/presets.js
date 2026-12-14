@@ -120,7 +120,7 @@ function setShowMode(pid,sid,mode){ const p=presets.find(function(x){ return x.i
 function destHide(pid,sid){ pushUndo(); const p=presets.find(function(x){ return x.id===pid; }); if(p){ if(!p.hiddenScreens) p.hiddenScreens={}; p.hiddenScreens[sid]=true; } }   /* Remove from Preset */
 /* a preset moves in the strip; one that was copied is put over another, which keeps its place, code, name and notes */
 function presetMove(from,to){ const m=presets.splice(from,1)[0]; presets.splice(Math.max(0,Math.min(presets.length,to)),0,m); }
-function presetPutCopy(pid,copy){ const i=presets.findIndex(function(x){ return x.id===pid; }), t=presets[i]; if(!t) return; copy.id=t.id; copy.code=t.code; copy.name=t.name; copy.notes=t.notes; presets[i]=copy; }
+function presetPutCopy(pid,copy){ const i=presets.findIndex(function(x){ return x.id===pid; }), t=presets[i]; if(!t) return; copy.id=t.id; copy.code=t.code; copy.name=t.name; copy.notes=t.notes; const as=copy._as; delete copy._as; presets[i]=copy; sizesPasted(copy,as); }
 function getShowMode(pid,sid){const p=presets.find(p=>p.id===pid);return(p&&p.showMode&&p.showMode[sid])||'show'}
 
 // ── Per-preset rotation with P01-as-global semantics ─────────────────
@@ -195,7 +195,7 @@ function _qsClonePreset(){
     screenName:inherit('screenName'), bgNames:inherit('bgNames'), rotations:inherit('rotations'), opacities:inherit('opacities'), layerFx:inherit('layerFx'), bgBox:inherit('bgBox')   /* 16li-bgsrc */
   };
   Object.keys(np).forEach(k=>{ if(np[k]===undefined) delete np[k]; });
-  presets.push(np);
+  presets.push(np); sizesCopied(master.id,np.id);
 }
 /* F. EDID note: free text per destination per preset. Field name kept (preset.edidNotes[sid]) so old shows read back. */
 function getEdidNote(pid,sid){ const p=presets.find(x=>x.id===pid); return (p&&p.edidNotes&&p.edidNotes[sid])||''; }
@@ -261,7 +261,7 @@ function addPreset(){
   // Strip undefined fields so the object stays clean
   Object.keys(newPreset).forEach(k=>{if(newPreset[k]===undefined)delete newPreset[k];});
 
-  presets.push(newPreset);
+  presets.push(newPreset); sizesCopied(master.id,newPreset.id);
   scheduleRender();
 }
 

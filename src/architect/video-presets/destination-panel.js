@@ -70,12 +70,12 @@ function _bdFmtBox(el){
 // rotation when the value was already written live via reflow:'none'; omit
 // for discrete edits. Dialog: confirm/Enter = Keep my layout (safe reflex),
 // cancel/Escape = Re-arrange everything (identical to the historical behavior).
-function setRotationSmart(pid, sid, val, baselineRot){
+function setRotationSmart(pid, sid, val){
   if(_bdIsId(sid)) return;   /* 16kx-backdrop: sized in feet as it stands */
   if(_cbRotLock(pid,sid)) return;   /* 16lg-blend-fix2 (R1): not while it is part of one combined screen (no Undo step, no question) */
   const s=screens.find(x=>x.id===sid); if(!s) return;
   const v=Math.max(-360, Math.min(360, parseFloat(val)||0));
-  const base=(baselineRot===undefined||baselineRot===null)?getRotation(pid,sid):baselineRot;
+  const base=getRotation(pid,sid);
   const swaps=r=>((Math.abs(r)%180)>=45)&&((Math.abs(r)%180)<135);
   if(swaps(base)===swaps(v)){ setRotation(pid,sid,v,{reflow:'none'}); return; }
   // Footprint flips. Same affected-preset set the historical repack used.
@@ -83,14 +83,11 @@ function setRotationSmart(pid, sid, val, baselineRot){
     ? presets.filter(p=>!(p.rotations && p.rotations[sid]!==undefined && p.rotations[sid]!==null)).map(p=>p.id)
     : [pid];
   const deliberate=affected.filter(id=>!_isAutoStripLayout(id, sid, base));
-  const prevDims=_effDimsAt(s, base);
+  const was=sizesPicture().filter(function(o){ return affected.indexOf(o.p.id)>=0; });   /* how everything stood before the turn */
   if(typeof pushUndo==='function') pushUndo();
   setRotation(pid,sid,v,{reflow:'none'});
   const commit=keep=>{
-    affected.forEach(id=>{
-      if(keep && deliberate.indexOf(id)>=0) _rotKeepInPlace(id, sid, prevDims);
-      else repackPositions(id);
-    });
+    destTurned(was,sid,keep?deliberate:[]);
     scheduleRender();
   };
   if(!deliberate.length){ commit(false); return; }

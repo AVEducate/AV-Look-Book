@@ -36,7 +36,7 @@ what Quick Setup asks for: a show built from its list (Build My Show), an open s
 - `showBuild` ✎: A new show from Quick Setup's list
 
 ## engine/canvas.js
-where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (61 functions, 617 lines)
+where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (60 functions, 581 lines)
 
 - `_bdCanvasReport`: Works out the canvas size without the backdrops
 - `_bdDrawH`: Gives the canvas height to draw, backdrops included
@@ -54,7 +54,8 @@ where destinations sit: positions, packing, canvas size, overlaps, blends, combi
 - `_cbFind`: Finds a destination's combined screen and its role in it
 - `_cbFull`: Says if the blended destinations fill the whole combined rectangle
 - `_cbGroupOf`: Finds the blend group a destination belongs to
-- `_cbGroups` ✎: Finds the groups of overlapping destinations that form one blend
+- `_cbGroups`: The blend groups of a preset (once while nothing moves)
+- `_cbGroupsNow` ✎: The blend groups of a preset, worked out now
 - `_cbMatch`: Finds the saved combined-screen setting that belongs to a blend group
 - `_cbMaxF`: Gives the biggest size a destination's layers may have
 - `_cbNorm` ✎: Keeps every preset's combined screens in step with its blends
@@ -66,7 +67,6 @@ where destinations sit: positions, packing, canvas size, overlaps, blends, combi
 - `_cbResume` ✎: Puts layers back where they sat on the combined screen
 - `_cbRotLock`: Finds the preset where a combined screen blocks rotating a destination
 - `_cbToggle` ✎: Switches One combined screen on or off, one undo step
-- `_effDimsAt` ≈ getEffectiveDims: Works out a destination's footprint at a given rotation
 - `_fitCanvasAfterDrop`: Fits the canvas again after a Free Position drag
 - `_fitCanvasApply`: Moves a preset's destinations to remove that empty space
 - `_fitCanvasPlan`: Works out the empty space left of and above the destinations
@@ -86,7 +86,6 @@ where destinations sit: positions, packing, canvas size, overlaps, blends, combi
 - `_ovlRevert`: Puts the show back as it was before an overlap
 - `_pxPerFoot`: Gives how many pixels make one foot
 - `_pxToFt`: Turns pixels into feet
-- `_rotKeepInPlace`: Refits a row after a rotation, keeping every gap and blend
 - `_setBlendPxY`: Sets a top / bottom blend by moving the lower destinations
 - `effDimsTurned`: A size turned by so many degrees
 - `effH` ≈ getEffectiveDims: Gives a destination's height after it is turned.
@@ -266,7 +265,7 @@ tiny helpers with no rule of the app in them and no screen: an id, escaping text
 - `uid`: Makes a random id for a new item
 
 ## engine/layers.js
-a layer's record: content, size, place, crop, mask, AOI, effects, rotation, order, name (50 functions, 442 lines)
+a layer's record: content, size, place, crop, mask, AOI, effects, rotation, order, name (51 functions, 440 lines)
 
 - `_cbClampOwn` ✎: Pulls a destination's layers back inside its own edges
 - `_clampLayerPos`: Keeps a layer's place inside its limits
@@ -303,8 +302,9 @@ a layer's record: content, size, place, crop, mask, AOI, effects, rotation, orde
 - `getRotation`: Reads a destination's rotation in a preset
 - `homeSetL`: Gives a layer its content as one Undo step
 - `layerGone` ✎: A layer leaves its place in one preset
+- `layersInside` ✎: Keeps one destination's layers inside it
 - `pasteAOI` ✎: Pastes the copied AOI, trimmed to fit the destination
-- `reclampLayers` ✎: Pulls a destination's layers back inside after a size change
+- `reclampLayers`: After a size change: keeps the layers inside, or brings cut ones back
 - `removeLayerGlobally` ✎: Removes a layer from every preset and closes its panel
 - `resetAOIFull`: Puts the AOI back to the whole destination
 - `resetAllLayerPositions` ✎ ≈ resetLayerPosition: Puts all of a destination's layers back to default size and place
@@ -318,6 +318,14 @@ a layer's record: content, size, place, crop, mask, AOI, effects, rotation, orde
 - `setLayerSize` ✎: Sets a layer's size and place and updates its open panel
 - `setRotation` ✎: Sets a destination's rotation and repacks the row when needed
 - `toggleAOI` ✎: Turns a destination's AOI on or off
+
+## engine/layout.js
+where everything stands after sizes have changed: from how it stood before and the new sizes to the new places. Only arithmetic (4 functions, 96 lines)
+
+- `_loWay`: One way of the rule, left to right or top to bottom: joined, in line, a distance, alone
+- `_loWho`: Who belongs to whom in a layout: in front, side by side, one above the other, one blend (worked out once)
+- `_szOver`: How much two boxes share on one side
+- `layoutAgain`: THE rule: where everything stands after sizes have changed (only arithmetic)
 
 ## engine/media.js
 picture and video files: storing, reading their details, covers, relink, trash (18 functions, 151 lines)
@@ -381,7 +389,7 @@ rules for any name: next free default name, clashes, capitals, length, refusing 
 - `homeSetScreenName` ✎: Renames a destination everywhere, refusing a name already used
 
 ## engine/outputs.js
-destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (111 functions, 712 lines)
+destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (111 functions, 711 lines)
 
 - `_auxSizeOk`: Checks an AUX is no bigger than 3840 x 2160
 - `_auxSizeRefused`: Refuses a size too big for an AUX, with a message
@@ -710,23 +718,26 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `showInfo`: The show's own name, date, venue or canvas size
 
 ## engine/sizes.js
-every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (19 functions, 155 lines)
+every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (22 functions, 128 lines)
 
-- `_szAlong`: Places the destinations along one side: share of a blend, gap, or along with their column or row
+- `_szBox`: A layer's place as one text
 - `_szDims`: Each destination's size as it stands in a preset
 - `_szMemory`: What the sizes rule remembers while a show is open: the first picture, layers before they were cut
+- `_szNote`: Remembers where a layer was before a size change cut it
 - `_szNow`: How every destination of a preset stands now
-- `_szOver`: How much two boxes share on one side
+- `_szSettle`: After new places: the combined screens, then the layers
 - `_szState`: A short name for how a preset stands, to know it again
-- `_szWho`: Who belongs to whom in a layout: side by side, one above the other, in front (worked out once)
-- `_szWork`: The new places of one layout after its sizes changed
 - `blendBreak` ✎: A blend taken away, side by side or one above the other
 - `blendPxSet` ✎: The overlap of two destinations in pixels; what comes after moves with it
 - `destSize` ✎: A destination gets another resolution, wherever it is typed or picked
 - `destSizeInBlend`: A size typed in the blend window
 - `destSizing` ✎: A corner is dragged: works the strip out again on every move
+- `destTurned`: A destination turned by 90 degrees: the rule or a clean strip
 - `posTyped` ✎: A place typed in Destination Properties
+- `sizesAs`: The sizes a copied preset's places were made for
 - `sizesChange`: THE rule for every size change: picture, change, place
+- `sizesCopied`: A preset that is a copy keeps what is known of its places
+- `sizesPasted`: A pasted preset follows the sizes that changed since it was copied
 - `sizesPicture`: How every destination stands in every preset before the first of several size changes
 - `sizesPlace`: Places every destination again after a size change, by the ones it stands beside or under
 - `sizesSameBlend`: Two screens of one blended wall that only come to touch while the sizes change: nothing is asked
@@ -1275,7 +1286,7 @@ Video Presets, what happens: drawing the canvas, the preset rows and their boxes
 - `showMoveSymbol`: Shows the move arrows on a destination
 
 ## architect/video-presets/destination-panel.js
-Video Presets, what happens: Destination Properties, the blend window, resolution picker of a destination, approval pills (24 functions, 546 lines)
+Video Presets, what happens: Destination Properties, the blend window, resolution picker of a destination, approval pills (24 functions, 543 lines)
 
 - `_bdFmtBox`: Rewrites a typed backdrop size the way it was understood
 - `_bdProps`: Opens a backdrop's Destination Properties and saves what is changed

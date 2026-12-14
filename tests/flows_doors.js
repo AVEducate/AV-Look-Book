@@ -1,5 +1,5 @@
-// Functions no button of the app has reached for a long time (gone from src/ on 2026-12-14) that older checks still call: a destination's name in one preset
-// only (setScreenName), the I/O Patch's old scope switch, the old click on Advanced's canvas, the CSV export without a button. Word for word as they were, only
+// Functions no button of the app has reached for a long time (gone from src/ on 2026-12-14) that older checks still call: a destination's or an AUX's name
+// in one preset only (setScreenName, setDSMName), the I/O Patch's old scope switch, the old click on Advanced's canvas, the CSV export without a button. Word for word as they were, only
 // for those checks. Loaded into the page by run_smoke.mjs before the checks; the app knows nothing of it.
 function _doExportCSV(){
   try{
@@ -115,6 +115,15 @@ function setScreenName(pid, sid, name){
     p.screenName[sid]=trimmed;
   } else {
     delete p.screenName[sid]; // revert to global
+  }
+}
+function setDSMName(pid, dsmId, name){
+  const p=presets.find(x=>x.id===pid);if(!p)return;
+  if(!p.dsmName)p.dsmName={};
+  if(name&&name.trim()&&name.trim()!==dsms.find(x=>x.id===dsmId)?.name){
+    p.dsmName[dsmId]=name.trim();
+  } else {
+    delete p.dsmName[dsmId]; // revert to global
   }
 }
 'ready';
