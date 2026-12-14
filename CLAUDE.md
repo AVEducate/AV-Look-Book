@@ -23,7 +23,7 @@ the Excel cue sheet, the I/O Excel, the Wire drawing, and Send. (The old CSV exp
   `welcome-preload.js`, `welcome.html`, `build/` icons. `package.json` version must equal the tag.
 - `.github/workflows/release.yml` — builds Mac + Windows installers on every `v*` tag; tags with a `-` are pre-releases.
 - `tests/` — the regression gate: `run_smoke.mjs`, `smoke_probe.js` (what each example show produces),
-  `flows_probe.js` (drives the app like a user, Simple + Advanced, all three tools), `golden/`.
+  `flows_probe.js` (drives the app like a user, Simple + Advanced, all three tools), `more/` (newer checks in files of their own, `help.js` first), `golden/`.
 - `tools/` — `build.mjs` (THE build command: joins `src/` and stops on a missing name, a double function, a newly broken layer rule),
   `build/` (its checks; `same.mjs` = are two pages the same program), `check_js.py` (run after every page edit; give it a path to check a scratch copy), `cdp.mjs` (drive the dev shell).
 - `deploy/quick_guide.html` / `.pdf` — the Quick Guide. `deploy/landing-*.html`, `site/` — website blocks, the download
@@ -46,8 +46,13 @@ To test: `node tools/build.mjs`, then serve `deploy/` (`python3 -m http.server 8
    function is written twice, an Engine function touches the screen, calls a tool or looks at a tool's variable, something outside the Engine
    newly changes the show, a sentence of the Engine has no answer, or the Engine no longer runs by itself (`tools/build/alone.mjs`: only the files
    of `src/engine/`, no page: it opens, changes, undoes, checks and saves a show).
-3. `src/layers.json` lists the places that broke those rules on the day of the split. The list may only get SHORTER (`node tools/build.mjs --tidy`
-   takes mended names off). Never add a name to it to get a build through: put the change where it belongs.
+3. **Only the Engine changes the show** (since 2026-12-14: 0 functions outside `src/engine/` do; 93 on the day of the split). A tool reads the mouse,
+   the box or the file and asks: `destHide(pid, sid)`, `wireViewSet('zoom', z)`, `blendPxSet(...)`; the Engine function writes, and makes the Undo step
+   when the change is one action. Need a new change? Look in `MAP.md` for the one that exists, else add it to the Engine file that owns the thing:
+   `sizes.js` (sizes, blends), `build-show.js` (Quick Setup), `presets.js`, `layers.js`, `outputs.js` (destinations, AUX, multiviewers),
+   `patch-pages.js` (I/O Patch pages), `wire-data.js`, `clips.js` (files), `names.js` (renames), `source-door.js` (sources).
+   `src/layers.json` lists what still breaks a rule (today only functions that reach past the sources' door, rule 4). It may only get SHORTER
+   (`node tools/build.mjs --tidy` takes mended names off). Never add a name to it to get a build through.
 4. **A source has one door: `src/engine/source-door.js`.** Only it looks in the lists a source is kept in (`sources`, `customLibrary`, `contentColors`,
    `wireAdvanced.customSources`). Never write `sources.find(...)` again: ask `_srcIo(name)`, `_srcLib(name)`, `_srcWc(name)`. The build counts the
    functions that still reach past it (`reachesSourceLists`). To READ a source ask `srcGet(name)`: a copy with its colours, picture, cable type,

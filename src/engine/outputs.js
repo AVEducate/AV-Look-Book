@@ -620,6 +620,7 @@ function screenNew(o){
   setShowInfo('w',screens.reduce(function(a,x){ return a+parseInt(x.w); },0)); setShowInfo('h',screens.reduce(function(a,x){ return Math.max(a,parseInt(x.h)); },0));
 }
 function destNotesSet(sid,v){ const s=screens.find(function(x){ return x.id===sid; }); if(!s||String(s.notes==null?'':s.notes)===v) return false; pushUndo(); s.notes=v; return true; }
+function dsmSizeSet(d,w,h){ d.w=w; d.h=h; }
 /* an AUX / DSM leaves every preset; one Undo step */
 function dsmGone(id){ pushUndo(); dsms=dsms.filter(function(d){ return d.id!==id; }); presets.forEach(function(p){ ['dsmOn','dsmContent','dsmColor','dsmName','dsmType'].forEach(function(k){ if(p[k]) delete p[k][id]; }); }); }
 /* a backdrop's picture ('' = none) and its size in inches; one Undo step each. false = nothing to do */

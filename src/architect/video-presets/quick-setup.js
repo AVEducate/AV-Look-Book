@@ -244,6 +244,10 @@ function qsToggleSetDefault(){
 }
 
 
+/* the rows of the window as the Engine wants them (engine/build-show.js); a row without a typed name gets its default one when it is new */
+function _qsRows(from,to,fresh){
+  const out=[]; for(let i=from;i<to;i++){ const r=qsGetRes(i), typed=_qsScreenNames[i]?String(_qsScreenNames[i]).trim():''; out.push({name:typed||(fresh?_bdQsDef(i):''),w:r.w,h:r.h,bd:_qsBd[i]}); } return out;   /* 16kx-r3 (K) */
+}
 function confirmQS(){
   if(_qsEditMode){ confirmQSEdit(); return; }
   // 2026-09-12 (Omar): the show name is required. The desktop app saves the
@@ -262,47 +266,7 @@ function confirmQS(){
   setShowInfo('date',qsDateV); setShowInfo('venue',qsVenueV);
   _qsApplyMeta();
 
-  // Build screens — use custom names if enabled
-  for(let i=0;i<_qs.screens;i++){
-    const r=qsGetRes(i);
-    const sname=(_qsScreenNames[i]&&_qsScreenNames[i].trim())||_bdQsDef(i);   /* 16kx-r3 (K) */
-    screens.push({id:uid(),name:sname,w:r.w,h:r.h,color:'#1a1a1a'});
-    if(_qsBd[i]) _bdMake(screens[screens.length-1],Object.assign({fresh:true},_qsBd[i]));   /* 16kx-backdrop; 16kx-r3 (M): made as a backdrop, no resolution to give back */
-  }
-
-  const gp0={id:uid(),code:'P01',name:'GLOBAL PRESET 00',layers:{},active:{}};
-  presets.push(gp0);
-  initStripPositions(gp0.id);
-
-  for(let i=1;i<_qs.presets;i++){
-    const n=i+1;
-    const code=n<10?'P0'+n:'P'+n;
-    const np={
-      id:uid(),code,
-      name:'PRESET '+(n<10?'P0'+n:'P'+n),
-      layers:{},active:{},
-      positions:JSON.parse(JSON.stringify(gp0.positions||{}))
-    };
-    presets.push(np);
-  }
-
-  // Build DSMs — default ON for every preset created above (2026-05-21,
-  // matches the addDSM toolbar behavior). User can toggle off per-preset
-  // via the AUX button in the DSM toolbar.
-  for(let i=0;i<_qs.dsms;i++){
-    const newDsm={id:uid(),name:_kzAuxName(),w:1920,h:1080};   /* 16kz-answers (D) */
-    dsms.push(newDsm);
-    presets.forEach(p=>{
-      if(!p.dsmOn) p.dsmOn={};
-      p.dsmOn[newDsm.id]=true;
-    });
-  }
-
-  // Update canvas size
-  let totalW=0,maxH=0;
-  for(let i=0;i<_qs.screens;i++){const r=qsGetRes(i);totalW+=r.w;maxH=Math.max(maxH,r.h);}
-  setShowInfo('w',totalW);
-  setShowInfo('h',maxH);
+  showBuild(_qsRows(0,_qs.screens,true),_qs.presets,_qs.dsms);
 
   closeQS();
   scheduleRender();
@@ -331,88 +295,15 @@ function confirmQSEdit(){
   if((showInfo('venue').trim()||'N/A')!==qsVenueV) setShowInfo('venue',qsVenueV);
   _qsApplyMeta();
 
-  // 2 — Destinations: update kept ones in place, then add / remove the delta.
-  const targetS=Math.max(1,_qs.screens), curS=screens.length;
-  const keepS=Math.min(targetS,curS);
-  for(let i=0;i<keepS;i++){
-    const r=qsGetRes(i);
-    if(r){ screens[i].w=r.w; screens[i].h=r.h; }
-    const nm=_qsScreenNames[i]&&String(_qsScreenNames[i]).trim();
-    if(nm){ const _was=screens[i].name; screens[i].name=nm; if(!(_qsBd[i]&&!_bdIs(screens[i]))) _lbRenamedDest(_was,nm); if(nm!==_was) _lbxOwnNamesGo('dest',screens[i].id); }   /* 16lc-vpaux (C1): renamed here, renamed in every preset */   /* 16kx-r2fix: not for one turning into a backdrop: only ITS rows leave, not an AUX's of the old name */
-  }
-  _bdQsApply(keepS);   /* 16kx-backdrop: made, updated or back to a screen, inside this one undo step */
-  if(targetS>curS){
-    for(let i=curS;i<targetS;i++){
-      const r=qsGetRes(i);
-      const nm=(_qsScreenNames[i]&&String(_qsScreenNames[i]).trim())||_bdQsDef(i);   /* 16kx-r3 (K) */
-      screens.push({id:uid(),name:nm,w:r.w,h:r.h,color:'#1a1a1a'});
-      if(_qsBd[i]) _bdMake(screens[screens.length-1],Object.assign({fresh:true},_qsBd[i]));   /* 16kx-backdrop; 16kx-r3 (M): made as a backdrop, no resolution to give back */
-    }
-  } else if(targetS<curS){
-    const removed=screens.slice(targetS);
-    screens=screens.slice(0,targetS);
-    removed.forEach(function(rs){
-      const sid=rs.id;
-      presets.forEach(function(p){
-        if(p.layers) delete p.layers[sid];
-        if(p.active) delete p.active[sid];
-        if(p.colors) delete p.colors[sid];
-        if(p.bgs) delete p.bgs[sid];
-        if(p.opacities) delete p.opacities[sid];
-        if(p.layerSizes) delete p.layerSizes[sid];
-        if(p.crops) delete p.crops[sid];
-        if(p.layerFx) delete p.layerFx[sid];
-        if(p.aoi) delete p.aoi[sid]; if(p.edidNotes) delete p.edidNotes[sid];
-        if(p.screenName) delete p.screenName[sid];
-        if(p.bgNames) delete p.bgNames[sid];
-        if(p.showMode) delete p.showMode[sid];
-        if(p.rotations) delete p.rotations[sid];
-      });
-      if(typeof sel!=='undefined' && sel && sel.sid===sid) sel=null;
-    });
-  }
-  // Rebuild every preset's destination strip so positions follow the new
-  // set / sizes (mirrors deleteScreen's repack).
-  if(_lbQsGeoSig()!==_qsGeo0) presets.forEach(function(p){ if(typeof repackPositions==='function') repackPositions(p.id); });
+  // 2 — Destinations: what stays is updated in place, then the difference comes or goes; the strip is laid again only when a size or the count changed.
+  const want=Math.max(1,_qs.screens), have=screens.length, keep=Math.min(want,have);
+  destsKept(_qsRows(0,keep,false));
+  _bdQsApply(keep);   /* 16kx-backdrop: made, updated or back to a screen, inside this one undo step */
+  if(want>have) destsMore(_qsRows(have,want,true)); else if(want<have) destsLess(want);
+  if(_lbQsGeoSig()!==_qsGeo0) presets.forEach(function(p){ repackPositions(p.id); });
 
-  // 3 — Presets: clone P01 for increases, drop from the end for decreases.
-  const targetP=Math.max(1,_qs.presets), curP=presets.length;
-  if(targetP>curP){
-    for(let i=curP;i<targetP;i++) _qsClonePreset();
-  } else if(targetP<curP){
-    presets=presets.slice(0,targetP);
-    if(typeof sel!=='undefined' && sel && !presets.some(p=>p.id===sel.pid)) sel=null;
-    if(typeof renumberPresets==='function') renumberPresets();
-  }
-
-  // 4 — DSM / AUX: add / remove the delta (full per-preset cleanup on remove).
-  const targetD=Math.max(0,_qs.dsms), curD=dsms.length;
-  if(targetD>curD){
-    for(let i=curD;i<targetD;i++){
-      const nd={id:uid(),name:_kzAuxName(),w:1920,h:1080};   /* 16kz-answers (D) */
-      dsms.push(nd);
-      presets.forEach(function(p){ if(!p.dsmOn) p.dsmOn={}; p.dsmOn[nd.id]=true; });
-    }
-  } else if(targetD<curD){
-    const dropped=dsms.slice(targetD);
-    dsms=dsms.slice(0,targetD);
-    dropped.forEach(function(dd){
-      const lid=dd.id;
-      presets.forEach(function(pr){
-        if(pr.dsmOn) delete pr.dsmOn[lid];
-        if(pr.dsmContent) delete pr.dsmContent[lid];
-        if(pr.dsmColor) delete pr.dsmColor[lid];
-        if(pr.dsmName) delete pr.dsmName[lid];
-        if(pr.dsmType) delete pr.dsmType[lid];
-      });
-    });
-  }
-
-  // 5 — Canvas from the reconciled destinations.
-  let totalW=0,maxH=0;
-  screens.forEach(function(s){ totalW+=parseInt(s.w)||0; maxH=Math.max(maxH,parseInt(s.h)||0); });
-  setShowInfo('w',totalW);
-  setShowInfo('h',maxH);
+  // 3 — Presets: copies of P01 for more, the last ones go for fewer. 4 — DSM / AUX the same. 5 — the canvas.
+  presetsCount(Math.max(1,_qs.presets)); dsmsCount(Math.max(0,_qs.dsms)); canvasOfDests();
 
   _qsEditMode=false;
   closeQS();

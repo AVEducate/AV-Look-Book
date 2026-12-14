@@ -1,16 +1,6 @@
 {
  "engineTouchesScreen": [],
- "changesShowOutsideEngine": [
-  "_exportPDF0",
-  "breakBlend",
-  "confirmQS",
-  "confirmQSEdit",
-  "openDSMPanel",
-  "openScreenPanel",
-  "setBlendPx",
-  "setDestResFromPopup",
-  "startResize"
- ],
+ "changesShowOutsideEngine": [],
  "engineCallsOut": [],
  "reachesSourceLists": [
   "_applyProjectText",

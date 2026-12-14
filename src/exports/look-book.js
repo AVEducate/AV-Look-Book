@@ -495,7 +495,7 @@ function _exportPDF0(_returnHtml){
     // 2026-06-02: also compute blend GROUPS (connected components of
     // overlapping destinations) so the PDF can report the ultra-wide
     // total resolution for each group, matching the live canvas chip.
-    const _bgParent = screens.map((_, i) => i);
+    const _bgParent = Array.from({length:screens.length}, (_, i) => i);
     function _bgFind(i){ while(_bgParent[i] !== i){ _bgParent[i] = _bgParent[_bgParent[i]]; i = _bgParent[i]; } return i; }
     function _bgUnion(i, j){ const ri = _bgFind(i), rj = _bgFind(j); if(ri !== rj) _bgParent[ri] = rj; }
     for(let i = 0; i < screens.length; i++){

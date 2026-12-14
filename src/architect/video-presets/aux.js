@@ -201,7 +201,7 @@ function openDSMPanel(e,pid,dsmId){
     const newW=Math.max(67,Math.min(7680,parseInt(pop.querySelector('#dsmp-w').value)||dsm.w));
     const newH=Math.max(67,Math.min(4320,parseInt(pop.querySelector('#dsmp-h').value)||dsm.h));
     if(newName!==getDSMName(pid,dsmId)&&!(_kzLow(newName)!==_kzLow(getDSMName(pid,dsmId))&&_kzOutRenameBlocked(dsm,newName,null))) _lbxAuxRename(dsm,newName);   /* 16kz-answers (C) */
-      dsm.w=newW;dsm.h=newH;
+    dsmSizeSet(dsm,newW,newH);
     _vpPush(_vpU);
     pop.remove();scheduleRender();
   });

@@ -42,115 +42,7 @@ function startResize(e,sid,corner){
   // Freeze the canvas zoom for the whole drag (see _vmLock note on vMetrics).
   _vmLock=null; _vmLock=vMetrics();
 
-  // 2026-06-03: blend-group-as-unit resize. Capture each preset's
-  // group containing s. Members will grow by the same delta and
-  // shift positions so the leftmost stays anchored and the blend
-  // overlap stays constant in pixels.
-  const _grpState = {}; // {pid: {members: [sortedIds], orig: {sid: {w,h,x,y}}}}
-  presets.forEach(pr => {
-    if(!pr.positions) return;
-    const grps = (typeof _bgGroups === 'function') ? _bgGroups(pr.positions, pr.id) : [];
-    let myGrp = null;
-    for(const g of grps){
-      if(g.length > 1 && g.includes(sid)){ myGrp = g.slice(); break; }
-    }
-    if(!myGrp) return;
-    const sorted = myGrp.slice().sort((a, b) => {
-      const ax = (pr.positions[a] || {x:0}).x;
-      const bx = (pr.positions[b] || {x:0}).x;
-      return ax - bx;
-    });
-    const orig = {};
-    myGrp.forEach(id => {
-      const osc = screens.find(x => x.id === id);
-      if(osc && pr.positions[id]){
-        orig[id] = { w: parseInt(osc.w), h: parseInt(osc.h),
-                     x: pr.positions[id].x, y: pr.positions[id].y };
-      }
-    });
-    _grpState[pr.id] = { members: sorted, orig: orig };
-  });
-  const _hasGroup = Object.keys(_grpState).length > 0;
-  // Reference group for global sibling-dim updates. All presets where s
-  // is in a group will have siblings; if siblings differ across presets,
-  // the union is grown (because s.w is global).
-  const _refSibs = new Set();
-  Object.values(_grpState).forEach(state => {
-    state.members.forEach(id => { if(id !== sid) _refSibs.add(id); });
-  });
-
-  // 2026-06-13: snapshot every preset's positions so the non-group cascade can
-  // run on EVERY mousemove (live re-flow) instead of only on release. Each call
-  // recomputes from this snapshot, so repeated calls never accumulate/drift —
-  // the committed result on mouse-up is identical to before, we just also show
-  // it live during the drag (no jarring snap). Mirrors the blend-group path.
-  const _origPosAll = {};
-  presets.forEach(pr => {
-    if(!pr.positions) return;
-    const snap = {};
-    Object.keys(pr.positions).forEach(id => {
-      const p0 = pr.positions[id];
-      if(p0) snap[id] = { x: p0.x, y: p0.y };
-    });
-    _origPosAll[pr.id] = snap;
-  });
-  function _restoreOrigPositions(){
-    for(const pid in _origPosAll){
-      const pr = presets.find(x => x.id === pid);
-      if(!pr || !pr.positions) continue;
-      const snap = _origPosAll[pid];
-      for(const id in snap){
-        if(pr.positions[id]){ pr.positions[id].x = snap[id].x; pr.positions[id].y = snap[id].y; }
-      }
-    }
-  }
-  function _nonGroupCascade(deltaW, deltaH){
-    _restoreOrigPositions();
-    presets.forEach(p => {
-      if(!p.positions) return;
-      const thisPos = p.positions[sid];
-      if(!thisPos) return;
-      const thisX = thisPos.x;
-      const _bgList = (typeof _bgGroups === 'function') ? _bgGroups(p.positions || {}, p.id) : [];
-      const _bgOf = {};
-      _bgList.forEach(g => { if(g.length > 1) g.forEach(id => { _bgOf[id] = g; }); });
-      const _getGroup = id => _bgOf[id] || [id];
-      const _toShift = new Set();
-      screens.forEach(other => {
-        if(other.id === sid) return;
-        const op = p.positions[other.id];
-        if(op && op.x >= thisX + sw){
-          _getGroup(other.id).forEach(id => _toShift.add(id));
-        }
-      });
-      const _myGroup = _getGroup(sid);
-      if(_myGroup.length > 1){
-        const _sidCenter = thisX + sw / 2;
-        _myGroup.forEach(id => {
-          if(id === sid) return;
-          const op = p.positions[id];
-          if(!op) return;
-          const os = screens.find(x => x.id === id);
-          if(!os) return;
-          const oCenter = op.x + parseInt(os.w) / 2;
-          if(oCenter > _sidCenter) _toShift.add(id);
-        });
-      }
-      _toShift.forEach(id => {
-        if(id === sid) return;
-        const op = p.positions[id];
-        if(op) op.x += deltaW;
-      });
-      if(deltaH !== 0){
-        const maxH = screens.reduce((a, ss) => Math.max(a, parseInt(ss.h)), 1);
-        screens.forEach(ss => {
-          const pos = p.positions[ss.id];
-          if(pos) pos.y = Math.round((maxH - parseInt(ss.h)) / 2);
-        });
-      }
-    });
-  }
-
+  const D=destSizing(sid);   /* the Engine: how everything stands now */
   function mv(ev){
     const sc=_inTile?_fsTileSc:vMetrics().sc;
     const dx=Math.round((ev.clientX-sx)/(sc*_fsZ));
@@ -162,103 +54,15 @@ function startResize(e,sid,corner){
     if(corner==='tr'||corner==='tl') nh=sh-dy;
     const fw=Math.max(MIN_PX, Math.min(MAX_PX, nw));
     const fh=Math.max(MIN_PX, Math.min(MAX_PX, nh));
-    s.w=fw; s.h=fh;
-    const deltaW = fw - sw, deltaH = fh - sh;
-
-    // 2026-06-03: also grow blend-group siblings live (full delta each)
-    if(_hasGroup){
-      _refSibs.forEach(id => {
-        const osc = screens.find(x => x.id === id);
-        if(!osc) return;
-        // Capture original from any preset's orig (siblings share global w/h)
-        let origData = null;
-        for(const pid in _grpState){
-          if(_grpState[pid].orig[id]){ origData = _grpState[pid].orig[id]; break; }
-        }
-        if(!origData) return;
-        osc.w = origData.w + deltaW;
-        osc.h = origData.h + deltaH;
-      });
-      // Per-preset position updates: anchor leftmost, shift others
-      presets.forEach(pr => {
-        const state = _grpState[pr.id];
-        if(!state || !pr.positions) return;
-        state.members.forEach((id, i) => {
-          if(i === 0){
-            // anchor leftmost: position unchanged
-            const o = state.orig[id];
-            if(o) setPosition(pr,id,o.x,o.y);
-            return;
-          }
-          const o = state.orig[id];
-          if(!o) return;
-          setPosition(pr,id,o.x + i * deltaW,o.y);
-        });
-      });
-    }
-
-    if(_hasGroup){
-      // Full render rebuilds the canvas — sibling boxes, blend zone
-      // overlay, dead-space arrows, blend group chip, resolution
-      // labels all update live each mousemove. Cheap for typical
-      // destination counts (< 10) and keeps everything in sync.
-      render();
-    } else {
-      // Non-group resize: live re-flow so downstream destinations shift and
-      // every box re-centers vertically in real time \u2014 what you see during
-      // the drag IS the final layout, with no snap on release. Idempotent via
-      // the start snapshot. Cheap for typical destination counts (< 10).
-      _nonGroupCascade(deltaW, deltaH);
-      render();
-    }
+    D.to(fw,fh);
+    render();   // every box, blend zone, gap and label follows the mouse
   }
 
   function up(){
     window.removeEventListener('mousemove',mv);
     window.removeEventListener('mouseup',up);
     _vmLock=null; // unfreeze zoom — the final scheduleRender() below refits the canvas
-    const deltaW=parseInt(s.w)-sw;
-    const deltaH=parseInt(s.h)-sh;
-    if(deltaW!==0||deltaH!==0){
-      if(_hasGroup){
-        // Group-as-unit cascade: external screens past group's OLD right
-        // edge shift by N * deltaW (each member grew by deltaW, so the
-        // group's right edge moved by N * deltaW).
-        presets.forEach(pr => {
-          const state = _grpState[pr.id];
-          if(!state || !pr.positions) return;
-          let oldGroupRight = -Infinity;
-          state.members.forEach(id => {
-            const o = state.orig[id];
-            if(!o) return;
-            const r = o.x + o.w;
-            if(r > oldGroupRight) oldGroupRight = r;
-          });
-          const N = state.members.length;
-          const groupRightDelta = N * deltaW;
-          const memberSet = new Set(state.members);
-          screens.forEach(other => {
-            if(memberSet.has(other.id)) return;
-            const op = pr.positions[other.id];
-            if(op && op.x >= oldGroupRight){
-              op.x += groupRightDelta;
-            }
-          });
-          // Vertical re-center if height changed
-          if(deltaH !== 0){
-            const maxH = screens.reduce((a, ss) => Math.max(a, parseInt(ss.h)), 1);
-            screens.forEach(ss => {
-              const pos = pr.positions[ss.id];
-              if(pos) pos.y = Math.round((maxH - parseInt(ss.h)) / 2);
-            });
-          }
-        });
-      } else {
-        // Non-group cascade — same logic, now shared with the live mv path.
-        _nonGroupCascade(deltaW, deltaH);
-      }
-      reclampLayers(sid);
-    }
+    D.end();
     _vpPush(_vpU);
     _ovlEnd(_ovlT);
     scheduleRender();

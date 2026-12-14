@@ -23,6 +23,18 @@ primary / backup pairs (15 functions, 40 lines)
 - `_ioBkUnpair` ✎: Takes a primary and backup pair apart
 - `_sysEnsureAutoPairs`: Switched off, does nothing: once made backup pairs in Simple
 
+## engine/build-show.js
+what Quick Setup asks for: a show built from its list (Build My Show), an open show changed to it (Update Show) (8 functions, 27 lines)
+
+- `canvasOfDests`: The canvas as wide as all destinations side by side
+- `destsKept` ✎: Update Show: the destinations that stay, renamed and sized in place
+- `destsLess` ✎: Update Show: the last destinations go, with all they had in every preset
+- `destsMore` ✎: Destinations added from Quick Setup's rows
+- `dsmsCount` ✎: Update Show: more AUX / DSM or fewer
+- `dsmsMore` ✎: AUX / DSM added, on in every preset
+- `presetsCount` ✎: Update Show: more presets (copies of P01) or fewer
+- `showBuild` ✎: A new show from Quick Setup's list
+
 ## engine/canvas.js
 where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (62 functions, 644 lines)
 
@@ -367,7 +379,7 @@ rules for any name: next free default name, clashes, capitals, length, refusing 
 - `homeSetScreenName` ✎: Renames a destination everywhere, refusing a name already used
 
 ## engine/outputs.js
-destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (109 functions, 758 lines)
+destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (110 functions, 759 lines)
 
 - `_auxSizeOk`: Checks an AUX is no bigger than 3840 x 2160
 - `_auxSizeRefused`: Refuses a size too big for an AUX, with a message
@@ -474,6 +486,7 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `deleteScreen` ✎: Deletes a destination from the whole show, never the last one
 - `destNotesSet` ✎: The notes of a destination, one Undo step
 - `dsmGone` ✎: An AUX / DSM leaves every preset, one Undo step
+- `dsmSizeSet` ✎: The size of an AUX / DSM
 - `duplicateScreen` ✎: Copies a destination with its layers and settings in every preset
 - `screenNew` ✎: A new destination at the end of the strip, one Undo step
 - `setScreenApproved` ✎: Records the engineer's approval of a destination's resolution
@@ -692,6 +705,15 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `setShowInfo`: Writes the show's name, date, venue or canvas size, the only place that does
 - `setShowMeta` ✎: Changes one piece of show info, like client or designer
 - `showInfo`: The show's own name, date, venue or canvas size
+
+## engine/sizes.js
+every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (5 functions, 317 lines)
+
+- `blendBreak` ✎: A blend taken away, side by side or one above the other
+- `blendPxSet` ✎: The overlap of two destinations in pixels; what comes after moves with it
+- `destSizeInBlend` ✎: A size typed in the blend window
+- `destSizing` ✎: A corner is dragged: works the strip out again on every move
+- `posTyped` ✎: A place typed in Destination Properties
 
 ## engine/source-door.js
 the one door to a source: the only code that looks in the lists a source is kept in (24 functions, 72 lines)
@@ -1178,7 +1200,7 @@ Video Presets, what happens: AUX / DSM boxes and their panel (7 functions, 204 l
 - `_lbxPillRun`: Switches an AUX on or off after a single click
 - `_lbxRemoveAux`: Remove button of an AUX: opens the delete window
 - `dsmPanelSelContent`: Takes the content picked in the AUX panel and closes it
-- `openDSMPanel` ✎ ✂: Opens the AUX / DSM window and saves what you change
+- `openDSMPanel`: Opens the AUX / DSM window and saves what you change
 - `removeLastDSM`: Asks, then removes the last AUX from every preset
 
 ## architect/video-presets/backgrounds.js
@@ -1224,20 +1246,19 @@ Video Presets, what happens: drawing the canvas, the preset rows and their boxes
 - `showMoveSymbol`: Shows the move arrows on a destination
 
 ## architect/video-presets/destination-panel.js
-Video Presets, what happens: Destination Properties, the blend window, resolution picker of a destination, approval pills (25 functions, 689 lines)
+Video Presets, what happens: Destination Properties, the blend window, resolution picker of a destination, approval pills (24 functions, 546 lines)
 
 - `_bdFmtBox`: Rewrites a typed backdrop size the way it was understood
 - `_bdProps`: Opens a backdrop's Destination Properties and saves what is changed
 - `_bdPropsImg`: Sets a backdrop's picture from its properties window
 - `_bdPropsImgClear`: Removes a backdrop's picture from its properties window
 - `_blendPopupEsc`: Closes the blend window when you press Escape
-- `_breakBlendY`: Breaks a top / bottom blend, moving the lower destinations down
 - `_bzpCb`: Flips the One combined screen switch in the blend window
 - `_lbxRemoveDest`: Remove button of a destination: opens the delete window
 - `_refreshBlendPopup`: Reopens the blend window so its numbers are up to date
 - `_spApplyEnd`: Saves the EDID note box and ends the undo step
 - `_spTool`: Copies, pastes or resets a destination's size, position or rotation
-- `breakBlend` ✎: Breaks a blend by pushing the destinations apart, closes the window
+- `breakBlend`: Breaks a blend by pushing the destinations apart, closes the window
 - `closeBlendPopup`: Closes the blend window
 - `closeModal`: Closes the Add Destination window
 - `closeResWarn`: Closes the unusual resolution warning
@@ -1245,10 +1266,10 @@ Video Presets, what happens: Destination Properties, the blend window, resolutio
 - `confirmScreen`: Adds the destination typed in the Add Destination window
 - `openModal`: Opens the Add Destination window with a free name filled in
 - `openResWarn`: Opens the unusual resolution warning with its approval tick
-- `openScreenPanel` ✎ ✂: Opens Destination Properties and saves what you change
+- `openScreenPanel`: Opens Destination Properties and saves what you change
 - `setBlendPctFromPopup`: Sets a blend from the percent typed in the blend window
-- `setBlendPx` ✎ ✂: Sets a blend to the typed pixels by moving destinations
-- `setDestResFromPopup` ✎ ✂: Changes a destination's size from the blend window, moving its neighbours
+- `setBlendPx`: Sets a blend to the typed pixels by moving destinations
+- `setDestResFromPopup`: Changes a destination's size from the blend window, moving its neighbours
 - `setRotationSmart`: Rotates a destination, asking first when the layout would be lost
 - `spSetShowMode`: Switches a destination's layers between labels and shapes only
 
@@ -1258,7 +1279,7 @@ Video Presets, what happens: the Display output window (1 functions, 4 lines)
 - `_dispToggle`: The Display button: opens or closes the output window
 
 ## architect/video-presets/drag.js
-Video Presets, what happens: dragging, resizing and rotating destinations, layers and AOI with the pointer, snap guides (17 functions, 742 lines)
+Video Presets, what happens: dragging, resizing and rotating destinations, layers and AOI with the pointer, snap guides (17 functions, 546 lines)
 
 - `_bdDragBlocked`: Puts a drag back when it would overlap a backdrop
 - `_fsCanvasDragOver`: Highlights where a dragged source would land on the canvas.
@@ -1276,7 +1297,7 @@ Video Presets, what happens: dragging, resizing and rotating destinations, layer
 - `startHomeScreenDrag`: Moves a destination, and its blend group, while you drag
 - `startLayerDrag`: Moves a layer while you drag it, with snapping
 - `startLayerResize`: Resizes a layer while you drag one of its corners
-- `startResize` ✎ ✂: Resizes a destination as you drag its corner
+- `startResize`: Resizes a destination as you drag its corner
 
 ## architect/video-presets/layer-panel.js
 Video Presets, what happens: the Layer panel, the layer strip and the see-through view (36 functions, 577 lines)
@@ -1319,7 +1340,7 @@ Video Presets, what happens: the Layer panel, the layer strip and the see-throug
 - `openLayerPanelWithMode`: Opens the Layer panel and saves what you change
 
 ## architect/video-presets/quick-setup.js
-Video Presets, what happens: Quick Show Setup and Edit Show Info (24 functions, 357 lines)
+Video Presets, what happens: Quick Show Setup and Edit Show Info (25 functions, 247 lines)
 
 - `_bdQsApply`: Applies the rows' Backdrop switches when the show is updated
 - `_bdQsGate`: Asks before Update Show turns destinations with content into backdrops
@@ -1334,9 +1355,10 @@ Video Presets, what happens: Quick Show Setup and Edit Show Info (24 functions, 
 - `_kzQsGate`: Stops Build or Update when names clash or no screen is left
 - `_kzQsNameCommit`: Puts a row's old name back when the new one is taken
 - `_qsApplyMeta`: Saves Quick Setup's project boxes into the show
+- `_qsRows`: The rows of Quick Setup's window as the Engine wants them
 - `closeQS`: Closes Quick Show Setup
-- `confirmQS` ✎ ✂: Builds the new show from what you set in Quick Setup
-- `confirmQSEdit` ✎ ✂: Applies Edit Show Info to the show, keeping your layers
+- `confirmQS`: Builds the new show from what you set in Quick Setup
+- `confirmQSEdit`: Applies Edit Show Info to the show, keeping your layers
 - `openQS`: Opens Quick Show Setup for a new show
 - `qsAdjust`: Adds or removes one destination, AUX or preset in Quick Setup
 - `qsApplyRes`: Sets a Quick Setup row's resolution, or all rows' when asked
@@ -2350,7 +2372,7 @@ the Look Book (PDF) (16 functions, 1420 lines)
 - `_bgExportInfo`: Describes a destination's BG for the Look Book and Excel
 - `_cbBreakdownCol`: Builds a blended destination's column in the Look Book
 - `_cbResTxt`: Writes the combined size beside a destination in the Look Book
-- `_exportPDF0` ✎ ✂: Builds every page of the Look Book
+- `_exportPDF0`: Builds every page of the Look Book
 - `_lbBookBoxes`: Draws canvas pictures the way the printed Look Book needs
 - `_lbBookWireSheets`: Lists which Wire pages the Look Book prints
 - `_lbWireSheetTitle` ≈ _wireExportSheetList: Gives the title a Wire page prints in the Look Book

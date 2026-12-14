@@ -160,125 +160,13 @@ function setBlendPctFromPopup(input){
 }
 
 function setDestResFromPopup(input, dim){
-  // 2026-06-04: edit one destination's resolution from the popup.
-  // Width edits cascade downstream screens (so blend px is preserved
-  // and the strip stays tight). Height edits re-center every screen
-  // vertically. Other group members do NOT auto-grow — the user is
-  // editing this one destination's res explicitly.
-  const sid = input.dataset.sid;
-  const newVal = Math.max(1, parseInt(input.value) || 0);
-  const s = screens.find(x => x.id === sid);
-  if(!s) return;
-  const oldVal = parseInt(dim === 'w' ? s.w : s.h) || 0;
-  if(newVal === oldVal){ _refreshBlendPopup(); return; }
-  if(typeof pushUndo === 'function') pushUndo();
-  const delta = newVal - oldVal;
-  if(dim === 'w'){
-    s.w = newVal;
-    // Phase 2 cascade per preset
-    presets.forEach(pr => {
-      if(!pr.positions) return;
-      const thisPos = pr.positions[sid];
-      if(!thisPos) return;
-      const thisX = thisPos.x;
-      const _bgList2 = (typeof _bgGroups === 'function') ? _bgGroups(pr.positions, pr.id) : [];
-      const _bgOf = {};
-      _bgList2.forEach(g => { if(g.length > 1) g.forEach(id => { _bgOf[id] = g; }); });
-      const _getGroup = id => _bgOf[id] || [id];
-      const _toShift = new Set();
-      // Pass 1: cascade rule (op.x >= edited screen's OLD right edge)
-      screens.forEach(other => {
-        if(other.id === sid) return;
-        const op = pr.positions[other.id];
-        if(op && op.x >= thisX + oldVal){
-          _getGroup(other.id).forEach(id => _toShift.add(id));
-        }
-      });
-      // Pass 2: blend group members to the right of edited screen's center
-      const _myGroup = _getGroup(sid);
-      if(_myGroup.length > 1){
-        const _sidCenter = thisX + oldVal / 2;
-        _myGroup.forEach(id => {
-          if(id === sid) return;
-          const op = pr.positions[id];
-          if(!op) return;
-          const os = screens.find(x => x.id === id);
-          if(!os) return;
-          const oCenter = op.x + (parseInt(os.w) || 0) / 2;
-          if(oCenter > _sidCenter) _toShift.add(id);
-        });
-      }
-      _toShift.forEach(id => {
-        if(id === sid) return;
-        const op = pr.positions[id];
-        if(op) op.x += delta;
-      });
-    });
-  } else {
-    // dim === 'h' — set height + re-center all screens vertically per preset
-    s.h = newVal;
-    presets.forEach(pr => {
-      if(!pr.positions) return;
-      const maxH = screens.reduce((a, ss) => Math.max(a, parseInt(ss.h) || 0), 1);
-      screens.forEach(ss => {
-        const pos = pr.positions[ss.id];
-        if(pos) pos.y = Math.round((maxH - (parseInt(ss.h) || 0)) / 2);
-      });
-    });
-  }
-  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  scheduleRender();
+  if(!screens.some(x => x.id === input.dataset.sid)) return;
+  if(destSizeInBlend(input.dataset.sid, dim, Math.max(1, parseInt(input.value) || 0))){ scheduleAutoSave(); scheduleRender(); }
   _refreshBlendPopup();
 }
 
 function breakBlend(pid, aSid, bSid){
-  if(typeof pushUndo === 'function') pushUndo();
-  const p = presets.find(x => x.id === pid);
-  if(!p || !p.positions){ closeBlendPopup(); return; }
-  const a = screens.find(x => x.id === aSid);
-  const b = screens.find(x => x.id === bSid);
-  if(!a || !b){ closeBlendPopup(); return; }
-  const pa = p.positions[aSid];
-  const pb = p.positions[bSid];
-  if(!pa || !pb){ closeBlendPopup(); return; }
-  const ea = (typeof getEffectiveDims === 'function') ? getEffectiveDims(a, pid) : {w:parseInt(a.w), h:parseInt(a.h)};
-  const eb = (typeof getEffectiveDims === 'function') ? getEffectiveDims(b, pid) : {w:parseInt(b.w), h:parseInt(b.h)};
-  if(_blendAxisOf(pa,pb,ea,eb)==='y'){ _breakBlendY(p,pid,a,b,pa,pb); return; }
-  const aIsLeft = pa.x <= pb.x;
-  const leftSid = aIsLeft ? aSid : bSid;
-  const leftPos = aIsLeft ? pa : pb;
-  const leftDims = aIsLeft ? ea : eb;
-  const rightPos = aIsLeft ? pb : pa;
-  const blendPx = (leftPos.x + leftDims.w) - rightPos.x;
-  if(blendPx <= 0){ closeBlendPopup(); return; }
-  // Shift the right member + every screen at or past the right
-  // member's old x by blendPx. The left member stays anchored.
-  const oldRightX = rightPos.x;
-  screens.forEach(other => {
-    if(other.id === leftSid) return;
-    const op = p.positions[other.id];
-    if(!op) return;
-    if(op.x >= oldRightX) op.x += blendPx;
-  });
-  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  scheduleRender();
-  closeBlendPopup();
-}
-/* Break Blend on a top / bottom pair: push the lower destination (and everything at or below it) down by the overlap.
-   breakBlend has already pushed the undo step. */
-function _breakBlendY(p,pid,a,b,pa,pb){
-  const aTop=pa.y<=pb.y, top=aTop?a:b, bot=aTop?b:a, topPos=aTop?pa:pb, botPos=aTop?pb:pa;
-  const px=(topPos.y+getEffectiveDims(top,pid).h)-botPos.y;
-  if(px>0){
-    const oldY=botPos.y;
-    screens.forEach(o=>{
-      if(o.id===top.id) return;
-      const op=p.positions[o.id];
-      if(op&&op.y>=oldY) setPosition(p,o.id,op.x,op.y+px);
-    });
-  }
-  if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  scheduleRender();
+  if(blendBreak(pid, aSid, bSid)){ scheduleAutoSave(); scheduleRender(); }
   closeBlendPopup();
 }
 
@@ -550,10 +438,7 @@ function openScreenPanel(e,pid,sid){
     const newX=parseInt(pop.querySelector('#sp-x').value);
     const newY=parseInt(pop.querySelector('#sp-y').value);
     const newRot=parseFloat(pop.querySelector('#sp-rot').value)||0;
-    if(!p.positions)p.positions={};
-    if(!p.positions[sid])setPosition(p,sid,origPosX||0,origPosY||0);
-    if(!isNaN(newX)&&newX!==origPosX) p.positions[sid].x=Math.max(0,newX);
-    if(!isNaN(newY)&&newY!==origPosY) p.positions[sid].y=Math.max(0,newY);
+    posTyped(p,sid,origPosX,origPosY,newX,newY);
     // setRotationSmart guards the orthogonal-flip reflow: untouched auto
     // layouts repack silently; hand-built layouts get a Keep / Re-arrange
     // choice (P01 edits still propagate to inheriting presets). No manual
@@ -691,40 +576,10 @@ function closeScreenPanel(){
 // Setter: change blend overlap to a specific pixel value by moving
 // the rightmost destination. Pushes undo.
 function setBlendPx(input){
-  const pid = input.dataset.pid;
-  const aSid = input.dataset.asid, bSid = input.dataset.bsid;
-  let newPx = Math.max(0, parseInt(input.value) || 0);   /* 16lm-pxcap: capped below */
-  const p = presets.find(x => x.id === pid); if(!p) return;
-  if(!p.positions) initStripPositions(pid);
-  const sa = screens.find(x => x.id === aSid);
-  const sb = screens.find(x => x.id === bSid);
-  if(!sa || !sb) return;
-  const pa = {...(p.positions[aSid]||{x:0,y:0})};
-  const pb = {...(p.positions[bSid]||{x:0,y:0})};
-  newPx = _blendPxCap(pid,sa,sb,pa,pb,newPx);   /* 16lm-pxcap */
-  if(_blendAxisOf(pa,pb,getEffectiveDims(sa,pid),getEffectiveDims(sb,pid))==='y'){ _setBlendPxY(p,pid,sa,sb,pa,pb,newPx); return; }
-  let leftSid, rightSid, leftPos, rightPos, leftDims;
-  if(pa.x <= pb.x){ leftSid = aSid; rightSid = bSid; leftPos = pa; rightPos = pb; leftDims = getEffectiveDims(sa, pid); }
-  else            { leftSid = bSid; rightSid = aSid; leftPos = pb; rightPos = pa; leftDims = getEffectiveDims(sb, pid); }
-  pushUndo();
-  // 2026-06-04: capture original right-member x + cascade threshold,
-  // then shift every downstream screen by the same delta so D3 + D4
-  // don't accidentally become new blends and any chain blends with
-  // the right member stay intact.
-  const oldRightX = rightPos.x;
-  const cascadeFrom = leftPos.x + leftDims.w; // left member's right edge
-  rightPos.x = leftPos.x + leftDims.w - newPx;
-  const deltaX = rightPos.x - oldRightX;
-  setPosition(p,rightSid,rightPos);
-  if(deltaX !== 0){
-    screens.forEach(other => {
-      if(other.id === aSid || other.id === bSid) return;
-      const op = p.positions[other.id];
-      if(!op) return;
-      if(op.x >= cascadeFrom) op.x += deltaX;
-    });
-  }
-  scheduleRender();
+  const d = input.dataset, p = presets.find(x => x.id === d.pid), a = screens.find(x => x.id === d.asid), b = screens.find(x => x.id === d.bsid); if(!p || !a || !b) return;
+  if(!p.positions) initStripPositions(p.id);
+  const px = _blendPxCap(p.id, a, b, p.positions[a.id] || {x:0,y:0}, p.positions[b.id] || {x:0,y:0}, Math.max(0, parseInt(input.value) || 0));   /* 16lm-pxcap: too much for the narrower one is capped, with a note */
+  if(blendPxSet(p.id, a.id, b.id, px)) scheduleRender();
 }
 function _lbxRemoveDest(sid){
   _lbDelAsk('dest',sid,'vp'); return;   /* 16lo-delwin (the only screen: the window says why Video Presets cannot be ticked) */
