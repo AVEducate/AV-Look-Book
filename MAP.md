@@ -793,7 +793,7 @@ the sources: order and S numbers, a source's record (type, connector, resolution
 - `setContentColor` ✎: Changes the colour of a content type or custom name
 
 ## engine/wire-data.js
-the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's layout, hand-made cards, clean-ups (178 functions, 1764 lines)
+the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's layout, hand-made cards, clean-ups (196 functions, 1827 lines)
 
 - `_bdDevOf`: Finds the converter or network switch a cable end belongs to
 - `_bdDropDevs`: Removes converters that fed only the backdrop, with their cables
@@ -814,8 +814,10 @@ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's la
 - `_cmTileColor`: Decides the colour of a destination or AUX tile in Wire
 - `_fuWcList`: Lists hand-made Wire source cards not yet in the show
 - `_fxCustomOut`: Finds a hand-made destination or AUX card
+- `_fxIpSet` ✎: The IP address of a hand-made output card
 - `_lbDelWire` ✎: Takes an item's tiles and cables off every Wire drawing
 - `_lbWirePageOpen` ✎ ≈ _wireSwitchPageNow: Opens another Wire page in the data, without drawing it
+- `_lbfWcClear` ✎: Reset on a hand-made Wire card: cable type, a source its resolution too
 - `_lbfWcColour`: Sets a hand-made card's colour, or a random one
 - `_lbfWcItem`: Finds one hand-made Wire card in the show
 - `_lbfWcK`: Says if a card is a hand-made Wire card
@@ -908,6 +910,7 @@ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's la
 - `_wireAdvPageData`: Gets everything on one Wire Advanced page
 - `_wireAdvPageUsed`: Says whether a Wire Advanced page has anything on it
 - `_wireAdvPushBelow`: Moves Wire tiles down when the tile above them grows
+- `_wireAdvReady` ✎: What Wire Advanced needs before it is drawn (cells, page names, old cables)
 - `_wireAdvRouterAddPort` ✎ ≈ _wireAdvDeviceAddPort: Adds one input or output row to a router or switcher
 - `_wireAdvRouterField` ✎: Stores a router or switcher's typed title or model line
 - `_wireAdvRouterInputName` ✎: Stores the source name typed on a router input row
@@ -927,12 +930,15 @@ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's la
 - `_wireAdvTileList`: Lists every tile on a Wire Advanced page with its place
 - `_wireAdvToggleSrcPortLabels` ✎: Shows or hides the output names on a source tile
 - `_wireBuildEdges`: Works out from the presets which sources feed which outputs
+- `_wireCableNew` ✎: A new cable; the router's cells follow
+- `_wireCableTo` ✎: A cable's end plugged somewhere else
 - `_wireCleanUp` ✎: Clean Up: sorts Wire's Advanced tiles into tidy columns
 - `_wireConnWrite` ✎: Stores a cable type on a Wire card, tile or port
 - `_wireGetEdgeOffset`: Reads how far a cable's middle was moved left or right
 - `_wireGetEdgeRoute`: Reads the path a cable was given by hand
 - `_wireGetEdgeYOffset` ≈ _wireGetEdgeOffset: Reads how far a cable's middle was moved up or down
 - `_wireHubName`: Reads the name typed on Wire Simple's router
+- `_wireLogoSet` ✎: The logo of the title block
 - `_wireOutConn`: Finds the cable type of a destination, AUX or multiviewer tile
 - `_wirePage1Again` ✎: Wire Advanced page 1 built again from Simple
 - `_wirePageCopy` ✎: A copy of a Wire Advanced page: its id, '' or 'full'
@@ -942,12 +948,18 @@ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's la
 - `_wirePanelFlip` ✎: A whole side panel of Wire folds or opens
 - `_wirePanes` ✎: Which lists of Wire's left panel are open
 - `_wirePlaces` ✎: The places the user gave the tiles of Wire Simple
+- `_wirePointLabels` ✎: Shows the name boxes beside a tile's output points
+- `_wirePointLess` ✎: The last output point of a source's tile goes
+- `_wirePointMore` ✎: One output point more on a source's tile
+- `_wirePointName` ✎: The name of an output point of a source's tile
 - `_wireRenameFollowLayout` ✎: Keeps a renamed source's place and cable in Wire Simple
 - `_wireResetEdgeRoute`: Puts a cable back on its automatic path
 - `_wireResetLayout` ✎: Reset Layout: puts Wire Simple back to its automatic columns
 - `_wireRightFlip` ✎: A block of Wire's right panel opens or folds
 - `_wireRightPanes` ✎: Says which sections of Wire's right panel are open
+- `_wireRouteFlip` ✎: An output of a router takes an input, or lets go of it
 - `_wireRouterEditable`: Says whether a tile's rows can be added or removed
+- `_wireRouterSize` ✎: Another size for a router or switcher; says which ports are still in use
 - `_wireSet` ✎: Wire's settings, made when there are none
 - `_wireSetEdgeOffset` ✎: Saves how far a cable's middle was moved left or right
 - `_wireSetEdgeRoute` ✎: Saves or clears the path a cable was given by hand
@@ -960,6 +972,8 @@ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's la
 - `_wireSwitchPage`: Opens another Wire Advanced page, without lighting Save
 - `_wireSwitchPageNow` ✎: Puts the open Wire page away and loads the other one
 - `_wireThumbs` ✎: The pictures on cards and tiles, made when there are none
+- `_wireTileNew` ✎: A source, destination or AUX dropped on the open Advanced page
+- `_wireTilesMoved` ✎: Tiles let go in a new place, one Undo step
 - `_wireViewDrop` ✎: Takes an old setting of Wire's view out of the show
 - `_wtlColor`: Gives a tool's bar colour: its picture's colour, else its own
 - `_wtlCopyLook`: Copies Simple's router colour and picture to Advanced page 1
@@ -968,10 +982,14 @@ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's la
 - `_wtlName`: Gives a Wire tool's name, or its default name
 - `_wtlObj`: Finds the router, network switch or converter behind a title bar
 - `_wtlPalette`: Gives a Wire tool its stored colour, or a steady default
+- `_wtlPicGone` ✎: The picture in a Wire tool's title bar goes
+- `_wtlPicSet` ✎: The picture in a Wire tool's title bar, with its colour
 - `_wtlSettle`: Makes room once for taller tool bars on older Advanced pages
 - `_wtlSettle0` ✎: Moves down the tiles a taller tool bar would cover
 - `_wtlSmall`: Says whether a Wire tool has the small title bar (converters)
 - `_wtlWas`: Says how tall a tool's title bar was in older versions
+- `wireThumbGone` ✎: A card's own picture goes; one Undo step
+- `wireThumbSet` ✎: A card's own picture, with the colour it brings; one Undo step
 - `wireViewSet` ✎: Writes one thing of Wire's view: zoom, tool, sheet (never an edit)
 
 ## architect/io-patch/advanced.js
@@ -1357,12 +1375,12 @@ Video Presets, what happens: the combinations table (7 functions, 141 lines)
 - `toggleTableCollapse`: Folds or unfolds the combinations table.
 
 ## architect/wire/advanced.js
-Wire, what happens: the Advanced drawing: drawing the page, its tiles, picking, dragging, aligning (15 functions, 1241 lines)
+Wire, what happens: the Advanced drawing: drawing the page, its tiles, picking, dragging, aligning (15 functions, 1175 lines)
 
 - `_cmMvAdvPos`: Works out where a multiviewer tile and its inputs are drawn
-- `_wireAdvDrop` ✎ ✂: Makes a tile where a card is dropped on Advanced
-- `_wireAdvSetSrcPortName` ✎ ✂: Stores an output name typed on a source tile
-- `_wireAdvSrcOutBtn` ✎: Adds or removes a source tile's output, asking about names
+- `_wireAdvDrop`: Makes a tile where a card is dropped on Advanced
+- `_wireAdvSetSrcPortName`: Stores an output name typed on a source tile
+- `_wireAdvSrcOutBtn`: Adds or removes a source tile's output, asking about names
 - `_wireAlignPanelDock`: Puts the Align panel back in its usual place
 - `_wireAlignPanelDragStart`: Lets you drag Wire's Align panel around
 - `_wireAlignSelected`: Lines up the picked Wire tiles on an edge or centre
@@ -1370,21 +1388,21 @@ Wire, what happens: the Advanced drawing: drawing the page, its tiles, picking, 
 - `_wireAlignUndo`: The Align panel's Undo button
 - `_wireCommitRenameSource`: Renames a source everywhere from its tile; refuses a used name
 - `_wireDistributeSelected`: Puts equal gaps between three or more picked Wire tiles
-- `_wireRenderAdvancedDiagram` ✎ ✂: Draws the whole Wire Advanced page, tidying its data first
+- `_wireRenderAdvancedDiagram`: Draws the whole Wire Advanced page, tidying its data first
 - `_wireSelectNode`: Picks or lets go of a tile on the Wire drawing
 - `_wireStartMarquee`: Drags a box on the Wire drawing to pick tiles
-- `_wireStartNodeDrag` ✎ ✂: Drags one or several Wire tiles, their cables following
+- `_wireStartNodeDrag`: Drags one or several Wire tiles, their cables following
 
 ## architect/wire/cables.js
-Wire, what happens: cable paths, hops, looks, dragging a cable's end, the Cable Colour Code (24 functions, 530 lines)
+Wire, what happens: cable paths, hops, looks, dragging a cable's end, the Cable Colour Code (24 functions, 518 lines)
 
 - `_cmMvEdgeStyle` ≈ _wireDestEdgeStyle: Decides how the cable to a multiviewer looks
 - `_lbuKeyRows`: Lists every cable on the page for the printed colour code
 - `_wcrAdvRefuse`: Refuses an Advanced cable between two inputs or two outputs
 - `_wcrSlbRefuse`: Refuses a Simple cable between two inputs or two outputs
 - `_wireAdvCustomDestEdgeStyle` ≈ _wireDestEdgeStyle: Decides how the cable to a hand-made destination or AUX looks
-- `_wireAdvStartEndDrag` ✎ ✂: Drags one end of a cable to another port
-- `_wireAdvStartWireDraw` ✎ ✂: Draws a new cable by dragging from a tile's dot
+- `_wireAdvStartEndDrag`: Drags one end of a cable to another port
+- `_wireAdvStartWireDraw`: Draws a new cable by dragging from a tile's dot
 - `_wireAutoRoute`: Sends a cable around tiles when it would cross one
 - `_wireBezierPts`: Turns a curved cable into points along its way
 - `_wireDestEdgeStyle`: Gives an output's cable its colour and line style by type
@@ -1404,30 +1422,30 @@ Wire, what happens: cable paths, hops, looks, dragging a cable's end, the Cable 
 - `_wireStartSegHandleDrag`: Drags one straight run of a cable to reshape it
 
 ## architect/wire/cards.js
-Wire, what happens: the left panel, its cards, hand-made cards, uploaded pictures (14 functions, 240 lines)
+Wire, what happens: the left panel, its cards, hand-made cards, uploaded pictures (14 functions, 224 lines)
 
 - `_cmMvCycle`: A click on a multiviewer's picture shows the next one
 - `_cmMvDragStart` ≈ _wireAdvDragStart: Starts dragging a multiviewer card onto the drawing
 - `_cmMvResPick`: Opens the resolution list for a multiviewer card
 - `_lbfWcPick`: Saves a menu pick on a hand-made Wire card
 - `_lbfWcRename`: Renames a hand-made card and refreshes its name box
-- `_lbfWcReset` ✎: Asks, then clears a hand-made card's cable type and resolution
+- `_lbfWcReset`: Asks, then clears a hand-made card's cable type and resolution
 - `_lbhcPlus`: The + of a Wire section: adds a card or asks
 - `_wireAdvDestDragStart` ≈ _wireAdvDragStart: Starts dragging a destination card onto the drawing
 - `_wireAdvDragStart`: Starts dragging a source card onto the drawing
 - `_wireAdvDsmDragStart` ≈ _wireAdvDragStart: Starts dragging an AUX or DSM card onto the drawing
 - `_wireConnCommit`: Saves the connector typed on a Wire card or port
-- `_wireRemoveThumbnail` ✎: Removes the uploaded picture from a card
+- `_wireRemoveThumbnail`: Removes the uploaded picture from a card
 - `_wireRenderSourcesPanel`: Draws Wire's left panel: source, destination, AUX and multiviewer cards
-- `_wireUploadThumbnail` ✎ ✂: Uploads a card's picture and gives the item its main colour
+- `_wireUploadThumbnail`: Uploads a card's picture and gives the item its main colour
 
 ## architect/wire/details.js
-Wire, what happens: the right panel: Details, Presets, Project Info (4 functions, 56 lines)
+Wire, what happens: the right panel: Details, Presets, Project Info (4 functions, 46 lines)
 
-- `_fxIpCommitCustom` ✎ ✂: Stores the IP typed for a hand-made destination or AUX
+- `_fxIpCommitCustom`: Stores the IP typed for a hand-made destination or AUX
 - `_wireIpCommit`: Reads the IP typed for a source and has it stored
 - `_wireSelectPreset`: Picks the preset Wire highlights, or lets it go
-- `_wireUploadLogo` ✎ ✂: Asks for the company logo, shrinks it and stores it
+- `_wireUploadLogo`: Asks for the company logo, shrinks it and stores it
 
 ## architect/wire/page.js
 Wire, what happens: opening and closing Wire, its bar, zoom, Fit, page tabs, panes, keys (28 functions, 311 lines)
@@ -1473,14 +1491,14 @@ Wire, what happens: the Simple drawing and its handles (7 functions, 217 lines)
 - `_slbStartEndDrag`: Drags one end of a Simple cable to another point
 
 ## architect/wire/tools.js
-Wire, what happens: routers, switchers, converters, network switches, the I/O page tile, their title bars and menus (16 functions, 165 lines)
+Wire, what happens: routers, switchers, converters, network switches, the I/O page tile, their title bars and menus (16 functions, 136 lines)
 
 - `_wireAdvAddDeviceCustom`: Asks how many ports, then adds the converter or network switch
 - `_wireAdvAddRouterCustom`: Asks for a router size, then adds it and remembers it
 - `_wireAdvAddSwitcherCustom`: Asks for inputs and outputs, remembers the size, adds the switcher
-- `_wireAdvResizeRouter` ✎: Asks for a new size, then resizes the router or switcher
+- `_wireAdvResizeRouter`: Asks for a new size, then resizes the router or switcher
 - `_wireRenderStyleBar`: Draws the I/O Tools button on Wire Advanced
-- `_wireRtClick` ✎: Routes an input to an output by pressing their two keys
+- `_wireRtClick`: Routes an input to an output by pressing their two keys
 - `_wireSaveCustomRouter`: Remembers a custom router size on this computer, eight at most
 - `_wireSaveCustomSwitcher` ≈ _wireSaveCustomRouter: Remembers a custom switcher size on this computer for later
 - `_wtlCommitName`: Saves a name still being typed before the next click acts
@@ -1488,9 +1506,9 @@ Wire, what happens: routers, switchers, converters, network switches, the I/O pa
 - `_wtlDown`: Notes where the mouse went down on a tool's picture
 - `_wtlKey`: Enter or Space uploads or removes a tool's picture
 - `_wtlPenName`: The pencil puts the cursor in the tool's name box
-- `_wtlRemovePic` ✎: Removes a tool's picture, in one Undo step
+- `_wtlRemovePic`: Removes a tool's picture, in one Undo step
 - `_wtlUp`: A plain click on a tool's picture opens the upload
-- `_wtlUpload` ✎ ✂: Lets the user pick a picture and puts it on a tool
+- `_wtlUpload`: Lets the user pick a picture and puts it on a tool
 
 ## gui/bars.js
 top bar, bottom bar, switching between the tools, the Modifiers menu, zoom, tooltips, the autosave note (45 functions, 471 lines)

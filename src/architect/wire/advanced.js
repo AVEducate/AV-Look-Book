@@ -120,15 +120,7 @@ function _cmMvAdvPos(positions,d,W,H){   /* a destination tile of the page (its 
 }
 function _wireRenderAdvancedDiagram(container){
   _wireAdvHelpers();
-  _lbNotAChange(function(){   /* unsaved-16kr2: follow-ups of the draw, not edits (a destination renamed and saved lit Save on the next look at Wire) */
-  _wireAdvSyncRouterCells();   /* 16et: cells follow the wiring */
-  _wireAdvSyncPatchTitles();   /* 16ja: patch tiles follow their page's name */
-  _wtlSettle();   /* 16ld-fix (B1): a tool from before the tall header makes room for it, once */
-  // One-time migration of legacy 'dst:'/'dsm:' wire endpoints into
-  // Advanced instance form. No-op once everything's already migrated.
-  _wireAdvMigrateLegacyWires();
-  if(typeof _wireAdvDropDeadWires === 'function') _wireAdvDropDeadWires();
-  }, function(){ return wireAdvanced; }, function(v){ wireAdvanced = v; });
+  _wireAdvReady();
   const selSet = _wireState.selectedNodes;
   // Free-form Advanced: nothing is pre-placed. Destinations and AUX/DSM
   // are dragged onto the canvas as instances (wireAdvanced.dests[] /
@@ -142,7 +134,7 @@ function _wireRenderAdvancedDiagram(container){
   const TILE_W = 260, TILE_H = 110; // canvas source tile (panel-style card)
   const PAD_TOP = 20, PAD_BOT = 30, PAD_LR = 30;
 
-  if(typeof wireLayout === 'undefined' || wireLayout === null) wireLayout = {};
+  _wirePlaces();
 
   const positions = {};
   const COL_SRC = '#5aa9ff', COL_DST = '#ff8a3d', COL_DSM = '#f0c060';   // 16gg: Sources blue · Destinations orange · AUX/DSM amber (status-bar colour rule)
@@ -396,7 +388,7 @@ function _wireRenderAdvancedDiagram(container){
   });
 
   // Nodes
-  if(typeof wireThumbnails === 'undefined' || wireThumbnails === null) wireThumbnails = {};
+  _wireThumbs();
   const _plugTo = new Set(wires.map(w => w.toId));   // 16jg: ports holding a cable show a grab cursor
   let svgNodes = '';
   Object.keys(positions).forEach(id => {
@@ -732,30 +724,12 @@ function _wireAdvDrop(ev){
   const vb = svgEl.viewBox.baseVal;
   const scaleX = vb.width / rect.width;
   const scaleY = vb.height / rect.height;
-  if(raw.indexOf('wire-adv-source:') === 0){
-    const name = raw.slice('wire-adv-source:'.length);
-    if(!name) return;
-    const dropX = vb.x + (ev.clientX - rect.left) * scaleX - 130; // half of TILE_W (260)
-    const dropY = vb.y + (ev.clientY - rect.top)  * scaleY - 55;  // half of TILE_H (110)
-    if(typeof pushUndo === 'function') pushUndo();
-    if(_lbvOffWire(name)) _lbvShowSource(name);   /* 16lc-vpvideo: a file no preset uses yet is a show source from now on, in this drop's Undo step */
-    wireAdvanced.sources.push({ id: _wireAdvNewId('a'), name: name, x: dropX, y: dropY });
-  } else if(raw.indexOf('wire-adv-dest:') === 0){
-    const sid = raw.slice('wire-adv-dest:'.length);
-    if(!sid) return;
-    const dropX = vb.x + (ev.clientX - rect.left) * scaleX - 130; // half of TILE_W (260)
-    const dropY = vb.y + (ev.clientY - rect.top)  * scaleY - 55;  // half of TILE_H (110)
-    if(typeof pushUndo === 'function') pushUndo();
-    wireAdvanced.dests.push({ id: _wireAdvNewId('ad'), refId: sid, x: dropX, y: dropY });
-  } else if(raw.indexOf('wire-adv-dsm:') === 0){
-    const dsmId = raw.slice('wire-adv-dsm:'.length);
-    if(!dsmId) return;
-    const dropX = vb.x + (ev.clientX - rect.left) * scaleX - 130;
-    const dropY = vb.y + (ev.clientY - rect.top)  * scaleY - 55;
-    if(typeof pushUndo === 'function') pushUndo();
-    wireAdvanced.dsms.push({ id: _wireAdvNewId('ad'), refId: dsmId, x: dropX, y: dropY });
+  const x = vb.x + (ev.clientX - rect.left) * scaleX - 130, y = vb.y + (ev.clientY - rect.top) * scaleY - 55;   // its middle under the pointer: half of 260 x 110
+  if(raw.indexOf('wire-adv-source:') === 0){ if(!_wireTileNew('src', raw.slice(16), x, y)) return;
+  } else if(raw.indexOf('wire-adv-dest:') === 0){ if(!_wireTileNew('dst', raw.slice(14), x, y)) return;
+  } else if(raw.indexOf('wire-adv-dsm:') === 0){ if(!_wireTileNew('dsm', raw.slice(13), x, y)) return;
   } else if(raw.indexOf('wire-adv-mv:') === 0){   /* 16la-colour-mv (R): a multiviewer; once per page, a second drop moves its tile */
-    if(!_cmMvAdvDrop(raw.slice(12), vb.x + (ev.clientX - rect.left) * scaleX - 130, vb.y + (ev.clientY - rect.top) * scaleY - 55)) return;
+    if(!_cmMvAdvDrop(raw.slice(12), x, y)) return;
   } else {
     return;
   }
@@ -771,11 +745,7 @@ function _wireAdvDrop(ev){
 // the stored value re-appears on the next render.
 function _wireAdvSetSrcPortName(inp){
   _wireAdvHelpers();
-  const s = (wireAdvanced.sources || []).find(x => x.id === inp.dataset.srcId); if(!s) return;
-  if(!Array.isArray(s.portNames)) s.portNames = [];
-  if((s.portNames[parseInt(inp.dataset.port, 10) || 0] || '') !== inp.value.trim() && typeof pushUndo === 'function') pushUndo();
-  s.portNames[parseInt(inp.dataset.port, 10) || 0] = inp.value.trim();
-  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
+  if(!_wirePointName(inp.dataset.srcId, parseInt(inp.dataset.port, 10) || 0, inp.value.trim())) return;
   // 16ju: onchange = the edit is done, so redraw now (the switcher cell fed by this point reads the new name); if focus
   // already moved to the next name field, put it back there after the redraw.
   setTimeout(function(){ const ae = document.activeElement; const k = (ae && ae.classList && ae.classList.contains('wire-srcport-name')) ? [ae.dataset.srcId, ae.dataset.port] : null; _wireRender(); if(k){ const nx = document.querySelector('.wire-srcport-name[data-src-id="' + k[0] + '"][data-port="' + k[1] + '"]'); if(nx){ nx.focus(); try{ nx.select(); }catch(e){} } } }, 0);
@@ -794,8 +764,7 @@ function _wireAdvSrcOutBtn(srcId, act){
         onConfirm: function(){ if(typeof _wireAdvAddSwitcherCustom === 'function') _wireAdvAddSwitcherCustom(); } });
       return;
     }
-    if(typeof pushUndo === 'function') pushUndo();
-    s.outC = oc + 1;
+    const nowC = _wirePointMore(s);
     // Guided prompts. SYNCHRONOUS on purpose (16du): with a setTimeout,
     // rapid + clicking outran the timer and each queued prompt replaced
     // the previous modal — the 3rd-dot prompt was never seen. Opening the
@@ -803,13 +772,12 @@ function _wireAdvSrcOutBtn(srcId, act){
     // (not the +), so the prompt is guaranteed to be seen and answered.
     // The modal lives on document.body — the _wireRender() below doesn't
     // touch it. Both prompts carry the session "don't ask again" checkbox.
-    const nowC = s.outC;
     if(nowC >= 3 && nowC < 6 && !s.portLabels){
       _wireAskModal({ sessionKey: 'lbAskPortLabels', autoConfirmOnSkip: true,
         title: 'Label these outputs?',
         message: '\u201C' + (s.name || 'This source') + '\u201D now has ' + nowC + ' output points. Want a name field next to each dot (MAIN, BACKUP, TX-2\u2026)? You can call them anything.',
         confirmLabel: 'Add labels', cancelLabel: 'No thanks',
-        onConfirm: function(){ s.portLabels = true; if(!Array.isArray(s.portNames)) s.portNames = []; if(typeof scheduleAutoSave === 'function') scheduleAutoSave(); _wireRender(); } });
+        onConfirm: function(){ _wirePointLabels(s); _wireRender(); } });
     } else if(nowC === 6){
       _wireAskModal({ sessionKey: 'lbAskSwitcher',
         title: 'That\u2019s the max, 6 outputs',
@@ -822,12 +790,8 @@ function _wireAdvSrcOutBtn(srcId, act){
     const lastId = 'asp:' + srcId + ':' + (oc - 1);
     const used = (wireAdvanced.wires || []).some(w => w.fromId === lastId || w.toId === lastId);
     if(used){ if(typeof showAlert === 'function') showAlert({ title: 'Output in use', message: 'OUT ' + oc + ' still has wires, delete them first, then remove the point.' }); return; }
-    if(typeof pushUndo === 'function') pushUndo();
-    s.outC = oc - 1;
-    if(Array.isArray(s.portConns) && s.portConns.length > s.outC) s.portConns.length = s.outC;   // 16je: the removed point's cable type goes with it
-    if(s.outC <= 1) delete s.outC;
+    _wirePointLess(s);
   }
-  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   _wireRender();
 }
 
@@ -1154,37 +1118,7 @@ function _wireStartNodeDrag(ev, nodeId){
     window.removeEventListener('mouseup', up);
     group.style.cursor = '';
     if(didDrag){
-      if(typeof pushUndo === 'function') pushUndo();
-      if(!(wireSettings && wireSettings.wireView === 'advanced') && typeof _slbFreeze === 'function') _slbFreeze();   /* 16lb-simple: the other tiles stay where they are drawn */
-      if(typeof wireLayout === 'undefined' || wireLayout === null) wireLayout = {};
-      dragNodes.forEach(n => {
-        // Advanced instances persist into their wireAdvanced arrays
-        // (not wireLayout) so they survive Reset Layout independently.
-        if(wireAdvanced){
-          if(n.id.indexOf('asrc:') === 0 && Array.isArray(wireAdvanced.sources)){
-            const inst = wireAdvanced.sources.find(s => s.id === n.id.slice(5));
-            if(inst){ inst.x = n.lastX; inst.y = n.lastY; return; }
-          }
-          if(n.id.indexOf('adst:') === 0 && Array.isArray(wireAdvanced.dests)){
-            const inst = wireAdvanced.dests.find(d => d.id === n.id.slice(5));
-            if(inst){ inst.x = n.lastX; inst.y = n.lastY; return; }
-          }
-          if(n.id.indexOf('adsm:') === 0 && Array.isArray(wireAdvanced.dsms)){
-            const inst = wireAdvanced.dsms.find(d => d.id === n.id.slice(5));
-            if(inst){ inst.x = n.lastX; inst.y = n.lastY; return; }
-          }
-          if(n.id.indexOf('device:') === 0 && Array.isArray(wireAdvanced.devices)){   // 16jd
-            const inst = wireAdvanced.devices.find(d => d.id === n.id.slice(7));
-            if(inst){ inst.x = n.lastX; inst.y = n.lastY; return; }
-          }
-          if(n.id.indexOf('router:') === 0 && Array.isArray(wireAdvanced.routers)){
-            const inst = wireAdvanced.routers.find(r => r.id === n.id.slice(7));
-            if(inst){ inst.x = n.lastX; inst.y = n.lastY; return; }
-          }
-        }
-        wireLayout[n.id] = { x: n.lastX, y: n.lastY };
-      });
-      if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
+      _wireTilesMoved(dragNodes);
       _wireRender();
     } else {
       // Click — modifier key toggles additive selection.

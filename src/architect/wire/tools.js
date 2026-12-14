@@ -44,10 +44,7 @@ function _wtlUpload(kind, id){
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.85), dominant = _wireDominantColor(canvas);
         if(kind !== 'hub' && !_wtlObj(kind, id, false)){ inp.remove(); return; }   /* the tool went while the file was read */
-        if(typeof pushUndo === 'function') pushUndo();
-        const t = _wtlObj(kind, id, true);
-        t.pic = dataUrl;
-        if(dominant) t.picColor = dominant; else delete t.picColor;   /* a grey image: the bar keeps the palette colour */
+        _wtlPicSet(kind, id, dataUrl, dominant);
         _wtlDone();
         inp.remove();
       };
@@ -59,11 +56,7 @@ function _wtlUpload(kind, id){
   inp.click();
 }
 function _wtlRemovePic(kind, id){
-  const t = _wtlObj(kind, id, false); if(!t || !t.pic) return;
-  if(typeof pushUndo === 'function') pushUndo();
-  delete t.pic; delete t.picColor;
-  if(kind === 'hub' && wireSettings && wireSettings.simple && !Object.keys(wireSettings.simple).length) delete wireSettings.simple;
-  _wtlDone();
+  if(_wtlPicGone(kind, id)) _wtlDone();
 }
 // Custom router grid — prompt for an N×N size (2–40), then drop that router.
 function _wireAdvAddRouterCustom(){
@@ -92,27 +85,8 @@ function _wireAdvResizeRouter(id){
     title: (r.title || (isSw ? 'Switcher' : 'Router')) + ' \u00b7 size', leftLabel: isSw ? 'Inputs' : 'Sources', rightLabel: isSw ? 'Outputs' : 'Destinations',
     leftDefault: r.inC || r.size, rightDefault: r.outC || r.size, confirmLabel: 'Apply',
     onConfirm: function(nIn, nOut){
-      const blocked = [];
-      (wireAdvanced.wires || []).forEach(w => {
-        const a = String(w.toId || '').split(':'), b = String(w.fromId || '').split(':');
-        if(a[0] === 'rip' && a[1] === id && (parseInt(a[2], 10) || 0) >= nIn) blocked.push('input ' + ((parseInt(a[2], 10) || 0) + 1));
-        if(b[0] === 'rop' && b[1] === id && (parseInt(b[2], 10) || 0) >= nOut) blocked.push('output ' + ((parseInt(b[2], 10) || 0) + 1));
-      });
-      if(blocked.length){ if(typeof showAlert === 'function') showAlert({ variant: 'warning', title: 'Ports still wired', message: 'Unplug ' + blocked.join(', ') + ' first, then shrink the tile.' }); return; }
-      if(typeof pushUndo === 'function') pushUndo();
-      const size = Math.max(nIn, nOut);
-      if(!Array.isArray(r.inputs)) r.inputs = []; if(!Array.isArray(r.outputs)) r.outputs = [];
-      while(r.inputs.length < size) r.inputs.push({ name: '', slot: '' });
-      while(r.outputs.length < size) r.outputs.push({ name: '', slot: '', assignedInput: null });
-      r.inputs.length = size; r.outputs.length = size;
-      for(let i = nIn; i < size; i++) r.inputs[i] = { name: '', slot: '' };
-      for(let i = nOut; i < size; i++) r.outputs[i] = { name: '', slot: '', assignedInput: null };
-      r.outputs.forEach(o => { if(o && o.assignedInput != null && o.assignedInput >= nIn) o.assignedInput = null; });
-      if(!r.label || /^\d+ IN \u00b7 \d+ OUT$/.test(r.label) || /^Router \d+x\d+$/.test(r.label)) r.label = nIn + ' IN \u00b7 ' + nOut + ' OUT';
-      const _ob = _wireAdvTileBottom('router:' + id);   /* 16kf */
-      r.size = size; r.inC = nIn; r.outC = nOut; _wireAdvRouterRelabel(r);
-      _wireAdvPushBelow('router:' + id, _ob);   /* 16kf */
-      if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
+      const blocked = _wireRouterSize(r, nIn, nOut);
+      if(blocked.length){ showAlert({ variant: 'warning', title: 'Ports still wired', message: 'Unplug ' + blocked.join(', ') + ' first, then shrink the tile.' }); return; }
       _wireRender();
     }
   });
@@ -140,11 +114,8 @@ function _wireRtClick(rid, side, i){
   if(a && a.rid === rid && a.side === side && a.i === i){ _wireRtArmed = null; _wireRender(); return; }   // same key again: cancel
   if(!a || a.rid !== rid || a.side === side){ _wireRtArmed = { rid: rid, side: side, i: i }; _wireRender(); return; }   // first pick, or a new pick on the same side
   const o = (side === 'out') ? i : a.i, inp = (side === 'in') ? i : a.i;
-  const cell = r.outputs[o]; if(!cell){ _wireRtArmed = null; _wireRender(); return; }
-  if(typeof pushUndo === 'function') pushUndo();
-  cell.assignedInput = (cell.assignedInput === inp) ? null : inp;   // the pair again = clear the route
+  _wireRouteFlip(r, o, inp);   // the pair again = clear the route
   _wireRtArmed = null;
-  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   _wireRender();
 }
 

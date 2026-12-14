@@ -50,10 +50,7 @@ function _lbfWcReset(k,id){
     bodyHtml:(src?'Clear the <strong>Cable Type</strong> and the <strong>Resolution</strong>':'Clear the <strong>Cable Type</strong>')+' of <strong>'+_esc(it.name||'')+'</strong>?<br><br>'+(src?'The name is kept.':'The name and the resolution (an output’s resolution is its size) are kept.')+' A hand-made card lives on Wire &rsaquo; Advanced only.',
     confirmLabel:'Reset', destructive:false,
     onConfirm:function(){
-      if(!(it.connectorType||(src&&it.resolution))) return;   /* nothing to clear: no write, no Undo step */
-      _sysWithUndo(function(){ it.connectorType=''; if(src) it.resolution=''; });
-      _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-      _lbfWcAfter();
+      if(_lbfWcClear(it,src)) _lbfWcAfter();
     } });
 }
 function _cmMvCycle(id){   /* the picture on the Wire card: the I/O card's own cycle (one undo step, Save lit), then Wire again */
@@ -122,16 +119,7 @@ function _wireUploadThumbnail(key){
         ctx.drawImage(img, 0, 0, w, h);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
         const dominant = _wireDominantColor(canvas);
-        if(typeof pushUndo === 'function') pushUndo();
-        if(typeof wireThumbnails === 'undefined' || wireThumbnails === null) wireThumbnails = {};
-        wireThumbnails[key] = dataUrl;
-        // Auto-apply the dominant colour to the source's cable colour.
-        if(dominant && key.indexOf('src:') === 0){
-          const name = key.slice(4);
-          _wireSetSourceColorQuiet(name, dominant);
-        }
-        else if(dominant) _cmUploadColour(key, dominant);   /* 16la-colour-mv (Q): a destination / AUX card too, in the upload's own undo step */
-        if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
+        wireThumbSet(key, dataUrl, dominant);   /* its main colour becomes the item's */
         _wireRender();
         inp.remove();
       };
@@ -144,11 +132,7 @@ function _wireUploadThumbnail(key){
 
 function _wireRemoveThumbnail(key, ev){
   if(ev) ev.stopPropagation();
-  if(!wireThumbnails || !wireThumbnails[key]) return;
-  if(typeof pushUndo === 'function') pushUndo();
-  delete wireThumbnails[key];
-  if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  _wireRender();
+  if(wireThumbGone(key)) _wireRender();
 }
 
 function _wireRenderSourcesPanel(container){

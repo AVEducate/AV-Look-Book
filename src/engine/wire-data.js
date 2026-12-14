@@ -217,6 +217,8 @@ function _lbfWcItem(k,id){
   const wa=(typeof wireAdvanced!=='undefined'&&wireAdvanced)||{}, arr=(k==='wcsrc')?wa.customSources:((k==='wcdst')?wa.customDests:wa.customDsms);
   return (Array.isArray(arr)?arr:[]).find(function(x){ return x&&x.id===id; })||null;
 }
+/* Reset on a hand-made card: its cable type, a source its resolution too. false = there was nothing */
+function _lbfWcClear(it,src){ if(!(it.connectorType||(src&&it.resolution))) return false; _sysWithUndo(function(){ it.connectorType=''; if(src) it.resolution=''; }); _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave(); return true; }
 /* a hand-made card's own field, written WITHOUT an Undo step of its own (the caller makes the one step); true when something changed. A
    source's name stays unique and its tiles on every page follow it (as _wireAdvSetCustomField), its picture too; a destination / AUX name a
    show output has is refused (16kz-refresh L4); a cable type gives a source its cable colour and the card its IP (16ej, 16la-ip) */
@@ -325,6 +327,14 @@ function _wireSetEdgeYOffset(edgeKey, value){
 /* the pictures on cards and tiles, by key (src:<name>, dst:<id>, dsm:<id>); the places the user gave the tiles of Simple */
 function _wireThumbs(){ if(!wireThumbnails) wireThumbnails={}; return wireThumbnails; }
 function _wirePlaces(){ if(!wireLayout) wireLayout={}; return wireLayout; }
+/* a card's own picture is set, with the colour it brings, or goes: one Undo step. true = something changed */
+function wireThumbSet(key,url,colour){
+  pushUndo(); _wireThumbs()[key]=url;
+  if(colour&&key.indexOf('src:')===0) _wireSetSourceColorQuiet(key.slice(4),colour); else if(colour) _cmUploadColour(key,colour);   /* 16la-colour-mv (Q): a destination / AUX card too */
+  scheduleAutoSave();
+}
+function wireThumbGone(key){ if(!wireThumbnails||!wireThumbnails[key]) return false; pushUndo(); delete wireThumbnails[key]; scheduleAutoSave(); return true; }
+function _wireLogoSet(url){ if(!showMeta||typeof showMeta!=='object') showMeta=_showMetaFrom(null); showMeta.logo=url; scheduleAutoSave(); _scheduleDirtyCheck(); }   /* the logo of the title block */
 /* ── Wire's settings. Its view (zoom, tool, open lists, folded panels, print sheet) is saved with the show and is never an edit (_LB_VIEW_KEYS) ── */
 function _wireSet(){ if(!wireSettings||typeof wireSettings!=='object') wireSettings={wireView:'simple',wireStyle:'curved',panes:{src:true,dst:true,aux:true}}; return wireSettings; }
 function wireViewSet(key,value){ _wireSet()[key]=value; }
@@ -506,6 +516,12 @@ function _wtlCopyLook(to, M){ to.hdr = _WTL_HDR; to.color = _wtlPalette(M, 'hub'
    has made room already. A converter (now 44) never grows. */
 function _wtlWas(o, old, now){ const st = (typeof o.hdr === 'number' && o.hdr > 0) ? o.hdr : old; return (st === now) ? now : Math.min(st, old); }
 /* the first draw of an older page: _wtlSettle0 makes room (no undo step, no Save light; S3: and not the open click's step either) */
+/* the picture in a tool's title bar, with its colour (none for a grey picture: the bar keeps its palette colour), or gone */
+function _wtlPicSet(kind,id,url,colour){ pushUndo(); const t=_wtlObj(kind,id,true); t.pic=url; if(colour) t.picColor=colour; else delete t.picColor; }
+function _wtlPicGone(kind,id){
+  const t=_wtlObj(kind,id,false); if(!t||!t.pic) return false; pushUndo(); delete t.pic; delete t.picColor;
+  if(kind==='hub'&&wireSettings&&wireSettings.simple&&!Object.keys(wireSettings.simple).length) delete wireSettings.simple; return true;
+}
 function _wtlSettle(){
   const need = (wireAdvanced.routers || []).some(function(r){ return !!r && _wtlWas(r, 56, _WTL_HDR) < _WTL_HDR; })
     || (wireAdvanced.devices || []).some(function(d){ return !!d && _wtlWas(d, 44, _wtlHdr('device', d)) < _wtlHdr('device', d); });
@@ -1740,6 +1756,17 @@ function _wireAdvSetSrcPortConn(key, value){
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   lbSay('draw Wire now');
 }
+/* the output points of a source's tile: their names, one more (six at most: the tool asks), the last one gone */
+function _wirePointName(srcId,i,name){
+  const s=wireAdvanced.sources.find(function(x){ return x.id===srcId; }); if(!s) return false; if(!Array.isArray(s.portNames)) s.portNames=[];
+  if((s.portNames[i]||'')!==name) pushUndo(); s.portNames[i]=name; scheduleAutoSave(); return true;
+}
+function _wirePointMore(s){ pushUndo(); s.outC=Math.min(6,Math.max(1,parseInt(s.outC,10)||1))+1; scheduleAutoSave(); return s.outC; }
+function _wirePointLess(s){
+  pushUndo(); s.outC=Math.min(6,Math.max(1,parseInt(s.outC,10)||1))-1; if(Array.isArray(s.portConns)&&s.portConns.length>s.outC) s.portConns.length=s.outC;   /* 16je: its cable type goes with it */
+  if(s.outC<=1) delete s.outC; scheduleAutoSave();
+}
+function _wirePointLabels(s){ s.portLabels=true; if(!Array.isArray(s.portNames)) s.portNames=[]; scheduleAutoSave(); }
 function _wireAdvToggleSrcPortLabels(srcId){
   _wireAdvHelpers();
   const s = (wireAdvanced.sources || []).find(x => x.id === srcId); if(!s) return;
@@ -1748,6 +1775,54 @@ function _wireAdvToggleSrcPortLabels(srcId){
   if(s.portLabels && !Array.isArray(s.portNames)) s.portNames = [];
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   lbSay('draw Wire now');
+}
+/* a tile dropped on the open Advanced page: a source by name, a destination or an AUX by id. false = nothing to drop */
+function _wireTileNew(kind,ref,x,y){
+  if(!ref) return false; pushUndo();
+  if(kind==='src'){ if(_lbvOffWire(ref)) _lbvShowSource(ref); wireAdvanced.sources.push({id:_wireAdvNewId('a'),name:ref,x:x,y:y}); }   /* 16lc-vpvideo: a file no preset uses yet is a show source from now on, in this drop's Undo step */
+  else wireAdvanced[kind==='dsm'?'dsms':'dests'].push({id:_wireAdvNewId('ad'),refId:ref,x:x,y:y});
+  return true;
+}
+/* tiles let go in a new place ([{id, lastX, lastY}]), one Undo step: a tile of Advanced keeps its place itself, so Reset Layout does not move it; one of
+   Simple in wireLayout, and the others are frozen where they are drawn (16lb-simple) */
+function _wireTilesMoved(list){
+  pushUndo(); if(!(wireSettings&&wireSettings.wireView==='advanced')) _slbFreeze(); const L=_wirePlaces(), K={'asrc:':'sources','adst:':'dests','adsm:':'dsms','device:':'devices','router:':'routers'};
+  list.forEach(function(n){
+    const k=Object.keys(K).find(function(p){ return n.id.indexOf(p)===0; }), arr=k&&wireAdvanced&&wireAdvanced[K[k]], it=Array.isArray(arr)&&arr.find(function(x){ return x.id===n.id.slice(k.length); });
+    if(it){ it.x=n.lastX; it.y=n.lastY; } else L[n.id]={x:n.lastX,y:n.lastY};
+  });
+  scheduleAutoSave();
+}
+/* a new cable; backup: the tile whose second input it goes into (it gets one). The cells of a router follow (_wireAdvAutofillRouterCells) */
+function _wireCableNew(from,to,type,backup){
+  pushUndo(); if(backup) backup.inst.inC=2;
+  wireAdvanced.wires.push({id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),fromId:from,toId:to,kind:(wireSettings&&wireSettings.tool==='return')?'return':undefined});
+  _wireAdvAutofillRouterCells(from,to,type); scheduleAutoSave();
+}
+/* a cable's end plugged somewhere else: it takes a fresh path; an AUX or destination gets its backup input when the end lands there */
+function _wireCableTo(w,from,to,target){
+  pushUndo(); if(target.indexOf('adp:')===0){ const o=_wireAdvInstOf(target); if(o&&(parseInt(o.inst.inC,10)||1)<2) o.inst.inC=2; }
+  w.fromId=from; w.toId=to; delete w.route; delete w.customMidOffset; delete w.customMidYOffset; _wireAdvSyncRouterCells(); scheduleAutoSave();
+}
+/* an output of a router takes an input, or lets go of it when it had that one. false = no such output */
+function _wireRouteFlip(r,o,i){ const c=r.outputs[o]; if(!c) return false; pushUndo(); c.assignedInput=(c.assignedInput===i)?null:i; scheduleAutoSave(); return true; }
+/* a router or switcher gets another size: [] = done, else the ports a cable still hangs on, and nothing is changed */
+function _wireRouterSize(r,nIn,nOut){
+  const held=[]; (wireAdvanced.wires||[]).forEach(function(w){ const a=String(w.toId||'').split(':'), b=String(w.fromId||'').split(':');
+    if(a[0]==='rip'&&a[1]===r.id&&(parseInt(a[2],10)||0)>=nIn) held.push('input '+((parseInt(a[2],10)||0)+1)); if(b[0]==='rop'&&b[1]===r.id&&(parseInt(b[2],10)||0)>=nOut) held.push('output '+((parseInt(b[2],10)||0)+1)); });
+  if(held.length) return held;
+  pushUndo(); const size=Math.max(nIn,nOut); if(!Array.isArray(r.inputs)) r.inputs=[]; if(!Array.isArray(r.outputs)) r.outputs=[];
+  while(r.inputs.length<size) r.inputs.push({name:'',slot:''}); while(r.outputs.length<size) r.outputs.push({name:'',slot:'',assignedInput:null}); r.inputs.length=size; r.outputs.length=size;
+  for(let i=nIn;i<size;i++) r.inputs[i]={name:'',slot:''}; for(let i=nOut;i<size;i++) r.outputs[i]={name:'',slot:'',assignedInput:null};
+  r.outputs.forEach(function(o){ if(o&&o.assignedInput!=null&&o.assignedInput>=nIn) o.assignedInput=null; });
+  if(!r.label||/^\d+ IN \u00b7 \d+ OUT$/.test(r.label)||/^Router \d+x\d+$/.test(r.label)) r.label=nIn+' IN \u00b7 '+nOut+' OUT';
+  const was=_wireAdvTileBottom('router:'+r.id); r.size=size; r.inC=nIn; r.outC=nOut; _wireAdvRouterRelabel(r); _wireAdvPushBelow('router:'+r.id,was);   /* 16kf: the tiles below make room */
+  scheduleAutoSave(); return held;
+}
+/* what Wire > Advanced needs before it is drawn: the cells follow the cables, a patch tile its page's name, an old tool makes room for its bar, old cable ends
+   are carried over, dead cables go. Follow-ups of the drawing, not edits (unsaved-16kr2) */
+function _wireAdvReady(){
+  _lbNotAChange(function(){ _wireAdvSyncRouterCells(); _wireAdvSyncPatchTitles(); _wtlSettle(); _wireAdvMigrateLegacyWires(); _wireAdvDropDeadWires(); },function(){ return wireAdvanced; },function(v){ wireAdvanced=v; });
 }
 // 16ez: destination / AUX instance lookup by any of its ids ('adst:x' / 'adsm:x' / 'adp:x:1').
 function _wireAdvInstOf(id){
@@ -1921,6 +1996,7 @@ function _wireSetSetting(key, value){
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   lbSay('draw Wire now');
 }
+function _fxIpSet(kind,id,ip){ const it=_fxCustomOut(kind,id); if(!it||ip===String(it.ip||'').trim()) return false; pushUndo(); it.ip=ip; scheduleAutoSave(); _scheduleDirtyCheck(); return true; }   /* the IP of a hand-made output card */
 function _fxCustomOut(kind,refId){   /* a hand-made destination (kind 'dst') / AUX ('dsm') card of Wire Advanced, else null */
   const wa=(typeof wireAdvanced!=='undefined'&&wireAdvanced)||{};
   return (((kind==='dsm')?wa.customDsms:wa.customDests)||[]).find(function(x){ return x&&x.id===refId; })||null;

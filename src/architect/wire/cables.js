@@ -186,12 +186,7 @@ function _wireAdvStartEndDrag(ev, wireId, end){
     const nf = (end === 'to') ? w.fromId : target, nt = (end === 'to') ? target : w.toId;
     if(_wireAdvOwnerId(nf) === _wireAdvOwnerId(nt) && nf.indexOf('rop:') !== 0){ _wireRender(); return; }   // a tile can't feed itself (router loops excepted)
     if((wireAdvanced.wires || []).some(x => x !== w && x.fromId === nf && x.toId === nt)){ _wireRender(); return; }
-    if(typeof pushUndo === 'function') pushUndo();
-    if(target.indexOf('adp:') === 0){ const o = _wireAdvInstOf(target); if(o && (parseInt(o.inst.inC, 10) || 1) < 2) o.inst.inC = 2; }
-    w.fromId = nf; w.toId = nt;
-    delete w.route; delete w.customMidOffset; delete w.customMidYOffset;   // a re-plugged cable takes a fresh path
-    _wireAdvSyncRouterCells();
-    if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
+    _wireCableTo(w, nf, nt, target);
     _wireRender();
   }
   window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up);
@@ -313,14 +308,7 @@ function _wireAdvStartWireDraw(ev, sourceNodeId){
     // Prevent duplicate wires.
     const dup = (wireAdvanced.wires || []).some(w => w.fromId === sourceNodeId && w.toId === tid);
     if(dup) return;
-    if(typeof pushUndo === 'function') pushUndo();
-    if(_autoBackup) _autoBackup.inst.inC = 2;
-    wireAdvanced.wires.push({ id: 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2,5), fromId: sourceNodeId, toId: tid,
-      // Return tool: tag the wire as a RETURN feed (renders dashed amber).
-      kind: (wireSettings && wireSettings.tool === 'return') ? 'return' : undefined });
-    // Auto-fill the router's Source / Destination cell from the wired endpoint.
-    _wireAdvAutofillRouterCells(sourceNodeId, tid, type);
-    if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
+    _wireCableNew(sourceNodeId, tid, type, _autoBackup);
     _wireRender();
   }
   window.addEventListener('mousemove', mv);

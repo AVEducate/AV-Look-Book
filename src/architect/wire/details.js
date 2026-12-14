@@ -33,10 +33,7 @@ function _wireUploadLogo(){
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        if(typeof showMeta !== 'object' || !showMeta) showMeta = _showMetaFrom(null);
-        showMeta.logo = isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.88);
-        if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
-        if(typeof _scheduleDirtyCheck === 'function') _scheduleDirtyCheck();
+        _wireLogoSet(isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.88));
         if(typeof _wireSyncTitleBlock === 'function') _wireSyncTitleBlock();
         inp.remove();
       };
@@ -53,12 +50,5 @@ function _wireIpCommit(inp){
   _wireSetSourceIp(inp.dataset.src, v);
 }
 function _fxIpCommitCustom(inp){   /* its own undo step, as _wireSetSourceIp; nothing when the address is unchanged */
-  const it=inp?_fxCustomOut(inp.dataset.cout,inp.dataset.cid):null; if(!it) return;
-  const v=String(inp.value||'').trim().replace(/\.+$/,'');
-  if(v===String(it.ip||'').trim()) return;
-  if(typeof pushUndo==='function') pushUndo();
-  it.ip=v;
-  if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  if(typeof _scheduleDirtyCheck==='function') _scheduleDirtyCheck();
-  _wireRender();
+  if(inp&&_fxIpSet(inp.dataset.cout,inp.dataset.cid,String(inp.value||'').trim().replace(/\.+$/,''))) _wireRender();
 }
