@@ -161,3 +161,9 @@
     homeSetL(presets[1].id, screens[1].id, 2, 'CAM 9'); srcColourSet('CAM 9', '#3366cc'); pushUndo(); const tag = _fsInfoSectionsHTML(presets[1], screens[1], 2, 'CAM 9'); got.tag = [(/fs-info-sw" style="background:([^"]+)/.exec(tag) || [])[1], (/class="fs-color" value="([^"]+)/.exec(tag) || [])[1]]; want.tag = ['#3366cc', '#3366cc'];
     return is(got, want, 'on Advanced [window, the other source\'s note, the layer] / on the I/O card [window, an entry of that name, the layer] / TV 55" [its row, the AUX] / VT 1 and Vt 1 / Media Info and Colour tag');
   });
+  await check('Video Presets 16mb-onecol LX21: a colour the app gives by itself is one nobody has yet, also for a new clip beside typed names, while the palette lasts; never mint (white words cannot be read on it; the random button may still give it)', async () => {
+    await restore(); const s0 = JSON.parse(JSON.stringify(getProjectState())); s0.customLibrary = []; s0.sources = []; s0.contentColors = {}; s0.presets.forEach(p => { p.layers = {}; p.active = {}; p.bgNames = {}; p.dsmContent = {}; }); _applyProjectText(JSON.stringify(s0)); await wait(150); okDialogs(); const p = presets[0].id, s = screens[0].id, names = ['HOST', 'SLIDES LEFT', 'KEYNOTE TWO', 'WALK OUT'];
+    names.forEach((n, i) => homeSetL(p, s, i + 1, n)); await wait(60); const one = names.map(srcColour), clips = []; for (let i = 0; i < 3; i++) { const f = _lbfFileItem({ l: 'CLIP ' + i, kind: 'video', media: {} }); _srcLibBorn(f); clips.push(_srcHex(f.c)); }
+    const many = Array.from({ length: 200 }, (_, i) => _srcNameColour('NAME ' + i)), got = [new Set([...one, ...clips]).size, many.includes('#a4f9c8') || [...one, ...clips].includes('#a4f9c8'), _WIRE_COLOR_PALETTE.includes('#a4f9c8')]; await restore();
+    return is(got, [7, false, true], 'different colours of 4 names and 3 clips / mint given by itself / mint still on the random button');
+  });

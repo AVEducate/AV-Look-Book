@@ -57,6 +57,19 @@ function sizesChange(change){
   const was=sizesPicture(), had={}; screens.forEach(function(s){ had[s.id]=s.w+'x'+s.h; }); change(); sizesPlace(was);
   _szSettle(screens.filter(function(s){ return had[s.id]!==undefined&&had[s.id]!==s.w+'x'+s.h; }).map(function(s){ return s.id; }));
 }
+/* the canvas the show would have with these sizes ([{w,h}] for the destinations in their order; more than there are: they stand at the end, fewer: the strip is laid again):
+   what Edit Show Info promises before Update Show, worked out by the same rule and measured as syncCanvasSize measures it */
+function sizesCanvas(list){
+  const n=list.length, have=screens.length; let W=0, H=0;
+  sizesPicture().forEach(function(o){
+    const now={}, N={X:[],Y:[]}, B={X:[],Y:[]}; let line=1, P={X:{},Y:{}}, x=0;
+    screens.slice(0,n).forEach(function(s,i){ now[s.id]=effDimsTurned(Math.max(1,list[i].w),Math.max(1,list[i].h),parseFloat((o.p.rotations&&o.p.rotations[s.id]!=null?o.p.rotations[s.id]:s.rotation)||0)||0); line=Math.max(line,now[s.id].h); });
+    if(n<have) screens.slice(0,n).forEach(function(s){ P.X[s.id]=x; P.Y[s.id]=Math.round((line-now[s.id].h)/2); x+=now[s.id].w; }); else P=layoutAgain(o.m,now,line);
+    screens.slice(0,n).forEach(function(s){ if(P.X[s.id]===undefined) return; const T=_bdIs(s)?B:N; T.X.push([P.X[s.id],P.X[s.id]+now[s.id].w]); T.Y.push([P.Y[s.id],P.Y[s.id]+now[s.id].h]); });
+    const far=function(k){ const m=N[k].reduce(function(a,v){ return Math.max(a,v[1]); },0); return m-(B[k].length?_bdOnly(B[k],N[k],m):0); }; W=Math.max(W,far('X')); H=Math.max(H,far('Y'));
+  });
+  list.slice(have).forEach(function(r){ W+=r.w; H=Math.max(H,r.h); }); return {w:Math.round(W),h:Math.round(H)};
+}
 /* a destination gets another resolution, wherever it is typed or picked */
 function destSize(s,w,h){ if((parseInt(s.w)||0)===w&&(parseInt(s.h)||0)===h) return false; sizesChange(function(){ s.w=w; s.h=h; }); return true; }
 /* a destination turned between landscape and portrait, which is a new size for it. was = sizesPicture() of the presets it turned in, from before; kept = those that keep their

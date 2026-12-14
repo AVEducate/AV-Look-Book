@@ -240,6 +240,8 @@ function qsUpdatePreview(){
     const r=qsGetRes(i);
     totalW+=r.w; maxH=Math.max(maxH,r.h);
   }
+  /* an open show: blends, gaps and places stay, so it is what the destinations will take up together, not their widths added up (a backdrop made or undone here: only the sum is known) */
+  if(_qsEditMode&&presets.length&&!screens.some(function(s,i){ return i<_qs.screens&&_bdIs(s)!==_bdQsIs(i); })&&!Array.from({length:Math.max(0,_qs.screens-screens.length)}).some(function(_,i){ return _bdQsIs(screens.length+i); })){ const c=sizesCanvas(Array.from({length:_qs.screens},function(_,i){ const b=_bdQsIs(i)&&_qsBd[i]; return b?{w:_bdPx(b.L),h:_bdPx(b.H)}:qsGetRes(i); })); if(c.w&&c.h){ totalW=c.w; maxH=c.h; } }
   const r0=qsGetRes(Math.max(0,_kzQsLead()));   /* 16kz-answers (G) */
   const resMatch=RES_STANDARDS.find(r=>r.w===r0.w&&r.h===r0.h);
   const resLabel=resMatch?resMatch.label:`${r0.w}×${r0.h}`;

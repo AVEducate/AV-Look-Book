@@ -306,7 +306,8 @@ the tiles for the cables instead of changing the color from the layer". `srcColo
 only place that changes it (both in `src/engine/source-door.js`; it writes the card, the library entry, the show's colour of a built-in type, a
 hand-made Wire card and every BG / AUX fill that wore it; the caller makes the Undo step). Never write a source's `wireColor`, a library `c` or
 `contentColors` anywhere else, and never give a colour while drawing. A new entry takes `_srcFirstColour(name)`; a name that is no type has
-`_srcNameColour(name)`; orange and yellow stay out of that list only (16hh), a layer may be any colour. A cable type colours nothing: it is a flat
+`_srcNameColour(name)`; orange and yellow stay out of that list only (16hh), a layer may be any colour. What the
+app gives by itself comes from `_LAYER_COLOR_PALETTE` (no mint: white words cannot be read on it) and is one nobody has yet (`_srcColoursUsed`). A cable type colours nothing: it is a flat
 line around the tile (`_cableRing` on a card, `_cableEdge` on a Wire tile and its prints), sources and outputs alike. `customTypes.one` marks a
 show made under this rule; an older show opens as saved (`_srcColourOpen`). HANDBOOK › 16mb-onecol.
 

@@ -1981,6 +1981,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     like any other (BP18; until b612421 it passed without a word when the Apply also turned the destination by 90 degrees).
   - One put back on a preset where it touches other ones than the kept picture knows counts as it stands now (`sizesPicture`: a new picture; BP19): else the next new size
     pulled it onto one it had blended with long before.
+  - Edit Show Info's Total Canvas asks `sizesCanvas(list)`: the same rule without writing anything (BP20). Before, it added the widths up, also over a blend that stays.
   - The test for all of this: `tools/blendpct/asked.mjs` beside the copy (random shows, random actions through the real windows): never a new overlap without a word,
     never a question without one.
   - With it: a height no longer re-centres a stack somebody built by hand; a turned destination counts with its sides swapped; `_blendAxisOf` reads above / below for

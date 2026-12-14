@@ -67,13 +67,25 @@ function _srcHex(c){   /* any colour as #rrggbb, '' when it is none */
 }
 function _srcIsQuick(name){ return _LP_COMMON_CONTENT.some(function(c){ return c.label===name; }); }
 function _srcIsType(name){ return _srcIsQuick(name)||CONTENT.some(function(c){ return c.l===name; }); }
-function _srcNameColour(name){ let h=0; const s=String(name).trim().toLowerCase(); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return _WIRE_COLOR_PALETTE[h%_WIRE_COLOR_PALETTE.length]; }
+function _srcNameColour(name){ let h=0; const s=String(name).trim().toLowerCase(); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return _LAYER_COLOR_PALETTE[h%_LAYER_COLOR_PALETTE.length]; }
+/* every colour a source, a file, a typed name or a hand-made Wire card has */
+function _srcColoursUsed(){
+  const used=new Set(), add=function(c){ const h=_srcHex(c); if(h) used.add(h); };
+  customLibrary.forEach(function(x){ if(x){ add(x.c); add(x.wireColor); } }); (Array.isArray(sources)?sources:[]).forEach(function(x){ if(x) add(x.wireColor); });
+  Object.keys(contentColors||{}).forEach(function(n){ add(contentColors[n]); }); ((wireAdvanced&&wireAdvanced.customSources)||[]).forEach(function(x){ if(x) add(x.wireColor); }); return used;
+}
+/* for a new file (D12, Omar: "Each imported file gets its own cable colour, the way a new source does"): one at random that nobody has yet; when all are taken one no other file has. Given as it is imported; a file of an older show
+   gets one the first time a card draws it: looking is not a change (no Undo step, no Save light) */
+function _lbfFreeCable(){
+  const pick=function(a){ return a[Math.floor(Math.random()*a.length)]; }, left=function(used){ return _LAYER_COLOR_PALETTE.filter(function(c){ return !used.has(c); }); };
+  const free=left(_srcColoursUsed()); if(free.length) return pick(free);
+  const files=new Set(); customLibrary.forEach(function(c){ if(c&&c.kind) files.add(_srcHex(c.wireColor||(_srcIo(c.l)||{}).wireColor)); }); const other=left(files); return pick(other.length?other:_LAYER_COLOR_PALETTE);
+}
 /* the colour a name starts with when it becomes an entry: what its card has, its type's, what a background or an AUX already shows it in, else
    the first palette colour from its name's on that no source has yet */
 function _srcFirstColour(name){
   const r=srcGet(name), own=r.card||r.wireCard; if(own) return own; if(_srcIsType(name)||r.io||presets.some(function(p){ return p&&[p.bgNames,p.dsmContent].some(function(m){ return m&&Object.keys(m).some(function(k){ return m[k]===name; }); }); })) return r.colour;
-  const used=new Set(); customLibrary.forEach(function(x){ if(x&&x.c) used.add(_srcHex(x.c)); }); (Array.isArray(sources)?sources:[]).forEach(function(x){ if(x&&x.wireColor) used.add(_srcHex(x.wireColor)); });
-  const P=_WIRE_COLOR_PALETTE, i0=P.indexOf(_srcNameColour(name)); for(let k=0;k<P.length;k++){ const c=P[(i0+k)%P.length]; if(!used.has(c)) return c; } return P[i0];
+  const used=_srcColoursUsed(), P=_LAYER_COLOR_PALETTE, i0=P.indexOf(_srcNameColour(name)); for(let k=0;k<P.length;k++){ const c=P[(i0+k)%P.length]; if(!used.has(c)) return c; } return P[i0];
 }
 function srcColour(name){ const r=srcGet(name), lib=r.kind?_srcLib(name):null; return _srcHex(r.card||r.wireCard||(lib&&lib.wireColor)||r.colour)||_srcNameColour(name); }
 /* every colour a quick pick (LOGO, GFX A ...) may have had on some computer: today's, the standard one, the palettes of Help > Accessibility */

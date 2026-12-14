@@ -720,7 +720,7 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `showInfo`: The show's own name, date, venue or canvas size
 
 ## engine/sizes.js
-every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (23 functions, 134 lines)
+every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (24 functions, 145 lines)
 
 - `_szBox`: A layer's place as one text
 - `_szDims`: Each destination's size as it stands in a preset
@@ -737,6 +737,7 @@ every way a destination's size or a blend changes: a blend typed or taken away, 
 - `destTurned`: A destination turned by 90 degrees: the rule or a clean strip
 - `posTyped` ✎: A place typed in Destination Properties
 - `sizesAs`: The sizes a copied preset's places were made for
+- `sizesCanvas`: the canvas the show would have with other sizes: what Edit Show Info promises before Update Show
 - `sizesChange`: THE rule for every size change: picture, change, place
 - `sizesCopied`: A preset that is a copy keeps what is known of its places
 - `sizesPasted`: A pasted preset follows the sizes that changed since it was copied
@@ -747,8 +748,9 @@ every way a destination's size or a blend changes: a blend typed or taken away, 
 - `sizesState`: how a preset stands (its destinations, their places and sizes) in one short text
 
 ## engine/source-door.js
-the one door to a source: the only code that looks in the lists a source is kept in (36 functions, 102 lines)
+the one door to a source: the only code that looks in the lists a source is kept in (38 functions, 111 lines)
 
+- `_lbfFreeCable`: Picks a cable colour no source or file has yet
 - `_lbwCardCol`: Reads a source card's colour for its layers
 - `_srcBorn` ✎: Adds a source's I/O card to the show
 - `_srcColourBorn` ✎: A name used for the first time gets its colour written down
@@ -756,6 +758,7 @@ the one door to a source: the only code that looks in the lists a source is kept
 - `_srcColourMoves` ✎: What the show keeps under a name goes with a rename
 - `_srcColourOpen` ✎: When a show opens: writes down an older show's grey names, takes an older version's random card colours off
 - `_srcColourStays` ✎: An entry goes: what still has the name keeps its colour
+- `_srcColoursUsed`: every colour a source, a file, a typed name or a hand-made Wire card has
 - `_srcFiles`: Every picture and video file of the show
 - `_srcFills`: Backgrounds and AUX boxes filled with a source follow its colour
 - `_srcFirstColour`: The colour a name starts with when it becomes an entry
@@ -787,7 +790,7 @@ the one door to a source: the only code that looks in the lists a source is kept
 - `srcWornIn`: Which fills of a preset wear their source's colour, when it is copied
 
 ## engine/sources.js
-the sources: order and S numbers, a source's record (type, connector, resolution, refresh, notes, colour), library items, built-in content types and their colours, on / off the I/O Patch (64 functions, 388 lines)
+the sources: order and S numbers, a source's record (type, connector, resolution, refresh, notes, colour), library items, built-in content types and their colours, on / off the I/O Patch (63 functions, 378 lines)
 
 - `_bgNameFromImage`: Finds the library item a background picture comes from
 - `_bgsRes`: Gives a source's own resolution, from its card or its file
@@ -804,7 +807,6 @@ the sources: order and S numbers, a source's record (type, connector, resolution
 - `_lbDelSrcVP` ✎: Takes a source out of every preset and the library
 - `_lbcSrcNo`: Lists each source's place in S number order
 - `_lbfFileItem`: Gives a newly imported file its own cable colour
-- `_lbfFreeCable`: Picks a cable colour no source or file has yet
 - `_lbnFreezeAll`: Keeps every number as it stands; switched off now
 - `_lbnMoveSrc`: A renamed source keeps its number; switched off now
 - `_lbnNoOf`: Gives the number of any source, destination or AUX
@@ -2165,7 +2167,7 @@ Video Presets, what is drawn: the Layer panel, the layer strip and the see-throu
 - `syncLayerPanel`: Updates the size boxes of an open layer panel
 
 ## gui/video-presets/quick-setup.js
-Video Presets, what is drawn: Quick Show Setup and Edit Show Info (24 functions, 241 lines)
+Video Presets, what is drawn: Quick Show Setup and Edit Show Info (24 functions, 243 lines)
 
 - `_bdQsAutoName`: Puts the next free BACKDROP name in a row's box
 - `_bdQsBdN`: Counts the backdrop rows in Quick Setup

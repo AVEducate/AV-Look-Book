@@ -101,6 +101,8 @@ const _WIRE_COLOR_PALETTE = [
   '#84cc16', // lime
   '#fc7575', // salmon
 ];
+// What the app gives by itself to a name or a file, which may stand on a layer: without mint, white words cannot be read on it (the random button and a pick may still give it).
+const _LAYER_COLOR_PALETTE = _WIRE_COLOR_PALETTE.filter(function(c){ return c!=='#a4f9c8'; });
 
 
 
@@ -352,20 +354,6 @@ function _lbAddPick(sec,opt){
   });
   _isDirty=true; lbSay('show whether it is saved');
   lbSay('draw the I/O Patch now'); lbSay('draw Wire if it is open');
-}
-/* (D12, Omar: "Each imported file gets its own cable colour, the way a new source does") a cable colour of the palette that no source and no
-   file has yet; when the show's sources have taken them all, one no other file has; only when the files have taken them all too, any (one at
-   random among those). A file gets it as it is imported; a file of an older show gets one the first time a card draws it, as a source does
-   (_wireGetSourceColor): looking is not a change (no Undo step, no Save light) */
-function _lbfFreeCable(){
-  const bySrc=new Set(), byFile=new Set();
-  (Array.isArray(sources)?sources:[]).forEach(function(s){ if(s&&s.wireColor) bySrc.add(String(s.wireColor).toLowerCase()); });
-  (Array.isArray(customLibrary)?customLibrary:[]).forEach(function(c){ if(c&&c.kind){ const w=c.wireColor||(_srcIo(c.l)||{}).wireColor; if(w) byFile.add(String(w).toLowerCase()); } });
-  const pick=function(a){ return a[Math.floor(Math.random()*a.length)]; };
-  const free=_WIRE_COLOR_PALETTE.filter(function(c){ c=c.toLowerCase(); return !bySrc.has(c)&&!byFile.has(c); });
-  if(free.length) return pick(free);
-  const notFile=_WIRE_COLOR_PALETTE.filter(function(c){ return !byFile.has(c.toLowerCase()); });
-  return notFile.length?pick(notFile):_wireRandomPaletteColor();
 }
 function _lbfFileItem(it){ if(it){ if(!it.wireColor) it.wireColor=_lbfFreeCable(); it.c=it.wireColor; } return it; }   /* 16mb-onecol: one colour for a file too */
 function _lbnOk(x){ return typeof x==='string'&&x!==''&&x!=='__proto__'; }
