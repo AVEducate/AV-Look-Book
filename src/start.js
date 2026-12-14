@@ -286,12 +286,7 @@ document.addEventListener('drop',e=>{
   const rect=row.getBoundingClientRect();
   toIdx=_vpDropIndex(fromIdx,toIdx,e.clientY>=rect.top+rect.height/2);
   if(toIdx===fromIdx){_dragSid=null;return;}
-  pushUndo();
-  const [moved]=screens.splice(fromIdx,1);
-  toIdx=Math.max(0,Math.min(screens.length,toIdx));
-  screens.splice(toIdx,0,moved);
-  // Repack positions for every preset so canvas x,y coords match new screen order
-  presets.forEach(p=>repackPositions(p.id));
+  destToPlace(fromIdx,toIdx);
   _dragSid=null;
   scheduleRender();
 });
@@ -692,7 +687,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{
   // desktop shell the Welcome window hands this window a file (or "new").
   if(_lbNative()){ _desktopBoot(); } else { restoreAutoSave(); }
   scheduleRender();
-  if(Array.isArray(multiviewers)&&multiviewers.length===0) multiviewers.push({id:uid(),name:'MV 1',connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor',mvPic:_mvPicRandom()});   /* unsaved-16kr2: the launch state gets its MV 1 the way New and Load give it, BEFORE the baseline, so the first look at I/O Patch has nothing to add */
+  mvFirst();   /* unsaved-16kr2: the launch state gets its MV 1 the way New and Load give it, BEFORE the baseline, so the first look at I/O Patch has nothing to add */
   _isDirty=false; _captureCleanBaseline();
   _updateDirtyIndicator();
   _syncUndoButtons();

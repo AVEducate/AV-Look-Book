@@ -5846,6 +5846,11 @@ function _fileCover(it,img){ if(it.img!==img) _fileCoverLoose(it.img); _srcPut(i
 /* A7: takes a video / picture file out of the show: every layer, BG and AUX that uses it with their clip settings, its picture wherever a BG
    still shows it, its SOURCE box; one Undo step. The app keeps its copy on this computer (16ma-sealed), so Undo and an older save of this show
    find it again. */
+/* what a stored file tells about itself later (an entry of an older show lacks it: codecs, frame rate, size ...): written into its entry, and no edit of the user's.
+   was = fileFactsFrom(entry); fileFacts(entry, {...}) as often as needed, gives the entry's details; fileFactsDone(was) */
+function fileFacts(it,f){ if(!it.media) it.media={}; return Object.assign(it.media,f); }
+function fileFactsFrom(it){ const get=function(){ return it.media||null; }, set=function(v){ if(v===null) delete it.media; else it.media=v; }; return {get:get,set:set,a:_lbPart(get)}; }
+function fileFactsDone(w){ if(w.a!==null) _lbNotAChangeDone(w.a,w.get,w.set); _recomputeDirty(); }
 function _fsRemoveMedia(name){
   const it=_fsMediaItem(name); if(!it) return false;
   const col=srcColour(name); if(typeof pushUndo==='function') pushUndo();
@@ -6916,7 +6921,7 @@ function _applyProjectText(text){
       }
     }
     if(multiviewers.length===0){
-      multiviewers.push({id:uid(),name:'MV 1',connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor',mvPic:_mvPicRandom()});
+      multiviewers.push(_mvFirstRec());
     }
     _dsmLabel=s.dsmLabel||'AUX';   /* 16ma-sealed: a file that says nothing is not given the last show's */
     if(s.showName){
@@ -7144,7 +7149,7 @@ function newShow(){
   // Desktop: every show gets its own window (Mitti-style); this one stays open.
   if(_lbNative()){ _lbNative().newWindow(); return; }
   const _doNew=()=>{
-    screens=[];presets=[];dsms=[];customLibrary=[];customTypes={machines:[],devices:[],one:true};contentColors={};sources=[];ioDests=[];multiviewers=[{id:uid(),name:'MV 1',connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor',mvPic:_mvPicRandom()}];
+    screens=[];presets=[];dsms=[];customLibrary=[];customTypes={machines:[],devices:[],one:true};contentColors={};sources=[];ioDests=[];multiviewers=[_mvFirstRec()];
     wireLayout = {};
     wireThumbnails = {};
     wireSettings = { wireView: 'simple', wireStyle: 'curved', panes: { src: true, dst: true, aux: true } };
@@ -8758,6 +8763,13 @@ function deleteScreen(sid){
   scheduleRender();
 }
 
+/* a destination gets another place in the order (its row dragged in the table): one Undo step, every preset a clean strip in the new order */
+function destToPlace(from,to){
+  pushUndo(); const [moved]=screens.splice(from,1); screens.splice(Math.max(0,Math.min(screens.length,to)),0,moved); presets.forEach(function(p){ repackPositions(p.id); });
+}
+/* a show has at least one multiviewer: MV 1, as a new show, an opened one without any and the launch get it */
+function _mvFirstRec(){ return {id:uid(),name:'MV 1',connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor',mvPic:_mvPicRandom()}; }
+function mvFirst(){ if(Array.isArray(multiviewers)&&multiviewers.length===0) multiviewers.push(_mvFirstRec()); }
 /* E. Reduced aspect ratio (16:9, 32:9 ...). 8:5 also reads 16:10; an unfamiliar ratio also reads as n.nn:1. */
 function _destAspect(w,h){
   w=parseInt(w)||0; h=parseInt(h)||0; if(w<=0||h<=0) return '';
@@ -25220,20 +25232,19 @@ function _fsSetFade(k,v){ const pm=_fsPickedMedia(); if(!pm) return; if(typeof p
 function _fsStepFrame(dir){ const key=_fsTargetKey(); const vid=_fsVideoEls[key]; if(!vid) return; const q=_fsKeyParts(key); const fps=_fsClipFps(_fsMediaItem(q.n?getL(q.pid,q.sid,q.n):getBgName(q.pid,q.sid))); delete _fsWantPlay[key]; try{ vid.pause(); }catch(e){} const dur=isFinite(vid.duration)?vid.duration:1e9; const f=Math.round(vid.currentTime*fps)+dir; try{ vid.currentTime=Math.max(0,Math.min(dur-1/fps,f/fps+0.0005)); }catch(e){} _fsResetFades(); _fsTlSync(); }
 // older items: the file name comes back with the stored File, codecs / fps / channels from the file itself
 function _fsEnrichMedia(it,blob){
-  const _get=function(){ return it.media||null; }, _set=function(v){ if(v===null) delete it.media; else it.media=v; }, _a=_lbPart(_get);   /* unsaved-16kr2: what this fills in is not an edit */
-  const m=it.media=it.media||{}; const todo=[];
-  if(!m.fileName&&blob&&blob.name) m.fileName=blob.name;
+  const was=fileFactsFrom(it), m=fileFacts(it,{}), todo=[];   /* unsaved-16kr2: what this fills in is not an edit */
+  if(!m.fileName&&blob&&blob.name) fileFacts(it,{fileName:blob.name});
   if(it.kind==='video'){
-    if(m.vcodec&&!(m.w>0)&&!_fileTried(it,'size')){ todo.push(_fsParseIsoBmff(blob).then(function(info){ if(info&&info.vcodec&&info.w>0&&info.h>0&&!(m.w>0)){ m.w=info.w; m.h=info.h; m.noPic=true; } })); }   /* 16lt-prores: no size at import = no picture */
+    if(m.vcodec&&!(m.w>0)&&!_fileTried(it,'size')){ todo.push(_fsParseIsoBmff(blob).then(function(info){ if(info&&info.vcodec&&info.w>0&&info.h>0&&!(m.w>0))fileFacts(it,{w:info.w,h:info.h,noPic:true}); })); }   /* 16lt-prores: no size at import = no picture */
     if(m.vcodec===undefined||m.bitDepth===undefined||!m.fps){
-      todo.push(_fsParseIsoBmff(blob).then(function(info){ _fsApplyBoxInfo(m,info); if(m.vcodec===undefined) m.vcodec=null; if(m.fps) return;
+      todo.push(_fsParseIsoBmff(blob).then(function(info){ _fsApplyBoxInfo(m,info); if(m.vcodec===undefined) fileFacts(it,{vcodec:null}); if(m.fps) return;
         const v=document.createElement('video'); v.playsInline=true; v.muted=true; v.preload='auto'; v.src=_fsMediaUrl(it.l);
-        return new Promise(function(r){ v.oncanplay=function(){ r(); }; v.onerror=function(){ r(); }; setTimeout(r,6000); }).then(function(){ return _fsProbeFps(v); }).then(function(f){ m.fps=f||0; try{ v.removeAttribute('src'); v.load(); }catch(e){} }); }));
+        return new Promise(function(r){ v.oncanplay=function(){ r(); }; v.onerror=function(){ r(); }; setTimeout(r,6000); }).then(function(){ return _fsProbeFps(v); }).then(function(f){ fileFacts(it,{fps:f||0}); try{ v.removeAttribute('src'); v.load(); }catch(e){} }); }));
     }
-    if(!(m.dur>0)&&!_fileTried(it,'dur')){ todo.push(new Promise(function(r){ const v=document.createElement('video'); v.playsInline=true; v.muted=true; v.preload='auto'; v.src=_fsMediaUrl(it.l); let ok=false; const fin=function(){ if(ok) return; ok=true; try{ v.removeAttribute('src'); v.load(); }catch(e){} r(); }; v.onloadedmetadata=function(){ _lbqRealDur(v).then(function(){ if(isFinite(v.duration)&&v.duration>0){ m.dur=v.duration; if(!m.coverTime) m.coverTime=Math.min(1,m.dur/2); } fin(); }); }; v.onerror=fin; setTimeout(fin,9000); })); }   /* 16lq-webmdur */
-    if(m.hasAudio&&!m.channels&&blob&&blob.size<400*1024*1024) todo.push(_fsAudioPeaks(blob).then(function(res){ if(res){ if(!m.peaks) m.peaks=res.peaks; m.channels=res.channels||0; m.sampleRate=res.sampleRate||0; } }));
+    if(!(m.dur>0)&&!_fileTried(it,'dur')){ todo.push(new Promise(function(r){ const v=document.createElement('video'); v.playsInline=true; v.muted=true; v.preload='auto'; v.src=_fsMediaUrl(it.l); let ok=false; const fin=function(){ if(ok) return; ok=true; try{ v.removeAttribute('src'); v.load(); }catch(e){} r(); }; v.onloadedmetadata=function(){ _lbqRealDur(v).then(function(){ if(isFinite(v.duration)&&v.duration>0)fileFacts(it,{dur:v.duration,coverTime:m.coverTime||Math.min(1,v.duration/2)}); fin(); }); }; v.onerror=fin; setTimeout(fin,9000); })); }   /* 16lq-webmdur */
+    if(m.hasAudio&&!m.channels&&blob&&blob.size<400*1024*1024) todo.push(_fsAudioPeaks(blob).then(function(res){ if(res) fileFacts(it,{peaks:m.peaks||res.peaks,channels:res.channels||0,sampleRate:res.sampleRate||0}); }));
   }
-  return Promise.all(todo).then(function(){ if(_a!==null) _lbNotAChangeDone(_a,_get,_set); if(typeof _recomputeDirty==='function') _recomputeDirty(); });   /* unsaved-16kr2: no hard unsaved flag; was the show, without this fill-in, the saved show? */
+  return Promise.all(todo).then(function(){ fileFactsDone(was); });   /* unsaved-16kr2: no hard unsaved flag; was the show, without this fill-in, the saved show? */
 }
 /* ═══ architect/video-presets/advanced.js ═══ Video Presets, what happens: the Advanced page: opening, its canvas, its side panels and properties ═══ */
 let _fsSpaceDown=false;
@@ -27279,6 +27290,7 @@ function startAOIResize(e,pid,sid,corner,sc){
   const startX=aoi.x,startY=aoi.y,startW=aoi.w,startH=aoi.h; const _vpU=_vpSnap();
 
   function mv(ev){
+    if(presets.indexOf(p)<0||p.aoi[sid]!==aoi) return;   /* Undo while it is held: the box it took hold of is no longer in the show */
     const dx=Math.round((ev.clientX-sx)/(sc*_fsZ));
     const dy=Math.round((ev.clientY-sy)/(sc*_fsZ));
     let nx=startX,ny=startY,nw=startW,nh=startH;
@@ -27319,6 +27331,7 @@ function startAOIMove(e,pid,sid,sc){
   const w=aoi.w,h=aoi.h;
 
   function mv(ev){
+    if(presets.indexOf(p)<0||p.aoi[sid]!==aoi) return;   /* Undo while it is held: the box it took hold of is no longer in the show */
     const dx=Math.round((ev.clientX-sx)/(sc*_fsZ));
     const dy=Math.round((ev.clientY-sy)/(sc*_fsZ));
     let nx=startX+dx, ny=startY+dy;
@@ -35121,12 +35134,7 @@ document.addEventListener('drop',e=>{
   const rect=row.getBoundingClientRect();
   toIdx=_vpDropIndex(fromIdx,toIdx,e.clientY>=rect.top+rect.height/2);
   if(toIdx===fromIdx){_dragSid=null;return;}
-  pushUndo();
-  const [moved]=screens.splice(fromIdx,1);
-  toIdx=Math.max(0,Math.min(screens.length,toIdx));
-  screens.splice(toIdx,0,moved);
-  // Repack positions for every preset so canvas x,y coords match new screen order
-  presets.forEach(p=>repackPositions(p.id));
+  destToPlace(fromIdx,toIdx);
   _dragSid=null;
   scheduleRender();
 });
@@ -35527,7 +35535,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{
   // desktop shell the Welcome window hands this window a file (or "new").
   if(_lbNative()){ _desktopBoot(); } else { restoreAutoSave(); }
   scheduleRender();
-  if(Array.isArray(multiviewers)&&multiviewers.length===0) multiviewers.push({id:uid(),name:'MV 1',connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor',mvPic:_mvPicRandom()});   /* unsaved-16kr2: the launch state gets its MV 1 the way New and Load give it, BEFORE the baseline, so the first look at I/O Patch has nothing to add */
+  mvFirst();   /* unsaved-16kr2: the launch state gets its MV 1 the way New and Load give it, BEFORE the baseline, so the first look at I/O Patch has nothing to add */
   _isDirty=false; _captureCleanBaseline();
   _updateDirtyIndicator();
   _syncUndoButtons();

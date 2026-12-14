@@ -112,7 +112,7 @@ the checks before an export, and what a value prints as (8 functions, 147 lines)
 - `validateProject`: Checks the show before an export: name, sizes, presets, canvas
 
 ## engine/clips.js
-the picture and video files of the open show: their keys, the store, finding one, keeping one, taking one out (29 functions, 84 lines)
+the picture and video files of the open show: their keys, the store, finding one, keeping one, taking one out (32 functions, 87 lines)
 
 - `_fileBmp`: Is this file a .bmp picture (all of one resolution have the same size)
 - `_fileBusy`: Counts a file that is being read and copied into the show, until its work ends
@@ -143,6 +143,9 @@ the picture and video files of the open show: their keys, the store, finding one
 - `_mdbDel`: Deletes a stored picture or video file.
 - `_mdbGet`: Gets a stored picture or video file back by name.
 - `_mdbOpen`: Opens this computer's store of picture and video files.
+- `fileFacts`: What a stored file tells about itself later is written into its entry
+- `fileFactsDone`: After a file's details are filled in: no edit of the user's
+- `fileFactsFrom`: Before a file's details are filled in
 
 ## engine/connectors.js
 connector, cable and device types and their colours, resolution lists and parsing, refresh rates, IP addresses (52 functions, 350 lines)
@@ -377,7 +380,7 @@ rules for any name: next free default name, clashes, capitals, length, refusing 
 - `homeSetScreenName` ✎: Renames a destination everywhere, refusing a name already used
 
 ## engine/outputs.js
-destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (108 functions, 707 lines)
+destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (111 functions, 712 lines)
 
 - `_auxSizeOk`: Checks an AUX is no bigger than 3840 x 2160
 - `_auxSizeRefused`: Refuses a size too big for an AUX, with a message
@@ -449,6 +452,7 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `_lbnSortOut`: Puts outputs in number order; switched off now
 - `_lbsOutOffVP` ✎ ≈ _lbDelOutAll: Takes an output off Video Presets; I/O Patch or Wire keeps it
 - `_lbsVpOff`: Lists the outputs taken off Video Presets only
+- `_mvFirstRec`: MV 1 as every show starts with it
 - `_mvOne` ✎: Every show keeps one multiviewer
 - `_mvPicCycle`: Switches a multiviewer to its next picture, one Undo step
 - `_mvPicFill` ✎: Gives every multiviewer without a picture one at random
@@ -480,10 +484,12 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `addDSM` ✎: Adds an AUX or DSM, turned on in every preset
 - `deleteScreen` ✎: Deletes a destination from the whole show, never the last one
 - `destNotesSet` ✎: The notes of a destination, one Undo step
+- `destToPlace` ✎: A destination's row dragged to another place in the table: the new order, every preset a clean strip
 - `destsSetAll` ✎: Set for all in the Destinations title: cable type, resolution or type for every destination on the patch
 - `dsmGone` ✎: An AUX / DSM leaves every preset, one Undo step
 - `dsmSizeSet` ✎: The size of an AUX / DSM
 - `duplicateScreen` ✎: Copies a destination with its layers and settings in every preset
+- `mvFirst` ✎: An empty show gets its MV 1
 - `screenNew` ✎: A new destination at the end of the strip, one Undo step
 - `setScreenApproved` ✎: Records the engineer's approval of a destination's resolution
 - `updateScreenSize` ✎: Changes a destination's width or height and moves its neighbours
@@ -1112,7 +1118,7 @@ when the Engine says something happened, this is who reacts: the one link from t
 - `_lbPreviewsStop`: Pauses the previews on the file cards
 
 ## architect/video-presets/advanced-media.js
-Video Presets, what happens: the Video tab, importing files, playback, fades, level line (59 functions, 261 lines)
+Video Presets, what happens: the Video tab, importing files, playback, fades, level line (59 functions, 260 lines)
 
 - `_cbMountBg`: Puts the background clip or picture across a combined screen
 - `_fileRead`: Reads a file's length, size, sound and cover; refuses one the app cannot read
@@ -1297,7 +1303,7 @@ Video Presets, what happens: the Display output window (1 functions, 4 lines)
 - `_dispToggle`: The Display button: opens or closes the output window
 
 ## architect/video-presets/drag.js
-Video Presets, what happens: dragging, resizing and rotating destinations, layers and AOI with the pointer, snap guides (17 functions, 546 lines)
+Video Presets, what happens: dragging, resizing and rotating destinations, layers and AOI with the pointer, snap guides (17 functions, 548 lines)
 
 - `_bdDragBlocked`: Puts a drag back when it would overlap a backdrop
 - `_fsCanvasDragOver`: Highlights where a dragged source would land on the canvas.

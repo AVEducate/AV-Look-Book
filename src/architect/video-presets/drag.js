@@ -227,6 +227,7 @@ function startAOIResize(e,pid,sid,corner,sc){
   const startX=aoi.x,startY=aoi.y,startW=aoi.w,startH=aoi.h; const _vpU=_vpSnap();
 
   function mv(ev){
+    if(presets.indexOf(p)<0||p.aoi[sid]!==aoi) return;   /* Undo while it is held: the box it took hold of is no longer in the show */
     const dx=Math.round((ev.clientX-sx)/(sc*_fsZ));
     const dy=Math.round((ev.clientY-sy)/(sc*_fsZ));
     let nx=startX,ny=startY,nw=startW,nh=startH;
@@ -267,6 +268,7 @@ function startAOIMove(e,pid,sid,sc){
   const w=aoi.w,h=aoi.h;
 
   function mv(ev){
+    if(presets.indexOf(p)<0||p.aoi[sid]!==aoi) return;   /* Undo while it is held: the box it took hold of is no longer in the show */
     const dx=Math.round((ev.clientX-sx)/(sc*_fsZ));
     const dy=Math.round((ev.clientY-sy)/(sc*_fsZ));
     let nx=startX+dx, ny=startY+dy;

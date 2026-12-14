@@ -382,6 +382,13 @@ function deleteScreen(sid){
   scheduleRender();
 }
 
+/* a destination gets another place in the order (its row dragged in the table): one Undo step, every preset a clean strip in the new order */
+function destToPlace(from,to){
+  pushUndo(); const [moved]=screens.splice(from,1); screens.splice(Math.max(0,Math.min(screens.length,to)),0,moved); presets.forEach(function(p){ repackPositions(p.id); });
+}
+/* a show has at least one multiviewer: MV 1, as a new show, an opened one without any and the launch get it */
+function _mvFirstRec(){ return {id:uid(),name:'MV 1',connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor',mvPic:_mvPicRandom()}; }
+function mvFirst(){ if(Array.isArray(multiviewers)&&multiviewers.length===0) multiviewers.push(_mvFirstRec()); }
 /* E. Reduced aspect ratio (16:9, 32:9 ...). 8:5 also reads 16:10; an unfamiliar ratio also reads as n.nn:1. */
 function _destAspect(w,h){
   w=parseInt(w)||0; h=parseInt(h)||0; if(w<=0||h<=0) return '';

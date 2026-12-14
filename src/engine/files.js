@@ -464,7 +464,7 @@ function _applyProjectText(text){
       }
     }
     if(multiviewers.length===0){
-      multiviewers.push({id:uid(),name:'MV 1',connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor',mvPic:_mvPicRandom()});
+      multiviewers.push(_mvFirstRec());
     }
     _dsmLabel=s.dsmLabel||'AUX';   /* 16ma-sealed: a file that says nothing is not given the last show's */
     if(s.showName){
@@ -692,7 +692,7 @@ function newShow(){
   // Desktop: every show gets its own window (Mitti-style); this one stays open.
   if(_lbNative()){ _lbNative().newWindow(); return; }
   const _doNew=()=>{
-    screens=[];presets=[];dsms=[];customLibrary=[];customTypes={machines:[],devices:[],one:true};contentColors={};sources=[];ioDests=[];multiviewers=[{id:uid(),name:'MV 1',connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor',mvPic:_mvPicRandom()}];
+    screens=[];presets=[];dsms=[];customLibrary=[];customTypes={machines:[],devices:[],one:true};contentColors={};sources=[];ioDests=[];multiviewers=[_mvFirstRec()];
     wireLayout = {};
     wireThumbnails = {};
     wireSettings = { wireView: 'simple', wireStyle: 'curved', panes: { src: true, dst: true, aux: true } };

@@ -103,6 +103,11 @@ function _fileCover(it,img){ if(it.img!==img) _fileCoverLoose(it.img); _srcPut(i
 /* A7: takes a video / picture file out of the show: every layer, BG and AUX that uses it with their clip settings, its picture wherever a BG
    still shows it, its SOURCE box; one Undo step. The app keeps its copy on this computer (16ma-sealed), so Undo and an older save of this show
    find it again. */
+/* what a stored file tells about itself later (an entry of an older show lacks it: codecs, frame rate, size ...): written into its entry, and no edit of the user's.
+   was = fileFactsFrom(entry); fileFacts(entry, {...}) as often as needed, gives the entry's details; fileFactsDone(was) */
+function fileFacts(it,f){ if(!it.media) it.media={}; return Object.assign(it.media,f); }
+function fileFactsFrom(it){ const get=function(){ return it.media||null; }, set=function(v){ if(v===null) delete it.media; else it.media=v; }; return {get:get,set:set,a:_lbPart(get)}; }
+function fileFactsDone(w){ if(w.a!==null) _lbNotAChangeDone(w.a,w.get,w.set); _recomputeDirty(); }
 function _fsRemoveMedia(name){
   const it=_fsMediaItem(name); if(!it) return false;
   const col=srcColour(name); if(typeof pushUndo==='function') pushUndo();

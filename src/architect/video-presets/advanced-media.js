@@ -297,18 +297,17 @@ function _fsSetFade(k,v){ const pm=_fsPickedMedia(); if(!pm) return; if(typeof p
 function _fsStepFrame(dir){ const key=_fsTargetKey(); const vid=_fsVideoEls[key]; if(!vid) return; const q=_fsKeyParts(key); const fps=_fsClipFps(_fsMediaItem(q.n?getL(q.pid,q.sid,q.n):getBgName(q.pid,q.sid))); delete _fsWantPlay[key]; try{ vid.pause(); }catch(e){} const dur=isFinite(vid.duration)?vid.duration:1e9; const f=Math.round(vid.currentTime*fps)+dir; try{ vid.currentTime=Math.max(0,Math.min(dur-1/fps,f/fps+0.0005)); }catch(e){} _fsResetFades(); _fsTlSync(); }
 // older items: the file name comes back with the stored File, codecs / fps / channels from the file itself
 function _fsEnrichMedia(it,blob){
-  const _get=function(){ return it.media||null; }, _set=function(v){ if(v===null) delete it.media; else it.media=v; }, _a=_lbPart(_get);   /* unsaved-16kr2: what this fills in is not an edit */
-  const m=it.media=it.media||{}; const todo=[];
-  if(!m.fileName&&blob&&blob.name) m.fileName=blob.name;
+  const was=fileFactsFrom(it), m=fileFacts(it,{}), todo=[];   /* unsaved-16kr2: what this fills in is not an edit */
+  if(!m.fileName&&blob&&blob.name) fileFacts(it,{fileName:blob.name});
   if(it.kind==='video'){
-    if(m.vcodec&&!(m.w>0)&&!_fileTried(it,'size')){ todo.push(_fsParseIsoBmff(blob).then(function(info){ if(info&&info.vcodec&&info.w>0&&info.h>0&&!(m.w>0)){ m.w=info.w; m.h=info.h; m.noPic=true; } })); }   /* 16lt-prores: no size at import = no picture */
+    if(m.vcodec&&!(m.w>0)&&!_fileTried(it,'size')){ todo.push(_fsParseIsoBmff(blob).then(function(info){ if(info&&info.vcodec&&info.w>0&&info.h>0&&!(m.w>0))fileFacts(it,{w:info.w,h:info.h,noPic:true}); })); }   /* 16lt-prores: no size at import = no picture */
     if(m.vcodec===undefined||m.bitDepth===undefined||!m.fps){
-      todo.push(_fsParseIsoBmff(blob).then(function(info){ _fsApplyBoxInfo(m,info); if(m.vcodec===undefined) m.vcodec=null; if(m.fps) return;
+      todo.push(_fsParseIsoBmff(blob).then(function(info){ _fsApplyBoxInfo(m,info); if(m.vcodec===undefined) fileFacts(it,{vcodec:null}); if(m.fps) return;
         const v=document.createElement('video'); v.playsInline=true; v.muted=true; v.preload='auto'; v.src=_fsMediaUrl(it.l);
-        return new Promise(function(r){ v.oncanplay=function(){ r(); }; v.onerror=function(){ r(); }; setTimeout(r,6000); }).then(function(){ return _fsProbeFps(v); }).then(function(f){ m.fps=f||0; try{ v.removeAttribute('src'); v.load(); }catch(e){} }); }));
+        return new Promise(function(r){ v.oncanplay=function(){ r(); }; v.onerror=function(){ r(); }; setTimeout(r,6000); }).then(function(){ return _fsProbeFps(v); }).then(function(f){ fileFacts(it,{fps:f||0}); try{ v.removeAttribute('src'); v.load(); }catch(e){} }); }));
     }
-    if(!(m.dur>0)&&!_fileTried(it,'dur')){ todo.push(new Promise(function(r){ const v=document.createElement('video'); v.playsInline=true; v.muted=true; v.preload='auto'; v.src=_fsMediaUrl(it.l); let ok=false; const fin=function(){ if(ok) return; ok=true; try{ v.removeAttribute('src'); v.load(); }catch(e){} r(); }; v.onloadedmetadata=function(){ _lbqRealDur(v).then(function(){ if(isFinite(v.duration)&&v.duration>0){ m.dur=v.duration; if(!m.coverTime) m.coverTime=Math.min(1,m.dur/2); } fin(); }); }; v.onerror=fin; setTimeout(fin,9000); })); }   /* 16lq-webmdur */
-    if(m.hasAudio&&!m.channels&&blob&&blob.size<400*1024*1024) todo.push(_fsAudioPeaks(blob).then(function(res){ if(res){ if(!m.peaks) m.peaks=res.peaks; m.channels=res.channels||0; m.sampleRate=res.sampleRate||0; } }));
+    if(!(m.dur>0)&&!_fileTried(it,'dur')){ todo.push(new Promise(function(r){ const v=document.createElement('video'); v.playsInline=true; v.muted=true; v.preload='auto'; v.src=_fsMediaUrl(it.l); let ok=false; const fin=function(){ if(ok) return; ok=true; try{ v.removeAttribute('src'); v.load(); }catch(e){} r(); }; v.onloadedmetadata=function(){ _lbqRealDur(v).then(function(){ if(isFinite(v.duration)&&v.duration>0)fileFacts(it,{dur:v.duration,coverTime:m.coverTime||Math.min(1,v.duration/2)}); fin(); }); }; v.onerror=fin; setTimeout(fin,9000); })); }   /* 16lq-webmdur */
+    if(m.hasAudio&&!m.channels&&blob&&blob.size<400*1024*1024) todo.push(_fsAudioPeaks(blob).then(function(res){ if(res) fileFacts(it,{peaks:m.peaks||res.peaks,channels:res.channels||0,sampleRate:res.sampleRate||0}); }));
   }
-  return Promise.all(todo).then(function(){ if(_a!==null) _lbNotAChangeDone(_a,_get,_set); if(typeof _recomputeDirty==='function') _recomputeDirty(); });   /* unsaved-16kr2: no hard unsaved flag; was the show, without this fill-in, the saved show? */
+  return Promise.all(todo).then(function(){ fileFactsDone(was); });   /* unsaved-16kr2: no hard unsaved flag; was the show, without this fill-in, the saved show? */
 }
