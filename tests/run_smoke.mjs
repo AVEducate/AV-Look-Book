@@ -4,7 +4,6 @@
 //   node tests/run_smoke.mjs              compare deploy/lookbook_builder.html against tests/golden/  (exit 1 on any diff)
 //   node tests/run_smoke.mjs --golden     rebuild tests/golden/ from the current file (only from a version you trust)
 //   node tests/run_smoke.mjs --flows-only skip the three snapshots, run only the user-flow checks (faster while working)
-//   node tests/run_smoke.mjs --no-mobile  skip the phone stage (tests/run_mobile_stage.mjs: the phone build under phone emulation)
 //
 // Two probes run inside the real app in headless Chrome:
 //   tests/smoke_probe.js  snapshots what each example show PRODUCES (model, layouts, exports, wire labels)
@@ -25,7 +24,6 @@ const SHOWS = ['general-session', 'awards-night', 'town-hall'];
 const PORT = parseInt(process.env.LB_HTTP, 10) || 8097, CDP = parseInt(process.env.LB_CDP, 10) || 9343;
 const golden = process.argv.includes('--golden');
 const flowsOnly = process.argv.includes('--flows-only');
-const noMobile = process.argv.includes('--no-mobile');
 const CHROME = process.env.LB_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -229,13 +227,5 @@ try {
 } catch (e) {
   failed = true; console.log('✗ smoke run failed: ' + e.message);
 } finally { cleanup(); }
-// the phone build: its own page load under phone emulation, real touch taps, its own golden (tests/golden/mobile.json)
-if (!noMobile) {
-  /* spawnSync freezes this process (no timers run) until the phone stage ends, so the phone stage gets its own limit:
-     LB_MOBILE_MAX_MIN (default 20; a healthy phone run is ~70 s). On a timeout m.error is set and the stage fails. */
-  const m = spawnSync(process.execPath, [join(ROOT, 'tests', 'run_mobile_stage.mjs'), '--quiet'].concat(golden ? ['--golden'] : []), { stdio: 'inherit', timeout: +(process.env.LB_MOBILE_MAX_MIN || 20) * 60000, killSignal: 'SIGTERM' });   /* SIGTERM: the phone stage then closes its own Chrome and server */
-  if (m.error) console.log('✗ mobile: the phone stage did not finish within ' + (+(process.env.LB_MOBILE_MAX_MIN || 20)) + ' minutes (' + m.error.message + ')');
-  if (m.status !== 0) failed = true;
-}
 console.log(golden ? 'goldens in tests/golden/' : (failed ? 'SMOKE: FAIL' : 'SMOKE: PASS'));
 process.exit(failed && !golden ? 1 : 0);

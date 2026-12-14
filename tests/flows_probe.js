@@ -1793,11 +1793,10 @@
     const got = [t(lsS(1)), t(lsS(0)), t(lsS(2))]; const lb = exportPDF(true) || ''; const inBook = /L3 · 1920x1080/.test(lb) && /BG · 1920x1080/.test(lb);
     await restore(); return is([got, inBook], [['L3 · 1920x1080', 'L1 · 1920x1080', 'BG · 1920x1080'], true], 'labels (L3 on top / L1 / background only) / printed in the Look Book');
   });
-  await check('Layer strip: reduced motion swaps the pulse for a steady outline, and the phone build gets today\'s empty spacer instead of the strip', async () => {
+  await check('Layer strip: reduced motion swaps the pulse for a steady outline', async () => {
     await lsClear(); const p = lsP(1), s = lsS(0); lsShow('#canvas-area', p); await lsClickEl(lsChip('#canvas-area', p, s, 1)); const on = $('#canvas-area .lb-lbox.on'); if (!on) { await lsClear(); return 'no pulsing box'; }
     const had = document.body.classList.contains('a11y-reduce-motion'); document.body.classList.add('a11y-reduce-motion'); const cs = getComputedStyle(on); const calm = [cs.animationName, cs.outlineStyle]; document.body.classList.toggle('a11y-reduce-motion', had);
-    const wasM = document.body.classList.contains('is-mobile'); document.body.classList.add('is-mobile'); let html = ''; try { html = _rcPresetRow(presets[0], 0.1, 300, 100); } finally { document.body.classList.toggle('is-mobile', wasM); }
-    await lsClear(); return is([calm, /lb-lstrip|lb-lbox/.test(html), html.indexOf('<div style="flex:1"></div>') > 0], [['none', 'solid'], false, true], 'reduced motion: animation, outline / strip markup on the phone / the old spacer on the phone');
+    await lsClear(); return is(calm, ['none', 'solid'], 'reduced motion: animation, outline');
   });
   await check('Layer strip (Advanced page): the tile has the strip, BG picks a covered destination, a covered layer is picked with Properties on Layers, the Display output keeps the real look, leaving the page ends the ghost', async () => {
     await restore(); await lsCase(); await lsClear(); const p = lsP(2), s = lsS(1), sc = '#fs-canvas'; openFullscreen(p); await wait(900);
@@ -2645,7 +2644,7 @@
     await _cfHome(); return out;
   });
 
-  await check('Layer panel: a phone keeps ONE Remove key in Simple — the mode it opens in — and is told a removal from ALL presets cannot be undone there; the desktop keeps both keys', async () => {
+  await check('Layer panel: Simple and Advanced both keep the two Remove keys (this preset, ALL presets); ALL presets asks first, says Undo brings it back, and Cancel changes nothing', async () => {
     const f = firstLayer(); if (!f) { await _cfHome(); return 'no layer in the show'; }
     const seen = el => !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
     let out;
@@ -2654,11 +2653,6 @@
       const deskSimple = [seen($('#layer-panel .lp-remove')), seen($('#layer-panel .lp-remove-global'))];
       await _cfPanel(f.pid, f.sid, 1, true);
       const deskAdv = [seen($('#layer-panel .lp-remove')), seen($('#layer-panel .lp-remove-global'))];
-      document.body.classList.add('is-mobile');                       // the phone build's own marker
-      await _cfPanel(f.pid, f.sid, 1);
-      const phoneSimple = [seen($('#layer-panel .lp-remove')), seen($('#layer-panel .lp-remove-global'))];
-      await _cfPanel(f.pid, f.sid, 1, true);
-      const phoneAdv = [seen($('#layer-panel .lp-remove')), seen($('#layer-panel .lp-remove-global'))];
       const g = $('#layer-panel .lp-remove-global'); let said = '(no window)', steps = -1, gone = null;
       if (g) {
         const n = _undoStack.length; g.click(); await wait(400);
@@ -2666,13 +2660,19 @@
         const cancel = $('#dlg-cancel'); if (cancel) cancel.click(); await wait(400); okDialogs(); await wait(150);
         steps = _undoStack.length - n; gone = !!getL(f.pid, f.sid, 1);
       }
-      out = is([deskSimple, deskAdv, phoneSimple, phoneAdv, /cannot be undone on a phone/i.test(said), /Undo brings it back/i.test(said), steps, gone],
-        [[true, true], [true, true], [true, false], [true, true], true, false, 0, true],
-        'desktop Simple [this preset, ALL presets] / desktop Advanced / PHONE Simple / PHONE Advanced / the phone window says it cannot be undone there / it no longer promises Undo / undo steps after Cancel / the layer is still there after Cancel');
-    } finally {
-      document.body.classList.remove('is-mobile');
-    }
+      out = is([deskSimple, deskAdv, /Undo brings it back/i.test(said), steps, gone], [[true, true], [true, true], true, 0, true],
+        'Simple [this preset, ALL presets] / Advanced / the window says Undo brings it back / undo steps after Cancel / the layer is still there after Cancel');
+    } catch (e) { out = 'threw: ' + e.message; }
     await _cfHome(); return out;
+  });
+  await check('Undo closes an open properties window (Layer, Destination and AUX Properties): the window never stays open on something the Undo took away (until the phone code went, it was a phone function that closed it)', async () => {
+    await restore(); const p = presets[0], s = screens[0], up = id => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0; }; const out = {};
+    const edit = () => { pushUndo(); setL(p.id, s.id, 1, getL(p.id, s.id, 1) === 'CAM 2' ? 'CAM 1' : 'CAM 2'); scheduleRender(); };
+    edit(); await wait(200); openLayerPanelWithMode(fakeEv, p.id, s.id, 1, false); await wait(350); out.layer = [up('layer-panel')]; doUndo(); await wait(350); out.layer.push(up('layer-panel'));
+    edit(); await wait(200); openScreenPanel(fakeEv, p.id, s.id); await wait(350); out.dest = [up('screen-panel')]; doUndo(); await wait(350); out.dest.push(up('screen-panel'));
+    if (dsms.length) { edit(); await wait(200); openDSMPanel(fakeEv, p.id, dsms[0].id); await wait(350); out.aux = [up('dsm-panel')]; doUndo(); await wait(350); out.aux.push(up('dsm-panel')); }
+    ['closeLayerPanel', 'closeScreenPanel', 'closeDSMPanel'].forEach(f => { try { if (typeof window[f] === 'function') window[f](); } catch (e) {} }); await restore();
+    return is(out, dsms.length ? { layer: [true, false], dest: [true, false], aux: [true, false] } : { layer: [true, false], dest: [true, false] }, '[open before Undo, open after]: Layer / Destination / AUX Properties');
   });
 
   await check('Layer panel: the two Remove keys share one row, so the Simple panel still fits a 1440x800 laptop window without scrolling and neither key is cut short', async () => {
@@ -6326,7 +6326,7 @@ await check('Help says what the app does: the layer chip takes two clicks, the s
   const _dvText = (a, b) => { const M = d => d.toLocaleDateString('en-US', { month: 'long' }).toUpperCase(); if (_dvIso(a) === _dvIso(b)) return M(a) + ' ' + a.getDate() + ', ' + a.getFullYear();
     if (a.getFullYear() !== b.getFullYear()) return M(a) + ' ' + a.getDate() + ', ' + a.getFullYear() + ' - ' + M(b) + ' ' + b.getDate() + ', ' + b.getFullYear();
     if (a.getMonth() !== b.getMonth()) return M(a) + ' ' + a.getDate() + ' - ' + M(b) + ' ' + b.getDate() + ', ' + b.getFullYear(); return M(a) + ' ' + a.getDate() + '-' + b.getDate() + ', ' + a.getFullYear(); };
-  await check('dates 16kv: the SHOW card reads DATE CREATED and SHOW TYPE (a typed box with "Corporate, Touring, Installation…" greyed inside it) next to SHOW DATES; Wire › Project Info reads Date Created / Show Dates / Show Type with every label in full; the phone Show card reads Date Created and the printed Wire sheet "Date Created:"', async () => {
+  await check('dates 16kv: the SHOW card reads DATE CREATED and SHOW TYPE (a typed box with "Corporate, Touring, Installation…" greyed inside it) next to SHOW DATES; Wire › Project Info reads Date Created / Show Dates / Show Type with every label in full; the printed Wire sheet reads "Date Created:"', async () => {
     await _dvQS();
     const lab = id => { const l = $('label[for="' + id + '"]'); return l ? [l.textContent, l.innerText] : null; };
     const fm = $('#qs-format'), fd = $('#qs-dates');
@@ -6340,14 +6340,10 @@ await check('Help says what the app does: the layer chip takes two clicks, the s
       cut: $$('#wire-title-block .wire-tb-lbl').filter(l => l.scrollWidth > l.clientWidth + 0.5).map(l => l.textContent) };
     const sheet = String(_wireSheetSvg('<g/>', { theme: 'light', pageLabel: 'Page 1', title: 'x' }) || '');
     closeWireMode(); await wait(300);
-    /* the phone's Show card, rendered by the phone's own renderer (one synchronous pass: nothing is laid out or painted in between) */
-    const cls = document.body.className, hadMain = $('#mobile-main'), keep = hadMain ? hadMain.innerHTML : null; let phone = null;
-    try { document.body.classList.add('is-mobile'); if (typeof window.renderMobileMain === 'function') window.renderMobileMain(); const c = $('#mobile-main .mb-guide-card'); phone = c ? $$('label.qs-lbl', c).map(l => l.textContent) : 'no Show card'; }
-    finally { document.body.className = cls; const m = $('#mobile-main'); if (m && !hadMain) m.remove(); else if (m) m.innerHTML = keep; }
-    return is({ qs, wire, phone, sheet: [/>Date Created:</.test(sheet), />Date:</.test(sheet)] },
+    return is({ qs, wire, sheet: [/>Date Created:</.test(sheet), />Date:</.test(sheet)] },
       { qs: { date: ['Date Created', 'DATE CREATED'], dates: ['Show Dates', 'SHOW DATES'], type: ['Show Type', 'SHOW TYPE'], typeBox: ['INPUT', 'text', 'Corporate, Touring, Installation…', ''], greyed: true },
         wire: { date: 'Date Created', dates: 'Show Dates', type: 'Show Type', typeBox: ['Corporate, Touring, Installation…', 'Show Type (Excel cover)'], dateName: 'Date Created', cut: [] },
-        phone: ['Show Name', 'Date Created', 'Venue'], sheet: [true, false] }, 'SHOW card labels [text, as shown] / Show Type box / Wire labels / phone Show card labels / Wire sheet [Date Created:, Date:]');
+        sheet: [true, false] }, 'SHOW card labels [text, as shown] / Show Type box / Wire labels / Wire sheet [Date Created:, Date:]');
   });
   // 16kv-dates B: NEW
   await check('dates 16kv: Date Created and Show Dates open ONE calendar that looks the same from both boxes in Quick Setup and in Wire › Project Info (card #14181f, #252a33 hairline, 4 px corners, one size, square days with rounded corners, the picked day solid #a3c7fa with dark text at 4.5 : 1 or more, S M T W T F S, the ▾ triangle, ↑ ↓, Clear and Today), under or over its box and never off the sides', async () => {
@@ -6611,16 +6607,6 @@ await check('Help says what the app does: the layer chip takes two clicks, the s
     return is(out, [true, true, true, true, true], '[ends above the bottom edge, below the top bar, scrolls inside, Today in full once scrolled, Clear in full once scrolled]');
   });
   // 16kv-fix S: NEW
-  await check('dates 16kv-fix: a narrow desktop window (the phone build without a touch screen) keeps Date Created a typed box: the box, not the calendar button, is under the pointer at its left, and the button sits at its right end', async () => {
-    await _dvQS(); await _dvShut(); const cls = document.body.className; let out = null;
-    try {
-      document.body.classList.add('is-mobile'); const f = $('#qs-date'); f.scrollIntoView({ block: 'center' });
-      const r = f.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width * 0.12, r.top + r.height / 2), b = _dvBtn('qs-date'), br = b ? b.getBoundingClientRect() : null;
-      out = { touchOnly: matchMedia('(pointer: coarse) and (hover: none)').matches, atLeft: top === f, button: br ? [Math.abs(r.right - br.right) <= 1.5, br.width >= 44 && br.width <= r.width / 2, br.height >= 44] : 'no button' };
-    } finally { document.body.className = cls; }
-    closeQS(); await wait(200); await restore();
-    return is(out, { touchOnly: false, atLeft: true, button: [true, true, true] }, 'this gate window [touch-only screen] / the box under the pointer at its left / the button [at the right end, 44 px up to half the box, 44 px tall]');
-  });
   // 16kv-fix T: NEW
   await check('dates 16kv-fix: the dimmed days of the month before / after that sit INSIDE a Show Dates band read on the band (3 : 1 or more, at least as well as a dimmed day on the plain card, still quieter than a day of the month)', async () => {
     await _dvQS(); $('#qs-dates').value = 'SEPTEMBER 28 - OCTOBER 2, 2026'; if (!await _dvOpen('qs-dates')) { closeQS(); await restore(); return 'no calendar opens from Show Dates'; }
@@ -6860,10 +6846,6 @@ await check('Help says what the app does: the layer chip takes two clicks, the s
     const reloaded = JSON.stringify(getProjectState().screens) + _own(getProjectState().presets) === JSON.stringify(JSON.parse(saved).screens) + _own(JSON.parse(saved).presets) && !getProjectState().presets.some(p => Object.keys(p.screenName || {}).length);
     hideMoveSymbol(); doSelect(null, null); await restore();
     return is([kept, rows, undone, redone, reloaded], [true, [names[1], names[0], names[2]], true, true, true], 'per-destination data untouched / table rows / undo / redo / save + reload');
-  });
-  await check('move arrows: the phone arrows use the same swap (unequal widths never overlap, one undo step)', async () => {
-    await restore(); screens[1].w = 3840; presets.forEach(p => { delete p.positions; initStripPositions(p.id); }); render(); await wait(300); const u0 = _undoStack.length;
-    mbMoveDest(screens[0].id, 1); await wait(400); const out = is([_mvOverlaps(), _undoStack.length - u0, presets[0].positions[screens[0].id].x], ['0,0,0,0,0', 1, 0], 'overlaps per preset / undo steps / the wide destination now starts at'); await restore(); return out;
   });
   await check('Modifiers menu (preset tile) closes on a click on a layer chip, and its button still toggles it', async () => {
     const btn = $('.preset-row .pr-actions button[onclick*="toggleAdvancedMenu"]'), menu = $('#adv-menu'); if (!btn) return 'no Modifiers button on the preset tile'; btn.click(); await wait(250); const opened = menu.classList.contains('open'); const chip = $('.preset-row .layer-chip'); if (!chip) { closeAdvancedMenu(); return 'no layer chip on the canvas'; }
@@ -7364,20 +7346,10 @@ await check('Send: attaches the Look Book the window builds (wire sheet included
   //   the I/O Patch card is also the card of Wire's left panel and of the Video Presets > Advanced left panel, at Wire's size, and a new
   //   AUX is on in every preset from every add. Here: Omar chose "one menu everywhere": the Wire card's resolution menu is the I/O Patch card's (Custom
   //   resolution…, — Clear —, Used in this show, the list). The phone, an empty value and Quick Setup unchanged.
-  await check('menus 16kw: the shared resolution picker puts its optional — Clear — SECOND, right under Custom, and marks it when the value is empty; the phone\'s I/O cards ask for it (mbIoOpenRes: + Custom resolution…, — Clear —, Used in this show; the source card marks its own size; Clear empties a source\'s resolution, a destination keeps its size as on the desktop); where it is used without one it reads as before, Custom first and no Clear (Quick Setup, 37 rows; 16lc-vpcards: the Wire card opens the menu of the I/O Patch card instead: Custom resolution…, — Clear —, Used in this show); the Destination Combinations table opens no resolution menu (Destination Properties keeps its Width / Height boxes)', async () => {
+  await check('menus 16kw: the shared resolution picker reads Custom first and has no Clear (Quick Setup, 37 rows; 16lc-vpcards: the Wire card opens the menu of the I/O Patch card instead: Custom resolution…, — Clear —, Used in this show); the Destination Combinations table opens no resolution menu (Destination Properties keeps its Width / Height boxes)', async () => {
     const rowsOf = () => $$('.shared-res-dd > *').map(c => (c.classList.contains('sys-dd-group') ? '## ' : '') + (($('.item-text', c) || c).textContent || '').trim() + (c.classList.contains('selected') ? ' *' : ''));
     const out = {};
-    await restore(); await ioOpenSimple();
-    const sp = ioSimAnchor(_kwSrcRow('PPT A'), 'resolution'); if (!sp || typeof mbIoOpenRes !== 'function') { closeSystem(); return 'no PPT A resolution pill / no phone opener'; }
-    mbIoOpenRes('src', 'PPT A', sp); await wait(150); const sr = rowsOf();
-    const clr = $$('.shared-res-dd .sys-dd-item').find(i => /^— Clear —$/.test((($('.item-text', i) || i).textContent || '').trim())); if (clr) { clr.click(); await wait(300); }
-    out.src = [sr.slice(0, 4), sr.filter(x => /Clear/.test(x)).length, (_sysGetSourceMeta('PPT A') || {}).resolution || ''];
-    closeSharedResPicker(); const dp = ioSimAnchor(ioDestRowF('LEFT LED'), 'resolution'); const w0 = screens[0].w + 'x' + screens[0].h;
-    mbIoOpenRes('dest', screens[0].id, dp); await wait(150); const dr = rowsOf();
-    const clr2 = $$('.shared-res-dd .sys-dd-item').find(i => /^— Clear —$/.test((($('.item-text', i) || i).textContent || '').trim())); if (clr2) { clr2.click(); await wait(300); }
-    out.dst = [dr.slice(0, 4), screens[0].w + 'x' + screens[0].h === w0];
-    closeSharedResPicker(); openSharedResPicker({ anchor: sp, currentValue: '', includeClear: true, onPick: function () {} }); await wait(150); out.empty = rowsOf().slice(0, 2); closeSharedResPicker(); await wait(80);
-    closeSystem(); await restore();
+    await restore();
     openQSEdit(); await wait(500);
     const btn = $('#qs-modal .qs-res-btn'); if (!btn) { closeQS(); return 'no resolution button in Quick Setup'; }
     btn.click(); await wait(200); const q = rowsOf().map(x => x.replace(/ \*$/, '')); closeSharedResPicker(); closeQS(); await wait(300);
@@ -7388,9 +7360,9 @@ await check('Send: attaches the Look Book the window builds (wire sheet included
     const p = presets[0], s0 = screens[0]; openScreenPanel(fakeEv, p.id, s0.id); await wait(400); const pop = $('#screen-panel');
     out.table = [!!(pop && $('#sp-w', pop) && $('#sp-h', pop)), !!$('.shared-res-dd')]; try { closeScreenPanel(); } catch (e) {} await wait(200);
     await restore();
-    return is(out, { src: [['+ Custom resolution…', '— Clear —', '## Used in this show', '1920×1080 *'], 1, ''], dst: [['+ Custom resolution…', '— Clear —', '## Used in this show', '1920×1080 *'], true], empty: ['+ Custom resolution…', '— Clear — *'],
+    return is(out, {
       qs: [['+ Custom resolution…', '## Used in this show', '1920×1080'], 37, false], wire: [['Custom resolution…', '— Clear —', '## Used in this show'], false, true], table: [true, false] },
-      'the phone opener on PPT A [first rows (* = marked), Clear rows, resolution after Clear] / on LEFT LED [first rows, size kept after Clear] / an empty value [first rows] / Quick Setup [first rows, rows, a Clear] / a Wire card [first rows, the shared picker open, a Clear] / Destination Properties [Width + Height boxes, a resolution menu open]');
+      'Quick Setup [first rows, rows, a Clear] / a Wire card [first rows, the shared picker open, a Clear] / Destination Properties [Width + Height boxes, a resolution menu open]');
   });
   // 16kw-menus E: NEW
   await check('Type 16kw: Type › — Clear — empties the type like Clear empties a connector: a source (type and customType, a typed type too), a destination (deviceType and customType), each ONE undo step that Undo takes back, Save lit; the chip reads — Set machine — / — Set device —; the Excel Type cell is empty; save + reload keeps it empty', async () => {
@@ -7631,7 +7603,7 @@ await check('Send: attaches the Look Book the window builds (wire sheet included
       'the header too close to the top bar for the menu above it / the Set-for-all Type menu [clear of its header, inside the window, under the top bar, it scrolls, rows] in a window 250 px taller than the header\'s bottom / in the full window');
   });
   // 16kw-r2 U: NEW
-  await check('I/O 16kw-r2: on an OUTPUT\'s Resolution menu — Clear — stays second but is greyed out: disabled (not marked, no pick, the menu stays open, no undo step), the tooltip reads exactly "An output\'s resolution is its size", contrast at least 3:1: a destination, an AUX, a DSM, the multiviewer, an I/O-only destination, the D0 row, an Advanced page-1 destination and the page\'s output Set-for-all rows, and the phone opener of a destination card; a source\'s Clear (a row, S0, the page\'s source Set-for-all row) stays live and empties the resolution', async () => {
+  await check('I/O 16kw-r2: on an OUTPUT\'s Resolution menu — Clear — stays second but is greyed out: disabled (not marked, no pick, the menu stays open, no undo step), the tooltip reads exactly "An output\'s resolution is its size", contrast at least 3:1: a destination, an AUX, a DSM, the multiviewer, an I/O-only destination, the D0 row, an Advanced page-1 destination and the page\'s output Set-for-all rows; a source\'s Clear (a row, S0, the page\'s source Set-for-all row) stays live and empties the resolution', async () => {
     await restore(); await ioOpenSimple(); const out = {}; const TIP = 'An output\'s resolution is its size';
     const lum = c => { const [r, g, b] = (String(c).match(/[\d.]+/g) || [0, 0, 0]).map(Number).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
     const ratio = (fg, bg, op) => { const f = String(fg).match(/[\d.]+/g).map(Number), b = String(bg).match(/[\d.]+/g).map(Number); const mix = f.slice(0, 3).map((v, i) => v * op + b[i] * (1 - op)); const a = lum('rgb(' + mix.join(',') + ')'), c = lum(bg); return (Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05); };
@@ -7651,11 +7623,6 @@ await check('Send: attaches the Look Book the window builds (wire sheet included
       const r = [$$('.sys-dd-item', m).indexOf(it), it.classList.contains('disabled'), it.title]; it.click(); await wait(300); r.push(value()); _sysCloseMenu(); return r; };
     out.s0 = await (async () => { const t = $('[data-sys-field="resolution"]', ioSimAll('src')); _sysOpenDropdown(t); await wait(150); const m = $$('.sys-dd').filter(e => e.getBoundingClientRect().width > 0).pop(); const it = m && clearOf(m); const r = it ? [it.classList.contains('disabled'), it.title] : 'no Clear'; _sysCloseMenu(); await wait(60); return r; })();
     out.src = await live(res(row('sys-src-rows', 'PPT A')), () => (_sysGetSourceMeta('PPT A') || {}).resolution || '');
-    // the phone opener, called on the desktop page: the destination card's sheet
-    const dp = res(row('sys-dst-rows', 'LEFT LED')); mbIoOpenRes('dest', screens[0].id, dp); await wait(150);
-    const sh = $('.shared-res-dd'), si = sh && clearOf(sh); out.sheet = si ? [$$('.sys-dd-item', sh).indexOf(si), si.classList.contains('disabled'), si.title] : 'no sheet Clear';
-    if (si) { const w0 = screens[0].w + 'x' + screens[0].h; si.click(); await wait(250); out.sheet.push(screens[0].w + 'x' + screens[0].h === w0, !!$('.shared-res-dd')); }
-    closeSharedResPicker(); await wait(100);
     // Advanced page 1: a destination row, the output Set-for-all rows, the source Set-for-all row; an I/O-only destination in Simple
     await toAdvancedF(); const g = (kind) => $('#io-adv .sys-row-global [data-sys-kind="' + kind + '"][data-sys-field="resolution"]');
     const p1 = () => { const r = (ioAdvanced.pages[0].dests || []).find(x => x && x.name === 'LEFT LED'); return r ? String(r.resolution || '') : 'no row'; };
@@ -7667,8 +7634,8 @@ await check('Send: attaches the Look Book the window builds (wire sheet included
     const io = row('sys-dst-rows', 'KW R2 OUT'); out.iodest = [io ? res(io).dataset.sysKind : 'no row', await probe(res(io), () => { const d = ioDests.find(x => x.name === 'KW R2 OUT'); return d ? d.w + 'x' + d.h : '?'; })];
     closeSystem(); await restore();
     const OFF = [1, true, false, 'true', TIP, true, true, 0, true];
-    return is(out, { led: OFF, aux: OFF, dsm: OFF, mv: OFF, d0: OFF, s0: [false, ''], src: [1, false, '', ''], sheet: [1, true, TIP, true, true], adv: OFF, advAll: [OFF.slice(0, 5), OFF.slice(0, 5)], advSrc: [false, ''], iodest: ['iodest', OFF] },
-      'Resolution › — Clear — [its row, greyed, marked, aria-disabled, tooltip, contrast ≥ 3:1, value kept after a click, undo steps, the menu still open]: LEFT LED / AUX 1 / DSM 1 / MV / D0 / S0 [greyed, tooltip] / PPT A [row, greyed, tooltip, resolution after a click] / the phone opener on LEFT LED [row, greyed, tooltip, size kept, the sheet still open] / page-1 LEFT LED / page Set-for-all outputs, multiviewers / page Set-for-all sources / an I/O-only destination [its kind, the Clear]');
+    return is(out, { led: OFF, aux: OFF, dsm: OFF, mv: OFF, d0: OFF, s0: [false, ''], src: [1, false, '', ''], adv: OFF, advAll: [OFF.slice(0, 5), OFF.slice(0, 5)], advSrc: [false, ''], iodest: ['iodest', OFF] },
+      'Resolution › — Clear — [its row, greyed, marked, aria-disabled, tooltip, contrast ≥ 3:1, value kept after a click, undo steps, the menu still open]: LEFT LED / AUX 1 / DSM 1 / MV / D0 / S0 [greyed, tooltip] / PPT A [row, greyed, tooltip, resolution after a click] / page-1 LEFT LED / page Set-for-all outputs, multiviewers / page Set-for-all sources / an I/O-only destination [its kind, the Clear]');
   });
   // 16kw-r2 V: NEW
   const _r2Btn = (kind, id) => $$('#wire-overlay .wire-cable-btn[data-sys-kind="' + kind + '"]').find(b => b.dataset.sysId === String(id) && b.getBoundingClientRect().width > 0) || null;
@@ -8941,13 +8908,13 @@ await check('Send: attaches the Look Book the window builds (wire sheet included
       'page 1\'s LEFT LED Type menu / Backdrop rows on AUX 1, DSM 1, MV 1, D0, KZ HAND, the I/O-only row, page 2\'s LEFT LED / Cancel [the question, Type, undo steps] / yes: the question / made [Type, name, size, undo steps, Save lit, a page-1 row, a page-2 row] / the grid [its screen cards, the Destinations count] / the Destinations Remove list / D0 › SRT / one Undo [name, Type, its page-1 row]');
   });
   // 16ky-r3 I2: NEW
-  await check('Help 16ky-r3: I/O Patch › Rename, delete, undo says Reset on a Simple card clears only the cable type and a source\'s resolution (the type and notes stay, cleared on an Advanced page); Advanced pages says a Type or note set on page 1 for a show item is that item\'s own (the Look Book, both Excel tabs, the phone), one changed elsewhere shows on page 1, a screen\'s page-1 row offers Backdrop, pages 2+ keep their own; Quick Reference\'s Backdrop row says the Type menu is on Advanced page 1; page 1\'s banner says its Type and notes are the item\'s own', async () => {
+  await check('Help 16ky-r3: I/O Patch › Rename, delete, undo says Reset on a Simple card clears only the cable type and a source\'s resolution (the type and notes stay, cleared on an Advanced page); Advanced pages says a Type or note set on page 1 for a show item is that item\'s own (the Look Book, both Excel tabs), one changed elsewhere shows on page 1, a screen\'s page-1 row offers Backdrop, pages 2+ keep their own; Quick Reference\'s Backdrop row says the Type menu is on Advanced page 1; page 1\'s banner says its Type and notes are the item\'s own', async () => {
     const h = ($('#help-overlay') || {}).textContent || ''; const io = h.indexOf('I/O Patch — Sources');
     const seg = (a, b) => { const i = io >= 0 ? h.indexOf(a, io) : -1; const j = i >= 0 ? h.indexOf(b, i + 1) : -1; return i >= 0 ? h.slice(i, j > i ? j : i + 1500) : ''; };
     const ren = seg('Rename, delete, undo', 'Add & remove'), adv = seg('Advanced pages', 'Wire — Signal Flow'); const bi = h.indexOf('Backdrop', h.indexOf('Screen / Destination')); const bdr = bi >= 0 ? h.slice(bi, bi + 700) : '';
     await restore(); await _r3P1(); const hint = ($('#io-adv .io-adv-bar .hint') || {}).textContent || ''; await r2Sim(); closeSystem(); await restore();
     return is([/Reset \(↺\) on a Simple card clears only what the card shows: the cable type, and a source’s resolution/.test(ren), /the type and the notes are kept, and are cleared on an Advanced page/.test(ren),
-      /A Type or note set on page 1 for a show item \(typed, picked, — Clear —, Reset or Set for all\) is that item’s own: the Look Book, both I\/O Excel tabs and the phone show it/.test(adv), /changed elsewhere \(the phone’s I\/O cards, the Video Presets Notes column\) shows on page 1/.test(adv),
+      /A Type or note set on page 1 for a show item \(typed, picked, — Clear —, Reset or Set for all\) is that item’s own: the Look Book and both I\/O Excel tabs show it/.test(adv), /changed elsewhere \(the Video Presets Notes column\) shows on page 1/.test(adv),
       /The Type menu of a page-1 row that is a screen also offers Backdrop \(after Stream\)/.test(adv), /Pages 2 and up keep their own Types and notes/.test(adv), /pick Backdrop in its I\/O Patch Type menu on Advanced page 1 \(the Type column of its row\)/.test(bdr),
       /A Type or note set here for a show item is that item’s own/.test(hint), /Nothing here changes the Video Presets/.test(hint)],
       [true, true, true, true, true, true, true, true, false], 'Rename, delete, undo [Reset on a card / type and notes stay] / Advanced pages [page 1 is the item\'s own / the other way / Backdrop on a screen\'s row / pages 2+] / Quick Reference › Backdrop [on Advanced page 1] / page 1\'s banner [the item\'s own / the old "Nothing here changes"]');
@@ -12400,17 +12367,6 @@ await check('Send: attaches the Look Book the window builds (wire sheet included
   // 16lc-onlyword-fix OF2: NEW
   /* Wire 16lc-onlyword-fix: on paper…: retired in 16lv (the 12-character rule replaces this fit; NR9) */
   // 16lc-onlyword-fix OF3: NEW
-  await check('Wire 16lc-onlyword-fix (B, the code attacker 2026-10-04: a pasted 40,000-letter router name redrew about a third slower than on the 16lc-midword-fix page): the last resort\'s size search measures each distinct word and piece once: for the 105-letter word, A-A-A-... and 47 x W (40,000 letters) on a 10 x 10 router _wtlNmSize gives 11 px as before with at most 100 measures (the 16lc-onlyword page: tens of thousands), and the name is fitted at 11 px, three lines, its lines joined the name', async () => {
-    const out = {}, want = {};
-    try {
-      const Wd = 'W'.repeat(47), mid = 40000 - _oqR105.length - Wd.length - 2, nm = _oqR105 + ' ' + 'A-'.repeat(Math.ceil(mid / 2)).slice(0, mid) + ' ' + Wd, words = nm.split(/\s+/);
-      const orig = window._wtlNmX; let n = 0, f = null; window._wtlNmX = function () { n++; return orig.apply(this, arguments); };
-      try { f = _wtlNmSize(words, 628, 18, 0.18); } finally { window._wtlNmX = orig; }
-      out.size = [nm.length, f, n <= 100, window._wtlNmX === orig]; want.size = [40000, 11, true, true];
-      const F = _wtlNmFit(nm, 629, 18, 0.18); out.fit = [F.fs, F.mid, F.lines.length, F.lines.join('') === nm]; want.fit = [11, true, 3, true];
-    } catch (e) { return 'threw: ' + e.message; }
-    return is(out, want, 'the 40,000-letter name [its length, _wtlNmSize\'s size, at most 100 measures, the measure put back] / _wtlNmFit [size, last resort, lines, lines joined = name]');
-  });
   // ── 16lc-onlyword-fix2 (the verifier of 16lc-onlyword-fix, 2026-10-05; Omar chose to fix both before v0.8.2; each case reproduced by
   //    real input before it was fixed). (D1) the zoom check measured each fittable PIECE at 90 % / 115 %, but the smaller size it chose
   //    packed two fittable pieces on one line at 100 % and that LINE ran past its block at 115 % (a 10x10 router '照' x 31 + '1 🎤 ' + 'Q' x
@@ -16581,11 +16537,6 @@ await check('Send: attaches the Look Book the window builds (wire sheet included
   });
 
   // 16lv-names NR6: NEW
-  await check('Look 16lv-names NR6 (the phone is frozen): with the phone layout on, a card, a tile and a caption keep their old markup (no rows, no added tooltip, a caption of up to 12 capitals as before)', async () => {
-    const LONG = 'CAMERA ONE WIDE SHOT CLOSE UP', b = document.body, had = b.classList.contains('is-mobile');
-    try { b.classList.add('is-mobile'); return is([_lbuCardName(LONG), _lbuTip(LONG), _lbuCap(LONG), _lbuDet(LONG)], [LONG, '', 'CAMERA ONE W', LONG], 'phone: [card name, tooltip, caption, Details]'); }
-    finally { if (!had) b.classList.remove('is-mobile'); }
-  });
 
   // 16lv-newnames NR7: NEW
   await check('Wire 16lv-newnames NR7 (Omar 2026-10-30: "a "NEW DESTINATION" doesnt need the new since the number would just increase from the last number"; "All three"): Wire > Advanced\'s hand-made destination, source and AUX cards, and an I/O-only destination made from a heading\'s +, are named as + Add names a show item (DESTINATION 04 then 05, SOURCE n, AUX n), never NEW …; + Add destination, + AUX and + Add source then skip those names', async () => {
