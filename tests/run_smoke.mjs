@@ -4,6 +4,7 @@
 //   node tests/run_smoke.mjs              compare deploy/lookbook_builder.html against tests/golden/  (exit 1 on any diff)
 //   node tests/run_smoke.mjs --golden     rebuild tests/golden/ from the current file (only from a version you trust)
 //   node tests/run_smoke.mjs --flows-only skip the three snapshots, run only the user-flow checks (faster while working)
+//   node tests/run_smoke.mjs --examples   only the three snapshots (half a minute); with --golden it renews only their reference files
 // Before it starts, the page must be exactly what the files in src/ join into and the layer rules must hold (node tools/build.mjs --check).
 //
 // Two probes run inside the real app in headless Chrome:
@@ -12,7 +13,7 @@
 // Page errors (exceptions, console.error) raised anywhere during the run are collected and compared too.
 // A flow check that already fails at the trusted version sits in the golden as a KNOWN ISSUE and is listed every run.
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -32,6 +33,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const probeSrc = readFileSync(join(ROOT, 'tests', 'smoke_probe.js'), 'utf8');
 const flowsSrc = readFileSync(join(ROOT, 'tests', 'flows_probe.js'), 'utf8');
 const clipsSrc = readFileSync(join(ROOT, 'tests', 'flows_clips.js'), 'utf8');   // how the older checks hand the app a clip, on today's doors (16ma-sealed)
+// checks in files of their own (tests/more/, help.js first), run after the flows in a fresh page; they count like every other check
+const MORE = join(ROOT, 'tests', 'more'), moreSrc = '(async () => {' + ['help.js', ...readdirSync(MORE).filter(f => f.endsWith('.js') && f !== 'help.js').sort()].map(f => readFileSync(join(MORE, f), 'utf8')).join('\n') + '\n await restore(); return out; })()';
 
 const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', DEPLOY], { stdio: 'ignore' });
 const profile = join(tmpdir(), 'lb-smoke-profile-' + process.pid);
@@ -156,6 +159,7 @@ try {
       hd.sample.forEach(l => console.log('    lookbook ' + l));
     }
   }
+  if (process.argv.includes('--examples')) { cleanup(); console.log(golden ? 'the reference files of the three examples are renewed' : failed ? 'EXAMPLES: DIFFERENT' : 'EXAMPLES: THE SAME'); process.exit(failed && !golden ? 1 : 0); }
 
   // user flows, Simple and Advanced, on the General Session example
   where = 'flows';
@@ -193,6 +197,8 @@ try {
     console.log('✗ flows: ' + stalled.why + '. ' + stalled.done + ' checks done; last check: ' + stalled.now + (stalled.vis ? ' (' + stalled.vis + ')' : ''));
     console.log('SMOKE: FAIL'); process.exit(1);
   }
+  where = 'more'; await loadApp(send); try { await send('Page.bringToFront'); await send('Emulation.setFocusEmulationEnabled', { enabled: true }); } catch (e) {}
+  for (const c of await evalJs(send, moreSrc)) flows.checks.push(c.ok ? { name: c.name, ok: true } : { name: c.name, ok: false, detail: c.d });
   const result = { checks: flows.checks, pageErrors };
   writeFileSync(join(OUT, 'flows.json'), JSON.stringify(result, null, 1));
   const bad = flows.checks.filter(c => !c.ok);
