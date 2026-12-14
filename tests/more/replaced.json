@@ -57,7 +57,7 @@
  },
  "Help 16lc-vpfinish VD11": {
   "now": "one word in Help: a new file gets \"a colour of its own\", not \"a cable colour\"",
-  "says": "true lines missing / stale lines still there / Help was read: expected [[],[],true], got [[\"A new file is named after its file in capitals (WALK IN LOOP), gets a cable colour of its own, which it keeps on every page, and takes its number by the show’s order, like every source\"],[],true]"
+  "says": "true lines missing / stale lines still there / Help was read: expected [[],[],true], got [[\"and so does the ✕ on the destination\",\"A new file is named after its file in capitals (WALK IN LOOP), gets a cable colour of its own, which it keeps on every page, and takes its number by the show’s order, like every source\",\"a word too long for its line is drawn smaller\",\"hand-made cards (the + in a section’s title) are that card too, numbered C1, C2\"],[],true]"
  },
  "Wire 16lu-cablekey LU3": {
   "now": "LX1: the printed key shows a cable without a type in the colour it is drawn in (a dark colour is lightened for a line); the check compares with the tile's colour",
@@ -82,5 +82,41 @@
  "no overlap: with a second row under destination 1, a height change": {
   "now": "BP4, BP11: the same for the corner, a typed height and the I/O Patch",
   "says": "per path and Blend Zones state: [path, Blend Zones, what came up, everything back, undo steps left]: expected [[\"corner handle\",\"off\",\"blocked\",true,0],[\"typed H\",\"off\",\"blocked\",true,0],[\"I/O Patch resolution\",\"off\",\"blocked\",true,0],[\"corner handle\",\"on\",\"asked\",true,0],[\"typed H\",\"on\",\"asked\",true,0],[\"I/O Patch resolution\",\"on\",\"asked\",true,0]], got [[\"corner handle\",\"off\",\"silent no overlap\",false,1],[\"typed H\",\"off\",\"silent no overlap\",false,1],[\"I/O Patch resolution\",\"off\",\"silent no overlap\",false,0],[\"corner handle\",\"on\",\"silent no overlap\",false,1],[\"typed H\",\"on\",\"silent no overlap\",false,1],[\"I/O Patch resolution\",\"on\",\"silent no overlap\",false,0]]"
+ },
+ "Help › Autosave says a restored draft's blends show once": {
+  "now": "HW1: the same sentence with the button's real name (Load, not Open)",
+  "says": "help shown / modifiers sentence / protected-until-saved sentence: expected [true,true,true], got [true,true,false]"
+ },
+ "Help: the Preflight check entry names one check per export": {
+  "now": "HW1: the row is called Pre-Export Check now, as the window itself; what it says of the exports stays",
+  "says": "Help names the two exports that run the show check / the Excel is the one an error stops / the Look Book is never stopped / the I/O Patch runs its own check / that check never stops it / the untrue \"all three exports\" is gone: expected [true,true,true,true,true,false], got [false,false,false,false,false,false]"
+ },
+ "Help 16ky-r3: I/O Patch › Rename, delete, undo says Reset": {
+  "now": "HW1: Reset on an Advanced page clears notes and refresh rate; the type is emptied with Clear in its menu",
+  "says": "Rename, delete, undo [Reset on a card / type and notes stay] / Advanced pages [page 1 is the item's own / the other way / Backdrop on a screen's row / pages 2+] / Quick Reference › Backdrop [on Advanced page 1] / page 1's banner [the item's own / the old \"Nothing here changes\"]: expected [true,true,true,true,true,true,true,true,false], got [true,false,true,true,true,true,true,true,false]"
+ },
+ "Help 16ld-fix (B7)": {
+  "now": "HW1: since 16lv a name takes two rows of up to 12 characters, never a third",
+  "says": "Help > Wire > Tool headers [the lock, a tile's picture (half on a converter), the worked-out colour, a long name wraps, a longer one ends in ..., the keyboard, a drag, page 1, the \"moves down\" sentence]: expected [true,true,true,true,true,true,true,true,true], got [true,true,true,false,true,true,true,true,true]"
+ },
+ "Help 16lc-names:": {
+  "now": "HW1: the same (one name rule since 16lv)",
+  "says": "Help > Wire > Tool headers [a third line on every tool but a converter, between words only, hyphens / smaller, the … and the tooltip]: expected [true,true,true], got [false,false,true]"
+ },
+ "Help 16lc-midword:": {
+  "now": "HW1: the same (one name rule since 16lv)",
+  "says": "Help > Wire > Tool headers [the third line, between words, hyphens / smaller, and only the word too long even at the smallest size split mid-word, at the largest size that keeps the other words whole; the … and the tooltip; \"at full size\" gone]: expected [true,true,false], got [false,true,false]"
+ },
+ "Help 16lc-vpvideo VV7": {
+  "now": "HW1: the trash of a file card asks where the file goes from",
+  "says": "Help [Video card / RELINK / files everywhere / I/O + Add source reaches Video Presets / the old \"presets never do\" / the trash of an I/O-only row]: expected [true,true,true,true,false,true], got [true,true,true,true,false,false]"
+ },
+ "Help 16lc-vpcards-fix VF14": {
+  "now": "HW1: a card's name takes two rows of up to 12 characters, it is not drawn smaller any more",
+  "says": "true lines missing / stale lines still there / Help was read: expected [[],[],true], got [[\"down to 7 px; only a word too long even then breaks, after its _ or - first\",\"set by the show’s order (the order of this page; a PBP B or GFX B the app makes sits right under its A)\"],[\"or the next free number; it keeps that number\"],true]"
+ },
+ "Help 16lg-blend VB7": {
+  "now": "HW1: the same sentence without 'red': the chip is amber at 10 %",
+  "says": "Help lines missing: expected [], got [\"Double-click the blend zone or its red % for the blend options\"]"
  }
 }
