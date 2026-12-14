@@ -621,8 +621,10 @@ window.addEventListener('resize',function(){ clearTimeout(window._fsFitRz); wind
 window.__lbFlushSave=function(){
   var _pend=false; try{ _pend=!!_autoSaveTimer; clearTimeout(_autoSaveTimer); _autoSaveTimer=null; }catch(e){}   /* a view setting or a first-look colour is not "unsaved" any more, but it still goes into the file on close */
   if(!_lbNative()||!_desktopPath) return Promise.resolve(false);
-  try{ _recomputeDirty(); }catch(e){}
-  return (_isDirty||_pend) ? _desktopAutoSave() : Promise.resolve(true);
+  return _filesSettled(4000).then(function(){   /* 16ma-sealed: a file still being copied in lands first; the shell waits 5 s */
+    try{ _recomputeDirty(); }catch(e){}
+    return (_isDirty||_pend) ? _desktopAutoSave() : true;
+  });
 };
 // Flush the draft the moment the tab hides/closes (the throttled timer alone
 // could lose up to 30s of work), and warn before closing with unsaved changes.
@@ -630,7 +632,7 @@ window.addEventListener('pagehide',function(){ try{ clearTimeout(_autoSaveTimer)
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ try{ _writeAutoSaveNow(); }catch(e){} } });
 window.addEventListener('beforeunload',function(e){
   try{ if(typeof _recomputeDirty==='function') _recomputeDirty(); }catch(err){}
-  if(typeof _isDirty!=='undefined' && _isDirty){ e.preventDefault(); e.returnValue=''; }
+  if(_isDirty||_files.busy){ e.preventDefault(); e.returnValue=''; }   /* 16ma-sealed: a file still being copied in is in no save yet */
 });
 (function _lbUNInit(){
   if(typeof window==='undefined'||window._lbUNBound) return; window._lbUNBound=true;

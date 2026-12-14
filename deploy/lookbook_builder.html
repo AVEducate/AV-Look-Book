@@ -5170,7 +5170,7 @@ function _ovlNew(tok){
 }
 function _ovlRevert(tok){
   try{
-    _undoStack.push(tok.snap); _kzRestoring=true; try{ doUndo(); } finally{ _kzRestoring=false; } _redoStack.pop();   /* the app's own restore; the undo / redo history is left as it was; 16kz-refresh (L1): never refused as a step with no screen */
+    _filesStay(function(){ _undoStack.push(tok.snap); _kzRestoring=true; try{ doUndo(); } finally{ _kzRestoring=false; } _redoStack.pop(); });   /* the app's own restore; the undo / redo history is left as it was; 16kz-refresh (L1): never refused as a step with no screen */
     while(_undoStack.length>tok.n) _undoStack.pop();
     if(_undoStack.length&&_undoStack[_undoStack.length-1]===_snapshot()) _undoStack.pop();
     if(tok.redo){ _redoStack.length=0; Array.prototype.push.apply(_redoStack,tok.redo); }   /* "nothing was changed" includes Redo */
@@ -6009,16 +6009,24 @@ function _fsSpeedLabel(pct){ const n=Number(pct); if(!isFinite(n)) return '1.0';
    Now every file entry of the library has a KEY of its own (media.key, saved in the show file) and the bytes lie under that key, written once
    and never over. Who has the show has the key; no other show can change or lose them.
      a new file           f_<time><random>
-     an older show's      <its name>|<its size>, given while the show opens (_filesKeysOpen), before the clean baseline
+     an older show's      <its name>|<its size>, given while the show opens (_filesKeysOpen), before the clean baseline; a .bmp also has a mark of
+                          its cover, because all BMPs of one resolution have the same size
    Looking one up (_fileFetch): its key; then, for an older show's, the bare name the key was made from; then the clip's own name today (a
-   computer with an older version keeps it there). Always with the size the show knows: another file of that name is never taken by itself.
+   computer with an older version keeps it there). Always with the size the show knows, and never a .bmp by its name alone: another file of that
+   name is never taken by itself. Found under today's name only, the bytes are kept under the key too, so a rename does not lose them.
    _files = what the open show has in memory, by key. It is replaced as a whole where a show is taken (_lbShowTaken), so work that still runs
    for the last show holds the old one and cannot reach the new. Nothing the app does deletes stored bytes, except those of an import that
    never landed. The design, what three attackers found in the first one and the random test of these rules: tools/sealed/DESIGN_v2.md. */
 var _files=_filesNew();
 /* blob / url: the bytes and the address the player gets · gone: the store answered, it is not on this computer · other: a different file lies
-   under its old name (an older version's RELINK took any file without noting its size) · tried: what was looked for once already */
-function _filesNew(){ return { blob:{}, url:{}, gone:{}, other:{}, tried:{}, run:null, again:false }; }
+   under its old name (an older version's RELINK took any file without noting its size) · tried: what was looked for once already · busy: how many
+   files are being read and copied in right now, in no save yet: the doors ask before they leave such a show (_lbLeaveAsk) · pick: the last file
+   picked for a card's RELINK, by the card's key: read for seconds, so a later pick overtakes an earlier one and has to win */
+function _filesNew(){ return { blob:{}, url:{}, gone:{}, other:{}, tried:{}, run:null, again:false, busy:0, pick:{} }; }
+function _fileBmp(m){ return /bmp/i.test((m&&m.type)||'')||/\.bmp$/i.test((m&&m.fileName)||''); }
+function _fileMark(s){ let h=0; s=String(s||''); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h.toString(36); }
+function _fileBusy(F,p){ const off=function(){ F.busy--; }; F.busy++; p.then(off,off); return p; }
+function _filesSettled(ms){ const F=_files, t0=Date.now(); return new Promise(function(res){ const look=function(){ if(!F.busy||F!==_files||Date.now()-t0>=ms) res(); else setTimeout(look,60); }; look(); }); }   /* when the last one has landed, or after ms */
 function _fileKeyNew(){ return 'f_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); }
 function _fileKey(it){ return (it&&it.media&&it.media.key)||''; }
 function _filePut(F,key,blob){ _fileDrop(F,key); F.blob[key]=blob; F.url[key]=URL.createObjectURL(blob); }
@@ -6028,7 +6036,7 @@ function _fileTried(it,what){ const k=what+_fileKey(it), was=!!_files.tried[k]; 
 function _fsMediaItem(name){ return _srcFiles().find(function(c){ return c.l===name; })||null; }
 function _fsIsVideo(name){ const it=_fsMediaItem(name); return !!(it&&it.kind==='video'); }
 function _fsMediaUrl(name){ const k=_fileKey(_fsMediaItem(name)); return (k&&_files.url[k])||''; }
-function _fsMediaGone(name){ const it=_fsMediaItem(name); return !!it&&!_fsMediaUrl(name)&&!!_files.gone[_fileKey(it)]; }   /* only an answer "not there" says RELINK; until the store has answered a card just shows its cover */
+function _fsMediaGone(name){ const it=_fsMediaItem(name); return !!it&&!_fsMediaUrl(name)&&!!_files.gone[_fileKey(it)]; }   /* until the store has answered a card just shows its cover; a store that cannot be opened is an answer too: RELINK is the way out, and the same file goes under the same key */
 
 /* ── the store: one table, the key and the bytes. The same database and version as ever: on the day of an update an old window runs beside a new one ── */
 function _mdbOpen(){ return new Promise(function(res,rej){ try{ const r=indexedDB.open('lb-media',1); r.onupgradeneeded=function(){ r.result.createObjectStore('files'); }; r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; }catch(e){ rej(e); } }); }
@@ -6040,13 +6048,13 @@ function _mdbGet(key){ return _mdbOpen().then(function(db){ return new Promise(f
 /* only for an import that never landed: its key is in no show */
 function _mdbDel(key){ return _mdbOpen().then(function(db){ return new Promise(function(res){ const tx=db.transaction('files','readwrite'); tx.objectStore('files').delete(key); tx.oncomplete=function(){ res(true); }; tx.onerror=tx.onabort=function(){ res(false); }; }); }).catch(function(){ return false; }); }
 
-/* an entry's bytes: {blob}, or {gone:true, other} when the store has answered that they are not here, or {} when it did not answer */
+/* an entry's bytes: {blob}, or {other} when they are not here (other: the file that lies under the old name instead) */
 function _fileFetch(it){
-  const m=it.media||{}, key=_fileKey(it), i=key.lastIndexOf('|'), old=(i>0&&!/^f_/.test(key))?key.slice(0,i):'', names=[key]; if(old) names.push(old); if(it.l&&names.indexOf(it.l)<0) names.push(it.l);
-  let answered=true, other=null;
+  const m=it.media||{}, key=_fileKey(it), i=key.lastIndexOf('|'), old=i>0?key.slice(0,i):'', names=[key]; if(old) names.push(old); if(it.l&&names.indexOf(it.l)<0) names.push(it.l);
+  let other=null;
   return names.reduce(function(chain,n){ return chain.then(function(hit){ return hit||_mdbGet(n).then(function(b){
-      if(b===undefined) answered=false; if(!b) return null; if(m.size>0&&b.size===m.size) return b; if(n===old) other=b; return null; }); }); },Promise.resolve(null))
-    .then(function(b){ return b?{blob:b}:(answered?{gone:true,other:other}:{}); });
+      if(!b) return null; if(m.size>0&&b.size===m.size&&(n===key||!_fileBmp(m))) return {blob:b,byName:n!==key&&n!==old}; if(n===old||_fileBmp(m)) other=b; return null; }); }); },Promise.resolve(null))
+    .then(function(r){ return r||{other:other}; });
 }
 /* the open show's files from the store: all of them first, drawn at once, then what older entries lack (length, frame rate ...) */
 function _fsMediaRehydrate(){
@@ -6054,17 +6062,23 @@ function _fsMediaRehydrate(){
   if(F.run){ F.again=true; return F.run; }
   const want=all.filter(function(c){ return !F.url[_fileKey(c)]; }), lack=all.filter(_fsMediaLacksInfo); if(!want.length&&!lack.length) return Promise.resolve();
   const draw=function(){ if(F!==_files) return; _fsSrcSig=''; if(fsPresetId){ lbSay('the source list changed'); lbSay('draw Advanced now'); } };
-  F.run=Promise.all(want.map(function(c){ const k=_fileKey(c); return _fileFetch(c).then(function(r){ if(F.url[k]) return; if(r.blob) _filePut(F,k,r.blob); else if(r.gone){ F.gone[k]=true; if(r.other) F.other[k]=r.other; } }); }))
+  F.run=Promise.all(want.map(function(c){ const k=_fileKey(c); return _fileFetch(c).then(function(r){ if(F.url[k]) return; if(r.blob){ _filePut(F,k,r.blob); if(r.byName) _mdbAdd(k,r.blob); } else { F.gone[k]=true; if(r.other) F.other[k]=r.other; } }); }))
     .then(function(){ if(want.length) draw(); return lack.reduce(function(chain,c){ return chain.then(function(){ const b=F.blob[_fileKey(c)]; return (F===_files&&b&&_fsMediaLacksInfo(c))?lbSay('read what this file lacks',c,b):null; }); },Promise.resolve()); })
     .then(function(){ if(lack.length) draw(); }).catch(function(e){ try{ console.warn('files of the show',e); }catch(e2){} })
     .then(function(){ F.run=null; if(F.again){ F.again=false; if(F===_files) return _fsMediaRehydrate(); } });
   return F.run;
 }
+/* from here on the app's own copy plays: the drive the file came from may go */
+function _fileOwnCopy(F,key){ return _mdbGet(key).then(function(b){ if(b&&F===_files&&F.url[key]) _filePut(F,key,b); }); }
 /* a show opens: every file entry has its key before the clean baseline, so it is no edit; of two files with one name the second is numbered */
 function _filesKeysOpen(){
   const seen=new Set(); _srcFiles().forEach(function(c){
-    const m=(c.media&&typeof c.media==='object')?c.media:{}; if(!m.key) _srcPut(c,{media:Object.assign(m,{key:c.l+'|'+(m.size||0)})});
+    const m=(c.media&&typeof c.media==='object')?c.media:{}; if(!m.key) _srcPut(c,{media:Object.assign(m,{key:c.l+'|'+(m.size||0)+(_fileBmp(m)?'-'+_fileMark(c.img):'')})});
     if(seen.has(c.l)) _srcPut(c,{l:_lbfUniqueFile(String(c.l))}); seen.add(c.l); });
+}
+/* the show is put back to a moment ago (Escape in a text box, Cancel in Create Blend Zone?): files that landed since then stay in it */
+function _filesStay(putBack){
+  const now=_srcFiles().slice(), r=putBack(), have=new Set(_srcFiles().map(_fileKey)); now.forEach(function(c){ if(!have.has(_fileKey(c))) _srcLibBorn(c); }); return r;
 }
 /* another show is the open one now: called at the END of every door (a file, an example, a restored draft, New), never before the show is
    taken, so a refused file touches nothing. The desktop app has a window per show; a browser tab carried all of this into the next one. */
@@ -6083,6 +6097,11 @@ function _fsMediaUses(name){
   }); if(p.dsmContent) Object.keys(p.dsmContent).forEach(function(did){ if(p.dsmContent[did]===name){ const d=dsms.find(function(x){ return x.id===did; }); out.push({pid:p.id,dsm:did,label:p.code+' '+((d&&d.name)||'AUX')}); } }); });
   return out;
 }
+/* a preset that follows P01's background and holds a copy of a cover (older versions wrote one into each at Cover or RELINK) lets it go, so it
+   follows again */
+function _fileCoverLoose(img){ if(img) presets.forEach(function(p){ if(p.bgs) Object.keys(p.bgs).forEach(function(sid){ if(p.bgs[sid]===img&&!(p.bgNames&&p.bgNames[sid])) delete p.bgs[sid]; }); }); }
+/* a file's new cover picture: every background that shows the file takes it */
+function _fileCover(it,img){ if(it.img!==img) _fileCoverLoose(it.img); _srcPut(it,{img:img}); presets.forEach(function(p){ screens.forEach(function(s){ if(p.bgNames&&p.bgNames[s.id]===it.l) setPColor(p.id,s.id,null,img); }); }); }
 /* A7: takes a video / picture file out of the show: every layer, BG and AUX that uses it with their clip settings, its picture wherever a BG
    still shows it, its SOURCE box; one Undo step. The app keeps its copy on this computer (16ma-sealed), so Undo and an older save of this show
    find it again. */
@@ -6099,8 +6118,8 @@ function _fsRemoveMedia(name){
   });
   presets.forEach(function(p){
     if(p.bgBox) Object.keys(p.bgBox).forEach(function(sid){ if(p.bgBox[sid]&&p.bgBox[sid].src===name) delete p.bgBox[sid]; });
-    if(p.bgs&&it.img) Object.keys(p.bgs).forEach(function(sid){ if(p.bgs[sid]===it.img&&!(p.bgNames&&p.bgNames[sid])) delete p.bgs[sid]; });   /* a preset that follows P01 kept the picture a RELINK or a Cover had written there */
   });
+  _fileCoverLoose(it.img);
   customLibrary=customLibrary.filter(function(c){ return !(c&&c.l===name&&c.kind); });
   _fsSrcSig=''; _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave();
   scheduleRender(); if(fsPresetId) lbSay('draw Advanced now');
@@ -6900,11 +6919,18 @@ function _lbExampleOpenMsg(ex){
   return 'This is an example show: '+cnt(nd,'destination','destinations')+', '+cnt(np,'preset','presets')+', the I/O and the wiring all filled in. '
     +'Look around, then Save As to make it your own.';
 }
+/* leaving the open show: null = nothing is lost, else the title and the words of the question. A restored draft asks although it reads clean
+   (16kt-canvas-draft-fix); a file still being copied in is in no save yet (16ma-sealed) */
+function _lbLeaveAsk(go,draftGo){
+  try{ _recomputeDirty(); }catch(e){}
+  if(_lbFromDraft) return {title:'Restored draft',message:_lbDraftAsk(draftGo||go)};
+  if(_isDirty) return {title:'Unsaved changes',message:'You have unsaved changes.\n'+go+' and discard them?'};
+  return _files.busy?{title:'Still adding a file',message:'A file is still being copied into this show.\n'+go+' without it?'}:null;
+}
 function lbOpenExample(id){
   const ex=_LB_EXAMPLES.find(function(x){ return x.id===id; }); if(!ex) return;
   const go=function(){ lbSay('another show is coming'); _fileHandle=null; if(typeof _desktopPath!=='undefined') _desktopPath=null; _applyProjectText(JSON.stringify(ex.state)); lbSay('tell the user',{variant:'info',title:ex.name+' is open',message:_lbExampleOpenMsg(ex)}); };
-  try{ _recomputeDirty(); }catch(e){}
-  if((_isDirty||_lbFromDraft)){ lbSay('ask the user',{variant:'warning',title:_lbFromDraft?'Restored draft':'Unsaved changes',message:_lbFromDraft?_lbDraftAsk('Open the example'):'You have unsaved changes.\nOpen the example and discard them?',confirmLabel:'Open example',onConfirm:go}); return; }   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
+  const q=_lbLeaveAsk('Open the example'); if(q){ lbSay('ask the user',{variant:'warning',title:q.title,message:q.message,confirmLabel:'Open example',onConfirm:go}); return; }
   go();
 }
 function getProjectState(){
@@ -7018,11 +7044,11 @@ async function loadProjectPicker(){
       const _was = _fileHandle; _fileHandle = handle; // Save will overwrite this file from now on.
       if(!_loadProjectFileOnLoad({target:{result:text}})) _fileHandle = _was;   /* 16lx-openguard: a refused file never */
     };
-    _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
+    const q=_lbLeaveAsk('Load this file','Open the file'); if(q){
       lbSay('ask the user',{
         variant:'warning',
-        title:_lbFromDraft?'Restored draft':'Unsaved changes',
-        message:_lbFromDraft?_lbDraftAsk('Open the file'):'You have unsaved changes.\nLoad this file and discard them?',
+        title:q.title,
+        message:q.message,
         confirmLabel:'Discard & load',
         onConfirm:_doLoad,
         onCancel:()=>{}
@@ -7047,11 +7073,11 @@ function loadProjectFile(input){
     reader.readAsText(file);
     input.value='';
   };
-  _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
+  const q=_lbLeaveAsk('Load this file','Open the file'); if(q){
     lbSay('ask the user',{
       variant:'warning',
-      title:_lbFromDraft?'Restored draft':'Unsaved changes',
-      message:_lbFromDraft?_lbDraftAsk('Open the file'):'You have unsaved changes.\nLoad this file and discard them?',
+      title:q.title,
+      message:q.message,
       confirmLabel:'Discard & load',
       onConfirm:_doLoad,
       onCancel:()=>{input.value='';}
@@ -7408,11 +7434,11 @@ function newShow(){
     scheduleRender(); _lbShowTaken();
     lbSay('an empty show is ready');
   };
-  _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too; the draft is removed only in _doNew, after the answer */
+  const q=_lbLeaveAsk('Start a new show'); if(q){   /* a restored draft is removed only in _doNew, after the answer */
     lbSay('ask the user',{
       variant:'warning',
-      title:_lbFromDraft?'Restored draft':'Unsaved changes',
-      message:_lbFromDraft?_lbDraftAsk('Start a new show'):'You have unsaved changes.\nStart a new show and discard them?',
+      title:q.title,
+      message:q.message,
       confirmLabel:'Discard & start new',
       scrambleConfirm:true,
       onConfirm:_doNew
@@ -10906,8 +10932,9 @@ function _lbEscPutBack(cur,old){
 function _lbEscRestoreShow(snap){
   if(!snap||typeof _snapshot!=='function'||snap===_snapshot()) return false;
   var old=JSON.parse(snap), live={screens:screens,presets:presets,dsms:dsms,customLibrary:customLibrary,customTypes:customTypes,contentColors:contentColors,multiviewers:multiviewers,sources:sources,ioDests:ioDests,ioNums:ioNums,srcOrder:srcOrder,wireLayout:wireLayout,wireThumbnails:wireThumbnails,wireSettings:wireSettings,wireAdvanced:wireAdvanced,ioAdvanced:ioAdvanced};
-  Object.keys(live).forEach(function(k){ if(live[k]&&old[k]&&typeof live[k]==='object'&&JSON.stringify(live[k])!==JSON.stringify(old[k])) _lbEscPutBack(live[k],old[k]); });
-  if(_snapshot()!==snap) console.error('[esc] the show did not go back exactly');
+  _filesStay(function(){   /* 16ma-sealed */
+    Object.keys(live).forEach(function(k){ if(live[k]&&old[k]&&typeof live[k]==='object'&&JSON.stringify(live[k])!==JSON.stringify(old[k])) _lbEscPutBack(live[k],old[k]); });
+    if(_snapshot()!==snap) console.error('[esc] the show did not go back exactly'); });
   return true;
 }
 /* B. One user action = ONE undo step even when an inner helper (setRotationSmart on a landscape / portrait flip) pushes
@@ -19940,7 +19967,7 @@ var _lbnRO=null, _lbnRaf=0;
 var _currentPid=null;
 
 // ── Copy / Paste Preset ───────────────────────────────────────────────────
-let _copiedPreset=null;
+let _copiedPreset=null, _copiedRenames=[];   /* every rename since the show was opened, [old, new]: _copiedNameNow */
 /* ── the canvas: Simple, Advanced, the preset cards, the phone and the Look Book all draw it through _rcScreenBox.
    Every style is inline, so the exported Look Book prints it as drawn with no new stylesheet rule. ── */
 function _bdBox(p,s,pos,sc){
@@ -23175,7 +23202,7 @@ function _dlgKey(e){
   else if(e.key==='Enter'){
     const ov=document.getElementById('dlg-overlay');
     const ae=document.activeElement;
-    if(ae&&ae.id==='dlg-cancel'&&ov&&ov.contains(ae)){ e.preventDefault(); e.stopPropagation(); ae.click(); return; }   /* 16lx-entercancel (2026-12-13): Tab to Cancel, then Enter, threw the show away: in every window Enter now presses Cancel when Cancel is the lit button (the tick-box windows did, _dlgTicksKey) */
+    if(ae&&(ae.id==='dlg-cancel'||ae.id==='dlg-other')&&ov&&ov.contains(ae)){ e.preventDefault(); e.stopPropagation(); ae.click(); return; }   /* 16lx-entercancel (2026-12-13): Tab to Cancel, then Enter, threw the show away: in every window Enter now presses Cancel when Cancel is the lit button (the tick-box windows did, _dlgTicksKey) */
     const btn=ov&&ov.querySelector('.dlg-btn-primary');
     if(btn){e.preventDefault();btn.click();}
   }
@@ -23196,6 +23223,7 @@ function _dlgOpen(opts){
     +'<div class="dlg-body">'+String(opts.message||'').replace(/</g,'&lt;')+'</div>'+_dlgTicksHTML(opts)
     +'<div class="dlg-foot">'
       +(isConfirm?'<button class="dlg-btn-cancel" id="dlg-cancel">'+cancelLabel+'</button>':'')
+      +(opts.other?'<button class="dlg-btn-cancel" id="dlg-other">'+opts.other.label+'</button>':'')   /* 16ma-sealed: a second answer, {label, run}, between Cancel and the main button */
       +'<button class="dlg-btn-primary v-'+variant+'" id="dlg-confirm">'+confirmLabel+'</button>'
     +'</div>';
   _dlgOnCancel=opts.onCancel||null;
@@ -23217,6 +23245,7 @@ function _dlgOpen(opts){
     var cancelSafe=function(){ if(cBtn.isConnected && cBtn.getClientRects().length) _dlgCancel(); };
     if(opts.scrambleCancel && typeof lbScramble==='function') lbScramble(cBtn, cancelSafe); else _dlgCancel();
   });
+  if(opts.other) box.querySelector('#dlg-other').addEventListener('click',function(){ _dlgClose(); opts.other.run(); });
   ov.classList.add('show'); ov.style.display='flex';
   document.addEventListener('keydown',_dlgKey,true);
   setTimeout(()=>{const b=box.querySelector('#dlg-confirm');const t=box.querySelector('.dlg-ticks input');if(b&&b.disabled&&t)t.focus();else if(b)b.focus();},20);
@@ -25125,7 +25154,7 @@ function _lbHears(what,a,b,c,d,e){
     case 'the source list changed':           return _fsRenderSources(true);
     case 'an I/O page was copied':            _ioAdvEditing=null; return;
     case 'mark a check with its section':     return _sysCheckTag(a);
-    case 'a source has a new name':           return _copiedPresetRename(a,b);            /* old, new */
+    case 'a source has a new name':           _copiedRenames.push([a,b]); return;         /* old, new */
     case 'a file leaves the show':            return _lbPreviewsStop();
     case 'read what this file lacks':         return _fsEnrichMedia(a,b);                 /* its entry, its bytes */
     case 'set for all':                       return _sysApplyToAll(a,b,c);
@@ -25151,15 +25180,10 @@ function _lbDownload(blob,filename){
 /* 16ma-sealed: what one browser tab carried from one show into the next: the copied preset, section, size, place, turn and look, the last export
    choices (Send used them unasked), what is playing, what is picked in Wire, the text an Escape would bring back */
 function _lbOtherShow(){
-  _fsPauseAll(); _fsWantPlay={}; _fsTlKey=''; _fsStrips={}; _copiedPreset=null; _lfxClip={}; _spClip={size:null,pos:null,rot:null}; _fsLookClip={}; _lbEscOrig=null; window._pdfOpts=undefined;
+  _fsPauseAll(); _fsWantPlay={}; _fsTlKey=''; _fsStrips={}; _copiedPreset=null; _copiedRenames=[]; _lfxClip={}; _spClip={size:null,pos:null,rot:null}; _fsLookClip={}; _lbEscOrig=null; window._pdfOpts=undefined;
   _wireState.selectedNodes=new Set(); _wireState.selectedEdgeKey=null; _wireState.editingPageId=null;
 }
 function _lbPreviewsStop(){ document.querySelectorAll('video.fs-prev').forEach(function(v){ try{ v.pause(); }catch(e){} }); }
-/* a preset copied before a rename is pasted with the new name */
-function _copiedPresetRename(old,nn){
-  const p=_copiedPreset; if(!p) return; const go=function(m){ if(m&&typeof m==='object') Object.keys(m).forEach(function(k){ if(m[k]===old) m[k]=nn; }); };
-  if(p.layers) Object.keys(p.layers).forEach(function(sid){ go(p.layers[sid]); }); go(p.bgNames); go(p.dsmContent); if(p.bgBox) Object.keys(p.bgBox).forEach(function(sid){ if(p.bgBox[sid]&&p.bgBox[sid].src===old) p.bgBox[sid].src=nn; });
-}
 /* ═══ architect/io-patch/advanced.js ═══ I/O Patch, what happens: drawing the Advanced pages, their rows and page tabs ═══ */
 let _ioAdvEditing=null;
 function _sysMachineClass(meta){ const t=_sysMachineRaw(meta); return t?('mtype-'+t.toLowerCase().replace(/\s+/g,'-')):''; }
@@ -25919,13 +25943,13 @@ function _fsRemoveMediaAsk(name){
   const it=_fsMediaItem(name); if(!it) return;
   _lbDelAsk('src',name,'vp'); return;
 }
-/* RELINK on a card whose file is not on this computer. When this app keeps ANOTHER file under the card's old name it is offered first, by name
-   and size: up to v0.8.7 a RELINK took any file and left the old size in the show, so that may be the very clip the show played (16ma-sealed) */
+/* RELINK on a card whose file is not on this computer. When this app keeps ANOTHER file of its kind under the card's old name it is offered first,
+   by name and size: up to v0.8.7 a RELINK took any file and left the old size in the show, so that may be the very clip the show played (16ma-sealed) */
 function _fsRelinkAny(name){
-  const it=_fsMediaItem(name), kept=it&&_files.other[_fileKey(it)]; if(!kept){ _fsPickMedia(name); return; }
+  const it=_fsMediaItem(name), kept=it&&_files.other[_fileKey(it)]; if(!kept||(/^video\//.test(kept.type||'')?'video':'image')!==it.kind){ _fsPickMedia(name); return; }
   const m=it.media||{};
   showConfirm({variant:'warning',title:'Use the file this app keeps?',message:'This app keeps a file under this name: '+(kept.name||name)+' ('+_fsSizeSay(kept.size)+'). “'+name+'” was made from '+(m.fileName||'another file')+(m.size?' ('+_fsSizeSay(m.size)+')':'')+'. Use the kept file, or pick yours? Another show on this computer may have put it there.',
-    confirmLabel:'Use the kept file',cancelLabel:'Pick a file',onConfirm:function(){ _fsRelinkTake(name,kept); },onCancel:function(){ _fsPickMedia(name); }});
+    confirmLabel:'Use the kept file',onConfirm:function(){ _fsRelinkTake(name,kept); },other:{label:'Pick a file',run:function(){ _fsPickMedia(name); }}});
 }
 function _fsSizeSay(n){ n=n||0; return n>=1048576?(n/1048576).toFixed(1)+' MB':(n>=1024?Math.round(n/1024)+' KB':n+' bytes'); }
 function _fsPickMedia(relinkName){
@@ -25939,22 +25963,24 @@ function _fsSrcListDragOver(ev){ const dt=ev.dataTransfer; if(!dt||!dt.types) re
 function _fsSrcListDragLeave(ev){ const el=document.getElementById('fs-source-list'); if(el) el.classList.remove('fs-files-hot'); }
 function _fsSrcListDrop(ev){ const dt=ev.dataTransfer; const el=document.getElementById('fs-source-list'); if(el) el.classList.remove('fs-files-hot'); if(!dt||!dt.files||!dt.files.length) return; ev.preventDefault(); ev.stopPropagation(); _fsImportFiles(dt.files); }
 function _fsImportFiles(files){
-  const list=Array.prototype.slice.call(files||[]).filter(function(f){ return /^(video|image)\//.test(f.type); });
+  const all=Array.prototype.slice.call(files||[]), list=all.filter(function(f){ return /^(video|image)\//.test(f.type); });
   if(!list.length){ if(typeof showAlert==='function') showAlert({variant:'info',title:'Not a video or image',message:'Drop or pick video (MP4, MOV, WebM) or image files.'}); return; }
   /* 16ks: the import's ONE undo step is recorded when its first file LANDS (seconds after the pick for a clip). A step recorded at the pick equals the show until then and would be dropped as an empty step.
-     16ma-sealed: worked on meanwhile (another edit, an Undo)? Then the next clip has a step of its own, so an Undo never takes clips with it that landed after. */
-  let mine=null; const _land=function(){ if(mine!==null&&_undoStack[_undoStack.length-1]===mine) return; pushUndo(); mine=_undoStack[_undoStack.length-1]; };
-  const F=_files, bad=[], full=[];
+     16ma-sealed: worked on meanwhile (another edit, an Undo)? Then the next clip has a step of its own, so an Undo, or a Redo of what was undone, never takes clips with it that landed after. */
+  let mine=null; const _land=function(){ if(mine!==null&&!_redoStack.length&&_undoStack[_undoStack.length-1]===mine) return; pushUndo(); mine=_undoStack[_undoStack.length-1]; };
+  const F=_files, bad=all.filter(function(f){ return list.indexOf(f)<0; }).map(function(f){ return f.name||'a file'; }), full=[];   /* bad: what cannot be added; first the files the browser calls neither a video nor a picture (MXF, BRAW, WAV, PDF ...) */
   _fsSetSrcTab('video');
   const el=document.getElementById('fs-source-list'); if(el) el.classList.add('fs-importing');
-  return list.reduce(function(chain,f){ return chain.then(function(){ if(F!==_files) return; return _fsImportOne(f,_land).then(function(r){ if(r&&!r.kept) full.push(f.name||'a file'); },function(e){ console.warn('media import failed',f.name,e); bad.push(f.name||'a file'); }); }); },Promise.resolve())
+  return _fileBusy(F,list.reduce(function(chain,f){ return chain.then(function(){ if(F!==_files) return; return _fsImportOne(f,_land).then(function(r){ if(r&&!r.kept) full.push(f.name||'a file'); },function(e){ console.warn('media import failed',f.name,e); bad.push(f.name||'a file'); }); }); },Promise.resolve())
     .then(function(){ const el2=document.getElementById('fs-source-list'); [el,el2].forEach(function(x){ if(x) x.classList.remove('fs-importing'); }); if(F!==_files) return;   /* another show is open */
-      _fsSrcSig=''; _fsRenderSources(true); _isDirty=true; _updateDirtyIndicator(); scheduleAutoSave(); scheduleRender(); if(fsPresetId) renderFullscreen(); _fsImportSay(bad,full); });
+      _fsSrcSig=''; _fsRenderSources(true); _isDirty=true; _updateDirtyIndicator(); scheduleAutoSave(); scheduleRender(); if(fsPresetId) renderFullscreen(); _fsImportSay(bad,full); }));
 }
+/* a note that comes by itself, seconds after a drop or a pick, waits until the question on the screen is answered (it took its place, and the answer with it) */
+function _fsSay(o){ if(_lbUNDlg()){ const F=_files; setTimeout(function(){ if(F===_files) _fsSay(o); },400); return; } showAlert(o); }
 /* one window at the end of a drop for what did not go well (16ma-sealed; before, nothing was said and a full disk stopped the rest of the drop) */
 function _fsImportSay(bad,full){
-  if(!bad.length&&!full.length) return; const q=function(a){ return a.map(function(x){ return '“'+x+'”'; }).join(', '); };
-  showAlert({variant:'warning',title:full.length?'Not kept on this computer':'Not added',message:(full.length?q(full)+(full.length>1?' play':' plays')+' until you close this show, but there is no room on this computer to keep '+(full.length>1?'them':'it')+'. Free some space and add '+(full.length>1?'them':'it')+' again.':'')+(full.length&&bad.length?'\n\n':'')+(bad.length?q(bad)+' could not be read by this app and '+(bad.length>1?'were':'was')+' not added.':'')});
+  if(!bad.length&&!full.length) return; const q=function(a){ return a.slice(0,8).map(function(x){ return '“'+x+'”'; }).join(', ')+(a.length>8?' and '+(a.length-8)+' more':''); };
+  _fsSay({variant:'warning',title:full.length?'Not kept on this computer':'Not added',message:(full.length?q(full)+(full.length>1?' play':' plays')+' until you close this show, but there is no room on this computer to keep '+(full.length>1?'them':'it')+'. Free some space, open the show again and click RELINK on '+(full.length>1?'their cards.':'its card.'):'')+(full.length&&bad.length?'\n\n':'')+(bad.length?q(bad)+' could not be read by this app and '+(bad.length>1?'were':'was')+' not added.':'')});
 }
 /* a file's kind, details and cover, as the browser reads them; refuses one it cannot read */
 function _fileRead(file,url){
@@ -25980,24 +26006,26 @@ function _fsImportOne(file,land){
   const base=((file.name||'media').replace(/\.[^.]+$/,'').slice(0,40)||'media').toUpperCase();   /* 16lc-vpfinish (D11, Omar: "the system default should be to capitalize but user can do it however they want") */
   const F=_files, key=_fileKeyNew(), kept=_mdbAdd(key,file), gone=function(){ _fileDrop(F,key); kept.then(function(ok){ if(ok) _mdbDel(key); }); };
   _filePut(F,key,file);
-  return _fileRead(file,F.url[key]).then(function(r){ return kept.then(function(ok){ return ok?_mdbGet(key).then(function(b){ if(b&&F===_files) _filePut(F,key,b); return true; }):false; }).then(function(ok){   /* from here on the app's own copy plays: the drive may go */
+  return _fileBusy(F,_fileRead(file,F.url[key]).then(function(r){ return kept.then(function(ok){ return ok?_fileOwnCopy(F,key).then(function(){ return true; }):false; }).then(function(ok){
     if(F!==_files){ gone(); return null; }
     if(typeof land==='function') land();   /* 16ks: the undo step, straight before the write */
     const c=CUSTOM_COLORS[customLibrary.length%CUSTOM_COLORS.length]; r.media.key=key; r.media.path=_fsPathFor(file);   // path: desktop shell only; '' in a browser
     return {it:_srcLibBorn(_lbfFileItem({l:_lbfUniqueFile(base),c:c,kind:r.kind,img:r.img,media:r.media})),kept:ok};   /* 16lc-vpfinish (D12): its own cable colour, in the import's Undo step. The name is chosen now: two files of one name never land as one */
-  }); },function(e){ gone(); throw e; });
+  }); },function(e){ gone(); throw e; }));
 }
 /* 16lm-relink (the full test's minor 11, Omar 2026-10-14 "build it"): RELINK on a missing file's card took ANY file without a
    word and kept the old file's details (length, size, resolution, picture). Now the file picked is compared with the one the show
-   knows (its name and size): the same file relinks as before; another file asks first, and Use this file takes its details as an
+   knows: the same file relinks as before; another file asks first. 16ma-sealed: the same = the same number of bytes, whatever it is
+   called (a download is 'Walk In (1).webm', a Mac writes ó as two signs): asked by name, the card got a key of its own and every move
+   to the other computer asked for RELINK again. Only a .bmp needs its name too (all of one resolution have the same size). Use this file takes its details as an
    import reads them (length, size, resolution, frame rate, codecs, audio, type, file name, place on disk, cover picture, also as
    the cover of every BG it is on), one Undo step. A picture for a video (or a video for a picture) is refused with a note. Undo
-   brings the old details back; the file picked stays linked (the file is kept outside the show). Desktop only. */
+   puts the card back as it was: it asks for its file again (16ma-sealed). Desktop only. */
 function _fsRelinkAsk(name,file){
   const it=_fsMediaItem(name); if(!it||!file) return false;
   const m=it.media||{}, t=String(file.type||''), fk=/^video\//.test(t)?'video':(/^image\//.test(t)?'image':''), vid=it.kind==='video', what=vid?'video':'picture';
   if(fk!==(vid?'video':'image')){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Not a '+what,message:'\u201c'+name+'\u201d is a '+what+'. Pick a '+what+' file to relink it.'}); return true; }
-  if((!m.fileName||m.fileName===file.name)&&(!m.size||m.size===file.size)) return false;   /* the same file: relinked as before */
+  const named=!m.fileName||m.fileName===file.name; if(m.size?(m.size===file.size&&(named||!_fileBmp(m))):named) return false;   /* the same file: relinked as before */
   const sz=_fsSizeSay;
   const was=(m.fileName||'another file')+(m.size?' ('+sz(m.size)+')':''), now=(file.name||'this file')+' ('+sz(file.size)+')';
   if(typeof showConfirm!=='function') return false;
@@ -26007,24 +26035,23 @@ function _fsRelinkAsk(name,file){
 /* the details of the file picked, read as _fsImportOne reads them; the Undo step is recorded when they land (16ks) */
 function _fsRelinkTake(name,file){
   const it0=_fsMediaItem(name); if(!it0) return Promise.resolve(); const was=_fileKey(it0), F=_files, key=_fileKeyNew(), kept=_mdbAdd(key,file), gone=function(){ _fileDrop(F,key); kept.then(function(ok){ if(ok) _mdbDel(key); }); };
-  _filePut(F,key,file);
-  return _fileRead(file,F.url[key]).then(function(r){ return kept.then(function(ok){
-    const it=(F===_files?customLibrary:[]).find(function(c){ return c&&c.kind&&_fileKey(c)===was; }); if(!it){ gone(); return; }   /* 16ma-sealed: the card it began with, whatever it is called now */
+  _filePut(F,key,file); F.pick[was]=key;
+  return _fileBusy(F,_fileRead(file,F.url[key]).then(function(r){ return kept.then(function(ok){ return ok?_fileOwnCopy(F,key).then(function(){ return true; }):false; }).then(function(ok){
+    const it=(F===_files&&F.pick[was]===key?customLibrary:[]).find(function(c){ return c&&c.kind&&_fileKey(c)===was; }); if(!it){ gone(); return; }   /* 16ma-sealed: the card it began with, whatever it is called now; a later pick for that card wins */
     pushUndo();
     r.media.key=key; r.media.path=_fsPathFor(file);   /* desktop shell only; '' in a browser */
-    it.media=r.media; if(r.img) it.img=r.img;
-    if(r.img) presets.forEach(function(pr){ screens.forEach(function(s){ if(pr.bgNames&&pr.bgNames[s.id]===it.l) setPColor(pr.id,s.id,null,it.img); }); });   /* as _fsSetCover: a preset that follows P01 draws P01's */
+    _srcPut(it,{media:r.media}); if(r.img) _fileCover(it,r.img);
     _fsSrcSig=''; _fsRenderSources(true);
     _isDirty=true; _updateDirtyIndicator(); scheduleAutoSave();
     scheduleRender(); if(fsPresetId) renderFullscreen(); if(!ok) _fsImportSay([],[file.name||name]);
-  }); },function(e){ console.warn('media relink: the file could not be read',file.name,e); gone(); if(F===_files) showAlert({variant:'warning',title:'File not read',message:'“'+(file.name||'This file')+'” could not be read by this app. Nothing was changed.'}); });
+  }); },function(e){ console.warn('media relink: the file could not be read',file.name,e); gone(); if(F===_files) _fsSay({variant:'warning',title:'File not read',message:'“'+(file.name||'This file')+'” could not be read by this app. Nothing was changed.'}); }));
 }
 /* the same file again (its name and size are what the show knows): it goes under the key the card already has. The show does not change: no Undo
    step, no Save light, and another computer, an older save or an Undo keep the link (16ma-sealed) */
 function _fsRelinkFile(name,file){
   if(_fsRelinkAsk(name,file)) return;   /* 16lm-relink */
-  const it=_fsMediaItem(name); if(!it) return; const F=_files, key=_fileKey(it); _filePut(F,key,file); _mdbAdd(key,file).then(function(ok){ if(!ok&&F===_files) _fsImportSay([],[file.name||name]); });
-  _fsSrcSig=''; _fsRenderSources(true); if(fsPresetId) renderFullscreen();
+  const it=_fsMediaItem(name); if(!it) return; const F=_files, key=_fileKey(it), draw=function(){ if(F!==_files) return; _fsSrcSig=''; _fsRenderSources(true); if(fsPresetId) renderFullscreen(); }; delete F.pick[key]; _filePut(F,key,file); draw();
+  _fileBusy(F,_mdbAdd(key,file).then(function(ok){ if(ok) return _fileOwnCopy(F,key).then(draw); if(F===_files) _fsImportSay([],[file.name||name]); }));
 }
 // ── the tile: mount a <video> in every chip / box that holds one ───────
 function _fsLayerKey(pid,sid,n){ return 'L:'+pid+':'+sid+':'+n; }
@@ -26076,7 +26103,7 @@ function _fsPlay(){ _fsPresetPlaying=false; _fsPlayKeys(_fsTargetKeys()); }
 function _fsClipPlayToggle(){ const keys=_fsTargetKeys(); if(!keys.length) return; const playing=keys.some(function(k){ return !_fsVideoEls[k].paused; }); if(playing) _fsPauseKeys(keys); else _fsPlay(); }   // 16in: CLIP play is always the picked layer alone
 function _fsPause(){ _fsPauseKeys(_fsTargetKeys()); }
 function _fsStop(){ _fsStopKeys(_fsTargetKeys()); if(!Object.keys(_fsVideoEls).some(function(k){ return !_fsVideoEls[k].paused; })) _fsPresetPlaying=false; }
-function _fsPauseAll(){ _fsPresetPlaying=false; Object.keys(_fsVideoEls).forEach(function(k){ try{ _fsVideoEls[k].pause(); }catch(e){} }); _fsWantPlay={}; if(_fsTlRaf){ cancelAnimationFrame(_fsTlRaf); _fsTlRaf=0; } }
+function _fsPauseAll(){ _fsPresetPlaying=false; Object.keys(_fsVideoEls).forEach(function(k){ try{ _fsVideoEls[k].pause(); }catch(e){} }); _fsWantPlay={}; if(_fsTlRaf){ cancelAnimationFrame(_fsTlRaf); _fsTlRaf=0; } _fsMeterLv=[0,0]; _fsMeterPk=[0,0]; _fsMeterDraw(); }   /* the loop that lets the meters fall has stopped too */
 function _fsPresetPlay(){ const keys=Object.keys(_fsVideoEls); if(!keys.length) return; _fsPresetPlaying=true; _fsPlayKeys(keys); }
 function _fsPresetPlayToggle(){ const keys=Object.keys(_fsVideoEls); if(!keys.length) return; const any=keys.some(function(k){ return !_fsVideoEls[k].paused; }); if(any&&_fsPresetPlaying) _fsPresetPause(); else _fsPresetPlay(); }
 function _fsPresetPause(){ _fsPauseKeys(Object.keys(_fsVideoEls)); }
@@ -26104,7 +26131,7 @@ function _fsSetIn(){ const c=_fsMarkCtx(); if(!c) return; let tIn=Math.max(0,Mat
 function _fsSetOut(){ const c=_fsMarkCtx(); if(!c) return; const tOut=Math.max((c.lm.in||0)+1/c.fps,_fsSnapFrame(c.vid.currentTime,c.fps)); const out=(tOut>=c.dur-0.5/c.fps)?null:tOut;   /* within half a frame of the end = clip end, like the handles */ if(out===c.lm.out||(out!=null&&c.lm.out!=null&&Math.abs(out-c.lm.out)<1e-6)) return; _fsMarkApply(c,{out:out}); }
 function _fsClearInOut(){ const c=_fsMarkCtx(); if(!c) return; if(!(c.lm.in>0)&&c.lm.out==null) return; _fsMarkApply(c,{in:0,out:null}); }
 function _fsSeekFrac(f){ const t=_fsTargetKey(); const vid=_fsVideoEls[t]; if(!vid||!isFinite(vid.duration)) return; f=Math.max(0,Math.min(1,f)); const q=_fsKeyParts(t); const fps=_fsClipFps(_fsMediaItem(q.n?getL(q.pid,q.sid,q.n):getBgName(q.pid,q.sid))); const tt=_fsSnapFrame(f*(vid.duration||0),fps); const keys=_fsPresetPlaying?Object.keys(_fsVideoEls):[t]; keys.forEach(function(k){ const v2=_fsVideoEls[k]; try{ v2.currentTime=tt; }catch(e){} }); _fsTlSync(); }
-function _fsSetCover(){ const t=_fsTargetKey(); const vid=_fsVideoEls[t]; if(!vid||!vid.videoWidth) return; const q=_fsKeyParts(t); const name=q.n?getL(q.pid,q.sid,q.n):getBgName(q.pid,q.sid); const it=_fsMediaItem(name); if(!it) return; if(typeof pushUndo==='function') pushUndo(); it.img=_fsShrink(vid,vid.videoWidth,vid.videoHeight); it.media.coverTime=vid.currentTime; presets.forEach(function(p){ screens.forEach(function(s){ if(p.bgNames&&p.bgNames[s.id]===name) setPColor(p.id,s.id,null,it.img); }); }); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); scheduleRender(); renderFullscreen(); _fsRenderTimeline(true); }   // 16ij: the Cover thumb in the transport strip
+function _fsSetCover(){ const t=_fsTargetKey(); const vid=_fsVideoEls[t]; if(!vid||!vid.videoWidth) return; const q=_fsKeyParts(t); const name=q.n?getL(q.pid,q.sid,q.n):getBgName(q.pid,q.sid); const it=_fsMediaItem(name); if(!it) return; if(typeof pushUndo==='function') pushUndo(); _fileCover(it,_fsShrink(vid,vid.videoWidth,vid.videoHeight)); it.media.coverTime=vid.currentTime; _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); scheduleRender(); renderFullscreen(); _fsRenderTimeline(true); }   // 16ij: the Cover thumb in the transport strip
 function _fsTlScrubStart(ev){ if(ev.button!==0) return; const move=function(e){ _fsSeekFrac(_fsTlFrac(e)); }; move(ev); const up=function(){ window.removeEventListener('mousemove',move); window.removeEventListener('mouseup',up); }; window.addEventListener('mousemove',move); window.addEventListener('mouseup',up); ev.preventDefault(); }
 function _fsTlTrimStart(ev,which){
   if(ev.button!==0) return; ev.stopPropagation(); ev.preventDefault();
@@ -27140,7 +27167,7 @@ function _bgsVideo(sid,pid){
     Promise.resolve().then(function(){ return _fsImportOne(f,land); }).catch(function(e){ try{ console.warn('BG video import failed',f.name,e); }catch(e2){} return {}; }).then(function(r){
       if(!r) return;   /* another show was opened meanwhile */
       const it=r.it; if(it&&!r.kept) _fsImportSay([],[f.name||it.l]);
-      if(!it){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Video not read',message:'This file could not be read as a video in this app.'}); return; }
+      if(!it){ _fsSay({variant:'warning',title:'Video not read',message:'This file could not be read as a video in this app.'}); return; }
       land();
       setBgName(pid,sid,it.l);
       if(presets[0]&&presets[0].id===pid&&s.bg) delete s.bg;   /* 16lq-bgone */
@@ -27795,6 +27822,17 @@ function resetPreset(pid){
   });
 }
 
+/* 16ma-sealed: a copied preset is pasted with the names its sources have in the show NOW: one renamed since the copy has its new name, one whose
+   rename was undone its old one. The copy stays as it was made; a name the show does not have is looked for along the renames, newest first */
+function _copiedNameNow(n){
+  const has=function(x){ return _srcNameOrder().indexOf(x)>=0||!!_srcLib(x)||!!_srcIo(x); }; if(!n||has(n)) return n;
+  const seen=new Set([n]), next=[n]; while(next.length){ const a=next.shift(); for(let i=_copiedRenames.length-1;i>=0;i--){ const r=_copiedRenames[i], b=r[0]===a?r[1]:(r[1]===a?r[0]:''); if(!b||seen.has(b)) continue; if(has(b)) return b; seen.add(b); next.push(b); } }
+  return n;
+}
+function _copiedNamesNow(p){
+  const go=function(m){ if(m&&typeof m==='object') Object.keys(m).forEach(function(k){ if(typeof m[k]==='string') m[k]=_copiedNameNow(m[k]); }); };
+  if(p.layers) Object.keys(p.layers).forEach(function(sid){ go(p.layers[sid]); }); go(p.bgNames); go(p.dsmContent); if(p.bgBox) Object.keys(p.bgBox).forEach(function(sid){ if(p.bgBox[sid]) p.bgBox[sid].src=_copiedNameNow(p.bgBox[sid].src); });
+}
 function pastePreset(targetPid){
   if(!_copiedPreset)return;
   // When called from Ctrl+V without an explicit target, fall back to the
@@ -27814,7 +27852,7 @@ function pastePreset(targetPid){
   // identity (id, code, name, notes). Result: the target keeps its
   // position in the strip + its label, but its content snapshot is
   // replaced by the copied preset's content.
-  const cloned=JSON.parse(JSON.stringify(_copiedPreset));
+  const cloned=JSON.parse(JSON.stringify(_copiedPreset)); _copiedNamesNow(cloned);
   cloned.id=target.id;
   cloned.code=target.code;
   cloned.name=target.name;
@@ -37957,8 +37995,10 @@ window.addEventListener('resize',function(){ clearTimeout(window._fsFitRz); wind
 window.__lbFlushSave=function(){
   var _pend=false; try{ _pend=!!_autoSaveTimer; clearTimeout(_autoSaveTimer); _autoSaveTimer=null; }catch(e){}   /* a view setting or a first-look colour is not "unsaved" any more, but it still goes into the file on close */
   if(!_lbNative()||!_desktopPath) return Promise.resolve(false);
-  try{ _recomputeDirty(); }catch(e){}
-  return (_isDirty||_pend) ? _desktopAutoSave() : Promise.resolve(true);
+  return _filesSettled(4000).then(function(){   /* 16ma-sealed: a file still being copied in lands first; the shell waits 5 s */
+    try{ _recomputeDirty(); }catch(e){}
+    return (_isDirty||_pend) ? _desktopAutoSave() : true;
+  });
 };
 // Flush the draft the moment the tab hides/closes (the throttled timer alone
 // could lose up to 30s of work), and warn before closing with unsaved changes.
@@ -37966,7 +38006,7 @@ window.addEventListener('pagehide',function(){ try{ clearTimeout(_autoSaveTimer)
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ try{ _writeAutoSaveNow(); }catch(e){} } });
 window.addEventListener('beforeunload',function(e){
   try{ if(typeof _recomputeDirty==='function') _recomputeDirty(); }catch(err){}
-  if(typeof _isDirty!=='undefined' && _isDirty){ e.preventDefault(); e.returnValue=''; }
+  if(_isDirty||_files.busy){ e.preventDefault(); e.returnValue=''; }   /* 16ma-sealed: a file still being copied in is in no save yet */
 });
 (function _lbUNInit(){
   if(typeof window==='undefined'||window._lbUNBound) return; window._lbUNBound=true;

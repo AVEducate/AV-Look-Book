@@ -115,16 +115,24 @@ the checks before an export, and what a value prints as (8 functions, 147 lines)
 - `validateProject`: Checks the show before an export: name, sizes, presets, canvas
 
 ## engine/clips.js
-the picture and video files of the open show: their keys, the store, finding one, keeping one, taking one out (20 functions, 72 lines)
+the picture and video files of the open show: their keys, the store, finding one, keeping one, taking one out (28 functions, 82 lines)
 
+- `_fileBmp`: Is this file a .bmp picture (all of one resolution have the same size)
+- `_fileBusy`: Counts a file that is being read and copied into the show, until its work ends
+- `_fileCover`: Gives a file a new cover picture and every background that shows it too
+- `_fileCoverLoose` ✎: Takes copies of an old cover off presets that follow P01's background
 - `_fileDrop`: Takes a file's bytes out of the open show's memory
 - `_fileFetch`: Finds a file's bytes in the store: its key, then the old name, always with the right size
 - `_fileKey`: The key of a file's entry
 - `_fileKeyNew`: A key no other file can have
+- `_fileMark`: A short mark of a cover picture, for the key of an older show's .bmp
+- `_fileOwnCopy`: Lets a clip play from the app's own copy instead of the file that was picked
 - `_filePut`: Puts a file's bytes into the open show's memory, with an address the player gets
 - `_fileTried`: Was this looked for once already? Asking marks it
 - `_filesKeysOpen`: Gives the files of an older show their key while it opens
 - `_filesNew`: An empty memory for the files of one show
+- `_filesSettled`: Waits until every file has landed, or a number of milliseconds
+- `_filesStay`: Keeps files that landed meanwhile when the show is put back to a moment ago
 - `_fsIsVideo`: Says whether a name is a video file.
 - `_fsMediaGone`: Has the store answered that this clip is not on this computer? Only then a card says RELINK
 - `_fsMediaItem`: Finds a picture or video in the library by name.
@@ -196,7 +204,7 @@ connector, cable and device types and their colours, resolution lists and parsin
 - `getResolutionsInUse`: Lists every resolution the show's destinations, AUX and sources use
 
 ## engine/files.js
-open, save, autosave, drafts, the desktop app's file link, example shows, new show, conversions of older files on opening (33 functions, 653 lines)
+open, save, autosave, drafts, the desktop app's file link, example shows, new show, conversions of older files on opening (34 functions, 658 lines)
 
 - `_applyProjectText` ✎: Opens a show from its file, converting older ones
 - `_desktopAfterWrite`: After a desktop save: marks the show as saved or not
@@ -208,6 +216,7 @@ open, save, autosave, drafts, the desktop app's file link, example shows, new sh
 - `_lbDraftAsk`: Words the question asked before a restored draft is lost
 - `_lbDraftIsEmpty`: Says whether a saved draft is an empty show
 - `_lbExampleOpenMsg`: Words the message shown after an example show opens
+- `_lbLeaveAsk`: The question before the open show is left, or nothing when nothing is lost
 - `_lbNative`: Finds the desktop app's file link; nothing in a browser
 - `_lbOpenKeep`: Keeps the current show, to put back if a file breaks
 - `_lbfOneName` ✎: Opening an older show: one name per output in every preset
@@ -605,7 +614,7 @@ how the Engine talks to the rest of the app: it says WHAT HAPPENED, never who mu
 - `lbSay`: The Engine says what happened, or asks; architect/listens.js answers
 
 ## engine/show.js
-the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the clean baseline, "looking is not a change", asking for a redraw (70 functions, 400 lines)
+the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the clean baseline, "looking is not a change", asking for a redraw (70 functions, 401 lines)
 
 - `_captureCleanBaseline`: Remembers the show as saved, to spot later changes
 - `_dirtyStateString`: Writes the show as text for the unsaved check
@@ -1009,9 +1018,8 @@ I/O Patch, what happens: the card grid (5 functions, 134 lines)
 - `_sysRender` ✎ ✂: Redraws the I/O Patch page; adds a multiviewer when none exists
 
 ## architect/listens.js
-when the Engine says something happened, this is who reacts: the one link from the Engine to the tools and the screen (7 functions, 83 lines)
+when the Engine says something happened, this is who reacts: the one link from the Engine to the tools and the screen (6 functions, 79 lines)
 
-- `_copiedPresetRename`: A copied preset follows a source's new name
 - `_lbDownload`: Hands a file to the browser as a download
 - `_lbHears`: Who reacts to each sentence of the Engine: the one link from the rules to the tools and the screen
 - `_lbOtherShow`: Empties what a browser tab carried over: copied things, export choices, what plays or is picked
@@ -1020,7 +1028,7 @@ when the Engine says something happened, this is who reacts: the one link from t
 - `_lbPreviewsStop`: Pauses the previews on the file cards
 
 ## architect/video-presets/advanced-media.js
-Video Presets, what happens: the Video tab, importing files, playback, fades, level line (58 functions, 261 lines)
+Video Presets, what happens: the Video tab, importing files, playback, fades, level line (59 functions, 261 lines)
 
 - `_cbMountBg`: Puts the background clip or picture across a combined screen
 - `_fileRead`: Reads a file's length, size, sound and cover; refuses one the app cannot read
@@ -1053,8 +1061,9 @@ Video Presets, what happens: the Video tab, importing files, playback, fades, le
 - `_fsRelinkAny`: RELINK: offers the file this app keeps under an older clip's name first, else asks for one
 - `_fsRelinkAsk`: Asks before a different file replaces a missing one.
 - `_fsRelinkFile`: Links a missing file again to the one you picked.
-- `_fsRelinkTake` ✎ ≈ _fsImportOne: Takes a different file for a clip, with its own details.
+- `_fsRelinkTake` ≈ _fsImportOne: Takes a different file for a clip, with its own details.
 - `_fsRemoveMediaAsk`: Asks before a file is removed from the show.
+- `_fsSay`: Shows a note that comes by itself, as soon as no question is open
 - `_fsSeekFrac`: Moves the playhead to a spot on the timeline.
 - `_fsSetCover`: Makes the frame at the playhead the clip's cover.
 - `_fsSetFade`: Sets the clip's fade in or fade out time.
@@ -1171,8 +1180,10 @@ Video Presets, what happens: BG colours, pictures, clips and a SOURCE as BG (16 
 - `triggerScreenImageUpload` ✎ ✂: Asks for a picture and makes it the background or logo
 
 ## architect/video-presets/canvas.js
-Video Presets, what happens: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows (16 functions, 460 lines)
+Video Presets, what happens: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows (18 functions, 469 lines)
 
+- `_copiedNameNow`: The name a copied preset's source has in the show today
+- `_copiedNamesNow`: Gives a preset about to be pasted the names of today
 - `_cycleSelLayer`: Picks the next or previous filled layer (Tab key)
 - `_execMove` ✎: Moves a destination when a move arrow is clicked
 - `_lbSwapMove`: Does the swap when a move arrow is clicked
@@ -2130,7 +2141,7 @@ Video Presets, what is drawn: the combinations table (10 functions, 189 lines)
 - `renderTable`: Draws the combinations table
 
 ## gui/windows.js
-message and question windows, tick-box windows, the rules of a window that is open, small pop-ups (50 functions, 615 lines)
+message and question windows, tick-box windows, the rules of a window that is open, small pop-ups (50 functions, 617 lines)
 
 - `_bdAskText`: Words the question asked before a destination becomes a backdrop
 - `_bdNoBlendAlert`: Shows the message that a backdrop never blends

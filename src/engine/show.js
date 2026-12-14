@@ -275,8 +275,9 @@ function _lbEscPutBack(cur,old){
 function _lbEscRestoreShow(snap){
   if(!snap||typeof _snapshot!=='function'||snap===_snapshot()) return false;
   var old=JSON.parse(snap), live={screens:screens,presets:presets,dsms:dsms,customLibrary:customLibrary,customTypes:customTypes,contentColors:contentColors,multiviewers:multiviewers,sources:sources,ioDests:ioDests,ioNums:ioNums,srcOrder:srcOrder,wireLayout:wireLayout,wireThumbnails:wireThumbnails,wireSettings:wireSettings,wireAdvanced:wireAdvanced,ioAdvanced:ioAdvanced};
-  Object.keys(live).forEach(function(k){ if(live[k]&&old[k]&&typeof live[k]==='object'&&JSON.stringify(live[k])!==JSON.stringify(old[k])) _lbEscPutBack(live[k],old[k]); });
-  if(_snapshot()!==snap) console.error('[esc] the show did not go back exactly');
+  _filesStay(function(){   /* 16ma-sealed */
+    Object.keys(live).forEach(function(k){ if(live[k]&&old[k]&&typeof live[k]==='object'&&JSON.stringify(live[k])!==JSON.stringify(old[k])) _lbEscPutBack(live[k],old[k]); });
+    if(_snapshot()!==snap) console.error('[esc] the show did not go back exactly'); });
   return true;
 }
 /* B. One user action = ONE undo step even when an inner helper (setRotationSmart on a landscape / portrait flip) pushes

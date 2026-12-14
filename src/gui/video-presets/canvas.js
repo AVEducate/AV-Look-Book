@@ -72,7 +72,7 @@ var _lbnRO=null, _lbnRaf=0;
 var _currentPid=null;
 
 // ── Copy / Paste Preset ───────────────────────────────────────────────────
-let _copiedPreset=null;
+let _copiedPreset=null, _copiedRenames=[];   /* every rename since the show was opened, [old, new]: _copiedNameNow */
 /* ── the canvas: Simple, Advanced, the preset cards, the phone and the Look Book all draw it through _rcScreenBox.
    Every style is inline, so the exported Look Book prints it as drawn with no new stylesheet rule. ── */
 function _bdBox(p,s,pos,sc){

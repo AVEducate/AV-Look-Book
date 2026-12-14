@@ -125,7 +125,7 @@ function _bgsVideo(sid,pid){
     Promise.resolve().then(function(){ return _fsImportOne(f,land); }).catch(function(e){ try{ console.warn('BG video import failed',f.name,e); }catch(e2){} return {}; }).then(function(r){
       if(!r) return;   /* another show was opened meanwhile */
       const it=r.it; if(it&&!r.kept) _fsImportSay([],[f.name||it.l]);
-      if(!it){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Video not read',message:'This file could not be read as a video in this app.'}); return; }
+      if(!it){ _fsSay({variant:'warning',title:'Video not read',message:'This file could not be read as a video in this app.'}); return; }
       land();
       setBgName(pid,sid,it.l);
       if(presets[0]&&presets[0].id===pid&&s.bg) delete s.bg;   /* 16lq-bgone */

@@ -6,16 +6,24 @@
    Now every file entry of the library has a KEY of its own (media.key, saved in the show file) and the bytes lie under that key, written once
    and never over. Who has the show has the key; no other show can change or lose them.
      a new file           f_<time><random>
-     an older show's      <its name>|<its size>, given while the show opens (_filesKeysOpen), before the clean baseline
+     an older show's      <its name>|<its size>, given while the show opens (_filesKeysOpen), before the clean baseline; a .bmp also has a mark of
+                          its cover, because all BMPs of one resolution have the same size
    Looking one up (_fileFetch): its key; then, for an older show's, the bare name the key was made from; then the clip's own name today (a
-   computer with an older version keeps it there). Always with the size the show knows: another file of that name is never taken by itself.
+   computer with an older version keeps it there). Always with the size the show knows, and never a .bmp by its name alone: another file of that
+   name is never taken by itself. Found under today's name only, the bytes are kept under the key too, so a rename does not lose them.
    _files = what the open show has in memory, by key. It is replaced as a whole where a show is taken (_lbShowTaken), so work that still runs
    for the last show holds the old one and cannot reach the new. Nothing the app does deletes stored bytes, except those of an import that
    never landed. The design, what three attackers found in the first one and the random test of these rules: tools/sealed/DESIGN_v2.md. */
 var _files=_filesNew();
 /* blob / url: the bytes and the address the player gets · gone: the store answered, it is not on this computer · other: a different file lies
-   under its old name (an older version's RELINK took any file without noting its size) · tried: what was looked for once already */
-function _filesNew(){ return { blob:{}, url:{}, gone:{}, other:{}, tried:{}, run:null, again:false }; }
+   under its old name (an older version's RELINK took any file without noting its size) · tried: what was looked for once already · busy: how many
+   files are being read and copied in right now, in no save yet: the doors ask before they leave such a show (_lbLeaveAsk) · pick: the last file
+   picked for a card's RELINK, by the card's key: read for seconds, so a later pick overtakes an earlier one and has to win */
+function _filesNew(){ return { blob:{}, url:{}, gone:{}, other:{}, tried:{}, run:null, again:false, busy:0, pick:{} }; }
+function _fileBmp(m){ return /bmp/i.test((m&&m.type)||'')||/\.bmp$/i.test((m&&m.fileName)||''); }
+function _fileMark(s){ let h=0; s=String(s||''); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h.toString(36); }
+function _fileBusy(F,p){ const off=function(){ F.busy--; }; F.busy++; p.then(off,off); return p; }
+function _filesSettled(ms){ const F=_files, t0=Date.now(); return new Promise(function(res){ const look=function(){ if(!F.busy||F!==_files||Date.now()-t0>=ms) res(); else setTimeout(look,60); }; look(); }); }   /* when the last one has landed, or after ms */
 function _fileKeyNew(){ return 'f_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); }
 function _fileKey(it){ return (it&&it.media&&it.media.key)||''; }
 function _filePut(F,key,blob){ _fileDrop(F,key); F.blob[key]=blob; F.url[key]=URL.createObjectURL(blob); }
@@ -25,7 +33,7 @@ function _fileTried(it,what){ const k=what+_fileKey(it), was=!!_files.tried[k]; 
 function _fsMediaItem(name){ return _srcFiles().find(function(c){ return c.l===name; })||null; }
 function _fsIsVideo(name){ const it=_fsMediaItem(name); return !!(it&&it.kind==='video'); }
 function _fsMediaUrl(name){ const k=_fileKey(_fsMediaItem(name)); return (k&&_files.url[k])||''; }
-function _fsMediaGone(name){ const it=_fsMediaItem(name); return !!it&&!_fsMediaUrl(name)&&!!_files.gone[_fileKey(it)]; }   /* only an answer "not there" says RELINK; until the store has answered a card just shows its cover */
+function _fsMediaGone(name){ const it=_fsMediaItem(name); return !!it&&!_fsMediaUrl(name)&&!!_files.gone[_fileKey(it)]; }   /* until the store has answered a card just shows its cover; a store that cannot be opened is an answer too: RELINK is the way out, and the same file goes under the same key */
 
 /* ── the store: one table, the key and the bytes. The same database and version as ever: on the day of an update an old window runs beside a new one ── */
 function _mdbOpen(){ return new Promise(function(res,rej){ try{ const r=indexedDB.open('lb-media',1); r.onupgradeneeded=function(){ r.result.createObjectStore('files'); }; r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; }catch(e){ rej(e); } }); }
@@ -37,13 +45,13 @@ function _mdbGet(key){ return _mdbOpen().then(function(db){ return new Promise(f
 /* only for an import that never landed: its key is in no show */
 function _mdbDel(key){ return _mdbOpen().then(function(db){ return new Promise(function(res){ const tx=db.transaction('files','readwrite'); tx.objectStore('files').delete(key); tx.oncomplete=function(){ res(true); }; tx.onerror=tx.onabort=function(){ res(false); }; }); }).catch(function(){ return false; }); }
 
-/* an entry's bytes: {blob}, or {gone:true, other} when the store has answered that they are not here, or {} when it did not answer */
+/* an entry's bytes: {blob}, or {other} when they are not here (other: the file that lies under the old name instead) */
 function _fileFetch(it){
-  const m=it.media||{}, key=_fileKey(it), i=key.lastIndexOf('|'), old=(i>0&&!/^f_/.test(key))?key.slice(0,i):'', names=[key]; if(old) names.push(old); if(it.l&&names.indexOf(it.l)<0) names.push(it.l);
-  let answered=true, other=null;
+  const m=it.media||{}, key=_fileKey(it), i=key.lastIndexOf('|'), old=i>0?key.slice(0,i):'', names=[key]; if(old) names.push(old); if(it.l&&names.indexOf(it.l)<0) names.push(it.l);
+  let other=null;
   return names.reduce(function(chain,n){ return chain.then(function(hit){ return hit||_mdbGet(n).then(function(b){
-      if(b===undefined) answered=false; if(!b) return null; if(m.size>0&&b.size===m.size) return b; if(n===old) other=b; return null; }); }); },Promise.resolve(null))
-    .then(function(b){ return b?{blob:b}:(answered?{gone:true,other:other}:{}); });
+      if(!b) return null; if(m.size>0&&b.size===m.size&&(n===key||!_fileBmp(m))) return {blob:b,byName:n!==key&&n!==old}; if(n===old||_fileBmp(m)) other=b; return null; }); }); },Promise.resolve(null))
+    .then(function(r){ return r||{other:other}; });
 }
 /* the open show's files from the store: all of them first, drawn at once, then what older entries lack (length, frame rate ...) */
 function _fsMediaRehydrate(){
@@ -51,17 +59,23 @@ function _fsMediaRehydrate(){
   if(F.run){ F.again=true; return F.run; }
   const want=all.filter(function(c){ return !F.url[_fileKey(c)]; }), lack=all.filter(_fsMediaLacksInfo); if(!want.length&&!lack.length) return Promise.resolve();
   const draw=function(){ if(F!==_files) return; _fsSrcSig=''; if(fsPresetId){ lbSay('the source list changed'); lbSay('draw Advanced now'); } };
-  F.run=Promise.all(want.map(function(c){ const k=_fileKey(c); return _fileFetch(c).then(function(r){ if(F.url[k]) return; if(r.blob) _filePut(F,k,r.blob); else if(r.gone){ F.gone[k]=true; if(r.other) F.other[k]=r.other; } }); }))
+  F.run=Promise.all(want.map(function(c){ const k=_fileKey(c); return _fileFetch(c).then(function(r){ if(F.url[k]) return; if(r.blob){ _filePut(F,k,r.blob); if(r.byName) _mdbAdd(k,r.blob); } else { F.gone[k]=true; if(r.other) F.other[k]=r.other; } }); }))
     .then(function(){ if(want.length) draw(); return lack.reduce(function(chain,c){ return chain.then(function(){ const b=F.blob[_fileKey(c)]; return (F===_files&&b&&_fsMediaLacksInfo(c))?lbSay('read what this file lacks',c,b):null; }); },Promise.resolve()); })
     .then(function(){ if(lack.length) draw(); }).catch(function(e){ try{ console.warn('files of the show',e); }catch(e2){} })
     .then(function(){ F.run=null; if(F.again){ F.again=false; if(F===_files) return _fsMediaRehydrate(); } });
   return F.run;
 }
+/* from here on the app's own copy plays: the drive the file came from may go */
+function _fileOwnCopy(F,key){ return _mdbGet(key).then(function(b){ if(b&&F===_files&&F.url[key]) _filePut(F,key,b); }); }
 /* a show opens: every file entry has its key before the clean baseline, so it is no edit; of two files with one name the second is numbered */
 function _filesKeysOpen(){
   const seen=new Set(); _srcFiles().forEach(function(c){
-    const m=(c.media&&typeof c.media==='object')?c.media:{}; if(!m.key) _srcPut(c,{media:Object.assign(m,{key:c.l+'|'+(m.size||0)})});
+    const m=(c.media&&typeof c.media==='object')?c.media:{}; if(!m.key) _srcPut(c,{media:Object.assign(m,{key:c.l+'|'+(m.size||0)+(_fileBmp(m)?'-'+_fileMark(c.img):'')})});
     if(seen.has(c.l)) _srcPut(c,{l:_lbfUniqueFile(String(c.l))}); seen.add(c.l); });
+}
+/* the show is put back to a moment ago (Escape in a text box, Cancel in Create Blend Zone?): files that landed since then stay in it */
+function _filesStay(putBack){
+  const now=_srcFiles().slice(), r=putBack(), have=new Set(_srcFiles().map(_fileKey)); now.forEach(function(c){ if(!have.has(_fileKey(c))) _srcLibBorn(c); }); return r;
 }
 /* another show is the open one now: called at the END of every door (a file, an example, a restored draft, New), never before the show is
    taken, so a refused file touches nothing. The desktop app has a window per show; a browser tab carried all of this into the next one. */
@@ -80,6 +94,11 @@ function _fsMediaUses(name){
   }); if(p.dsmContent) Object.keys(p.dsmContent).forEach(function(did){ if(p.dsmContent[did]===name){ const d=dsms.find(function(x){ return x.id===did; }); out.push({pid:p.id,dsm:did,label:p.code+' '+((d&&d.name)||'AUX')}); } }); });
   return out;
 }
+/* a preset that follows P01's background and holds a copy of a cover (older versions wrote one into each at Cover or RELINK) lets it go, so it
+   follows again */
+function _fileCoverLoose(img){ if(img) presets.forEach(function(p){ if(p.bgs) Object.keys(p.bgs).forEach(function(sid){ if(p.bgs[sid]===img&&!(p.bgNames&&p.bgNames[sid])) delete p.bgs[sid]; }); }); }
+/* a file's new cover picture: every background that shows the file takes it */
+function _fileCover(it,img){ if(it.img!==img) _fileCoverLoose(it.img); _srcPut(it,{img:img}); presets.forEach(function(p){ screens.forEach(function(s){ if(p.bgNames&&p.bgNames[s.id]===it.l) setPColor(p.id,s.id,null,img); }); }); }
 /* A7: takes a video / picture file out of the show: every layer, BG and AUX that uses it with their clip settings, its picture wherever a BG
    still shows it, its SOURCE box; one Undo step. The app keeps its copy on this computer (16ma-sealed), so Undo and an older save of this show
    find it again. */
@@ -96,8 +115,8 @@ function _fsRemoveMedia(name){
   });
   presets.forEach(function(p){
     if(p.bgBox) Object.keys(p.bgBox).forEach(function(sid){ if(p.bgBox[sid]&&p.bgBox[sid].src===name) delete p.bgBox[sid]; });
-    if(p.bgs&&it.img) Object.keys(p.bgs).forEach(function(sid){ if(p.bgs[sid]===it.img&&!(p.bgNames&&p.bgNames[sid])) delete p.bgs[sid]; });   /* a preset that follows P01 kept the picture a RELINK or a Cover had written there */
   });
+  _fileCoverLoose(it.img);
   customLibrary=customLibrary.filter(function(c){ return !(c&&c.l===name&&c.kind); });
   _fsSrcSig=''; _isDirty=true; lbSay('show whether it is saved'); scheduleAutoSave();
   scheduleRender(); if(fsPresetId) lbSay('draw Advanced now');

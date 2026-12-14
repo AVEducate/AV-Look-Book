@@ -446,6 +446,17 @@ function resetPreset(pid){
   });
 }
 
+/* 16ma-sealed: a copied preset is pasted with the names its sources have in the show NOW: one renamed since the copy has its new name, one whose
+   rename was undone its old one. The copy stays as it was made; a name the show does not have is looked for along the renames, newest first */
+function _copiedNameNow(n){
+  const has=function(x){ return _srcNameOrder().indexOf(x)>=0||!!_srcLib(x)||!!_srcIo(x); }; if(!n||has(n)) return n;
+  const seen=new Set([n]), next=[n]; while(next.length){ const a=next.shift(); for(let i=_copiedRenames.length-1;i>=0;i--){ const r=_copiedRenames[i], b=r[0]===a?r[1]:(r[1]===a?r[0]:''); if(!b||seen.has(b)) continue; if(has(b)) return b; seen.add(b); next.push(b); } }
+  return n;
+}
+function _copiedNamesNow(p){
+  const go=function(m){ if(m&&typeof m==='object') Object.keys(m).forEach(function(k){ if(typeof m[k]==='string') m[k]=_copiedNameNow(m[k]); }); };
+  if(p.layers) Object.keys(p.layers).forEach(function(sid){ go(p.layers[sid]); }); go(p.bgNames); go(p.dsmContent); if(p.bgBox) Object.keys(p.bgBox).forEach(function(sid){ if(p.bgBox[sid]) p.bgBox[sid].src=_copiedNameNow(p.bgBox[sid].src); });
+}
 function pastePreset(targetPid){
   if(!_copiedPreset)return;
   // When called from Ctrl+V without an explicit target, fall back to the
@@ -465,7 +476,7 @@ function pastePreset(targetPid){
   // identity (id, code, name, notes). Result: the target keeps its
   // position in the strip + its label, but its content snapshot is
   // replaced by the copied preset's content.
-  const cloned=JSON.parse(JSON.stringify(_copiedPreset));
+  const cloned=JSON.parse(JSON.stringify(_copiedPreset)); _copiedNamesNow(cloned);
   cloned.id=target.id;
   cloned.code=target.code;
   cloned.name=target.name;

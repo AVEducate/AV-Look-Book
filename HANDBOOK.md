@@ -1874,7 +1874,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     A second import of that name replaced the first show's clip, a trash took it from both, a show opened later played whatever lay there.
   - **Now** `engine/clips.js`: a key per entry (`media.key`, kept by every released version that saves the show), bytes written once. A RELINK of
     the SAME file stores under the key the entry has: the show does not change, so two computers and every Undo step keep the link. Another file =
-    a new key in the one Undo step it always had; Undo gives the old FILE back (16lm-relink kept the new one linked). An older show's clip gets
+    a new key in the one Undo step it always had; Undo puts the card back as it was (16lm-relink kept the new one linked). An older show's clip gets
     `<name>|<size>` while it opens; its bytes are looked for under the key, the bare old name, the clip's name today, always with that size. What
     lies there with another size is offered by RELINK (`_fsRelinkAny`: up to v0.8.7 a relink took any file and left the old size in the show).
   - **Store first, card last**: the card lands when its bytes are kept and its details are read; its name is chosen then (two files of one name
@@ -1886,7 +1886,21 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     P01 and its SOURCE box; a preset copied before a rename pastes the new name; a file named like a quick pick shows its cover.
   - **Nothing cleans up the store by itself, on purpose**: the first design did (30 days) and would have deleted the clips of a finished show whose
     file name was used again. If room ever matters: a window that lists the stored files, where the USER deletes.
-  - Checks SE1-SE10. Not in it: Save As onto a file another window has open (shell); two browser tabs share one draft.
+  - **Two reviewers, 2026-12-14** (a key per clip, bytes written once and the size test held in over 600 random sessions; 20 faults around them, all
+    mended the same night, each with a check that failed before): the SAME file = the same number of bytes whatever it is called, else every move
+    between two computers asked for RELINK again (`_fsRelinkAsk`; a .bmp needs its name too, is never taken by its name alone and has a mark of
+    its cover in its key: `_fileBmp`, `_fileMark`); found under today's name only, the bytes are kept under the key too; a store that cannot be
+    opened counts as "not here"; of two RELINK picks the last wins (`_files.pick`); RELINK plays the app's own copy, as an import does
+    (`_fileOwnCopy`); the kept file is offered only when it is of the card's kind, in a window with a third button (`_dlgOpen` opts.other).
+    **A file that lands by itself never gets in the way of the user's work**: the window at the end waits while a question is open (`_fsSay`:
+    use it for every note that comes by itself); Escape in a box and Cancel in "Create Blend Zone?" keep what landed (`_filesStay`); a Redo
+    cannot take it out again; while a file is being copied in, opening, New and closing ask (`_files.busy`, `_lbLeaveAsk`, `_filesSettled`).
+    A copied preset stays as it was copied and gets today's names when it is pasted (`_copiedNameNow`: along the renames, newest first).
+    A new cover also frees the presets that follow P01 from the copy older versions wrote into them (`_fileCoverLoose`).
+  - Checks SE1-SE27. Not in it: Save As onto a file another window has open (shell); two browser tabs share one draft; closing the window in the
+    middle of an import after "leave anyway" leaves that one file in the store (no automatic clean-up, see above); the Undo of words typed while
+    a clip landed takes the clip with it, Redo brings it back.
+  - The older checks hand the app a clip by its bare name: `tests/flows_clips.js`, loaded into the page before them, gives them today's doors.
 
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
   interpolation filter toggles, upscale-factor notes, per-layer "sharp pixels", any licence mention.
