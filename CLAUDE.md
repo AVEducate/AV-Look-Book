@@ -297,7 +297,9 @@ deleted for another show (`_mdbDel` only for an import that never landed); nothi
 show's copy, and then only with the size the show knows (`_fileFetch`); a card says RELINK only when the store has answered (`_fsMediaGone`);
 an import or a relink ends on the key it began with and checks `F===_files` (another show may be open by then). Anything a window remembers
 ABOUT A SHOW must be emptied where a show is taken: `_lbShowTaken` (Engine) / `_lbOtherShow` (listens.js), called at the END of every door
-(a file, an example, a restored draft, New), never before. Nothing about a show may go into localStorage. HANDBOOK › 16ma-sealed.
+(a file, an example, a restored draft, New), never before. Nothing about a show may go into localStorage. A file lands by itself, seconds after
+the drop: a note about it goes through `_fsSay` (waits for an open question), a put-back of the show through `_filesStay`, work on a file through
+`_fileBusy` (the doors ask while it runs, `_lbLeaveAsk`). HANDBOOK › 16ma-sealed.
 
 **One source, one colour (16mb-onecol, 2026-12-14)** — Omar: "changing it in one tool changes it in the other two"; "do a color highlight around
 the tiles for the cables instead of changing the color from the layer". `srcColour(name)` is the ONE colour of a source, `srcColourSet(name, c)` the

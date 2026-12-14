@@ -606,7 +606,7 @@ function _dlgKey(e){
   else if(e.key==='Enter'){
     const ov=document.getElementById('dlg-overlay');
     const ae=document.activeElement;
-    if(ae&&ae.id==='dlg-cancel'&&ov&&ov.contains(ae)){ e.preventDefault(); e.stopPropagation(); ae.click(); return; }   /* 16lx-entercancel (2026-12-13): Tab to Cancel, then Enter, threw the show away: in every window Enter now presses Cancel when Cancel is the lit button (the tick-box windows did, _dlgTicksKey) */
+    if(ae&&(ae.id==='dlg-cancel'||ae.id==='dlg-other')&&ov&&ov.contains(ae)){ e.preventDefault(); e.stopPropagation(); ae.click(); return; }   /* 16lx-entercancel (2026-12-13): Tab to Cancel, then Enter, threw the show away: in every window Enter now presses Cancel when Cancel is the lit button (the tick-box windows did, _dlgTicksKey) */
     const btn=ov&&ov.querySelector('.dlg-btn-primary');
     if(btn){e.preventDefault();btn.click();}
   }
@@ -627,6 +627,7 @@ function _dlgOpen(opts){
     +'<div class="dlg-body">'+String(opts.message||'').replace(/</g,'&lt;')+'</div>'+_dlgTicksHTML(opts)
     +'<div class="dlg-foot">'
       +(isConfirm?'<button class="dlg-btn-cancel" id="dlg-cancel">'+cancelLabel+'</button>':'')
+      +(opts.other?'<button class="dlg-btn-cancel" id="dlg-other">'+opts.other.label+'</button>':'')   /* 16ma-sealed: a second answer, {label, run}, between Cancel and the main button */
       +'<button class="dlg-btn-primary v-'+variant+'" id="dlg-confirm">'+confirmLabel+'</button>'
     +'</div>';
   _dlgOnCancel=opts.onCancel||null;
@@ -648,6 +649,7 @@ function _dlgOpen(opts){
     var cancelSafe=function(){ if(cBtn.isConnected && cBtn.getClientRects().length) _dlgCancel(); };
     if(opts.scrambleCancel && typeof lbScramble==='function') lbScramble(cBtn, cancelSafe); else _dlgCancel();
   });
+  if(opts.other) box.querySelector('#dlg-other').addEventListener('click',function(){ _dlgClose(); opts.other.run(); });
   ov.classList.add('show'); ov.style.display='flex';
   document.addEventListener('keydown',_dlgKey,true);
   setTimeout(()=>{const b=box.querySelector('#dlg-confirm');const t=box.querySelector('.dlg-ticks input');if(b&&b.disabled&&t)t.focus();else if(b)b.focus();},20);

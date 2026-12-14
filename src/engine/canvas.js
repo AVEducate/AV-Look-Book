@@ -447,7 +447,7 @@ function _ovlNew(tok){
 }
 function _ovlRevert(tok){
   try{
-    _undoStack.push(tok.snap); _kzRestoring=true; try{ doUndo(); } finally{ _kzRestoring=false; } _redoStack.pop();   /* the app's own restore; the undo / redo history is left as it was; 16kz-refresh (L1): never refused as a step with no screen */
+    _filesStay(function(){ _undoStack.push(tok.snap); _kzRestoring=true; try{ doUndo(); } finally{ _kzRestoring=false; } _redoStack.pop(); });   /* the app's own restore; the undo / redo history is left as it was; 16kz-refresh (L1): never refused as a step with no screen */
     while(_undoStack.length>tok.n) _undoStack.pop();
     if(_undoStack.length&&_undoStack[_undoStack.length-1]===_snapshot()) _undoStack.pop();
     if(tok.redo){ _redoStack.length=0; Array.prototype.push.apply(_redoStack,tok.redo); }   /* "nothing was changed" includes Redo */

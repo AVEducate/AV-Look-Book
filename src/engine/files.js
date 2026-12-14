@@ -206,11 +206,18 @@ function _lbExampleOpenMsg(ex){
   return 'This is an example show: '+cnt(nd,'destination','destinations')+', '+cnt(np,'preset','presets')+', the I/O and the wiring all filled in. '
     +'Look around, then Save As to make it your own.';
 }
+/* leaving the open show: null = nothing is lost, else the title and the words of the question. A restored draft asks although it reads clean
+   (16kt-canvas-draft-fix); a file still being copied in is in no save yet (16ma-sealed) */
+function _lbLeaveAsk(go,draftGo){
+  try{ _recomputeDirty(); }catch(e){}
+  if(_lbFromDraft) return {title:'Restored draft',message:_lbDraftAsk(draftGo||go)};
+  if(_isDirty) return {title:'Unsaved changes',message:'You have unsaved changes.\n'+go+' and discard them?'};
+  return _files.busy?{title:'Still adding a file',message:'A file is still being copied into this show.\n'+go+' without it?'}:null;
+}
 function lbOpenExample(id){
   const ex=_LB_EXAMPLES.find(function(x){ return x.id===id; }); if(!ex) return;
   const go=function(){ lbSay('another show is coming'); _fileHandle=null; if(typeof _desktopPath!=='undefined') _desktopPath=null; _applyProjectText(JSON.stringify(Object.assign({},ex.state,{customTypes:Object.assign({machines:[],devices:[]},ex.state.customTypes,{one:true})}))); lbSay('tell the user',{variant:'info',title:ex.name+' is open',message:_lbExampleOpenMsg(ex)}); };
-  try{ _recomputeDirty(); }catch(e){}
-  if((_isDirty||_lbFromDraft)){ lbSay('ask the user',{variant:'warning',title:_lbFromDraft?'Restored draft':'Unsaved changes',message:_lbFromDraft?_lbDraftAsk('Open the example'):'You have unsaved changes.\nOpen the example and discard them?',confirmLabel:'Open example',onConfirm:go}); return; }   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
+  const q=_lbLeaveAsk('Open the example'); if(q){ lbSay('ask the user',{variant:'warning',title:q.title,message:q.message,confirmLabel:'Open example',onConfirm:go}); return; }
   go();
 }
 function getProjectState(){
@@ -324,11 +331,11 @@ async function loadProjectPicker(){
       const _was = _fileHandle; _fileHandle = handle; // Save will overwrite this file from now on.
       if(!_loadProjectFileOnLoad({target:{result:text}})) _fileHandle = _was;   /* 16lx-openguard: a refused file never */
     };
-    _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
+    const q=_lbLeaveAsk('Load this file','Open the file'); if(q){
       lbSay('ask the user',{
         variant:'warning',
-        title:_lbFromDraft?'Restored draft':'Unsaved changes',
-        message:_lbFromDraft?_lbDraftAsk('Open the file'):'You have unsaved changes.\nLoad this file and discard them?',
+        title:q.title,
+        message:q.message,
         confirmLabel:'Discard & load',
         onConfirm:_doLoad,
         onCancel:()=>{}
@@ -353,11 +360,11 @@ function loadProjectFile(input){
     reader.readAsText(file);
     input.value='';
   };
-  _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
+  const q=_lbLeaveAsk('Load this file','Open the file'); if(q){
     lbSay('ask the user',{
       variant:'warning',
-      title:_lbFromDraft?'Restored draft':'Unsaved changes',
-      message:_lbFromDraft?_lbDraftAsk('Open the file'):'You have unsaved changes.\nLoad this file and discard them?',
+      title:q.title,
+      message:q.message,
       confirmLabel:'Discard & load',
       onConfirm:_doLoad,
       onCancel:()=>{input.value='';}
@@ -714,11 +721,11 @@ function newShow(){
     scheduleRender(); _lbShowTaken();
     lbSay('an empty show is ready');
   };
-  _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too; the draft is removed only in _doNew, after the answer */
+  const q=_lbLeaveAsk('Start a new show'); if(q){   /* a restored draft is removed only in _doNew, after the answer */
     lbSay('ask the user',{
       variant:'warning',
-      title:_lbFromDraft?'Restored draft':'Unsaved changes',
-      message:_lbFromDraft?_lbDraftAsk('Start a new show'):'You have unsaved changes.\nStart a new show and discard them?',
+      title:q.title,
+      message:q.message,
       confirmLabel:'Discard & start new',
       scrambleConfirm:true,
       onConfirm:_doNew

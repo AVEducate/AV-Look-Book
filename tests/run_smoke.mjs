@@ -31,6 +31,7 @@ const CHROME = process.env.LB_CHROME || '/Applications/Google Chrome.app/Content
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const probeSrc = readFileSync(join(ROOT, 'tests', 'smoke_probe.js'), 'utf8');
 const flowsSrc = readFileSync(join(ROOT, 'tests', 'flows_probe.js'), 'utf8');
+const clipsSrc = readFileSync(join(ROOT, 'tests', 'flows_clips.js'), 'utf8');   // how the older checks hand the app a clip, on today's doors (16ma-sealed)
 
 const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', DEPLOY], { stdio: 'ignore' });
 const profile = join(tmpdir(), 'lb-smoke-profile-' + process.pid);
@@ -179,6 +180,7 @@ try {
     if (done !== lastDone) { lastDone = done; lastNow = now; lastMove = Date.now(); return; }
     if (Date.now() - lastMove > STALL_MIN * 60000) { stalled = { why: 'STALLED — no check finished in ' + STALL_MIN + ' minutes', done, now, vis }; clearInterval(guard); }
   }, 60000);
+  await evalJs(send, clipsSrc);
   const flows = await Promise.race([
     evalJs(send, '(' + flowsSrc + ')()'),
     new Promise(res => { const t = setInterval(() => {
