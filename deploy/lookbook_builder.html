@@ -4973,7 +4973,7 @@ Also called DSM (Downstage Monitor) in broadcast and theater workflows, same thi
   <div class="bb-cell bb-pill bb-cyan" title="The largest number of layers used in any single preset, this is the figure to compare against your switcher's per-scene layer budget. (The most complex single moment in the show.)"><span class="bb-label">Layers</span><strong id="bb-layers">0</strong></div>
   <div id="bb-spacer"></div>
   <div class="bb-cell" id="bb-sel" style="font-size:10px;opacity:.5">—</div>
-  <div class="bb-cell" id="bb-build" title="App build date. If this looks old right after you pull/refresh, you're on a cached copy, hard-refresh with Cmd+Shift+R." style="font-size:9px;opacity:.4;letter-spacing:.04em;font-family:var(--font-mono);padding:0 10px">build 2026-06-16lw</div>
+  <div class="bb-cell" id="bb-build" title="App build date. If this looks old right after you pull/refresh, you're on a cached copy, hard-refresh with Cmd+Shift+R." style="font-size:9px;opacity:.4;letter-spacing:.04em;font-family:var(--font-mono);padding:0 10px">build 2026-06-16lx</div>
   <!-- 16kq (Omar): the Modifiers menu lives on each preset tile only; this place is kept for the Educator tool of a future build (greyed out, does nothing) --><button class="bb-util" id="tb-educator" type="button" disabled aria-disabled="true" title="Educator: coming in a future build" aria-label="Educator, coming in a future build" style="height:100%;padding:0 12px;border:none;border-left:1px solid var(--n-line);background:transparent;color:var(--text3);cursor:default;transition:all .15s;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:inherit;letter-spacing:.03em;opacity:.38"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-5"/><line x1="22" y1="10" x2="22" y2="16"/></svg><span>Educator</span></button>
   <button class="bb-util" onclick="actions.help()" title="Help, quick reference, keyboard shortcuts, glossary, accessibility" aria-label="Help, quick reference, keyboard shortcuts, glossary, accessibility" style="height:100%;padding:0 12px;border:none;border-left:1px solid var(--n-line);background:transparent;color:var(--text3);cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:inherit;letter-spacing:.03em"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/></svg>Help</button>
   <button class="bb-util" id="tb-bug" onclick="reportBug()" title="Report a bug, opens an email to AV Educate with your show file — attached in the app, downloaded for you to attach in a browser" aria-label="Report a bug" style="height:100%;padding:0 12px;border:none;border-left:1px solid var(--n-line);background:transparent;color:var(--text3);cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:inherit;letter-spacing:.03em"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.2"/><path d="M15.4 15.4L21 21" stroke-width="2.6"/><ellipse cx="10" cy="11" rx="2.5" ry="3.3" fill="currentColor" stroke="none"/><circle cx="10" cy="7" r="1.5" fill="currentColor" stroke="none"/><path d="M7.5 9.2l-1.7-.8M7.4 11.2H5.6M7.7 13.1l-1.5 1.1M12.5 9.2l1.7-.8M12.6 11.2h1.8M12.3 13.1l1.5 1.1M9.2 5.9l-.8-1.1M10.8 5.9l.8-1.1" stroke-width="1.3"/></svg>Bug</button>   <!-- 16jk (Omar): Report a bug, after Help -->
@@ -13428,9 +13428,9 @@ document.addEventListener('drop',e=>{
 document.addEventListener('keydown',e=>{
   if(['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
   if((e.ctrlKey||e.metaKey)&&(e.key==='s'||e.key==='S')){e.preventDefault();saveProject(e);}
-  if((e.ctrlKey||e.metaKey)&&e.key==='v'){e.preventDefault();pastePreset();}
+  if((e.ctrlKey||e.metaKey)&&e.key==='v'&&!_lbToolOver()){e.preventDefault();pastePreset();}   /* 16lx-keysbehind */
   // Ctrl+C on selected preset
-  if((e.ctrlKey||e.metaKey)&&e.key==='c'&&sel){
+  if((e.ctrlKey||e.metaKey)&&e.key==='c'&&sel&&!_lbToolOver()){
     const p=presets.find(x=>x.id===sel.pid);
     if(p) copyPreset(p.id);
   }
@@ -27972,9 +27972,15 @@ function _wireEscPopups(){
   if(typeof _wireRtArmed !== 'undefined' && _wireRtArmed){ _wireRtArmed = null; _wireRender(); return true; }
   return false;
 }
-/* While Wire is up, the keys that edit Video Presets (delete a layer, nudge, resize, cycle, duplicate, jump) stop here. */
+/* While Wire or the I/O Patch is up, the keys that edit Video Presets (delete a layer, nudge, resize, cycle, duplicate, jump) stop here.
+   16lx-keysbehind (2026-12-13): the I/O Patch let them through: Delete there took the layer picked in Video Presets, the arrows resized the
+   picked wall, Cmd + D duplicated it, all out of sight; and Cmd + V pasted over a preset behind Wire and the I/O Patch (_lbToolOver). */
+function _lbToolOver(){
+  const w = document.getElementById('wire-overlay'), s = document.getElementById('sys-overlay');
+  return !!((w && w.style.display === 'flex') || (s && s.classList.contains('open')));
+}
 function _wireOwnsKeys(e){
-  const ov = document.getElementById('wire-overlay'); if(!ov || ov.style.display !== 'flex') return false;
+  if(!_lbToolOver()) return false;
   const k = e.key;
   if(k === 'Delete' || k === 'Backspace'){ e.preventDefault(); return true; }
   if(k === 'Tab' || k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown') return true;
@@ -33651,8 +33657,8 @@ async function loadProjectPicker(){
     }
     const _doLoad = async () => {
       const text = await file.text();
-      _fileHandle = handle; // Save will overwrite this file from now on.
-      _loadProjectFileOnLoad({target:{result:text}});
+      const _was = _fileHandle; _fileHandle = handle; // Save will overwrite this file from now on.
+      if(!_loadProjectFileOnLoad({target:{result:text}})) _fileHandle = _was;   /* 16lx-openguard: a refused file never */
     };
     _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
       showConfirm({
@@ -33677,9 +33683,9 @@ function loadProjectFile(input){
   const _doLoad=()=>{
     // Legacy <input type="file"> doesn't give us a writable handle, so
     // clear any prior handle. Next Save will prompt for a location.
-    _fileHandle=null;
+    const _was=_fileHandle; _fileHandle=null;
     const reader=new FileReader();
-    reader.onload=_loadProjectFileOnLoad;
+    reader.onload=function(e){ if(!_loadProjectFileOnLoad(e)) _fileHandle=_was; };   /* 16lx-openguard */
     reader.readAsText(file);
     input.value='';
   };
@@ -33696,11 +33702,27 @@ function loadProjectFile(input){
   }
   _doLoad();
 }
-function _loadProjectFileOnLoad(e){ _applyProjectText(e.target.result); }
+function _loadProjectFileOnLoad(e){ return _applyProjectText(e.target.result); }
+/* 16lx-openguard (2026-12-13, the manual checked against the app: "A damaged file, or one that is not a show, is refused with a message
+   and your show stays as it was"): a file was tied to the window BEFORE it was read, so a refused one (cut off in a download, not a show)
+   was written over 30 seconds later by the autosave, with an empty show in the desktop app, and by the next Save in a browser. Now
+   _applyProjectText says whether the show was taken (true / false) and only a taken one becomes the window's file; a file that breaks
+   half-way puts everything back (_lbOpenKeep). */
+function _lbOpenKeep(){
+  const g=[screens,presets,customLibrary,customTypes,contentColors,dsms,wireLayout,wireThumbnails,wireSettings,wireAdvanced,ioAdvanced,multiviewers,sources,ioDests,showMeta,_dsmLabel,srcOrder,ioNums,sel,selLayer,_isDirty,_lbFromDraft];
+  const ids=['show-name','show-date','show-venue','cv-w','cv-h'], box=ids.map(function(i){ return (document.getElementById(i)||{}).value; }), t=document.title;
+  return function(){
+    [screens,presets,customLibrary,customTypes,contentColors,dsms,wireLayout,wireThumbnails,wireSettings,wireAdvanced,ioAdvanced,multiviewers,sources,ioDests,showMeta,_dsmLabel,srcOrder,ioNums,sel,selLayer,_isDirty,_lbFromDraft]=g;
+    ids.forEach(function(i,k){ const e=document.getElementById(i); if(e&&box[k]!==undefined) e.value=box[k]; }); document.title=t;
+    try{ _updateDirtyIndicator(); scheduleRender(); }catch(e){}
+  };
+}
 function _applyProjectText(text){
+  let _back=null;
   try{
     const s=JSON.parse(text);
-    if(!Array.isArray(s.screens)||!Array.isArray(s.presets)) throw new Error('Invalid .avlb file, missing screens or presets');
+    if(!s||!Array.isArray(s.screens)||!Array.isArray(s.presets)) throw new Error('Invalid .avlb file, missing screens or presets');
+    _back=_lbOpenKeep();
     if(s.version&&s.version>3) console.warn('File saved with a newer version of AV Look Book');
     screens=s.screens;
     presets=s.presets;
@@ -33805,7 +33827,9 @@ function _applyProjectText(text){
     scheduleRender();
     buildModalSwatches();
     _sysRefreshIfOpen();   // refresh I/O Patch rows if the overlay is open during load
-  }catch(err){showAlert({variant:'error',title:'Couldn’t open that file',message:'That file didn’t open, it may be damaged or not a Look Book project.\n\n'+err.message});}
+    return true;
+  }catch(err){ if(_back) _back(); showAlert({variant:'error',title:'Couldn’t open that file',message:'That file didn’t open, it may be damaged or not a Look Book project.\nThe file was not changed.\n\n'+err.message});}
+  return false;
 }
 
 // ── Copy / Paste Preset ───────────────────────────────────────────────────
@@ -33917,7 +33941,7 @@ async function _desktopBoot(){
       window.lookbookNative.onMenu(cmd=>{ if(cmd==='save') saveProject({}); else if(cmd==='saveAs') saveProject({shiftKey:true}); });
     }
     const b=await n.boot();
-    if(b&&b.mode==='open'&&typeof b.json==='string'){ _desktopPath=b.path||null; _applyProjectText(b.json); return; }
+    if(b&&b.mode==='open'&&typeof b.json==='string'){ _desktopPath=b.path||null; if(!_applyProjectText(b.json)) _desktopPath=null; return; }   /* 16lx-openguard: a refused file is not this window's file, so nothing is ever written to it */
     if(b&&b.mode==='new'){ openQS(); }
   }catch(e){ console.warn('[desktop] boot failed:',e); }
 }
@@ -33959,7 +33983,7 @@ async function _desktopOpen(){
   const intoThis=(!_desktopPath && screens.length===0 && presets.length===0);
   try{
     const r=await n.open(intoThis);
-    if(r&&r.ok&&intoThis&&typeof r.json==='string'){ closeQS(); _desktopPath=r.path||null; _applyProjectText(r.json); }
+    if(r&&r.ok&&intoThis&&typeof r.json==='string'){ closeQS(); _desktopPath=r.path||null; if(!_applyProjectText(r.json)) _desktopPath=null; }   /* 16lx-openguard */
   }catch(e){ console.warn('[desktop] open failed:',e); }
 }
 // The shell awaits this right before a window closes so the last edits land
@@ -38005,6 +38029,8 @@ function _dlgKey(e){
   }
   else if(e.key==='Enter'){
     const ov=document.getElementById('dlg-overlay');
+    const ae=document.activeElement;
+    if(ae&&ae.id==='dlg-cancel'&&ov&&ov.contains(ae)){ e.preventDefault(); e.stopPropagation(); ae.click(); return; }   /* 16lx-entercancel (2026-12-13): Tab to Cancel, then Enter, threw the show away: in every window Enter now presses Cancel when Cancel is the lit button (the tick-box windows did, _dlgTicksKey) */
     const btn=ov&&ov.querySelector('.dlg-btn-primary');
     if(btn){e.preventDefault();btn.click();}
   }

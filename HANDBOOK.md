@@ -1849,6 +1849,18 @@ anchor on the function name and replace the first occurrence after it, never all
     built-in's colour onto the renamed item, and GFX's is that variable; the Look Book prints it cyan (the export copies `:root`),
     the Excels print no colours: harmless, left as it is.
 
+- **16lx** (2026-12-13, build 16lx on 16lw = v0.9.1; search `16lx-`). Three faults that could lose a user's work, found by checking every
+  statement of USER_MANUAL.md against the app; nothing else is in this build.
+  - **16lx-openguard**. `_desktopBoot` / `_desktopOpen` set `_desktopPath` (and the browser picker `_fileHandle`) BEFORE the text was read:
+    a refused file (cut off in a download, not a show) stayed the window's file, so `_desktopAutoSave` wrote an EMPTY show over it 30 s
+    later or on close, and in a browser the next Save wrote the open show over it. Now `_applyProjectText` returns true / false and only a
+    taken file is kept as the window's; a file that breaks half-way puts the open show back (`_lbOpenKeep`: the lists by reference, the
+    five boxes, the title, the Save light). RULE: never tie a file to a window before `_applyProjectText` said true.
+  - **16lx-keysbehind**. `_wireOwnsKeys` stopped the Video Presets keys under Wire only: with the I/O Patch open Delete, the arrows, 1-9,
+    Tab and Cmd + D reached the hidden page, and Cmd + C / V did under both. `_lbToolOver()` = Wire or the I/O Patch is up.
+  - **16lx-entercancel**. Enter pressed the main button even with Cancel lit (Tab): the tick-box windows' rule (`_dlgTicksKey`) is every
+    window's now. SF1-SF4.
+
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
   interpolation filter toggles, upscale-factor notes, per-layer "sharp pixels", any licence mention.
 

@@ -3323,6 +3323,22 @@
   {
    "name": "Video Presets 16lw-typedlib LW4 (Omar 2026-10-30: \"Yes, like Custom Name\"): a name typed into an empty layer cell of the table that is nobody's becomes a grey library item (#6b7280) in the typing's own undo step; the layer panel lists it with its colour swatch and ×; a colour picked with that swatch colours the layer; two Undos take the colour, the name and the item back; typing a library item's name (CAM 1) adds no item",
    "ok": true
+  },
+  {
+   "name": "Open 16lx-openguard SF1 (USER_MANUAL 10: \"A damaged file, or one that is not a show, is refused with a message and your show stays as it was\"): in the desktop app a refused file is not this window's file: nothing is written to it, not by the 30 second save, not when the window closes (it was written over with an empty show); a good show still is, and its save goes to it",
+   "ok": true
+  },
+  {
+   "name": "Open 16lx-openguard SF2: a file that breaks half-way leaves the open show exactly as it was, its name, its Save light and its Undo steps too (part of it was replaced), and in a browser Save still goes to the show's own file, not to the refused one",
+   "ok": true
+  },
+  {
+   "name": "Keys 16lx-keysbehind SF3 (USER_MANUAL 12: these keys work in Video Presets): with a layer, then a destination, picked in Video Presets and the I/O Patch or Wire open, Delete, the arrows, Cmd + D and Cmd + V change nothing behind the page; back on Video Presets they work",
+   "ok": true
+  },
+  {
+   "name": "Messages 16lx-entercancel SF4 (USER_MANUAL 11: \"In a message, Enter is the highlighted button\"): Tab to Cancel and Enter cancels (it ran the action: a show with unsaved changes was thrown away); Enter with the main button lit still runs it",
+   "ok": true
   }
  ],
  "pageErrors": []

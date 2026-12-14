@@ -1111,7 +1111,7 @@ One file (.avlb) is the whole show: destinations, presets, every layer with its 
 | **Save** | Writes the show file. The first time it asks where; after that it overwrites the same file quietly (Chrome and Edge; Safari and Firefox download a new copy each time). |
 | **Shift + click Save** | Save As. Save now writes to the new file. |
 | **Cmd / Ctrl + S** | Save from anywhere, including while you are typing in a box (the box is committed first). Add Shift for Save As. |
-| **Load** | Opens a show file. If the open show has unsaved changes, or was restored from a draft and not saved since, you are asked first. A damaged file, or one that is not a show, is refused with a message and your show stays as it was. |
+| **Load** | Opens a show file. If the open show has unsaved changes, or was restored from a draft and not saved since, you are asked first. A damaged file, or one that is not a show, is refused with a message and your show stays as it was. <!-- 16lx-openguard -->The refused file itself is never changed (build 16lx-openguard; before, the desktop app wrote an empty show over it about 30 seconds later). |
 | **New** | Asks first, clears the show, then opens Quick Setup. Cmd / Ctrl + N does the same **(after the fix; today the key opens Quick Setup over the open show and Build My Show adds to it)**. In the desktop app New opens a new window instead; every show has its own window. |
 
 **The unsaved mark.** Save turns gold while there are changes that are not in the file. It compares the show with what was last saved, so Undo back to the saved state turns it off. It comes on within half a second of any change, including typing the show name and any edit in Wire. New, Load, an example show or closing the window ask first when it is on. New, Load and the example shows also ask while the open show is a restored browser draft that has not been saved yet (Save stays dark: nothing changed since the restore, but nothing is in a file either).
@@ -1184,7 +1184,7 @@ Today, Escape with a window or menu open over Advanced, Wire or I/O Patch closes
 - In Destination Properties and AUX Properties, Enter is Apply: the values are taken and the panel closes.
 - In Add Destination, Quick Setup and the Custom router window, Enter is the main button.
 - In the colour window, Enter in the name box is Apply.
-- In a message, Enter is the highlighted button and Escape is Cancel. Tab and Shift + Tab move between its buttons (and tick boxes) and never leave the message; Space presses the one that has the focus. A key that is HELD DOWN never answers a message: if Enter on a button opened it, let go and press Enter again. In the same way a double-click on the button that opened a message counts as one click.
+- In a message, Enter is the highlighted button (also when that is Cancel, since build 16lx-entercancel) and Escape is Cancel. Tab and Shift + Tab move between its buttons (and tick boxes) and never leave the message; Space presses the one that has the focus. A key that is HELD DOWN never answers a message: if Enter on a button opened it, let go and press Enter again. In the same way a double-click on the button that opened a message counts as one click.
 
 ---
 
@@ -1273,7 +1273,7 @@ Each item says what you see on build 2026-06-16ko and what to do. "Fixed by" nam
 | **Wire Advanced: a switcher row refuses × with "Port in use" but I see no cable** | A deleted destination or AUX tile left its backup cable behind | Fixed by the pending patches (the show heals the next time Wire Advanced draws, and lights Save once). |
 | **Wire Advanced: I cannot close a page with a long name; × opens the next page** | The icons sat outside the tab | Fixed: the copy icon and × stay inside the tab, a long name wraps to two lines and pops up in full when you point at it (<!-- 16lr-wirebar -->build 16lr-wirebar). |
 | **Wire: Reset Layout in Advanced seemed to do nothing** | It silently reset the SIMPLE drawing | Undo at once. Fixed by the pending patches. |
-| **With Wire open, Delete also removed a layer in Video Presets** | Keys reach the hidden page | Let go of the layer in Video Presets (Escape) before opening Wire. Fixed for Wire by the pending patches; not yet checked for I/O Patch. |
+| **With Wire or the I/O Patch open, Delete or an arrow key changed Video Presets behind it** | Keys reached the hidden page | Fixed: Wire in September, the I/O Patch and paste (Cmd / Ctrl + V) in build 16lx-keysbehind. |
 | **I/O Patch: renamed a source to an existing name and lost a row** | The two sources merge silently | Load the last saved file. Fixed by the pending patches. |
 | **I/O Patch: a source or destination I renamed or deleted came back** | Advanced page 1 kept the old row and copied it back (files saved by older builds only) | Delete the row in I/O Patch once; from then on the rows page 1 copied from the show follow the show. |
 | **A red pill in I/O Patch** | The connector cannot carry that pixel count | Change the connector or the resolution. |

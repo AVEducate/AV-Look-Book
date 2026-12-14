@@ -16764,6 +16764,46 @@ await check('Send: attaches the Look Book the window builds (wire sheet included
     return is(out, want, 'typed [layer, items added, the item, undo steps, colour] / panel [swatch shown, ×] / a picked colour [colour, chip] / two Undos [layer, item] / typing CAM 1 [a cell, items added]');
   });
 
+  // ── 16lx (2026-12-13): three faults that could lose a user's work, found by checking the manual line by line against the app ──
+  await check('Open 16lx-openguard SF1 (USER_MANUAL 10: "A damaged file, or one that is not a show, is refused with a message and your show stays as it was"): in the desktop app a refused file is not this window\'s file: nothing is written to it, not by the 30 second save, not when the window closes (it was written over with an empty show); a good show still is, and its save goes to it', async () => {
+    await restore(); const keep = window.lookbookNative, path0 = _desktopPath, writes = [], got = {}, want = {}, good = JSON.stringify(getProjectState());
+    const shell = json => ({ project: { boot: async () => ({ mode: 'open', path: '/t/SHOW.avlb', name: 'SHOW', json }), save: async j => { writes.push(String(j).length); return { ok: true, path: '/t/SHOW.avlb' }; }, saveAs: async () => ({ cancelled: true }), create: async () => ({ ok: true }), open: async () => ({}) } });
+    try {
+      for (const [k, t] of [['cut off', good.slice(0, 900)], ['no show', '{"hello":"world"}'], ['half good', '{"version":3,"screens":[{"id":"a","name":"X","w":100,"h":100}],"presets":[null]}']]) {
+        writes.length = 0; window.lookbookNative = shell(t); await _desktopBoot(); await wait(250); const said = !!$('#dlg-overlay.show'); okDialogs(); await wait(150); await Promise.resolve(_writeAutoSaveNow()); await Promise.resolve(window.__lbFlushSave()); await wait(150);
+        got[k] = [said, _desktopPath, writes.length]; want[k] = [true, null, 0];
+      }
+      writes.length = 0; window.lookbookNative = shell(good); await _desktopBoot(); await wait(400); okDialogs(); await Promise.resolve(_writeAutoSaveNow()); await wait(150); got.good = [_desktopPath, writes.length > 0, presets.length]; want.good = ['/t/SHOW.avlb', true, JSON.parse(good).presets.length];
+    } finally { window.lookbookNative = keep; _desktopPath = path0; okDialogs(); await restore(); }
+    return is(got, want, 'each refused file [the message, the window\'s file, writes] / a good show [the window\'s file, saved to it, its presets]');
+  });
+
+  await check('Open 16lx-openguard SF2: a file that breaks half-way leaves the open show exactly as it was, its name, its Save light and its Undo steps too (part of it was replaced), and in a browser Save still goes to the show\'s own file, not to the refused one', async () => {
+    await restore(); const got = {}, want = {}, hd = { own: 1 }; try {
+      pushUndo(); setL(presets[0].id, screens[0].id, 1, 'CAM 1'); scheduleRender(); await wait(250); _recomputeDirty(); _fileHandle = hd; const before = JSON.stringify(getProjectState()), steps = _undoStack.length, lit = _isDirty;
+      const r = _loadProjectFileOnLoad({ target: { result: '{"version":3,"showName":"OTHER","screens":[{"id":"a","name":"X","w":100,"h":100}],"presets":[null]}' } }); await wait(250); okDialogs(); await wait(150);
+      got.refused = r; want.refused = false; got.same = JSON.stringify(getProjectState()) === before; want.same = true; got.lit = [_isDirty, _undoStack.length]; want.lit = [lit, steps]; got.file = _fileHandle === hd; want.file = true;
+    } finally { _fileHandle = null; okDialogs(); await restore(); }
+    return is(got, want, 'refused / the show as it was / [Save light, Undo steps] / the show\'s own file');
+  });
+
+  await check('Keys 16lx-keysbehind SF3 (USER_MANUAL 12: these keys work in Video Presets): with a layer, then a destination, picked in Video Presets and the I/O Patch or Wire open, Delete, the arrows, Cmd + D and Cmd + V change nothing behind the page; back on Video Presets they work', async () => {
+    await restore(); const got = {}, want = {}, pid = presets[0].id, sid = screens[0].id, key = (k, m) => document.body.dispatchEvent(new KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true, cancelable: true }, m || {})));
+    setL(pid, sid, 1, 'CAM 1'); scheduleRender(); await wait(250); copyPreset(presets[1].id); const st = () => JSON.stringify([screens, presets]);
+    for (const [k, open, close] of [['I/O Patch', async () => { await ioOpenSimple(); }, () => closeSystem()], ['Wire', async () => { openWireMode(); await wait(500); }, () => closeWireMode()]]) {
+      await open(); await wait(300); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); const a = st(), n = _undoStack.length;
+      selLayer = { pid, sid, n: 1 }; sel = null; key('Delete'); key('ArrowRight'); await wait(120); selLayer = null; sel = { pid, sid }; key('ArrowRight', { shiftKey: true }); key('d', { metaKey: true }); key('v', { metaKey: true }); await wait(350); okDialogs();
+      got[k] = [st() === a, _undoStack.length - n]; want[k] = [true, 0]; close(); await wait(300);
+    }
+    sel = null; selLayer = { pid, sid, n: 1 }; key('Delete'); await wait(250); got.back = getL(pid, sid, 1) || ''; want.back = ''; okDialogs(); await restore();
+    return is(got, want, 'each page [the show unchanged, Undo steps] / Delete on Video Presets');
+  });
+
+  await check('Messages 16lx-entercancel SF4 (USER_MANUAL 11: "In a message, Enter is the highlighted button"): Tab to Cancel and Enter cancels (it ran the action: a show with unsaved changes was thrown away); Enter with the main button lit still runs it', async () => {
+    await restore(); const got = {}, want = {}, ask = async tab => { let r = ''; showConfirm({ title: 'Unsaved changes', message: 'x', confirmLabel: 'Discard', onConfirm: () => { r += 'ran '; }, onCancel: () => { r += 'cancelled '; } }); await wait(300); if (tab) $('#dlg-cancel').focus(); await wait(60); (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await wait(700); okDialogs(); return r.trim(); };
+    got.cancel = await ask(true); want.cancel = 'cancelled'; got.main = await ask(false); want.main = 'ran';
+    return is(got, want, 'Cancel lit / the main button lit');
+  });
   try { _fsPauseAll(); } catch (e) {} $$('video').forEach(v => { try { v.muted = true; v.pause(); } catch (e) {} });
   return { checks };
 })

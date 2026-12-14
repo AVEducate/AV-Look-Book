@@ -69,7 +69,8 @@ Nothing is pushed, tagged or released until the owner has tried it on his own Ma
 - Source: tag `v0.9.1`, branch `release/0.9` (the previous trusted version: tag `v0.9.0`; the 0.8 line's last: tag `v0.8.7`,
   branch `release/0.8`).
 - Installers and page: the GitHub release for v0.9.1 (Mac arm64 / x64 DMG, Windows EXE, `lookbook_builder.html`).
-- Local: the page at v0.9.1 is build 16lw (`deploy/lookbook_builder.html` at tag v0.9.1; 16lv at v0.9.0 is
+- Local: `deploy/lookbook_builder.html` is build 16lx (not released yet; the page at v0.9.1 is build 16lw,
+  `backups/deploy_lookbook_builder_2026-12-13_before-16lx.html`; 16lv at v0.9.0 is
   `backups/deploy_lookbook_builder_2026-10-30_before-16lw.html`; 16lu is
   `backups/deploy_lookbook_builder_2026-10-30_before-16lv.html`, 16lt is
   `backups/deploy_lookbook_builder_2026-10-30_before-16lu.html`, 16ls is
