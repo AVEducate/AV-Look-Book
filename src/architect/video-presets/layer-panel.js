@@ -285,6 +285,16 @@ function openLayerPanelWithMode(e,pid,sid,n,_adv){
     const hInp=pop.querySelector('.lp-h');
     if(hInp) hInp.addEventListener('keydown',ev=>{if(ev.key==='Enter')_vpApplyLayerSize(pop,pid,sid,n);});
 
+    // Layer Display: Show Labels / Shape Only, for the whole destination in this preset (the lit key is the state: 16mc lost these two for a night, they were taken for unreachable)
+    pop.querySelectorAll('.lp-show-btn').forEach(btn=>{
+      btn.addEventListener('click',ev=>{
+        ev.stopPropagation(); if(!presets.some(x=>x.id===pid)) return;
+        setShowMode(pid,sid,btn.dataset.mode);
+        _lpShowLit(pop,btn.dataset.mode);
+        scheduleRender();
+      });
+    });
+
     /* 16kt: both Remove keys carry their own onclick (_lpRemoveLocal), so the docked Advanced panel is wired too */
 
     // 2026-05-21 redesign: simple/advanced is now two separate popups,

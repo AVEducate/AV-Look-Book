@@ -1341,7 +1341,7 @@ Video Presets, what happens: dragging, resizing and rotating destinations, layer
 - `startResize`: Resizes a destination as you drag its corner
 
 ## architect/video-presets/layer-panel.js
-Video Presets, what happens: the Layer panel, the layer strip and the see-through view (36 functions, 570 lines)
+Video Presets, what happens: the Layer panel, the layer strip and the see-through view (36 functions, 580 lines)
 
 - `_lbvBg`: Shows a file's cover instead of a colour dot in lists
 - `_lfxApply`: Redraws the canvas after a Layer panel change
@@ -2124,7 +2124,7 @@ Video Presets, what is drawn: dragging, resizing and rotating destinations, laye
 - `_vpSwallowClick`: Ignores the stray click that follows a drag
 
 ## gui/video-presets/layer-panel.js
-Video Presets, what is drawn: the Layer panel, the layer strip and the see-through view (33 functions, 377 lines)
+Video Presets, what is drawn: the Layer panel, the layer strip and the see-through view (35 functions, 380 lines)
 
 - `_fsGeomVizHTML`: Builds the small picture of how the source fits.
 - `_fsGeomVizRects`: Works out the boxes of the small fit picture.
@@ -2144,6 +2144,8 @@ Video Presets, what is drawn: the Layer panel, the layer strip and the see-throu
 - `_lpHeader`: Draws the Layer panel's title and Simple / Advanced switch
 - `_lpNameInput`: Draws the Custom Name box of the Layer panel
 - `_lpRemoveLocal`: Draws the two Remove buttons: this preset, or all presets
+- `_lpShowLit`: Lights the one of the two that counts
+- `_lpShowLook`: The look of Show Labels / Shape Only, lit or not
 - `_lpSizeInputs`: Draws the size boxes, Fill and Apply of the Layer panel
 - `_lsApplyGhost`: Fades the layers above the one you picked
 - `_lsBoxesHTML`: Draws the BG and layer buttons of the strip

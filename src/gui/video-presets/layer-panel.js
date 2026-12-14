@@ -151,10 +151,14 @@ function _lpHeader(n, screenName, isAdv){
       </div>`;
 }
 
+/* Show Labels / Shape Only: the look of the lit key and of the other one */
+function _lpShowLook(on){ return {border:'1px solid '+(on?'var(--n-cyan)':'var(--n-line)'), background:on?'linear-gradient(180deg,rgba(var(--n-cyan-rgb),.18) 0%,rgba(var(--n-cyan-rgb),.06) 100%)':'linear-gradient(180deg,#1c222c 0%,#14181f 100%)',
+  color:on?'var(--n-cyan)':'var(--text2)', 'box-shadow':on?'inset 0 0 8px rgba(var(--n-cyan-rgb),.2), 0 0 6px rgba(var(--n-cyan-rgb),.2)':'var(--n-shadow-raised)'}; }
+function _lpShowLit(pop,mode){ pop.querySelectorAll('.lp-show-btn').forEach(function(b){ const on=b.dataset.mode===mode, L=_lpShowLook(on); Object.keys(L).forEach(function(k){ b.style.setProperty(k,L[k]); }); b.setAttribute('aria-pressed',on); }); }
 function _lpDisplayMode(cm){
   const btn = (mode, label) => {
-    const on = cm===mode;
-    return `<button class="lp-show-btn" data-mode="${mode}" style="flex:1;font-size:10px;font-weight:700;letter-spacing:.06em;padding:7px;border-radius:4px;cursor:pointer;transition:all .15s;border:1px solid ${on?'var(--n-cyan)':'var(--n-line)'};background:${on?'linear-gradient(180deg,rgba(var(--n-cyan-rgb),.18) 0%,rgba(var(--n-cyan-rgb),.06) 100%)':'linear-gradient(180deg,#1c222c 0%,#14181f 100%)'};color:${on?'var(--n-cyan)':'var(--text2)'};box-shadow:${on?'inset 0 0 8px rgba(var(--n-cyan-rgb),.2), 0 0 6px rgba(var(--n-cyan-rgb),.2)':'var(--n-shadow-raised)'}">${label}</button>`;
+    const on = cm===mode, L = _lpShowLook(on);
+    return `<button class="lp-show-btn" data-mode="${mode}" aria-pressed="${on}" style="flex:1;font-size:10px;font-weight:700;letter-spacing:.06em;padding:7px;border-radius:4px;cursor:pointer;transition:all .15s;${Object.keys(L).map(k=>k+':'+L[k]).join(';')}">${label}</button>`;
   };
   return `
       <div style="font-size:11px;font-weight:800;color:#fff;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px"><span style="width:2px;height:10px;border-radius:1px;background:var(--n-cyan);box-shadow:0 0 4px var(--n-cyan);display:inline-block"></span>Layer Display</div>
