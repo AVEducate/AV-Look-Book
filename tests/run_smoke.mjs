@@ -35,6 +35,9 @@ const flowsSrc = readFileSync(join(ROOT, 'tests', 'flows_probe.js'), 'utf8');
 const clipsSrc = readFileSync(join(ROOT, 'tests', 'flows_clips.js'), 'utf8');   // how the older checks hand the app a clip, on today's doors (16ma-sealed)
 // checks in files of their own (tests/more/, help.js first), run after the flows in a fresh page; they count like every other check
 const MORE = join(ROOT, 'tests', 'more'), moreSrc = '(async () => {' + ['help.js', ...readdirSync(MORE).filter(f => f.endsWith('.js') && f !== 'help.js').sort()].map(f => readFileSync(join(MORE, f), 'utf8')).join('\n') + '\n await restore(); return out; })()';
+// older checks whose rule was changed on purpose: {"a piece of the old name": "the check that states the rule now, and why"}. They count neither way; the run
+// names each of them, and says so when one passes after all (then it comes off the list). Each piece must fit exactly one check.
+const REPLACED = Object.entries(JSON.parse(readFileSync(join(MORE, 'replaced.json'), 'utf8'))), replacedBy = n => REPLACED.find(([k]) => n.includes(k));
 
 const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', DEPLOY], { stdio: 'ignore' });
 const profile = join(tmpdir(), 'lb-smoke-profile-' + process.pid);
@@ -199,6 +202,8 @@ try {
   }
   where = 'more'; await loadApp(send); try { await send('Page.bringToFront'); await send('Emulation.setFocusEmulationEnabled', { enabled: true }); } catch (e) {}
   for (const c of await evalJs(send, moreSrc)) flows.checks.push(c.ok ? { name: c.name, ok: true } : { name: c.name, ok: false, detail: c.d });
+  const old = flows.checks.filter(c => replacedBy(c.name)); flows.checks = flows.checks.filter(c => !replacedBy(c.name));
+  for (const [k, why] of REPLACED) { const hit = old.filter(c => c.name.includes(k)); if (hit.length !== 1) { failed = true; console.log('✗ replaced.json: "' + k + '" fits ' + hit.length + ' checks, it must fit one'); } else console.log('    rule changed on purpose: ' + k + ' -> ' + why + (hit[0].ok ? '   (IT PASSES: take it off the list)' : '')); }
   const result = { checks: flows.checks, pageErrors };
   writeFileSync(join(OUT, 'flows.json'), JSON.stringify(result, null, 1));
   const bad = flows.checks.filter(c => !c.ok);
@@ -211,7 +216,7 @@ try {
     const gf = join(GOLDEN, 'flows.json');
     if (!existsSync(gf)) { failed = true; console.log('✗ flows: no golden yet (run with --golden from a trusted version)'); }
     else {
-      const G = JSON.parse(readFileSync(gf, 'utf8')); const gmap = new Map(G.checks.map(c => [c.name, c]));
+      const G = JSON.parse(readFileSync(gf, 'utf8')); G.checks = G.checks.filter(c => !replacedBy(c.name)); const gmap = new Map(G.checks.map(c => [c.name, c]));
       const fresh = [], fixed = [], gone = G.checks.filter(c => !flows.checks.some(x => x.name === c.name)).map(c => c.name), added = [];
       for (const c of flows.checks) {
         const g = gmap.get(c.name);
