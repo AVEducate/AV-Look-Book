@@ -139,7 +139,7 @@ The status bar is on every page: Video Presets Simple and Advanced, Wire and I/O
 
 | Colour | Where you see it, and what it means |
 |---|---|
-| **Grey** | Everything you can press. Point at it and its edge turns a lighter grey; reach it with the keyboard and it has a grey outline. |
+| **Grey** | Everything you can press. Point at it and its edge or its words turn lighter: light blue on most controls, grey on the empty canvas, the Welcome window and Quick Show Setup; reach it with the keyboard and it has a grey outline. |
 | **White** | The words you read, and where you are: the open page, the open tab and the chosen side of a switch read white, the others grey. |
 | **Cyan** | The show and its layers: Show, History & Presets, Project, the LAYER columns, Layer Properties. On the canvas it marks the destination you picked: a clear cyan line, a square on each corner, and the arrows that move it. |
 | **Orange** | Destinations: their count, their cards and lists, Destination Properties and the blend window. |
