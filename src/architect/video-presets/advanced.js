@@ -526,7 +526,7 @@ function _fsRenameContentUI(val){
   if(_lbsSrcNameRefused(nn,old)){ renderFsPanel(true); return; }   /* 16ls-onename */
   _fsRenameContent(old,nn);
 }
-function _fsSetContentColor(hex){ if(!selLayer) return; const v=_fsPickedSrcName(); const it=(Array.isArray(customLibrary)?customLibrary:[]).find(function(c){ return c&&c.l===v; }); if(!it) return; if(!_lfxSnap) _lfxSnap=_snapshot(); it.c=hex; _isDirty=true; scheduleRender(); const sw=document.querySelector('#fs-props .fs-color+.fs-info'); if(sw) sw.textContent=hex; }
+function _fsSetContentColor(hex){ if(!selLayer) return; const v=_fsPickedSrcName(); const it=_srcLib(v); if(!it) return; if(!_lfxSnap) _lfxSnap=_snapshot(); it.c=hex; _isDirty=true; scheduleRender(); const sw=document.querySelector('#fs-props .fs-color+.fs-info'); if(sw) sw.textContent=hex; }
 function _fsTogglePanel(side){
   if(side!=='left'&&side!=='right') return;
   _fsPanelCollapse[side]=!_fsPanelCollapse[side];

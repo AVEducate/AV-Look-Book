@@ -46,10 +46,13 @@ To test: `node tools/build.mjs`, then serve `deploy/` (`python3 -m http.server 8
    function is written twice, an Engine function newly touches the screen or calls a tool, or something outside the Engine newly changes the show.
 3. `src/layers.json` lists the places that broke those rules on the day of the split. The list may only get SHORTER (`node tools/build/layers.mjs
    src <map.json> --tidy` takes mended names off). Never add a name to it to get a build through: put the change where it belongs.
-4. One copy of every rule. `COPIES.md` lists the rules that are still written more than once; mend one family per build. Before writing a new
+4. **A source has one door: `src/engine/source-door.js`.** Only it looks in the lists a source is kept in (`sources`, `customLibrary`, `contentColors`,
+   `wireAdvanced.customSources`). Never write `sources.find(...)` again: ask `_srcIo(name)`, `_srcLib(name)`, `_srcWc(name)`. The build counts the
+   functions that still reach past it (`reachesSourceLists`).
+5. One copy of every rule. `COPIES.md` lists the rules that are still written more than once; mend one family per build. Before writing a new
    function look for the one that exists.
-5. A build either MOVES code or CHANGES what the app does, never both. A move is proven by `node tools/build/same.mjs <before> <after>`.
-6. The order in `src/start.js` matters (which key listener is asked first, what is set up before what): add to it only what must run at the start.
+6. A build either MOVES code or CHANGES what the app does, never both. A move is proven by `node tools/build/same.mjs <before> <after>`.
+7. The order in `src/start.js` matters (which key listener is asked first, what is set up before what): add to it only what must run at the start.
 The older names for the layers further down: DATA = engine, CONTROLLER (`actions.*`) = architect, VIEW = gui.
 
 ## Top priority: avoid regressions

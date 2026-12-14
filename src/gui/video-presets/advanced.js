@@ -1048,7 +1048,7 @@ function _fsInfoSectionsHTML(p,s,n,v){
     info=row('Kind',isCommon?'Common content':'Library item')+row('Resolution',_esc(meta.resolution||'—'))+row('Connector',_esc(meta.connectorType||'—'))
       +row('Colour','<span class="fs-info-sw" style="background:'+((ct&&ct.c)||'#636870')+'"></span>'+_esc((ct&&ct.c)||'—'));
   } else info='<div class="lfx-hint">'+(n?'Empty layer.':'No background yet.')+' Pick a source above or drop one on it.</div>';
-  const cust=(Array.isArray(customLibrary)?customLibrary:[]).find(function(c){ return c&&c.l===v; });
+  const cust=_srcLib(v);
   const lsz=getLayerSize(p.id,s.id,n)||{}; const lname=lsz.name||'';
   const inp=function(val,fn,ph){ return '<input class="lfx-inp fs-text" type="text" value="'+_esc(val)+'" placeholder="'+ph+'" onchange="'+fn+'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur()}">'; };
   let gen=(n?row('Layer',inp(lname,'_fsSetLayerNameUI(this.value)','Custom layer name…')):'')   // 16jn: no layer name on the BG

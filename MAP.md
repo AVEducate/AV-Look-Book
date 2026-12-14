@@ -659,6 +659,13 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `scheduleRender`: Asks for one redraw of whatever is on screen
 - `setShowMeta` ✎: Changes one piece of show info, like client or designer
 
+## engine/source-door.js
+the one door to a source: the only code that looks in the lists a source is kept in (3 functions)
+
+- `_srcIo`: Finds a source's I/O card by its exact name
+- `_srcLib`: Finds a source's content entry (a typed name or a file) by its exact name
+- `_srcWc`: Finds a source card made by hand in Wire by its exact name
+
 ## engine/sources.js
 the sources: order and S numbers, a source's record (type, connector, resolution, refresh, notes, colour), library items, built-in content types and their colours, on / off the I/O Patch (68 functions, 516 lines)
 

@@ -5,7 +5,7 @@ let _cpH=0,_cpS=0,_cpV=0,_cpA=1; // current HSV+alpha state
 let _cpModalMode=false;
 
 function openLabelColorPicker(swatchEl, label){
-  const entry=CONTENT.find(c=>c.l===label)||customLibrary.find(c=>c.l===label);
+  const entry=CONTENT.find(c=>c.l===label)||_srcLib(label);
   if(!entry)return;
 
   // Close the layer panel before opening color picker

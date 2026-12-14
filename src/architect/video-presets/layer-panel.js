@@ -107,7 +107,7 @@ function lpApplyCustomName(pid, sid, n){
   if(typeof pushUndo==='function') pushUndo();
   // Add to customLibrary as grey if it's a fresh name
   if(typeof customLibrary !== 'undefined' && Array.isArray(customLibrary)){
-    const existing = customLibrary.find(c => c && c.l === customName);
+    const existing = _srcLib(customName);
     if(!existing){
       customLibrary.push({l: customName, c: _LP_CUSTOM_GREY});
       _isDirty = true;
@@ -628,7 +628,7 @@ function confirmCustom(){
   if(!v)return;
   if(_lbsSrcNameRefused(v)) return;   /* 16ls-onename: before the library takes it (the window stays open) */
   // Add to library if not already there
-  if(!customLibrary.find(c=>c.l===v)&&!CONTENT.find(c=>c.l===v)){
+  if(!_srcLib(v)&&!CONTENT.find(c=>c.l===v)){
     const c=CUSTOM_COLORS[customLibrary.length%CUSTOM_COLORS.length];
     customLibrary.push({l:v,c});
   }

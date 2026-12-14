@@ -44,7 +44,7 @@ function findContent(label){
   /* 16kt-colours: a colour this SHOW gives a built-in type wins over the per-computer one. A custom
      library item of the same name owns its colour itself, so it is never overridden here. */
   const _showC=(typeof contentColors!=='undefined'&&contentColors&&label)?contentColors[label]:null;
-  if(_showC&&!(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)&&customLibrary.some(function(c){ return c&&c.l===label; }))) return {l:label, c:_showC};
+  if(_showC&&!(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)&&!!_srcLib(label))) return {l:label, c:_showC};
   // Common content types (LOGO/GFX A/GFX B/PBP A/PBP B/IMAG) own their
   // colors — checked first so they override any conflicting CONTENT /
   // customLibrary entry. _LP_COMMON_CONTENT is defined later in the
@@ -105,7 +105,7 @@ function _bgNameFromImage(img){
 
 function deleteCustomLabel(label){
   if(typeof _mdbDel==='function'&&typeof _fsMediaItem==='function'&&_fsMediaItem(label)){ _mdbDel(label); if(_fsMediaURL[label]){ try{ URL.revokeObjectURL(_fsMediaURL[label]); }catch(e){} delete _fsMediaURL[label]; } }   // 16hy
-  if(customLibrary.some(c=>c.l===label)) pushUndo();
+  if(!!_srcLib(label)) pushUndo();
   customLibrary=customLibrary.filter(c=>c.l!==label);
   // Also clear from any preset/screen that used it
   presets.forEach(p=>screens.forEach(s=>{
@@ -138,19 +138,19 @@ function setContentColor(entry,c){
 function _bgsRes(name){
   if(!name) return null;
   const P=function(v){ const m=/(\d{2,5})\s*[x×X]\s*(\d{2,5})/.exec(String(v||'')); return (m&&parseInt(m[1],10)>0&&parseInt(m[2],10)>0)?{w:parseInt(m[1],10),h:parseInt(m[2],10)}:null; };
-  const e=(typeof sources!=='undefined'&&Array.isArray(sources))?sources.find(function(x){ return x&&x.name===name; }):null;
+  const e=(typeof sources!=='undefined'&&Array.isArray(sources))?_srcIo(name):null;
   const q=e?P(e.resolution):null; if(q) return q;   /* 16li-fix (A4): the source card's resolution first (the one value a SOURCE BG's W x H is); a file's own size until its card has one */
   const it=(typeof _fsMediaItem==='function')?_fsMediaItem(name):null;
   if(it&&it.media&&it.media.w>0&&it.media.h>0) return {w:Math.round(it.media.w),h:Math.round(it.media.h)};
-  if(!(e&&e.resolution)&&typeof wireAdvanced!=='undefined'&&wireAdvanced&&Array.isArray(wireAdvanced.customSources)){ const c=wireAdvanced.customSources.find(function(x){ return x&&x.name===name; }); if(c) return P(c.resolution); }
+  if(!(e&&e.resolution)&&typeof wireAdvanced!=='undefined'&&wireAdvanced&&Array.isArray(wireAdvanced.customSources)){ const c=_srcWc(name); if(c) return P(c.resolution); }
   return null;
 }
 /* A4: the BG's new W x H becomes its source's resolution (the source card everywhere); every other SOURCE BG of it follows */
 function _bgsResWrite(name,w,h){
   if(!name||!(w>0)||!(h>0)) return false;
   const v=Math.round(w)+'x'+Math.round(h), low=String(name).toLowerCase();
-  const src=function(){ return (typeof sources!=='undefined'&&Array.isArray(sources))?sources.find(function(x){ return x&&x.name===name; }):null; };
-  const e=src(), wc=(typeof wireAdvanced!=='undefined'&&wireAdvanced&&Array.isArray(wireAdvanced.customSources))?wireAdvanced.customSources.find(function(x){ return x&&x.name===name; }):null;
+  const src=function(){ return (typeof sources!=='undefined'&&Array.isArray(sources))?_srcIo(name):null; };
+  const e=src(), wc=(typeof wireAdvanced!=='undefined'&&wireAdvanced&&Array.isArray(wireAdvanced.customSources))?_srcWc(name):null;
   if(e||!wc){
     if((!e||String(e.resolution||'')!==v)&&typeof _sysSetSourceMeta==='function') _sysSetSourceMeta(name,{resolution:v});
     const e2=src(), pg=(e2&&e2.fromAdv&&typeof _ioP1Page==='function')?_ioP1Page():null;
@@ -166,7 +166,7 @@ function _fuWcAdopt(name){
   if(!name||!arr) return false;
   const i=arr.findIndex(function(c){ return c&&c.name===name; }); if(i<0) return false;
   if(typeof sources==='undefined'||!Array.isArray(sources)) sources=[];
-  const c=arr[i]; let e=sources.find(function(x){ return x&&x.name===name; });
+  const c=arr[i]; let e=_srcIo(name);
   if(!e){ e={name:name}; sources.push(e); }
   ['resolution','connectorType','wireColor','ip','notes','refresh','type','customType'].forEach(function(k){ const v=c[k]; if(v!=null&&v!==''&&(e[k]==null||e[k]==='')) e[k]=v; });   /* what the show's card has kept; the hand-made card fills the rest */
   arr.splice(i,1);
@@ -231,13 +231,13 @@ function _sysDiscoverSources(){
 // ── Source metadata accessor (sources[] array) ──
 function _sysGetSourceMeta(name){
   if(!name||typeof sources==='undefined') return {};
-  return sources.find(s=>s&&s.name===name)||{};
+  return _srcIo(name)||{};
 }
 function _sysSetSourceMeta(name,patch){
   if(!name) return;
   if(patch&&patch.customType) _sysRememberType(true,patch.customType);   // 16is
   if(typeof sources==='undefined') sources=[];
-  let entry=sources.find(s=>s&&s.name===name);
+  let entry=_srcIo(name);
   if(!entry){entry={name:name}; const _fc=(typeof _lbnFileCol==='function')?_lbnFileCol(name):null; if(_fc&&!(patch&&patch.wireColor)) entry.wireColor=_fc; sources.push(entry);}   /* 16lc-vpcards-fix (C): a file keeps its own colour */
   Object.assign(entry,patch);
   if(patch&&Object.prototype.hasOwnProperty.call(patch,'resolution')&&typeof _bgsResFollow==='function') _bgsResFollow(name);   /* 16li-fix (A4): its SOURCE BGs take the new resolution */
@@ -254,7 +254,7 @@ function _lbwCardSig(){
 function _lbvWireNames(){ const w=_wireBuildAllSourceNames();  const s=new Set(w); return _srcNameOrder().filter(function(n){ return s.has(n)||!!_fsMediaItem(n); }); }
 /* a file Wire does not draw yet (no preset uses it, no sources[] entry) */
 function _lbvOffWire(n){ return !!_fsMediaItem(n)&&_wireBuildAllSourceNames().indexOf(n)<0; }
-function _lbvShowSource(n){ if(!(typeof sources!=='undefined'&&Array.isArray(sources)&&sources.some(function(s){ return s&&s.name===n; }))) _sysSetSourceMeta(n,{wireColor:_wireGetSourceMeta(n).wireColor}); }   /* it keeps the cable colour its card showed */
+function _lbvShowSource(n){ if(!(typeof sources!=='undefined'&&Array.isArray(sources)&&!!_srcIo(n))) _sysSetSourceMeta(n,{wireColor:_wireGetSourceMeta(n).wireColor}); }   /* it keeps the cable colour its card showed */
 /* does any preset use this name (a layer, a BG, an AUX)? */
 function _lbvInPresets(n){
   const has=function(o){ return !!o&&typeof o==='object'&&Object.keys(o).some(function(k){ return o[k]===n; }); };
@@ -279,12 +279,12 @@ function _lbDelSrcVP(nm,keepIO){
     if(p.dsmContent) Object.keys(p.dsmContent).forEach(function(did){ if(p.dsmContent[did]===nm) delete p.dsmContent[did]; });
   });
   if(Array.isArray(customLibrary)){ for(let i=customLibrary.length-1;i>=0;i--){ if(customLibrary[i]&&customLibrary[i].l===nm) customLibrary.splice(i,1); } }
-  if(keepIO){ if(!Array.isArray(sources)) sources=[]; const e=sources.find(function(s){ return s&&s.name===nm; }); if(e) e.ioOnly=true; else sources.push({ name:nm, ioOnly:true }); }
+  if(keepIO){ if(!Array.isArray(sources)) sources=[]; const e=_srcIo(nm); if(e) e.ioOnly=true; else sources.push({ name:nm, ioOnly:true }); }
 }
 /* a source off the I/O Patch: its card, page-1 row, Excel and Look Book rows; it keeps its number */
 function _lbDelSrcIO(nm){
   if(!Array.isArray(sources)) sources=[];
-  let e=sources.find(function(s){ return s&&s.name===nm; }); if(!e){ e={ name:nm }; sources.push(e); }
+  let e=_srcIo(nm); if(!e){ e={ name:nm }; sources.push(e); }
   e.ioOff=true;
   _ioAdvDropTwin('src',nm);
 }
@@ -311,7 +311,7 @@ function _lbAddPick(sec,opt){
   const v=String((opt&&opt.value)||''); if(!v) return;
   if(v==='new'){ _iogAddItem(sec); return; }
   _sysWithUndo(function(){
-    if(v.indexOf('n:')===0){ const e=(Array.isArray(sources)?sources:[]).find(function(s){ return s&&s.name===v.slice(2); }); if(e) delete e.ioOff; }
+    if(v.indexOf('n:')===0){ const e=_srcIo(v.slice(2)); if(e) delete e.ioOff; }
     else { const o=_lbDelOut(v.indexOf('d:')===0?'dest':'aux',v.slice(2)); if(o) delete o.ioOff; }
   });
   _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
@@ -339,7 +339,7 @@ function _lbfRawOrder(list){
 function _lbfFreeCable(){
   const bySrc=new Set(), byFile=new Set();
   (Array.isArray(sources)?sources:[]).forEach(function(s){ if(s&&s.wireColor) bySrc.add(String(s.wireColor).toLowerCase()); });
-  (Array.isArray(customLibrary)?customLibrary:[]).forEach(function(c){ if(c&&c.kind){ const w=c.wireColor||((Array.isArray(sources)?sources:[]).find(function(s){ return s&&s.name===c.l; })||{}).wireColor; if(w) byFile.add(String(w).toLowerCase()); } });
+  (Array.isArray(customLibrary)?customLibrary:[]).forEach(function(c){ if(c&&c.kind){ const w=c.wireColor||(_srcIo(c.l)||{}).wireColor; if(w) byFile.add(String(w).toLowerCase()); } });
   const pick=function(a){ return a[Math.floor(Math.random()*a.length)]; };
   const free=_WIRE_COLOR_PALETTE.filter(function(c){ c=c.toLowerCase(); return !bySrc.has(c)&&!byFile.has(c); });
   if(free.length) return pick(free);
@@ -433,7 +433,7 @@ function _lbnOff(){ return true; }   /* the number features of 16lc-vpfinish D9 
 function _sysRemoveSourceScoped(nm){
   if(!nm) return;
   if(typeof pushUndo==='function') pushUndo(); // undoable instead of a confirm popup
-  if(typeof sources!=='undefined'&&Array.isArray(sources)){ const _e=sources.find(function(x){ return x&&x.name===nm; }); if(_e&&_e.autoB) _sysSetSourceMeta(_e.autoB,{noAutoB:true}); if(_e&&_e.fromAdv&&typeof ioAdvanced!=='undefined'&&ioAdvanced&&ioAdvanced.pages&&ioAdvanced.pages[0]){ const _p0=ioAdvanced.pages[0]; _p0.sources=(_p0.sources||[]).filter(function(r){ return !(r&&String(r.name||'').trim().toLowerCase()===String(nm).toLowerCase()); }); } }   // 16jh: a removed auto B stays removed · 16ji: a page-1 twin goes with it
+  if(typeof sources!=='undefined'&&Array.isArray(sources)){ const _e=_srcIo(nm); if(_e&&_e.autoB) _sysSetSourceMeta(_e.autoB,{noAutoB:true}); if(_e&&_e.fromAdv&&typeof ioAdvanced!=='undefined'&&ioAdvanced&&ioAdvanced.pages&&ioAdvanced.pages[0]){ const _p0=ioAdvanced.pages[0]; _p0.sources=(_p0.sources||[]).filter(function(r){ return !(r&&String(r.name||'').trim().toLowerCase()===String(nm).toLowerCase()); }); } }   // 16jh: a removed auto B stays removed · 16ji: a page-1 twin goes with it
   var globalScope=!(_sysScope&&_sysScope.src==='local');
   if(typeof sources!=='undefined'&&Array.isArray(sources)){
     for(var i=sources.length-1;i>=0;i--){ if(sources[i]&&sources[i].name===nm) sources.splice(i,1); }
@@ -493,7 +493,7 @@ function _sysSyncSourceToCustomLibrary(name){
   if(!name) return;
   if(typeof customLibrary==='undefined') customLibrary=[];
   if(typeof CONTENT!=='undefined'&&CONTENT.find&&CONTENT.find(c=>c.l===name)) return;
-  if(customLibrary.find(c=>c&&c.l===name)) return;
+  if(_srcLib(name)) return;
   let color='#636870';
   try{
     if(typeof CUSTOM_COLORS!=='undefined'&&Array.isArray(CUSTOM_COLORS)&&CUSTOM_COLORS.length){
@@ -507,13 +507,13 @@ function _sysSyncSourceToCustomLibrary(name){
 // System-only sources become pickable retroactively.
 function _sysSyncAllSourcesToCustomLibrary(){
   if(typeof sources==='undefined'||!Array.isArray(sources)) return;
-  const need=sources.filter(function(s){ if(!s||!s.name||s.ioOnly) return false; if(typeof CONTENT!=='undefined'&&CONTENT.find&&CONTENT.find(function(c){ return c.l===s.name; })) return false; return !(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)&&customLibrary.find(function(c){ return c&&c.l===s.name; })); });
+  const need=sources.filter(function(s){ if(!s||!s.name||s.ioOnly) return false; if(typeof CONTENT!=='undefined'&&CONTENT.find&&CONTENT.find(function(c){ return c.l===s.name; })) return false; return !(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)&&_srcLib(s.name)); });
   if(need.length) _lbNotAChange(function(){ need.forEach(function(s){ _sysSyncSourceToCustomLibrary(s.name); }); });   /* unsaved-16kr2: filled in by the I/O Patch draw, not an edit (GFX A / GFX B / PBP A / PBP B lit Save here) */
 }
 /* click-through, Wire Simple: the colour sampled from an uploaded thumbnail rides in the upload's own undo step */
 function _wireSetSourceColorQuiet(name, value){
   if(!Array.isArray(sources)) sources = [];
-  var entry = sources.find(function(s){ return s && s.name === name; });
+  var entry = _srcIo(name);
   if(!entry){ entry = { name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' }; sources.push(entry); }
   entry.wireColor = value;
 }
@@ -550,7 +550,7 @@ function _wireRandomPaletteColor(){
 // create a pollute-the-home-view entry in sources[] just to fetch a colour.
 function _wireGetSourceColor(name){
   if(wireAdvanced && Array.isArray(wireAdvanced.customSources)){
-    const custom = wireAdvanced.customSources.find(s => s && s.name === name);
+    const custom = _srcWc(name);
     if(custom){
       if(!custom.wireColor){
         _lbNotAChange(function(){ custom.wireColor = _wireRandomPaletteColor(); });
@@ -560,7 +560,7 @@ function _wireGetSourceColor(name){
     }
   }
   if(!Array.isArray(sources)) sources = [];
-  let entry = sources.find(s => s && s.name === name);
+  let entry = _srcIo(name);
   if(!entry){
     // In Advanced, NEVER auto-create a sources[] entry for an unknown
     // name — Advanced canvas instances reference custom-library names
@@ -586,7 +586,7 @@ function _wireGetSourceMeta(name){
   // right name/colour/resolution. Returns {name, resolution, type,
   // connectorType, wireColor} with sensible defaults.
   if(Array.isArray(sources)){
-    const entry = sources.find(s => s && s.name === name);
+    const entry = _srcIo(name);
     if(entry){
       return {
         name: entry.name,
@@ -600,7 +600,7 @@ function _wireGetSourceMeta(name){
   }
   // Fall back to the Advanced custom library.
   if(wireAdvanced && Array.isArray(wireAdvanced.customSources)){
-    const custom = wireAdvanced.customSources.find(s => s && s.name === name);
+    const custom = _srcWc(name);
     if(custom){
       return {
         name: custom.name,
@@ -621,7 +621,7 @@ function _wireSetSourceField(name, field, value){
   // from the Wire Mode source cards. Creates a sources[] entry if one
   // doesn't exist yet (e.g. for BG-only names).
   if(!Array.isArray(sources)) sources = [];
-  let entry = sources.find(s => s && s.name === name);
+  let entry = _srcIo(name);
   if(typeof pushUndo === 'function') pushUndo();   /* 16lc-vpcards-fix (C): before the entry is made, so the step holds it */
   if(!entry){
     entry = { name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' };
@@ -653,4 +653,4 @@ function _fsSourceNames(){
   const names=(typeof _srcNameOrder==='function')?_srcNameOrder():[];
   return names.filter(n=>n&&String(n).trim());
 }
-function _fsSetContentNotes(val){ if(!selLayer) return; const v=_fsPickedSrcName(); const it=(Array.isArray(customLibrary)?customLibrary:[]).find(function(c){ return c&&c.l===v; }); if(!it) return; if(typeof pushUndo==='function') pushUndo(); it.notes=(val||'').slice(0,200); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
+function _fsSetContentNotes(val){ if(!selLayer) return; const v=_fsPickedSrcName(); const it=_srcLib(v); if(!it) return; if(typeof pushUndo==='function') pushUndo(); it.notes=(val||'').slice(0,200); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }

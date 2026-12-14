@@ -365,7 +365,7 @@ function _ipNextFree(used){ const u=used||_ipUsed(); for(let k=0;k<256*51;k++){ 
 function _ipNoteWith(note,a){ const n=(note==null)?'':String(note); return /\S/.test(n)?(a+' · '+n.replace(/^\s+/,'')):a; }
 function _ipRowObj(kind,id){
   const find=function(arr){ return (Array.isArray(arr)?arr:[]).find(function(x){ return x&&x.id===id; })||null; };
-  if(kind==='src') return (typeof sources!=='undefined'&&Array.isArray(sources))?(sources.find(function(s){ return s&&s.name===id; })||null):null;
+  if(kind==='src') return (typeof sources!=='undefined'&&Array.isArray(sources))?(_srcIo(id)||null):null;
   if(kind==='dest') return find(typeof screens!=='undefined'?screens:null);
   if(kind==='aux') return find(typeof dsms!=='undefined'?dsms:null);
   if(kind==='mv') return find(typeof multiviewers!=='undefined'?multiviewers:null);
@@ -403,21 +403,21 @@ function _ipGiveCustom(item,conn){   /* a Wire custom source (no note): its own 
 function _ipGiveInst(inst,conn){   /* a source tile's output point (Wire Advanced) set to an IP cable: the tile's source */
   if(!inst||!inst.name||!_ipIsIpConn(conn)) return '';
   const nm=inst.name, wa=(typeof wireAdvanced!=='undefined'&&wireAdvanced)||{};
-  const sys=(typeof sources!=='undefined'&&Array.isArray(sources))?sources.find(function(s){ return s&&s.name===nm; }):null;
-  const c=(wa.customSources||[]).find(function(x){ return x&&x.name===nm; });
+  const sys=(typeof sources!=='undefined'&&Array.isArray(sources))?_srcIo(nm):null;
+  const c=_srcWc(nm);
   if(!sys&&c) return _ipGiveCustom(c,conn);
   return _ipGive('src',nm,null,conn);
 }
 function _ipSourceNoteIp(name){
-  const e=(typeof sources!=='undefined'&&Array.isArray(sources))?sources.find(function(s){ return s&&s.name===name; }):null;
+  const e=(typeof sources!=='undefined'&&Array.isArray(sources))?_srcIo(name):null;
   if(e) return _ipFirst(e.notes);
-  const c=(((typeof wireAdvanced!=='undefined'&&wireAdvanced)||{}).customSources||[]).find(function(x){ return x&&x.name===name; });
+  const c=_srcWc(name);
   return c?_ipFirst(c.notes):'';
 }
 function _ipOfSource(name){   /* Wire's own IP (16el) wins, else the first address in its note */
-  const e=(typeof sources!=='undefined'&&Array.isArray(sources))?sources.find(function(s){ return s&&s.name===name; }):null;
+  const e=(typeof sources!=='undefined'&&Array.isArray(sources))?_srcIo(name):null;
   if(e) return String(e.ip||'').trim()||_ipFirst(e.notes);
-  const c=(((typeof wireAdvanced!=='undefined'&&wireAdvanced)||{}).customSources||[]).find(function(x){ return x&&x.name===name; });
+  const c=_srcWc(name);
   return c?(String(c.ip||'').trim()||_ipFirst(c.notes)):'';
 }
 function _ipOfEnd(pid){   /* a Wire Advanced port id -> the IP of the show item (source / destination / AUX) it belongs to */
@@ -524,8 +524,8 @@ function _wireIpPrefill(){   /* 16la-ip (P): REPLACES 16el's rule (the first thr
   return (typeof _ipNextFree === 'function') ? _ipNextFree() : '';
 }
 function _wireSetSourceIp(name, ip){
-  const sys = Array.isArray(sources) ? sources.find(s => s && s.name === name) : null;
-  const custom = (wireAdvanced && Array.isArray(wireAdvanced.customSources)) ? wireAdvanced.customSources.find(s => s && s.name === name) : null;
+  const sys = Array.isArray(sources) ? _srcIo(name) : null;
+  const custom = (wireAdvanced && Array.isArray(wireAdvanced.customSources)) ? _srcWc(name) : null;
   if(typeof pushUndo === 'function') pushUndo();
   if(sys) sys.ip = ip;
   else if(custom) custom.ip = ip;

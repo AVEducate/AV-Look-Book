@@ -78,7 +78,7 @@ function _lbnOpen(had){
 function _lbnFileColsOpen(){
   (Array.isArray(customLibrary)?customLibrary:[]).forEach(function(c){
     if(!c||!c.kind||!c.l||c.wireColor) return;
-    const e=(Array.isArray(sources)?sources:[]).find(function(s){ return s&&s.name===c.l; });
+    const e=_srcIo(c.l);
     c.wireColor=(e&&e.wireColor)?e.wireColor:_lbfFreeCable();
   });
 }

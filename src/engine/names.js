@@ -242,7 +242,7 @@ function _sysApplyGlobalRename(oldName,newName){
   }
   // 16ju (Omar): a rename reaches everywhere. A built-in library item keeps its picture and colour under the new name
   // through a custom copy; Wire Advanced tiles (every page), custom Wire sources and uploaded thumbnails follow the name.
-  if(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)&&typeof CONTENT!=='undefined'&&Array.isArray(CONTENT)&&!customLibrary.some(c=>c&&c.l===newName)){ const b=CONTENT.find(c=>c&&c.l===oldName); if(b) customLibrary.push(Object.assign({},b,{l:newName})); }
+  if(typeof customLibrary!=='undefined'&&Array.isArray(customLibrary)&&typeof CONTENT!=='undefined'&&Array.isArray(CONTENT)&&!!!_srcLib(newName)){ const b=CONTENT.find(c=>c&&c.l===oldName); if(b) customLibrary.push(Object.assign({},b,{l:newName})); }
   if(typeof wireAdvanced==='object'&&wireAdvanced){ const pages=[wireAdvanced].concat(Object.values(wireAdvanced._pageData||{})); pages.forEach(pg=>{ if(!pg||typeof pg!=='object') return; ['sources','customSources'].forEach(k=>{ (Array.isArray(pg[k])?pg[k]:[]).forEach(x=>{ if(x&&x.name===oldName) x.name=newName; }); }); }); }
   if(typeof wireThumbnails==='object'&&wireThumbnails&&wireThumbnails['src:'+oldName]!==undefined&&wireThumbnails['src:'+newName]===undefined){ wireThumbnails['src:'+newName]=wireThumbnails['src:'+oldName]; delete wireThumbnails['src:'+oldName]; }
   if(typeof _wireRenameFollowLayout==='function') _wireRenameFollowLayout(oldName,newName);
@@ -274,7 +274,7 @@ function _sysApplyGlobalRename(oldName,newName){
 function _sysApplyLocalRename(oldName,newName){
   // Just update the sources[] entry — preset references stay as oldName
   if(typeof sources==='undefined') sources=[];
-  let entry=sources.find(s=>s&&s.name===oldName);
+  let entry=_srcIo(oldName);
   if(entry){ entry.name=newName; }
   else { sources.push({name:newName}); }
   _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
@@ -309,7 +309,7 @@ function _lbRenamedDest(oldName,newName,kind){   /* three-fixes fix: kind 'mv' f
 }
 // rename a custom source everywhere it is used (layers, BGs, DSM content, sources[]) and move its file under the new key
 function _fsRenameContent(old,nn){
-  const it=(Array.isArray(customLibrary)?customLibrary:[]).find(function(c){ return c&&c.l===old; }); if(!it) return;
+  const it=_srcLib(old); if(!it) return;
   if(typeof pushUndo==='function') pushUndo();
   const _soK=_srcKeepBefore(old);   /* 16lo-srcorder */
   it.l=nn;

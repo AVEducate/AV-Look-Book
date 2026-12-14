@@ -15,6 +15,7 @@
  "engine/patch-pages.js",
  "engine/presets.js",
  "engine/show.js",
+ "engine/source-door.js",
  "engine/sources.js",
  "engine/wire-data.js",
  "gui/bars.js",
