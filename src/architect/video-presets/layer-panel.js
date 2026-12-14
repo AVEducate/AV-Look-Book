@@ -3,13 +3,6 @@ let pickerTarget=null;
 
 var _lfxLock=true;   // 16js: a layer keeps the picture's shape unless you unlock it
 var _lfxClip={};
-function _bdStrip(s){
-  var sid=s.id;
-  presets.forEach(function(p){ _BD_KEYS.forEach(function(k){ if(p[k]&&typeof p[k]==='object'&&Object.prototype.hasOwnProperty.call(p[k],sid)) delete p[k][sid]; }); });
-  delete s.bg; if(s.rotation) delete s.rotation;
-  if(typeof selLayer!=='undefined'&&selLayer&&selLayer.sid===sid) selLayer=null;
-  var lp=document.getElementById('layer-panel'); if(lp&&lp.dataset&&lp.dataset.sid===sid&&typeof closeLayerPanel==='function'){ try{ closeLayerPanel(); }catch(e){} }
-}
 function _vpApplyLayerSize(pop,pid,sid,n){ var u=_vpSnap(); applyLayerSize(pop,pid,sid,n); _vpPush(u); }
 function _lsWheel(ev,el){
   if(!el||el.scrollWidth<=el.clientWidth+1) return;

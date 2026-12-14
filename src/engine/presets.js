@@ -356,7 +356,7 @@ function _bgsPick(pid,sid,name,noStep){
   }
   if(typeof _isDirty!=='undefined'){ _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  _bgsAfter();
+  lbSay('a source background changed');
   return true;
 }
 /* a box a preset takes from P01 becomes its own copy (with its own BG name, so it keeps it) before it is edited */
@@ -376,7 +376,7 @@ function _bgsSetBox(pid,sid,patch){
   const nx=_bgsClamp({x:r0.x,y:r0.y,w:r0.w,h:r0.h});
   ['x','y','w','h'].forEach(function(k){ if(patch&&patch[k]!=null&&isFinite(patch[k])) nx[k]=Number(patch[k]); });
   _bgsClamp(nx);
-  if(nx.x===r0.x&&nx.y===r0.y&&nx.w===r0.w&&nx.h===r0.h){ _bgsSizeSync(true); return false; }
+  if(nx.x===r0.x&&nx.y===r0.y&&nx.w===r0.w&&nx.h===r0.h){ lbSay('a source background keeps its size'); return false; }
   const sized=(nx.w!==r0.w||nx.h!==r0.h);
   const u=(typeof _vpSnap==='function')?_vpSnap():null;
   const r=_bgsOwn(p,s); if(!r) return false;
@@ -384,7 +384,7 @@ function _bgsSetBox(pid,sid,patch){
   if(sized) _bgsResWrite(r.src,r.w,r.h);   /* 16li-fix (A4): the source's resolution is the BG's new W x H, same undo step */
   if(typeof _vpPush==='function') _vpPush(u);
   if(typeof _isDirty!=='undefined'){ _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
-  _bgsAfter();
+  lbSay('a source background changed');
   return true;
 }
 function _bgsFill(pid,sid){ const p=_bgsPre(pid), s=_bgsScr(sid); if(!p||!s) return; const f=_bgsFrame(p,s); _bgsSetBox(pid,sid,{x:f.x,y:f.y,w:f.w,h:f.h}); }
@@ -395,7 +395,7 @@ function _bgsResFollow(name){
   const R=_bgsRes(name); if(!R) return 0;
   let n=0;
   presets.forEach(function(p){ if(p&&p.bgBox&&typeof p.bgBox==='object') Object.keys(p.bgBox).forEach(function(sid){ const b=p.bgBox[sid]; if(b&&b.src===name&&b!==_bgsHold&&(b.w!==R.w||b.h!==R.h)){ b.w=R.w; b.h=R.h; n++; } }); });
-  if(n){ _bgsSizeSync(true); _bgsFrameSoon(); if(typeof scheduleRender==='function') scheduleRender(); if(typeof fsPresetId!=='undefined'&&fsPresetId&&typeof renderFullscreen==='function') setTimeout(renderFullscreen,0); }   /* every canvas draws the new size (a resolution changed in I/O Patch or Wire does not redraw Video Presets by itself) */
+  if(n){ lbSay('a source background has a new size'); if(typeof scheduleRender==='function') scheduleRender(); if(typeof fsPresetId!=='undefined'&&fsPresetId&&typeof renderFullscreen==='function') setTimeout(renderFullscreen,0); }   /* every canvas draws the new size (a resolution changed in I/O Patch or Wire does not redraw Video Presets by itself) */
   return n;
 }
 /* D6: the cover P01 draws for destination sid when its BG there is a clip and preset pid follows it; '' otherwise */

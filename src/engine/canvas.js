@@ -710,7 +710,7 @@ function _cbMaxF(pid,sid){ const b=_cbBox(pid,sid); return {w:Math.max(1,b.x1-b.
 function _cbNorm(asOpen){
   if(typeof presets==='undefined'||!Array.isArray(presets)) return;
   if(asOpen) _cbHold=false;
-  else if(_cbHold){ if(_cbHold!=='dlg'||_cbDlgUp()) return; _cbHold=false; }   /* 16lg-blend-fix (D1): a held drag (or its open Create Blend Zone? question) changes nothing; the drop does */
+  else if(_cbHold){ if(_cbHold!=='dlg'||lbSay('is the question window open?')) return; _cbHold=false; }   /* 16lg-blend-fix (D1): a held drag (or its open Create Blend Zone? question) changes nothing; the drop does */
   presets.forEach(function(p){
     if(!p) return;
     const c=p.combo||null, gs=_cbGroups(p);
@@ -744,7 +744,7 @@ function _cbToggle(pid,aSid){
   else { ne.on=true; p.combo[g.master]=ne; _cbResume(p,g.master,ne); }   /* a layer moved while it was off stays where it was put */
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   scheduleRender();
-  _refreshBlendPopup();
+  lbSay('a combined screen was switched');
 }
 function _cbFull(g){   /* the members cover the whole combined rectangle (no step in it): one slice is enough */
   const ux=[], uy=[];
@@ -942,7 +942,7 @@ function fsNudge(dx,dy){
   const pos=p.positions[sel.sid]||{x:0,y:0};
   setPosition(p,sel.sid,Math.round(pos.x+dx),Math.round(pos.y+dy));
   renderFullscreen();
-  renderFsPanel();
+  lbSay('what is picked changed');
 }
 
 // Reset all positions for current preset back to strip layout

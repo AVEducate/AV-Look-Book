@@ -97,7 +97,7 @@ function setAOI(pid,sid,fields){
 function copyAOI(pid,sid){
   const p=presets.find(x=>x.id===pid);if(!p||!p.aoi||!p.aoi[sid])return;
   _copiedAOI=Object.assign({},p.aoi[sid]);
-  renderFsPanel(); // refresh so paste button activates
+  lbSay('what is picked changed'); // refresh so paste button activates
 }
 
 // One-click "Fit Output Format" preset — sets AOI to the full destination
@@ -262,7 +262,7 @@ function removeLayerGlobally(pid,sid,n){
     if(p.crops&&p.crops[sid]) delete p.crops[sid][n];
     if(p.layerFx&&p.layerFx[sid]) delete p.layerFx[sid][n];
   });
-  closeLayerPanel(); selLayer=null;
+  lbSay('a layer is gone'); selLayer=null;
   scheduleRender();
 }
 
@@ -284,7 +284,7 @@ function setLayerSize(pid,sid,n,wf,hf,xf,yf){
   p.layerSizes[sid][n]={wf,hf,xf,yf};
   if(prevName!==undefined) p.layerSizes[sid][n].name=prevName;
   // Keep open layer panel in sync
-  syncLayerPanel(pid,sid,n,Math.round(sw*wf),Math.round(sh*hf));
+  lbSay('a layer has a new size',pid,sid,n,Math.round(sw*wf),Math.round(sh*hf));
 }
 
 // ── Layer position reset (per-screen + per-layer) ───────────────────────

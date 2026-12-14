@@ -66,6 +66,8 @@ function _lbDownscaleImage(dataURL, maxDim, cb){
   im.onerror=function(){ cb(dataURL); };
   im.src=dataURL;
 }
+function _lbConnIcoHTML(conn){ const k=_lbConnIconKey(conn); return k?_lbIcoHTML(k):''; }
+function _lbTypeIcoHTML(isSrc,raw){ const k=_lbTypeIconKey(isSrc,raw); return k?_lbIcoHTML(k):''; }
 function _lbIcoHTML(key,extra){
   const p=_LB_ICONS[key]; if(!p) return '';
   return '<svg class="lb-ico lb-ico-'+key+(extra?' '+extra:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';

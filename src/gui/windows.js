@@ -39,15 +39,11 @@ function _bdWhat(c){
   return parts.join(' and ')+' in '+c.presets+' preset'+(c.presets>1?'s':'');
 }
 function _bdNoBlendAlert(names){ showAlert({variant:'warning', title:_BD_NO_BLEND, message:'A backdrop takes no video, so it never blends: '+names.join(', ')+'. Nothing was changed.'}); }
-function _kzNameInUse(n,what){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+n+'" is already '+what+'. Pick another name, or rename that one first.'}); }
 /* (C) true = refused: the alert is up and the box (if one is given) reads the old name again */
 function _kzOutRenameBlocked(self,newName,inputEl,oldName){
-  var n=String(newName==null?'':newName).trim(); if(!n||!self) return false;
-  if(_kzLow(self.name)===n.toLowerCase()) return false;   /* its own name (in any case) */
-  var w=_kzOutTaken(self)[n.toLowerCase()]; if(!w) return false;
+  if(!_kzOutNameWho(self,newName)) return false;
   if(inputEl){ var o=(oldName!=null)?String(oldName):String(self.name||''); inputEl.value=o; if(inputEl.dataset) inputEl.dataset.sysOldName=o; }
-  _kzNameInUse(n,w);
-  return true;
+  return _kzOutNameRefused(self,newName);
 }
 function _kzOneScreenAlert(){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Cannot make it a backdrop',message:_KZ_ONE_SCREEN+'. This is the only screen left: keep or add another screen first.'}); }
 /* (O) the question, said plainly: list = [{s, c: its content, nm: the name it gets, L, H: its size in inches}] */

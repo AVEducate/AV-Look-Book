@@ -1,9 +1,10 @@
 // The layer guard. node layers.mjs <srcDir> <map2.json of the joined page> [--start | --tidy]
 //   1. nothing in engine/ touches the screen            (engine/ works things out, it never draws)
 //   2. nothing outside engine/ changes the show itself   (the tools ask the Engine)
-//   3. nothing in engine/ calls a tool or the GUI        (asking for a redraw is the one exception)
+//   3. nothing in engine/ calls a tool or the GUI        (it says what happened: lbSay. Asking for a redraw or an alert is the one exception)
 //   4. only engine/source-door.js looks in the lists a source is kept in: sources, customLibrary, contentColors, customSources
 //   5. nothing in engine/ looks at a variable that lives outside it (what the user holds or has picked is the tools' business: they hand it over)
+//   6. every sentence the Engine says (lbSay '...') has exactly one answer in architect/listens.js, and no answer is left without a sentence
 // Today's code still breaks these rules in many places. Those places are listed in src/layers.json and the list may only get SHORTER:
 // a function that breaks a rule and is not on the list stops the build. --start writes the first list, --tidy takes mended names off it.
 import { createRequire } from 'node:module'; import { readFileSync, writeFileSync, existsSync } from 'node:fs'; import { join } from 'node:path';
@@ -30,9 +31,12 @@ for (const f of parts) if (f.startsWith('engine/')) for (const n of acorn.parse(
 for (const u of U) { const f = home.get(u.name); if (!f || u.kind !== 'function') continue; const eng = f.startsWith('engine/');
   if (eng && (u.dom || u.html)) now.engineTouchesScreen.push(u.name);
   if (!eng && (Object.keys(u.writes || {}).length || Object.keys(u.replaces || {}).length)) now.changesShowOutsideEngine.push(u.name);
-  if (eng) for (const c of Object.keys(u.calls || {})) { const t = home.get(c); if (t && !t.startsWith('engine/') && !REDRAW.has(c)) now.engineCallsOut.push(u.name + ' > ' + c); } }
+  if (eng) for (const c of Object.keys(u.calls || {})) { const t = home.get(c); if (t && !t.startsWith('engine/') && !REDRAW.has(c) && !(u.name === 'lbSay' && c === '_lbHears')) now.engineCallsOut.push(u.name + ' > ' + c); } }
 // ... and a write through an entry the door handed out counts too: the map follows looked-up entries (a name may stand in both)
 for (const u of U) { const f = home.get(u.name); if (f && f !== DOOR && u.kind === 'function' && ['sources', 'customLibrary', 'contentColors'].some(k => (u.writes || {})[k] || (u.replaces || {})[k])) now.reachesSourceLists.push(u.name); }
+{ const said = new Map(), heard = new Map(); for (const f of parts) for (const m of readFileSync(join(SRC, f), 'utf8').matchAll(/\blbSay\('([^'\\]+)'/g)) { said.set(m[1], f); if (!f.startsWith('engine/')) { console.log('NOT THE ENGINE: ' + f + ' says "' + m[1] + '"'); bad++; } }
+  for (const m of readFileSync(join(SRC, 'architect/listens.js'), 'utf8').matchAll(/\n\s+case '([^'\\]+)':/g)) heard.set(m[1], (heard.get(m[1]) || 0) + 1);
+  for (const [s, f] of said) if (heard.get(s) !== 1) { console.log('NO ANSWER (or two) for "' + s + '" said in ' + f); bad++; } for (const s of heard.keys()) if (!said.has(s)) { console.log('NOBODY SAYS "' + s + '"'); bad++; } console.log(String(said.size).padStart(5) + '  sentences the Engine says, each with one answer'); }
 for (const k in now) now[k] = [...new Set(now[k])].sort(); const LIST = join(SRC, 'layers.json'); const TEXT = { engineTouchesScreen: 'Engine functions that still touch the screen', changesShowOutsideEngine: 'functions outside the Engine that still change the show', engineCallsOut: 'calls from the Engine into a tool or the GUI', reachesSourceLists: 'functions that still look in the source lists, or write to a source, past the door', engineLooksOut: 'times the Engine looks at a variable of a tool or the GUI' };
 if (flag === '--start' || !existsSync(LIST)) { writeFileSync(LIST, JSON.stringify(now, null, 1) + '\n'); console.log('first list written'); for (const k in now) console.log('  ' + String(now[k].length).padStart(5) + '  ' + TEXT[k]); process.exit(bad ? 1 : 0); }
 const old = JSON.parse(readFileSync(LIST, 'utf8')); for (const k in now) { const was = new Set(old[k] || []), is = new Set(now[k]); const fresh = old[k] ? now[k].filter(x => !was.has(x)) : [], mended = [...was].filter(x => !is.has(x)); console.log(String(now[k].length).padStart(5) + '  ' + TEXT[k] + (mended.length ? '   (' + mended.length + ' mended)' : '')); if (fresh.length) { bad += fresh.length; console.log('       NEW, not allowed: ' + fresh.slice(0, 12).join(', ')); } if (flag === '--tidy' && (!fresh.length || !old[k])) old[k] = now[k]; }

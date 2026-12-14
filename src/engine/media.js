@@ -20,7 +20,7 @@ function _lbvMoveFile(old,nn){
   if(_fsMediaURL[old]){ _fsMediaURL[nn]=_fsMediaURL[old]; delete _fsMediaURL[old]; }
   const b=_fsMediaBlob[old];
   if(b){ _fsMediaBlob[nn]=b; delete _fsMediaBlob[old]; _mdbPut(nn,b); }
-  else _mdbGet(old).then(function(x){ if(!x) return; if(_fsMediaURL[nn]) _fsMediaBlob[nn]=x; else _fsAttachBlob(nn,x); _mdbPut(nn,x); _fsSrcSig=''; if(typeof fsPresetId!=='undefined'&&fsPresetId){ _fsRenderSources(true); renderFullscreen(); } });
+  else _mdbGet(old).then(function(x){ if(!x) return; if(_fsMediaURL[nn]) _fsMediaBlob[nn]=x; else _fsAttachBlob(nn,x); _mdbPut(nn,x); _fsSrcSig=''; if(typeof fsPresetId!=='undefined'&&fsPresetId){ lbSay('the source list changed'); renderFullscreen(); } });
 }
 /* a file whose name lost its URL (a rename Undone or Redone) is the same file under another name: found in memory by what the show knows of it */
 function _lbvFind(name){
@@ -113,7 +113,7 @@ function _fsMediaRehydrate(){   // after a load: pull the files back from Indexe
       const have=_fsMediaBlob[it.l]?Promise.resolve(_fsMediaBlob[it.l]):_mdbGet(it.l);
       return have.then(function(b){ if(!b) return; if(!_fsMediaURL[it.l]) _fsAttachBlob(it.l,b); if(_fsMediaLacksInfo(it)) return _fsEnrichMedia(it,b); });
     }); },Promise.resolve())
-    .then(function(){ _fsRehydrating=false; _fsSrcSig=''; if(fsPresetId){ _fsRenderSources(true); renderFullscreen(); } })
+    .then(function(){ _fsRehydrating=false; _fsSrcSig=''; if(fsPresetId){ lbSay('the source list changed'); renderFullscreen(); } })
     .catch(function(){ _fsRehydrating=false; });
 }
 function _fsProbeAudio(v){ return new Promise(function(res){ try{ if(typeof v.mozHasAudio==='boolean') return res(v.mozHasAudio); if(v.audioTracks&&typeof v.audioTracks.length==='number') return res(v.audioTracks.length>0); if(typeof v.webkitAudioDecodedByteCount==='number'){ v.muted=true; const p=v.play(); Promise.resolve(p).catch(function(){}).then(function(){ setTimeout(function(){ try{ v.pause(); }catch(e){} res(v.webkitAudioDecodedByteCount>0); },400); }); return; } }catch(e){} res(false); }); }

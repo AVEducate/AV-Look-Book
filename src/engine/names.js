@@ -1,4 +1,8 @@
 /* ═══ engine/names.js ═══ rules for any name: next free default name, clashes, capitals, length, refusing a used name, a rename that reaches everywhere ═══ */
+function _kzNameInUse(n,what){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+n+'" is already '+what+'. Pick another name, or rename that one first.'}); }
+/* may this destination / AUX / multiviewer take that name? true = refused, and the alert is up */
+function _kzOutNameWho(self,newName){ var n=String(newName==null?'':newName).trim(); if(!n||!self||_kzLow(self.name)===n.toLowerCase()) return ''; return _kzOutTaken(self)[n.toLowerCase()]||''; }   /* its own name, in any capitals, is free */
+function _kzOutNameRefused(self,newName){ var w=_kzOutNameWho(self,newName); if(!w) return false; _kzNameInUse(String(newName).trim(),w); return true; }
 /* 1. the name: BACKDROP, BACKDROP 2 ... the first one no other destination, AUX / DSM, I/O-only destination or
    multiviewer is using (a preset's own name for a destination counts too) */
 function _bdTaken(exceptSid){
@@ -96,7 +100,7 @@ function homeSetScreenName(pid, sid, v){
   const trimmed=String(v||'').trim();
   if(trimmed===cur || (!trimmed && cur===s2.name)) return;   // no-op blur
   if(!trimmed) return;   /* 16lc-vpaux (C1): an emptied box renames nothing (the redraw puts the name back; a destination's name is never blank) */
-  if(trimmed&&_kzOutRenameBlocked(s2,trimmed,null)) return;   /* 16kz-answers (C): the redraw puts the name back */
+  if(trimmed&&_kzOutNameRefused(s2,trimmed)) return;   /* 16kz-answers (C): the redraw puts the name back */
   if(typeof pushUndo==='function') pushUndo();
   try{ _scheduleDirtyCheck(); scheduleAutoSave(); }catch(e){}   /* 16ks-merge-u4 */
   { const _was=s2.name; s2.name=trimmed; _lbRenamedDest(_was,trimmed); _lbxOwnNamesGo('dest',sid); }   /* 16lc-vpaux (C1, Omar: "Rename everywhere"): typed on ANY preset's row it renames the destination in every preset and on every page (was: the first preset only, and a name for that preset on every other row); the names presets had for it go */

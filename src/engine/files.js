@@ -206,7 +206,7 @@ function _lbExampleOpenMsg(ex){
 }
 function lbOpenExample(id){
   const ex=_LB_EXAMPLES.find(function(x){ return x.id===id; }); if(!ex) return;
-  const go=function(){ if(typeof closeQS==='function') closeQS(); _fileHandle=null; if(typeof _desktopPath!=='undefined') _desktopPath=null; _applyProjectText(JSON.stringify(ex.state)); if(typeof showAlert==='function') showAlert({variant:'info',title:ex.name+' is open',message:_lbExampleOpenMsg(ex)}); };
+  const go=function(){ lbSay('another show is coming'); _fileHandle=null; if(typeof _desktopPath!=='undefined') _desktopPath=null; _applyProjectText(JSON.stringify(ex.state)); if(typeof showAlert==='function') showAlert({variant:'info',title:ex.name+' is open',message:_lbExampleOpenMsg(ex)}); };
   try{ _recomputeDirty(); }catch(e){}
   if((_isDirty||_lbFromDraft)&&typeof showConfirm==='function'){ showConfirm({variant:'warning',title:_lbFromDraft?'Restored draft':'Unsaved changes',message:_lbFromDraft?_lbDraftAsk('Open the example'):'You have unsaved changes.\nOpen the example and discard them?',confirmLabel:'Open example',onConfirm:go}); return; }   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
   go();
@@ -494,7 +494,7 @@ function _applyProjectText(text){
     _undoStack=[];_redoStack=[];
     _syncUndoButtons();
     scheduleRender();
-    buildModalSwatches();
+    lbSay('a show was opened');
     _sysRefreshIfOpen();   // refresh I/O Patch rows if the overlay is open during load
     return true;
   }catch(err){ if(_back) _back(); showAlert({variant:'error',title:'Couldn’t open that file',message:'That file didn’t open, it may be damaged or not a Look Book project.\nThe file was not changed.\n\n'+err.message});}
@@ -509,11 +509,11 @@ async function _desktopBoot(){
     }
     const b=await n.boot();
     if(b&&b.mode==='open'&&typeof b.json==='string'){ _desktopPath=b.path||null; if(!_applyProjectText(b.json)) _desktopPath=null; return; }   /* 16lx-openguard: a refused file is not this window's file, so nothing is ever written to it */
-    if(b&&b.mode==='new'){ openQS(); }
+    if(b&&b.mode==='new'){ lbSay('an empty show is ready'); }
   }catch(e){ console.warn('[desktop] boot failed:',e); }
 }
 function _desktopAfterWrite(r,label,sv){   /* unsaved-16ks3: sv = _lbSaveBegin() taken with the JSON that was written */
-  if(r&&r.ok){ if(r.path) _desktopPath=r.path; _lbSaveEnd(sv||null,true); _showAutoSaveIndicator(false,label); return true; }
+  if(r&&r.ok){ if(r.path) _desktopPath=r.path; _lbSaveEnd(sv||null,true); lbSay('it was saved',label); return true; }
   _lbSaveEnd(sv,false);
   return false;
 }
@@ -540,8 +540,8 @@ async function _desktopSave(forceAs){
 }
 function _desktopAutoSave(){
   const n=_lbNative(); if(!n||!_desktopPath) return Promise.resolve(false);
-  let json, _sv; try{ json=JSON.stringify(getProjectState(),null,2); _sv=_lbSaveBegin(); }catch(e){ _showAutoSaveIndicator(true); return Promise.resolve(false); }
-  return n.save(json,true).then(r=>{ if(!_desktopAfterWrite(r,'Auto-saved',_sv)) _showAutoSaveIndicator(true); return !!(r&&r.ok); }).catch(()=>{ _lbSaveEnd(_sv,false); _showAutoSaveIndicator(true); return false; });
+  let json, _sv; try{ json=JSON.stringify(getProjectState(),null,2); _sv=_lbSaveBegin(); }catch(e){ lbSay('it could not be saved'); return Promise.resolve(false); }
+  return n.save(json,true).then(r=>{ if(!_desktopAfterWrite(r,'Auto-saved',_sv)) lbSay('it could not be saved'); return !!(r&&r.ok); }).catch(()=>{ _lbSaveEnd(_sv,false); lbSay('it could not be saved'); return false; });
 }
 async function _desktopOpen(){
   const n=_lbNative(); if(!n) return;
@@ -550,13 +550,13 @@ async function _desktopOpen(){
   const intoThis=(!_desktopPath && screens.length===0 && presets.length===0);
   try{
     const r=await n.open(intoThis);
-    if(r&&r.ok&&intoThis&&typeof r.json==='string'){ closeQS(); _desktopPath=r.path||null; if(!_applyProjectText(r.json)) _desktopPath=null; }   /* 16lx-openguard */
+    if(r&&r.ok&&intoThis&&typeof r.json==='string'){ lbSay('another show is coming'); _desktopPath=r.path||null; if(!_applyProjectText(r.json)) _desktopPath=null; }   /* 16lx-openguard */
   }catch(e){ console.warn('[desktop] open failed:',e); }
 }
 
 function _writeAutoSaveNow(){
   if(_lbNative()){ return _desktopAutoSave(); }
-  if(typeof _lbDraftPromptOpen==='function' && _lbDraftPromptOpen()) return;
+  if(lbSay('is the draft question open?')) return;
   try{
     const state=JSON.stringify({
       screens,presets,dsms,customLibrary,customTypes,contentColors,sources,multiviewers,ioDests,
@@ -574,10 +574,10 @@ function _writeAutoSaveNow(){
       _savedAt:Date.now()
     });
     localStorage.setItem(_AUTO_SAVE_KEY,state);
-    _showAutoSaveIndicator(false);
+    lbSay('it was saved');
   }catch(e){
     console.warn('Auto-save failed:',e);
-    _showAutoSaveIndicator(true);   // silent failure loses shows — surface it
+    lbSay('it could not be saved');   // silent failure loses shows — surface it
   }
 }
 function scheduleAutoSave(){
@@ -717,12 +717,11 @@ function newShow(){
     localStorage.removeItem(_AUTO_SAVE_KEY);
     /* 16lh-mods (Omar 2026-10-08 "Remember all Modifiers"): a new show keeps the Modifiers switches as they are. The phone keeps
        the 2026-06-02 reset (every switch off, the stored value cleared) exactly as before. */
-    if(typeof _advReflectMenu === 'function') _advReflectMenu();
-    if(typeof _advReflectBtn === 'function') _advReflectBtn();
+    lbSay('the modifiers are set');
     _undoStack=[];_redoStack=[];_syncUndoButtons();
     _captureCleanBaseline();   // AFTER all resets — a fresh show must compare clean
     scheduleRender();
-    openQS();
+    lbSay('an empty show is ready');
   };
   _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too; the draft is removed only in _doNew, after the answer */
     showConfirm({

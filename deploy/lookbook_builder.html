@@ -5433,7 +5433,7 @@ function _cbMaxF(pid,sid){ const b=_cbBox(pid,sid); return {w:Math.max(1,b.x1-b.
 function _cbNorm(asOpen){
   if(typeof presets==='undefined'||!Array.isArray(presets)) return;
   if(asOpen) _cbHold=false;
-  else if(_cbHold){ if(_cbHold!=='dlg'||_cbDlgUp()) return; _cbHold=false; }   /* 16lg-blend-fix (D1): a held drag (or its open Create Blend Zone? question) changes nothing; the drop does */
+  else if(_cbHold){ if(_cbHold!=='dlg'||lbSay('is the question window open?')) return; _cbHold=false; }   /* 16lg-blend-fix (D1): a held drag (or its open Create Blend Zone? question) changes nothing; the drop does */
   presets.forEach(function(p){
     if(!p) return;
     const c=p.combo||null, gs=_cbGroups(p);
@@ -5467,7 +5467,7 @@ function _cbToggle(pid,aSid){
   else { ne.on=true; p.combo[g.master]=ne; _cbResume(p,g.master,ne); }   /* a layer moved while it was off stays where it was put */
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   scheduleRender();
-  _refreshBlendPopup();
+  lbSay('a combined screen was switched');
 }
 function _cbFull(g){   /* the members cover the whole combined rectangle (no step in it): one slice is enough */
   const ux=[], uy=[];
@@ -5665,7 +5665,7 @@ function fsNudge(dx,dy){
   const pos=p.positions[sel.sid]||{x:0,y:0};
   setPosition(p,sel.sid,Math.round(pos.x+dx),Math.round(pos.y+dy));
   renderFullscreen();
-  renderFsPanel();
+  lbSay('what is picked changed');
 }
 
 // Reset all positions for current preset back to strip layout
@@ -6380,8 +6380,8 @@ function _sysConnOptions(){
 }
 /* the writes of a connector pick, without its redraw (the bulk paths push their own undo step first) */
 function _sysConnWrite(kind,id,v){
-  if(/^(src|dst|aux|mv)-all$/.test(kind)){ _sysApplyToAll(kind,'connector',{value:v,later:true}); return; }
-  if(/^adv(src|dst|aux|mv)-all$/.test(kind)){ _ioAdvApplyToAll(kind,'connector',{value:v,later:true}); return; }
+  if(/^(src|dst|aux|mv)-all$/.test(kind)){ lbSay('set for all',kind,'connector',{value:v,later:true}); return; }
+  if(/^adv(src|dst|aux|mv)-all$/.test(kind)){ lbSay('set for all on a page',kind,'connector',{value:v,later:true}); return; }
   _sysSetMeta(kind,id,'connectorType',v);
   if(kind==='src'&&typeof _wireCableSpec==='function'){ const sp=_wireCableSpec(v); if(sp) _sysSetSourceMeta(id,{wireColor:sp.color}); }
 }
@@ -6564,7 +6564,7 @@ function _wireCableSpec(connectorType){
   const fam = (connectorType && typeof _sysClassifyConnector === 'function') ? _sysClassifyConnector(connectorType) : 'empty';
   const f = _WIRE_CABLE_FAMILIES[fam] || (fam === 'custom' ? _WIRE_CABLE_CUSTOM : null);   /* 16kw-menus */
   if(!f) return null;
-  const color = f.cssVar ? _wireCssVar(f.cssVar, f.color) : f.color;
+  const color = f.cssVar ? (lbSay('what colour has the look?', f.cssVar, f.color) || f.color) : f.color;
   return { fam: fam, type: String(connectorType), label: f.label, color: color, dash: f.dash, sw: f.sw, roundStart: f.roundStart,
            markerEnd: 'url(#wire-arrow-' + fam + ')', markerStart: f.roundStart ? 'url(#wire-dot-' + fam + ')' : '' };
 }
@@ -6802,7 +6802,7 @@ function _lbExampleOpenMsg(ex){
 }
 function lbOpenExample(id){
   const ex=_LB_EXAMPLES.find(function(x){ return x.id===id; }); if(!ex) return;
-  const go=function(){ if(typeof closeQS==='function') closeQS(); _fileHandle=null; if(typeof _desktopPath!=='undefined') _desktopPath=null; _applyProjectText(JSON.stringify(ex.state)); if(typeof showAlert==='function') showAlert({variant:'info',title:ex.name+' is open',message:_lbExampleOpenMsg(ex)}); };
+  const go=function(){ lbSay('another show is coming'); _fileHandle=null; if(typeof _desktopPath!=='undefined') _desktopPath=null; _applyProjectText(JSON.stringify(ex.state)); if(typeof showAlert==='function') showAlert({variant:'info',title:ex.name+' is open',message:_lbExampleOpenMsg(ex)}); };
   try{ _recomputeDirty(); }catch(e){}
   if((_isDirty||_lbFromDraft)&&typeof showConfirm==='function'){ showConfirm({variant:'warning',title:_lbFromDraft?'Restored draft':'Unsaved changes',message:_lbFromDraft?_lbDraftAsk('Open the example'):'You have unsaved changes.\nOpen the example and discard them?',confirmLabel:'Open example',onConfirm:go}); return; }   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too */
   go();
@@ -7090,7 +7090,7 @@ function _applyProjectText(text){
     _undoStack=[];_redoStack=[];
     _syncUndoButtons();
     scheduleRender();
-    buildModalSwatches();
+    lbSay('a show was opened');
     _sysRefreshIfOpen();   // refresh I/O Patch rows if the overlay is open during load
     return true;
   }catch(err){ if(_back) _back(); showAlert({variant:'error',title:'Couldn’t open that file',message:'That file didn’t open, it may be damaged or not a Look Book project.\nThe file was not changed.\n\n'+err.message});}
@@ -7105,11 +7105,11 @@ async function _desktopBoot(){
     }
     const b=await n.boot();
     if(b&&b.mode==='open'&&typeof b.json==='string'){ _desktopPath=b.path||null; if(!_applyProjectText(b.json)) _desktopPath=null; return; }   /* 16lx-openguard: a refused file is not this window's file, so nothing is ever written to it */
-    if(b&&b.mode==='new'){ openQS(); }
+    if(b&&b.mode==='new'){ lbSay('an empty show is ready'); }
   }catch(e){ console.warn('[desktop] boot failed:',e); }
 }
 function _desktopAfterWrite(r,label,sv){   /* unsaved-16ks3: sv = _lbSaveBegin() taken with the JSON that was written */
-  if(r&&r.ok){ if(r.path) _desktopPath=r.path; _lbSaveEnd(sv||null,true); _showAutoSaveIndicator(false,label); return true; }
+  if(r&&r.ok){ if(r.path) _desktopPath=r.path; _lbSaveEnd(sv||null,true); lbSay('it was saved',label); return true; }
   _lbSaveEnd(sv,false);
   return false;
 }
@@ -7136,8 +7136,8 @@ async function _desktopSave(forceAs){
 }
 function _desktopAutoSave(){
   const n=_lbNative(); if(!n||!_desktopPath) return Promise.resolve(false);
-  let json, _sv; try{ json=JSON.stringify(getProjectState(),null,2); _sv=_lbSaveBegin(); }catch(e){ _showAutoSaveIndicator(true); return Promise.resolve(false); }
-  return n.save(json,true).then(r=>{ if(!_desktopAfterWrite(r,'Auto-saved',_sv)) _showAutoSaveIndicator(true); return !!(r&&r.ok); }).catch(()=>{ _lbSaveEnd(_sv,false); _showAutoSaveIndicator(true); return false; });
+  let json, _sv; try{ json=JSON.stringify(getProjectState(),null,2); _sv=_lbSaveBegin(); }catch(e){ lbSay('it could not be saved'); return Promise.resolve(false); }
+  return n.save(json,true).then(r=>{ if(!_desktopAfterWrite(r,'Auto-saved',_sv)) lbSay('it could not be saved'); return !!(r&&r.ok); }).catch(()=>{ _lbSaveEnd(_sv,false); lbSay('it could not be saved'); return false; });
 }
 async function _desktopOpen(){
   const n=_lbNative(); if(!n) return;
@@ -7146,13 +7146,13 @@ async function _desktopOpen(){
   const intoThis=(!_desktopPath && screens.length===0 && presets.length===0);
   try{
     const r=await n.open(intoThis);
-    if(r&&r.ok&&intoThis&&typeof r.json==='string'){ closeQS(); _desktopPath=r.path||null; if(!_applyProjectText(r.json)) _desktopPath=null; }   /* 16lx-openguard */
+    if(r&&r.ok&&intoThis&&typeof r.json==='string'){ lbSay('another show is coming'); _desktopPath=r.path||null; if(!_applyProjectText(r.json)) _desktopPath=null; }   /* 16lx-openguard */
   }catch(e){ console.warn('[desktop] open failed:',e); }
 }
 
 function _writeAutoSaveNow(){
   if(_lbNative()){ return _desktopAutoSave(); }
-  if(typeof _lbDraftPromptOpen==='function' && _lbDraftPromptOpen()) return;
+  if(lbSay('is the draft question open?')) return;
   try{
     const state=JSON.stringify({
       screens,presets,dsms,customLibrary,customTypes,contentColors,sources,multiviewers,ioDests,
@@ -7170,10 +7170,10 @@ function _writeAutoSaveNow(){
       _savedAt:Date.now()
     });
     localStorage.setItem(_AUTO_SAVE_KEY,state);
-    _showAutoSaveIndicator(false);
+    lbSay('it was saved');
   }catch(e){
     console.warn('Auto-save failed:',e);
-    _showAutoSaveIndicator(true);   // silent failure loses shows — surface it
+    lbSay('it could not be saved');   // silent failure loses shows — surface it
   }
 }
 function scheduleAutoSave(){
@@ -7313,12 +7313,11 @@ function newShow(){
     localStorage.removeItem(_AUTO_SAVE_KEY);
     /* 16lh-mods (Omar 2026-10-08 "Remember all Modifiers"): a new show keeps the Modifiers switches as they are. The phone keeps
        the 2026-06-02 reset (every switch off, the stored value cleared) exactly as before. */
-    if(typeof _advReflectMenu === 'function') _advReflectMenu();
-    if(typeof _advReflectBtn === 'function') _advReflectBtn();
+    lbSay('the modifiers are set');
     _undoStack=[];_redoStack=[];_syncUndoButtons();
     _captureCleanBaseline();   // AFTER all resets — a fresh show must compare clean
     scheduleRender();
-    openQS();
+    lbSay('an empty show is ready');
   };
   _recomputeDirty(); if(_isDirty||_lbFromDraft){   /* 16kt-canvas-draft-fix: a restored, never-saved draft asks too; the draft is removed only in _doNew, after the answer */
     showConfirm({
@@ -7406,8 +7405,6 @@ function hexToRgb(hex){
 }
 
 function rgbToHex(r,g,b){return'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');}
-function _lbConnIcoHTML(conn){ const k=_lbConnIconKey(conn); return k?_lbIcoHTML(k):''; }
-function _lbTypeIcoHTML(isSrc,raw){ const k=_lbTypeIconKey(isSrc,raw); return k?_lbIcoHTML(k):''; }
 function _iogIdAttr(v){ return String(v==null?'':v).replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
 function _wtlHash(s){ let h = 2166136261; s = String(s == null ? '' : s); for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function _wtlLum(hex){ const v = [1, 3, 5].map(function(i){ const c = parseInt(hex.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
@@ -7541,7 +7538,7 @@ function setAOI(pid,sid,fields){
 function copyAOI(pid,sid){
   const p=presets.find(x=>x.id===pid);if(!p||!p.aoi||!p.aoi[sid])return;
   _copiedAOI=Object.assign({},p.aoi[sid]);
-  renderFsPanel(); // refresh so paste button activates
+  lbSay('what is picked changed'); // refresh so paste button activates
 }
 
 // One-click "Fit Output Format" preset — sets AOI to the full destination
@@ -7706,7 +7703,7 @@ function removeLayerGlobally(pid,sid,n){
     if(p.crops&&p.crops[sid]) delete p.crops[sid][n];
     if(p.layerFx&&p.layerFx[sid]) delete p.layerFx[sid][n];
   });
-  closeLayerPanel(); selLayer=null;
+  lbSay('a layer is gone'); selLayer=null;
   scheduleRender();
 }
 
@@ -7728,7 +7725,7 @@ function setLayerSize(pid,sid,n,wf,hf,xf,yf){
   p.layerSizes[sid][n]={wf,hf,xf,yf};
   if(prevName!==undefined) p.layerSizes[sid][n].name=prevName;
   // Keep open layer panel in sync
-  syncLayerPanel(pid,sid,n,Math.round(sw*wf),Math.round(sh*hf));
+  lbSay('a layer has a new size',pid,sid,n,Math.round(sw*wf),Math.round(sh*hf));
 }
 
 // ── Layer position reset (per-screen + per-layer) ───────────────────────
@@ -8152,7 +8149,7 @@ function _lbvMoveFile(old,nn){
   if(_fsMediaURL[old]){ _fsMediaURL[nn]=_fsMediaURL[old]; delete _fsMediaURL[old]; }
   const b=_fsMediaBlob[old];
   if(b){ _fsMediaBlob[nn]=b; delete _fsMediaBlob[old]; _mdbPut(nn,b); }
-  else _mdbGet(old).then(function(x){ if(!x) return; if(_fsMediaURL[nn]) _fsMediaBlob[nn]=x; else _fsAttachBlob(nn,x); _mdbPut(nn,x); _fsSrcSig=''; if(typeof fsPresetId!=='undefined'&&fsPresetId){ _fsRenderSources(true); renderFullscreen(); } });
+  else _mdbGet(old).then(function(x){ if(!x) return; if(_fsMediaURL[nn]) _fsMediaBlob[nn]=x; else _fsAttachBlob(nn,x); _mdbPut(nn,x); _fsSrcSig=''; if(typeof fsPresetId!=='undefined'&&fsPresetId){ lbSay('the source list changed'); renderFullscreen(); } });
 }
 /* a file whose name lost its URL (a rename Undone or Redone) is the same file under another name: found in memory by what the show knows of it */
 function _lbvFind(name){
@@ -8245,7 +8242,7 @@ function _fsMediaRehydrate(){   // after a load: pull the files back from Indexe
       const have=_fsMediaBlob[it.l]?Promise.resolve(_fsMediaBlob[it.l]):_mdbGet(it.l);
       return have.then(function(b){ if(!b) return; if(!_fsMediaURL[it.l]) _fsAttachBlob(it.l,b); if(_fsMediaLacksInfo(it)) return _fsEnrichMedia(it,b); });
     }); },Promise.resolve())
-    .then(function(){ _fsRehydrating=false; _fsSrcSig=''; if(fsPresetId){ _fsRenderSources(true); renderFullscreen(); } })
+    .then(function(){ _fsRehydrating=false; _fsSrcSig=''; if(fsPresetId){ lbSay('the source list changed'); renderFullscreen(); } })
     .catch(function(){ _fsRehydrating=false; });
 }
 function _fsProbeAudio(v){ return new Promise(function(res){ try{ if(typeof v.mozHasAudio==='boolean') return res(v.mozHasAudio); if(v.audioTracks&&typeof v.audioTracks.length==='number') return res(v.audioTracks.length>0); if(typeof v.webkitAudioDecodedByteCount==='number'){ v.muted=true; const p=v.play(); Promise.resolve(p).catch(function(){}).then(function(){ setTimeout(function(){ try{ v.pause(); }catch(e){} res(v.webkitAudioDecodedByteCount>0); },400); }); return; } }catch(e){} res(false); }); }
@@ -8369,6 +8366,10 @@ function _fsSnapFrame(t,fps){ fps=fps||30; return Math.round(t*fps)/fps+0.0005; 
 function _fsPathFor(f){ try{ const nat=window.lookbookNative; if(nat&&typeof nat.pathForFile==='function') return nat.pathForFile(f)||''; }catch(e){} return ''; }
 function _fsMediaLacksInfo(it){ const m=it.media||{}; if(!m.fileName) return true; if(it.kind==='video'&&(m.vcodec===undefined||m.bitDepth===undefined||!m.fps)) return true; if(it.kind==='video'&&m.vcodec&&!(m.w>0)&&!_lbtSizeTried[it.l]) return true; if(it.kind==='video'&&!(m.dur>0)&&!_lbqDurTried[it.l]) return true; return false; }   /* 16lq-webmdur */
 /* ═══ engine/names.js ═══ rules for any name: next free default name, clashes, capitals, length, refusing a used name, a rename that reaches everywhere ═══ */
+function _kzNameInUse(n,what){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+n+'" is already '+what+'. Pick another name, or rename that one first.'}); }
+/* may this destination / AUX / multiviewer take that name? true = refused, and the alert is up */
+function _kzOutNameWho(self,newName){ var n=String(newName==null?'':newName).trim(); if(!n||!self||_kzLow(self.name)===n.toLowerCase()) return ''; return _kzOutTaken(self)[n.toLowerCase()]||''; }   /* its own name, in any capitals, is free */
+function _kzOutNameRefused(self,newName){ var w=_kzOutNameWho(self,newName); if(!w) return false; _kzNameInUse(String(newName).trim(),w); return true; }
 /* 1. the name: BACKDROP, BACKDROP 2 ... the first one no other destination, AUX / DSM, I/O-only destination or
    multiviewer is using (a preset's own name for a destination counts too) */
 function _bdTaken(exceptSid){
@@ -8466,7 +8467,7 @@ function homeSetScreenName(pid, sid, v){
   const trimmed=String(v||'').trim();
   if(trimmed===cur || (!trimmed && cur===s2.name)) return;   // no-op blur
   if(!trimmed) return;   /* 16lc-vpaux (C1): an emptied box renames nothing (the redraw puts the name back; a destination's name is never blank) */
-  if(trimmed&&_kzOutRenameBlocked(s2,trimmed,null)) return;   /* 16kz-answers (C): the redraw puts the name back */
+  if(trimmed&&_kzOutNameRefused(s2,trimmed)) return;   /* 16kz-answers (C): the redraw puts the name back */
   if(typeof pushUndo==='function') pushUndo();
   try{ _scheduleDirtyCheck(); scheduleAutoSave(); }catch(e){}   /* 16ks-merge-u4 */
   { const _was=s2.name; s2.name=trimmed; _lbRenamedDest(_was,trimmed); _lbxOwnNamesGo('dest',sid); }   /* 16lc-vpaux (C1, Omar: "Rename everywhere"): typed on ANY preset's row it renames the destination in every preset and on every page (was: the first preset only, and a name for that preset on every other row); the names presets had for it go */
@@ -8790,6 +8791,13 @@ function _bdContent(sid){
   });
   return {layers:L,bgs:B,presets:P};
 }
+function _bdStrip(s){
+  var sid=s.id;
+  presets.forEach(function(p){ _BD_KEYS.forEach(function(k){ if(p[k]&&typeof p[k]==='object'&&Object.prototype.hasOwnProperty.call(p[k],sid)) delete p[k][sid]; }); });
+  delete s.bg; if(s.rotation) delete s.rotation;
+  if(typeof selLayer!=='undefined'&&selLayer&&selLayer.sid===sid) selLayer=null;
+  lbSay('a destination lost its layers',sid);
+}
 function _bdHasAny(sid){   /* something set for it in some preset (an empty map, 0 or '' is nothing) */
   return presets.some(function(p){ return _BD_KEYS.some(function(k){
     if(!(p[k]&&typeof p[k]==='object'&&Object.prototype.hasOwnProperty.call(p[k],sid))) return false;
@@ -8995,7 +9003,7 @@ function _unhideScreen(pid,sid){
   if(typeof pushUndo==='function') pushUndo();
   delete pr.hiddenScreens[sid];
   if(Object.keys(pr.hiddenScreens).length===0) delete pr.hiddenScreens;
-  _ovlEnd(_ovlT);
+  lbSay('destinations moved',_ovlT);
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   if(typeof renderTable==='function') renderTable();
   scheduleRender();
@@ -9090,7 +9098,7 @@ function _resizeSelDest(dw, dh){
   const _ovlT = (typeof _ovlBegin === 'function') ? _ovlBegin() : null;
   if(dw) updateScreenSize(s.id, 'w', parseInt(s.w) + dw);
   if(dh) updateScreenSize(s.id, 'h', parseInt(s.h) + dh);
-  if(_ovlT && typeof _ovlEnd === 'function') _ovlEnd(_ovlT);
+  if(_ovlT) lbSay('destinations moved',_ovlT);
   scheduleRender();
   if(typeof fsPresetId !== 'undefined' && fsPresetId && typeof renderFullscreen === 'function') renderFullscreen();
 }
@@ -9147,7 +9155,7 @@ function _spWrite(pid,sid,key,v){
     initStripPositions(pid);
     setPosition(p,sid,Math.max(0,parseInt(v.x)||0),Math.max(0,parseInt(v.y)||0));
   } else if(key==='rot'){
-    setRotationSmart(pid,sid,v);
+    lbSay('turn a destination',pid,sid,v);
   }
 }
 function _bgsScr(sid){ return (typeof screens!=='undefined'&&Array.isArray(screens))?screens.find(function(x){ return x&&x.id===sid; }):null; }
@@ -9189,7 +9197,7 @@ function _sysSetMetaNow(kind,id,field,value){
         const _ovlT=_ovlBegin();   /* no-overlap guard */
         s.w=parts[0];s.h=parts[1];
         _sysReflowAfterResize(id,oldW,oldH);
-        _ovlEnd(_ovlT);
+        lbSay('destinations moved',_ovlT);
       }
     } else {
       s[field]=value;
@@ -9516,7 +9524,7 @@ function _sysAddMV(){
   const existing=new Set(multiviewers.map(function(m){return m&&m.name;}).filter(Boolean));
   let nm='MV '+n;
   while(existing.has(nm)||_lbsSrcHas(nm)){n++;nm='MV '+n;}   /* 16ls-onename: never a source's name */
-  if(_lbMvClash(nm)) return;   /* 16lp-nameclash: the window adds it */
+  if(lbSay('a new multiviewer takes a used name?',nm)) return;   /* 16lp-nameclash: the window adds it */
   if(typeof pushUndo==='function') pushUndo();
   multiviewers.push({id:uid(),name:nm,connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor · not on canvas',mvPic:_mvPicRandom()});
   _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
@@ -10475,7 +10483,7 @@ function _bgsPick(pid,sid,name,noStep){
   }
   if(typeof _isDirty!=='undefined'){ _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-  _bgsAfter();
+  lbSay('a source background changed');
   return true;
 }
 /* a box a preset takes from P01 becomes its own copy (with its own BG name, so it keeps it) before it is edited */
@@ -10495,7 +10503,7 @@ function _bgsSetBox(pid,sid,patch){
   const nx=_bgsClamp({x:r0.x,y:r0.y,w:r0.w,h:r0.h});
   ['x','y','w','h'].forEach(function(k){ if(patch&&patch[k]!=null&&isFinite(patch[k])) nx[k]=Number(patch[k]); });
   _bgsClamp(nx);
-  if(nx.x===r0.x&&nx.y===r0.y&&nx.w===r0.w&&nx.h===r0.h){ _bgsSizeSync(true); return false; }
+  if(nx.x===r0.x&&nx.y===r0.y&&nx.w===r0.w&&nx.h===r0.h){ lbSay('a source background keeps its size'); return false; }
   const sized=(nx.w!==r0.w||nx.h!==r0.h);
   const u=(typeof _vpSnap==='function')?_vpSnap():null;
   const r=_bgsOwn(p,s); if(!r) return false;
@@ -10503,7 +10511,7 @@ function _bgsSetBox(pid,sid,patch){
   if(sized) _bgsResWrite(r.src,r.w,r.h);   /* 16li-fix (A4): the source's resolution is the BG's new W x H, same undo step */
   if(typeof _vpPush==='function') _vpPush(u);
   if(typeof _isDirty!=='undefined'){ _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
-  _bgsAfter();
+  lbSay('a source background changed');
   return true;
 }
 function _bgsFill(pid,sid){ const p=_bgsPre(pid), s=_bgsScr(sid); if(!p||!s) return; const f=_bgsFrame(p,s); _bgsSetBox(pid,sid,{x:f.x,y:f.y,w:f.w,h:f.h}); }
@@ -10514,7 +10522,7 @@ function _bgsResFollow(name){
   const R=_bgsRes(name); if(!R) return 0;
   let n=0;
   presets.forEach(function(p){ if(p&&p.bgBox&&typeof p.bgBox==='object') Object.keys(p.bgBox).forEach(function(sid){ const b=p.bgBox[sid]; if(b&&b.src===name&&b!==_bgsHold&&(b.w!==R.w||b.h!==R.h)){ b.w=R.w; b.h=R.h; n++; } }); });
-  if(n){ _bgsSizeSync(true); _bgsFrameSoon(); if(typeof scheduleRender==='function') scheduleRender(); if(typeof fsPresetId!=='undefined'&&fsPresetId&&typeof renderFullscreen==='function') setTimeout(renderFullscreen,0); }   /* every canvas draws the new size (a resolution changed in I/O Patch or Wire does not redraw Video Presets by itself) */
+  if(n){ lbSay('a source background has a new size'); if(typeof scheduleRender==='function') scheduleRender(); if(typeof fsPresetId!=='undefined'&&fsPresetId&&typeof renderFullscreen==='function') setTimeout(renderFullscreen,0); }   /* every canvas draws the new size (a resolution changed in I/O Patch or Wire does not redraw Video Presets by itself) */
   return n;
 }
 /* D6: the cover P01 draws for destination sid when its BG there is a clip and preset pid follows it; '' otherwise */
@@ -10591,6 +10599,10 @@ function renumberPresets(){
 
 function collapseAllPresets(){ presets.forEach(p=>p.minimized=true); scheduleRender(); }
 function expandAllPresets(){ presets.forEach(p=>p.minimized=false); scheduleRender(); }
+/* ═══ engine/say.js ═══ how the Engine talks to the rest of the app: it says WHAT HAPPENED, never who must do something about it ═══ */
+/* architect/listens.js answers. With nobody listening (the Engine on its own, in a test) nothing happens and the answer is undefined.
+   The build stops on a sentence that has no answer there, and on an answer no one asks for. */
+function lbSay(what){ return (typeof _lbHears==='function')?_lbHears.apply(null,arguments):undefined; }
 /* ═══ engine/show.js ═══ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the clean baseline, "looking is not a change", asking for a redraw ═══ */
 /* the show as it was when a slider or a number box was picked up: its Undo step */
 var _lfxSnap=null;
@@ -10894,7 +10906,7 @@ function _lbfWcAfter(){ setTimeout(function(){ if(typeof _wireRefreshIfOpen==='f
 function _lbnRedraw(){
   if(typeof _sysRefreshIfOpen==='function') _sysRefreshIfOpen();
   if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen();
-  if(typeof fsPresetId!=='undefined'&&fsPresetId&&typeof _fsRenderSources==='function') _fsRenderSources(true);
+  if(typeof fsPresetId!=='undefined'&&fsPresetId) lbSay('the source list changed');
   if(typeof renderTable==='function') renderTable();
   if(typeof scheduleRender==='function') scheduleRender();
 }
@@ -10968,7 +10980,7 @@ function _wireRemoveLogo(){
   if(typeof showMeta === 'object' && showMeta) showMeta.logo = '';
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   if(typeof _scheduleDirtyCheck === 'function') _scheduleDirtyCheck();
-  if(typeof _wireSyncTitleBlock === 'function') _wireSyncTitleBlock();
+  lbSay('the title block changed');
 }
 function _showMetaFrom(o){ const m={client:'',jobNo:'',designer:'',drawnBy:'',projectVer:'',logo:'',dates:'',address:'',format:''}; if(o&&typeof o==='object') _SHOW_META_KEYS.forEach(k=>{ if(typeof o[k]==='string') m[k]=o[k]; }); return m; }
 function setShowMeta(field,value){ if(_SHOW_META_KEYS.indexOf(field)<0) return; showMeta[field]=(value==null?'':String(value)).slice(0,field==='address'?120:60); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); if(typeof _scheduleDirtyCheck==='function') _scheduleDirtyCheck(); }
@@ -11115,7 +11127,7 @@ function _lbRestoreData(s){
   sel=null;selDSM=null;
   /* Close open property panels / pickers: they hold references to the pre-undo objects and would silently edit dead state. */
   ['layer-panel','screen-panel','dsm-panel'].forEach(function(id){ var _p=document.getElementById(id); if(_p) _p.remove(); });   /* was the phone's mbCloseInlinePanel, which the desktop used here too */
-  if(typeof closeColorPop==='function') closeColorPop();
+  lbSay('the show was put back');
   scheduleRender();
   _syncUndoButtons();
 }
@@ -11147,7 +11159,7 @@ function doRedo(){
    the show as it stands would undo nothing, so it goes. Not while a press is held or a question is still open. */
 function _lbUndoTidy(){
   try{
-    if((!_undoStack.length&&!_lbRedoKept)||_lbUN.down||_lbUNDlg()) return;
+    if((!_undoStack.length&&!_lbRedoKept)||_lbUN.down||lbSay('is a question open?')) return;
     const cur=_snapshot();
     _lbDropEmptySteps(cur);
     _syncUndoButtons(cur);
@@ -11155,7 +11167,7 @@ function _lbUndoTidy(){
 }
 function _lbUNStrip(o){ (o.presets||[]).forEach(function(p){ if(p) _LB_VIEW_KEYS.eachPreset.forEach(function(k){ delete p[k]; }); }); if(o.wireSettings) _LB_UN_VIEW_KEYS.forEach(function(k){ delete o.wireSettings[k]; }); if(o.ioAdvanced) _LB_VIEW_KEYS.ioAdvanced.forEach(function(k){ delete o.ioAdvanced[k]; }); return JSON.stringify(o); }   /* 16ks: reads the ONE list */
 function _lbUNSameContent(a,b){ try{ var A=JSON.parse(a), B=JSON.parse(b); if((((A.wireAdvanced||{})._activePageId)||'')!==(((B.wireAdvanced||{})._activePageId)||'')) return true; return _lbUNStrip(A)===_lbUNStrip(B); }catch(e){ return false; } }
-function _lbUNOpen(kind,el){ var n=_undoStack.length; return {kind:kind,el:el||null,snap:_snapshot(),stack:_undoStack,n:n,top:n?_undoStack[n-1]:null,saved:_savedState,pages:_lbUNPages(),dlg:_lbUNDlg()}; }
+function _lbUNOpen(kind,el){ var n=_undoStack.length; return {kind:kind,el:el||null,snap:_snapshot(),stack:_undoStack,n:n,top:n?_undoStack[n-1]:null,saved:_savedState,pages:lbSay('which pages are open?'),dlg:lbSay('is a question open?')}; }
 function _lbUNSettle(t){ try{ _lbUNSettle0(t); }finally{ if(t) _lbUndoTidy(); } }   /* 16ks */
 function _lbUNSettle0(t){
   if(!t) return;
@@ -11167,12 +11179,12 @@ function _lbUNSettle0(t){
     var n=_undoStack.length, top=n?_undoStack[n-1]:null, cur=_snapshot(), pushed=(n!==t.n||top!==t.top), covered=pushed||follow;
     if(cur!==t.snap){
       if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-      if(_lbUNPages()===t.pages&&!_lbUNSameContent(t.snap,cur)){
+      if(lbSay('which pages are open?')===t.pages&&!_lbUNSameContent(t.snap,cur)){
         if(!pushed){ if(!follow){ pushUndoFrom(t.snap); covered=true; } }
         else if(((n===t.n+1)||(n===t.n&&n>=50))&&top!==t.snap&&(top===cur||t.kind==='fld')){ _undoStack[n-1]=t.snap; }
       }
     }
-    var dlgNow=_lbUNDlg();
+    var dlgNow=lbSay('is a question open?');
     if(t.dlg&&dlgNow&&cur===t.snap&&!pushed) return;
     _lbUN.last={covered:covered,asked:dlgNow&&(!t.dlg||follow||pushed||cur!==t.snap)};
   }catch(e){}
@@ -11935,6 +11947,7 @@ function _fsSourceNames(){
   const names=(typeof _srcNameOrder==='function')?_srcNameOrder():[];
   return names.filter(n=>n&&String(n).trim());
 }
+function _fsPickedSrcName(){ if(!selLayer) return ''; return (selLayer.n?getL(selLayer.pid,selLayer.sid,selLayer.n):getBgName(selLayer.pid,selLayer.sid))||''; }
 function _fsSetContentNotes(val){ if(!selLayer) return; const v=_fsPickedSrcName(); const it=_srcLib(v); if(!it) return; if(typeof pushUndo==='function') pushUndo(); _srcPut(it,{notes:(val||'').slice(0,200)}); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
 /* ═══ engine/wire-data.js ═══ the Wire drawings as data: pages, tiles, cables, routers, switchers, Simple's layout, hand-made cards, clean-ups ═══ */
 // 16iu: the last page is always a spare — once it holds anything, the next one appears (up to 25), the I/O Patch rule.
@@ -13192,7 +13205,7 @@ function _wireAdvAddRouter(n){
   // especially helpful for 30x40 matrices that wouldn't otherwise fit on
   // screen at the current zoom. requestAnimationFrame waits for the SVG
   // re-render to settle before Fit reads its dimensions.
-  requestAnimationFrame(function(){ if(typeof _wireZoomFit === 'function') _wireZoomFit(id); });
+  requestAnimationFrame(function(){ lbSay('Wire: bring it into view',id); });
 }
 // Asymmetric router (Sources count ≠ Destinations count allowed) — same plain
 // router tile; rows past the smaller side render dead on that side.
@@ -13223,7 +13236,7 @@ function _wireAdvAddRouterAsym(nIn, nOut){
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   _wireRender();
-  requestAnimationFrame(function(){ if(typeof _wireZoomFit === 'function') _wireZoomFit(id); });
+  requestAnimationFrame(function(){ lbSay('Wire: bring it into view',id); });
 }
 
 // ── Switcher I/O (2026-07-04) — a router-tile variant with ASYMMETRIC in/out
@@ -13259,7 +13272,7 @@ function _wireAdvAddSwitcher(model, nIn, nOut){
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   _wireRender();
-  requestAnimationFrame(function(){ if(typeof _wireZoomFit === 'function') _wireZoomFit(id); });
+  requestAnimationFrame(function(){ lbSay('Wire: bring it into view',id); });
 }
 // 16ix: a tile built from an Advanced I/O Patch page — inputs = its sources (backup right under its primary),
 // outputs = its destinations then multiviewers, names typed in (they stay until a wire renames them).
@@ -13278,7 +13291,7 @@ function _wireAdvAddPatchTile(pageIdx){
   wireAdvanced.routers.push({ id: 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), kind: 'switcher', color: _wireRandomPaletteColor(), hdr: _WTL_HDR, title: String(pg.name||'PATCH').toUpperCase(), label: inC+' IN \u00b7 '+outC+' OUT', size: size, inC: inC, outC: outC, x: cx, y: cy, inputs: inputs, outputs: outputs, patchPage: pg.id, patchUid: pg.uid || '' });
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   _wireRender();
-  requestAnimationFrame(function(){ if(typeof _wireZoomFit==='function') _wireZoomFit((wireAdvanced.routers[wireAdvanced.routers.length - 1] || {}).id); });
+  requestAnimationFrame(function(){ lbSay('Wire: bring it into view',(wireAdvanced.routers[wireAdvanced.routers.length - 1] || {}).id); });
 }
 // 16ja (Omar): a tile built from a patch page keeps that page's name — the tile's name box is locked and a rename on the
 // patch side flows here (and to the I/O Tools list, which reads the page name live). A tile whose page is gone unlocks.
@@ -13432,7 +13445,7 @@ function _wireAdvAddDevice(kind, nIn, nOut){
   wireAdvanced.devices.push({ id: id, kind: isSw ? 'switch' : 'converter', color: _wireRandomPaletteColor(), hdr: isSw ? _WTL_HDR : _WTL_HDR_D, name: '', x: 80, y: (all.length ? bottom + 60 : 80), ins: mk(inC, isSw ? 'Ethernet' : ''), outs: mk(outC, '') });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   _wireRender();
-  requestAnimationFrame(function(){ if(typeof _wireZoomFit === 'function') _wireZoomFit(id); });
+  requestAnimationFrame(function(){ lbSay('Wire: bring it into view',id); });
 }
 
 // Field-update callbacks from the router tile's inputs/selects.
@@ -13442,7 +13455,7 @@ function _wireAdvRouterField(routerId, field, value){
   if(!r) return;
   if(typeof pushUndo === 'function') pushUndo();
   r[field] = value;
-  if(field === 'title') _wtlRefreshPic('router', routerId);   /* 16ld-tools: the picture box shows the new name, nothing redraws */
+  if(field === 'title') lbSay('a tool has a new name','router', routerId);   /* 16ld-tools: the picture box shows the new name, nothing redraws */
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   // Skip full re-render here — input is already at its new value and we
   // don't want the field to lose focus mid-edit.
@@ -13945,7 +13958,7 @@ function _wireCleanUp(){
   dsmz.forEach(d => { d.x = x; d.y = y; y += TILE_H + GAP_Y; });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   _wireRender();
-  requestAnimationFrame(function(){ if(typeof _wireZoomFit === 'function') _wireZoomFit(); });
+  requestAnimationFrame(function(){ lbSay('Wire: bring it into view'); });
 }
 function _wireResetLayout(){
   if(wireSettings && wireSettings.wireView === 'advanced'){ _wireCleanUp(); return; }   /* Advanced: the three columns (undoable); the Simple layout is left alone */
@@ -16292,6 +16305,8 @@ function _lbDownscaleImage(dataURL, maxDim, cb){
   im.onerror=function(){ cb(dataURL); };
   im.src=dataURL;
 }
+function _lbConnIcoHTML(conn){ const k=_lbConnIconKey(conn); return k?_lbIcoHTML(k):''; }
+function _lbTypeIcoHTML(isSrc,raw){ const k=_lbTypeIconKey(isSrc,raw); return k?_lbIcoHTML(k):''; }
 function _lbIcoHTML(key,extra){
   const p=_LB_ICONS[key]; if(!p) return '';
   return '<svg class="lb-ico lb-ico-'+key+(extra?' '+extra:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
@@ -22560,15 +22575,11 @@ function _bdWhat(c){
   return parts.join(' and ')+' in '+c.presets+' preset'+(c.presets>1?'s':'');
 }
 function _bdNoBlendAlert(names){ showAlert({variant:'warning', title:_BD_NO_BLEND, message:'A backdrop takes no video, so it never blends: '+names.join(', ')+'. Nothing was changed.'}); }
-function _kzNameInUse(n,what){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Name in use',message:'"'+n+'" is already '+what+'. Pick another name, or rename that one first.'}); }
 /* (C) true = refused: the alert is up and the box (if one is given) reads the old name again */
 function _kzOutRenameBlocked(self,newName,inputEl,oldName){
-  var n=String(newName==null?'':newName).trim(); if(!n||!self) return false;
-  if(_kzLow(self.name)===n.toLowerCase()) return false;   /* its own name (in any case) */
-  var w=_kzOutTaken(self)[n.toLowerCase()]; if(!w) return false;
+  if(!_kzOutNameWho(self,newName)) return false;
   if(inputEl){ var o=(oldName!=null)?String(oldName):String(self.name||''); inputEl.value=o; if(inputEl.dataset) inputEl.dataset.sysOldName=o; }
-  _kzNameInUse(n,w);
-  return true;
+  return _kzOutNameRefused(self,newName);
 }
 function _kzOneScreenAlert(){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'Cannot make it a backdrop',message:_KZ_ONE_SCREEN+'. This is the only screen left: keep or add another screen first.'}); }
 /* (O) the question, said plainly: list = [{s, c: its content, nm: the name it gets, L, H: its size in inches}] */
@@ -25020,6 +25031,49 @@ function _fxSlotStyle(router,text){
   const fs=Math.max(6,Math.floor(Math.min(12,room/(n*0.61))*4)/4);
   return (fs<12)?(' style="font-size:'+fs+'px"'):'';
 }
+/* ═══ architect/listens.js ═══ when the Engine says something happened, this is who reacts: the one link from the Engine to the tools and the screen ═══ */
+/* One line per sentence. It runs at once, in the Engine's turn; what it returns goes back to the Engine (only the questions need that).
+   A new reaction is a line here, never a call from the Engine. */
+function _lbHears(what,a,b,c,d,e){
+  switch(what){
+    /* the show and its file */
+    case 'an empty show is ready':            return openQS();
+    case 'another show is coming':            return closeQS();
+    case 'a show was opened':                 return buildModalSwatches();
+    case 'the show was put back':             return closeColorPop();                     /* Undo, Redo: a colour window would write into the show that is gone */
+    case 'it was saved':                      return _showAutoSaveIndicator(false,a);     /* a: the words */
+    case 'it could not be saved':             return _showAutoSaveIndicator(true);        /* a silent failure loses shows */
+    case 'the modifiers are set':             _advReflectMenu(); return _advReflectBtn();
+    /* questions the Engine asks before it goes on */
+    case 'is a question open?':               return _lbUNDlg();
+    case 'is the question window open?':      return _cbDlgUp();
+    case 'is the draft question open?':       return _lbDraftPromptOpen();
+    case 'which pages are open?':             return _lbUNPages();
+    case 'what colour has the look?':         return _wireCssVar(a,b);                    /* a: the name of the colour, b: the one it has without a look */
+    case 'a new multiviewer takes a used name?': return _lbMvClash(a);                    /* true: the window adds it */
+    /* destinations, layers, backgrounds */
+    case 'destinations moved':                return _ovlEnd(a);                          /* a: what _ovlBegin gave. A new overlap is put back or asked about */
+    case 'turn a destination':                return setRotationSmart(a,b,c);             /* preset, destination, degrees */
+    case 'a combined screen was switched':    return _refreshBlendPopup();
+    case 'what is picked changed':            return renderFsPanel();
+    case 'a layer is gone':                   return closeLayerPanel();
+    case 'a layer has a new size':            return syncLayerPanel(a,b,c,d,e);           /* preset, destination, layer, width, height */
+    case 'a destination lost its layers':     return _lbPanelGoneWith(a);
+    case 'a source background changed':       return _bgsAfter();
+    case 'a source background has a new size': _bgsSizeSync(true); return _bgsFrameSoon();
+    case 'a source background keeps its size': return _bgsSizeSync(true);
+    /* sources, the I/O Patch */
+    case 'the source list changed':           return _fsRenderSources(true);
+    case 'set for all':                       return _sysApplyToAll(a,b,c);
+    case 'set for all on a page':             return _ioAdvApplyToAll(a,b,c);
+    /* Wire */
+    case 'the title block changed':           return _wireSyncTitleBlock();
+    case 'a tool has a new name':             return _wtlRefreshPic(a,b);
+    case 'Wire: bring it into view':          return _wireZoomFit(a);                     /* a: one tool; none: the whole drawing */
+  }
+}
+/* the Layer panel stands open on a destination that just became a backdrop: it closes */
+function _lbPanelGoneWith(sid){ var lp=document.getElementById('layer-panel'); if(lp&&lp.dataset&&lp.dataset.sid===sid){ try{ closeLayerPanel(); }catch(e){} } }
 /* ═══ architect/io-patch/advanced.js ═══ I/O Patch, what happens: drawing the Advanced pages, their rows and page tabs ═══ */
 let _ioAdvEditing=null;
 function _sysMachineClass(meta){ const t=_sysMachineRaw(meta); return t?('mtype-'+t.toLowerCase().replace(/\s+/g,'-')):''; }
@@ -26457,7 +26511,6 @@ function fsSwitchPreset(pid){
 }
 /* ══ VPADV-CLICKTHROUGH-1 (2026-09-21): Video Presets > Advanced click-through fixes. Self-contained: helpers + three listeners. ══ */
 /* A3: the source name of whatever is picked, a layer or the BG */
-function _fsPickedSrcName(){ if(!selLayer) return ''; return (selLayer.n?getL(selLayer.pid,selLayer.sid,selLayer.n):getBgName(selLayer.pid,selLayer.sid))||''; }
 function _fsAssignLayer(pid,sid,n,name){
   if(!pid||!sid||!n) return;
   if(typeof homeSetL==='function') homeSetL(pid,sid,n,name); else setL(pid,sid,n,name);
@@ -29550,13 +29603,6 @@ let pickerTarget=null;
 
 var _lfxLock=true;   // 16js: a layer keeps the picture's shape unless you unlock it
 var _lfxClip={};
-function _bdStrip(s){
-  var sid=s.id;
-  presets.forEach(function(p){ _BD_KEYS.forEach(function(k){ if(p[k]&&typeof p[k]==='object'&&Object.prototype.hasOwnProperty.call(p[k],sid)) delete p[k][sid]; }); });
-  delete s.bg; if(s.rotation) delete s.rotation;
-  if(typeof selLayer!=='undefined'&&selLayer&&selLayer.sid===sid) selLayer=null;
-  var lp=document.getElementById('layer-panel'); if(lp&&lp.dataset&&lp.dataset.sid===sid&&typeof closeLayerPanel==='function'){ try{ closeLayerPanel(); }catch(e){} }
-}
 function _vpApplyLayerSize(pop,pid,sid,n){ var u=_vpSnap(); applyLayerSize(pop,pid,sid,n); _vpPush(u); }
 function _lsWheel(ev,el){
   if(!el||el.scrollWidth<=el.clientWidth+1) return;

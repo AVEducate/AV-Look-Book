@@ -301,7 +301,7 @@ function _lbfWcAfter(){ setTimeout(function(){ if(typeof _wireRefreshIfOpen==='f
 function _lbnRedraw(){
   if(typeof _sysRefreshIfOpen==='function') _sysRefreshIfOpen();
   if(typeof _wireRefreshIfOpen==='function') _wireRefreshIfOpen();
-  if(typeof fsPresetId!=='undefined'&&fsPresetId&&typeof _fsRenderSources==='function') _fsRenderSources(true);
+  if(typeof fsPresetId!=='undefined'&&fsPresetId) lbSay('the source list changed');
   if(typeof renderTable==='function') renderTable();
   if(typeof scheduleRender==='function') scheduleRender();
 }
@@ -375,7 +375,7 @@ function _wireRemoveLogo(){
   if(typeof showMeta === 'object' && showMeta) showMeta.logo = '';
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   if(typeof _scheduleDirtyCheck === 'function') _scheduleDirtyCheck();
-  if(typeof _wireSyncTitleBlock === 'function') _wireSyncTitleBlock();
+  lbSay('the title block changed');
 }
 function _showMetaFrom(o){ const m={client:'',jobNo:'',designer:'',drawnBy:'',projectVer:'',logo:'',dates:'',address:'',format:''}; if(o&&typeof o==='object') _SHOW_META_KEYS.forEach(k=>{ if(typeof o[k]==='string') m[k]=o[k]; }); return m; }
 function setShowMeta(field,value){ if(_SHOW_META_KEYS.indexOf(field)<0) return; showMeta[field]=(value==null?'':String(value)).slice(0,field==='address'?120:60); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); if(typeof _scheduleDirtyCheck==='function') _scheduleDirtyCheck(); }
@@ -522,7 +522,7 @@ function _lbRestoreData(s){
   sel=null;selDSM=null;
   /* Close open property panels / pickers: they hold references to the pre-undo objects and would silently edit dead state. */
   ['layer-panel','screen-panel','dsm-panel'].forEach(function(id){ var _p=document.getElementById(id); if(_p) _p.remove(); });   /* was the phone's mbCloseInlinePanel, which the desktop used here too */
-  if(typeof closeColorPop==='function') closeColorPop();
+  lbSay('the show was put back');
   scheduleRender();
   _syncUndoButtons();
 }
@@ -554,7 +554,7 @@ function doRedo(){
    the show as it stands would undo nothing, so it goes. Not while a press is held or a question is still open. */
 function _lbUndoTidy(){
   try{
-    if((!_undoStack.length&&!_lbRedoKept)||_lbUN.down||_lbUNDlg()) return;
+    if((!_undoStack.length&&!_lbRedoKept)||_lbUN.down||lbSay('is a question open?')) return;
     const cur=_snapshot();
     _lbDropEmptySteps(cur);
     _syncUndoButtons(cur);
@@ -562,7 +562,7 @@ function _lbUndoTidy(){
 }
 function _lbUNStrip(o){ (o.presets||[]).forEach(function(p){ if(p) _LB_VIEW_KEYS.eachPreset.forEach(function(k){ delete p[k]; }); }); if(o.wireSettings) _LB_UN_VIEW_KEYS.forEach(function(k){ delete o.wireSettings[k]; }); if(o.ioAdvanced) _LB_VIEW_KEYS.ioAdvanced.forEach(function(k){ delete o.ioAdvanced[k]; }); return JSON.stringify(o); }   /* 16ks: reads the ONE list */
 function _lbUNSameContent(a,b){ try{ var A=JSON.parse(a), B=JSON.parse(b); if((((A.wireAdvanced||{})._activePageId)||'')!==(((B.wireAdvanced||{})._activePageId)||'')) return true; return _lbUNStrip(A)===_lbUNStrip(B); }catch(e){ return false; } }
-function _lbUNOpen(kind,el){ var n=_undoStack.length; return {kind:kind,el:el||null,snap:_snapshot(),stack:_undoStack,n:n,top:n?_undoStack[n-1]:null,saved:_savedState,pages:_lbUNPages(),dlg:_lbUNDlg()}; }
+function _lbUNOpen(kind,el){ var n=_undoStack.length; return {kind:kind,el:el||null,snap:_snapshot(),stack:_undoStack,n:n,top:n?_undoStack[n-1]:null,saved:_savedState,pages:lbSay('which pages are open?'),dlg:lbSay('is a question open?')}; }
 function _lbUNSettle(t){ try{ _lbUNSettle0(t); }finally{ if(t) _lbUndoTidy(); } }   /* 16ks */
 function _lbUNSettle0(t){
   if(!t) return;
@@ -574,12 +574,12 @@ function _lbUNSettle0(t){
     var n=_undoStack.length, top=n?_undoStack[n-1]:null, cur=_snapshot(), pushed=(n!==t.n||top!==t.top), covered=pushed||follow;
     if(cur!==t.snap){
       if(typeof scheduleAutoSave==='function') scheduleAutoSave();
-      if(_lbUNPages()===t.pages&&!_lbUNSameContent(t.snap,cur)){
+      if(lbSay('which pages are open?')===t.pages&&!_lbUNSameContent(t.snap,cur)){
         if(!pushed){ if(!follow){ pushUndoFrom(t.snap); covered=true; } }
         else if(((n===t.n+1)||(n===t.n&&n>=50))&&top!==t.snap&&(top===cur||t.kind==='fld')){ _undoStack[n-1]=t.snap; }
       }
     }
-    var dlgNow=_lbUNDlg();
+    var dlgNow=lbSay('is a question open?');
     if(t.dlg&&dlgNow&&cur===t.snap&&!pushed) return;
     _lbUN.last={covered:covered,asked:dlgNow&&(!t.dlg||follow||pushed||cur!==t.snap)};
   }catch(e){}

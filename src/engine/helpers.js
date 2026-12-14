@@ -53,8 +53,6 @@ function hexToRgb(hex){
 }
 
 function rgbToHex(r,g,b){return'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');}
-function _lbConnIcoHTML(conn){ const k=_lbConnIconKey(conn); return k?_lbIcoHTML(k):''; }
-function _lbTypeIcoHTML(isSrc,raw){ const k=_lbTypeIconKey(isSrc,raw); return k?_lbIcoHTML(k):''; }
 function _iogIdAttr(v){ return String(v==null?'':v).replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
 function _wtlHash(s){ let h = 2166136261; s = String(s == null ? '' : s); for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function _wtlLum(hex){ const v = [1, 3, 5].map(function(i){ const c = parseInt(hex.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }

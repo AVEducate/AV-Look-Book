@@ -1254,7 +1254,7 @@ function _wireAdvAddRouter(n){
   // especially helpful for 30x40 matrices that wouldn't otherwise fit on
   // screen at the current zoom. requestAnimationFrame waits for the SVG
   // re-render to settle before Fit reads its dimensions.
-  requestAnimationFrame(function(){ if(typeof _wireZoomFit === 'function') _wireZoomFit(id); });
+  requestAnimationFrame(function(){ lbSay('Wire: bring it into view',id); });
 }
 // Asymmetric router (Sources count ≠ Destinations count allowed) — same plain
 // router tile; rows past the smaller side render dead on that side.
@@ -1285,7 +1285,7 @@ function _wireAdvAddRouterAsym(nIn, nOut){
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   _wireRender();
-  requestAnimationFrame(function(){ if(typeof _wireZoomFit === 'function') _wireZoomFit(id); });
+  requestAnimationFrame(function(){ lbSay('Wire: bring it into view',id); });
 }
 
 // ── Switcher I/O (2026-07-04) — a router-tile variant with ASYMMETRIC in/out
@@ -1321,7 +1321,7 @@ function _wireAdvAddSwitcher(model, nIn, nOut){
   });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   _wireRender();
-  requestAnimationFrame(function(){ if(typeof _wireZoomFit === 'function') _wireZoomFit(id); });
+  requestAnimationFrame(function(){ lbSay('Wire: bring it into view',id); });
 }
 // 16ix: a tile built from an Advanced I/O Patch page — inputs = its sources (backup right under its primary),
 // outputs = its destinations then multiviewers, names typed in (they stay until a wire renames them).
@@ -1340,7 +1340,7 @@ function _wireAdvAddPatchTile(pageIdx){
   wireAdvanced.routers.push({ id: 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), kind: 'switcher', color: _wireRandomPaletteColor(), hdr: _WTL_HDR, title: String(pg.name||'PATCH').toUpperCase(), label: inC+' IN \u00b7 '+outC+' OUT', size: size, inC: inC, outC: outC, x: cx, y: cy, inputs: inputs, outputs: outputs, patchPage: pg.id, patchUid: pg.uid || '' });
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   _wireRender();
-  requestAnimationFrame(function(){ if(typeof _wireZoomFit==='function') _wireZoomFit((wireAdvanced.routers[wireAdvanced.routers.length - 1] || {}).id); });
+  requestAnimationFrame(function(){ lbSay('Wire: bring it into view',(wireAdvanced.routers[wireAdvanced.routers.length - 1] || {}).id); });
 }
 // 16ja (Omar): a tile built from a patch page keeps that page's name — the tile's name box is locked and a rename on the
 // patch side flows here (and to the I/O Tools list, which reads the page name live). A tile whose page is gone unlocks.
@@ -1494,7 +1494,7 @@ function _wireAdvAddDevice(kind, nIn, nOut){
   wireAdvanced.devices.push({ id: id, kind: isSw ? 'switch' : 'converter', color: _wireRandomPaletteColor(), hdr: isSw ? _WTL_HDR : _WTL_HDR_D, name: '', x: 80, y: (all.length ? bottom + 60 : 80), ins: mk(inC, isSw ? 'Ethernet' : ''), outs: mk(outC, '') });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   _wireRender();
-  requestAnimationFrame(function(){ if(typeof _wireZoomFit === 'function') _wireZoomFit(id); });
+  requestAnimationFrame(function(){ lbSay('Wire: bring it into view',id); });
 }
 
 // Field-update callbacks from the router tile's inputs/selects.
@@ -1504,7 +1504,7 @@ function _wireAdvRouterField(routerId, field, value){
   if(!r) return;
   if(typeof pushUndo === 'function') pushUndo();
   r[field] = value;
-  if(field === 'title') _wtlRefreshPic('router', routerId);   /* 16ld-tools: the picture box shows the new name, nothing redraws */
+  if(field === 'title') lbSay('a tool has a new name','router', routerId);   /* 16ld-tools: the picture box shows the new name, nothing redraws */
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   // Skip full re-render here — input is already at its new value and we
   // don't want the field to lose focus mid-edit.
@@ -2007,7 +2007,7 @@ function _wireCleanUp(){
   dsmz.forEach(d => { d.x = x; d.y = y; y += TILE_H + GAP_Y; });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   _wireRender();
-  requestAnimationFrame(function(){ if(typeof _wireZoomFit === 'function') _wireZoomFit(); });
+  requestAnimationFrame(function(){ lbSay('Wire: bring it into view'); });
 }
 function _wireResetLayout(){
   if(wireSettings && wireSettings.wireView === 'advanced'){ _wireCleanUp(); return; }   /* Advanced: the three columns (undoable); the Simple layout is left alone */

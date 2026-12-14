@@ -371,8 +371,8 @@ function _sysConnOptions(){
 }
 /* the writes of a connector pick, without its redraw (the bulk paths push their own undo step first) */
 function _sysConnWrite(kind,id,v){
-  if(/^(src|dst|aux|mv)-all$/.test(kind)){ _sysApplyToAll(kind,'connector',{value:v,later:true}); return; }
-  if(/^adv(src|dst|aux|mv)-all$/.test(kind)){ _ioAdvApplyToAll(kind,'connector',{value:v,later:true}); return; }
+  if(/^(src|dst|aux|mv)-all$/.test(kind)){ lbSay('set for all',kind,'connector',{value:v,later:true}); return; }
+  if(/^adv(src|dst|aux|mv)-all$/.test(kind)){ lbSay('set for all on a page',kind,'connector',{value:v,later:true}); return; }
   _sysSetMeta(kind,id,'connectorType',v);
   if(kind==='src'&&typeof _wireCableSpec==='function'){ const sp=_wireCableSpec(v); if(sp) _sysSetSourceMeta(id,{wireColor:sp.color}); }
 }
@@ -555,7 +555,7 @@ function _wireCableSpec(connectorType){
   const fam = (connectorType && typeof _sysClassifyConnector === 'function') ? _sysClassifyConnector(connectorType) : 'empty';
   const f = _WIRE_CABLE_FAMILIES[fam] || (fam === 'custom' ? _WIRE_CABLE_CUSTOM : null);   /* 16kw-menus */
   if(!f) return null;
-  const color = f.cssVar ? _wireCssVar(f.cssVar, f.color) : f.color;
+  const color = f.cssVar ? (lbSay('what colour has the look?', f.cssVar, f.color) || f.color) : f.color;
   return { fam: fam, type: String(connectorType), label: f.label, color: color, dash: f.dash, sw: f.sw, roundStart: f.roundStart,
            markerEnd: 'url(#wire-arrow-' + fam + ')', markerStart: f.roundStart ? 'url(#wire-dot-' + fam + ')' : '' };
 }

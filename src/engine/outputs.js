@@ -91,6 +91,13 @@ function _bdContent(sid){
   });
   return {layers:L,bgs:B,presets:P};
 }
+function _bdStrip(s){
+  var sid=s.id;
+  presets.forEach(function(p){ _BD_KEYS.forEach(function(k){ if(p[k]&&typeof p[k]==='object'&&Object.prototype.hasOwnProperty.call(p[k],sid)) delete p[k][sid]; }); });
+  delete s.bg; if(s.rotation) delete s.rotation;
+  if(typeof selLayer!=='undefined'&&selLayer&&selLayer.sid===sid) selLayer=null;
+  lbSay('a destination lost its layers',sid);
+}
 function _bdHasAny(sid){   /* something set for it in some preset (an empty map, 0 or '' is nothing) */
   return presets.some(function(p){ return _BD_KEYS.some(function(k){
     if(!(p[k]&&typeof p[k]==='object'&&Object.prototype.hasOwnProperty.call(p[k],sid))) return false;
@@ -296,7 +303,7 @@ function _unhideScreen(pid,sid){
   if(typeof pushUndo==='function') pushUndo();
   delete pr.hiddenScreens[sid];
   if(Object.keys(pr.hiddenScreens).length===0) delete pr.hiddenScreens;
-  _ovlEnd(_ovlT);
+  lbSay('destinations moved',_ovlT);
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   if(typeof renderTable==='function') renderTable();
   scheduleRender();
@@ -391,7 +398,7 @@ function _resizeSelDest(dw, dh){
   const _ovlT = (typeof _ovlBegin === 'function') ? _ovlBegin() : null;
   if(dw) updateScreenSize(s.id, 'w', parseInt(s.w) + dw);
   if(dh) updateScreenSize(s.id, 'h', parseInt(s.h) + dh);
-  if(_ovlT && typeof _ovlEnd === 'function') _ovlEnd(_ovlT);
+  if(_ovlT) lbSay('destinations moved',_ovlT);
   scheduleRender();
   if(typeof fsPresetId !== 'undefined' && fsPresetId && typeof renderFullscreen === 'function') renderFullscreen();
 }
@@ -448,7 +455,7 @@ function _spWrite(pid,sid,key,v){
     initStripPositions(pid);
     setPosition(p,sid,Math.max(0,parseInt(v.x)||0),Math.max(0,parseInt(v.y)||0));
   } else if(key==='rot'){
-    setRotationSmart(pid,sid,v);
+    lbSay('turn a destination',pid,sid,v);
   }
 }
 function _bgsScr(sid){ return (typeof screens!=='undefined'&&Array.isArray(screens))?screens.find(function(x){ return x&&x.id===sid; }):null; }
@@ -490,7 +497,7 @@ function _sysSetMetaNow(kind,id,field,value){
         const _ovlT=_ovlBegin();   /* no-overlap guard */
         s.w=parts[0];s.h=parts[1];
         _sysReflowAfterResize(id,oldW,oldH);
-        _ovlEnd(_ovlT);
+        lbSay('destinations moved',_ovlT);
       }
     } else {
       s[field]=value;
@@ -817,7 +824,7 @@ function _sysAddMV(){
   const existing=new Set(multiviewers.map(function(m){return m&&m.name;}).filter(Boolean));
   let nm='MV '+n;
   while(existing.has(nm)||_lbsSrcHas(nm)){n++;nm='MV '+n;}   /* 16ls-onename: never a source's name */
-  if(_lbMvClash(nm)) return;   /* 16lp-nameclash: the window adds it */
+  if(lbSay('a new multiviewer takes a used name?',nm)) return;   /* 16lp-nameclash: the window adds it */
   if(typeof pushUndo==='function') pushUndo();
   multiviewers.push({id:uid(),name:nm,connectorType:'MV',resolution:'1920x1080',deviceType:'Monitor',notes:'Operator monitor · not on canvas',mvPic:_mvPicRandom()});
   _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();

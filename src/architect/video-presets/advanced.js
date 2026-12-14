@@ -434,7 +434,6 @@ function fsSwitchPreset(pid){
 }
 /* ══ VPADV-CLICKTHROUGH-1 (2026-09-21): Video Presets > Advanced click-through fixes. Self-contained: helpers + three listeners. ══ */
 /* A3: the source name of whatever is picked, a layer or the BG */
-function _fsPickedSrcName(){ if(!selLayer) return ''; return (selLayer.n?getL(selLayer.pid,selLayer.sid,selLayer.n):getBgName(selLayer.pid,selLayer.sid))||''; }
 function _fsAssignLayer(pid,sid,n,name){
   if(!pid||!sid||!n) return;
   if(typeof homeSetL==='function') homeSetL(pid,sid,n,name); else setL(pid,sid,n,name);
