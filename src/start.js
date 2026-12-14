@@ -1,4 +1,5 @@
 /* ═══ start.js ═══ what runs when the app opens, in this order ═══ */
+_lbInfoTake();
 document.addEventListener('blur',function(e){ const host=document.getElementById('io-adv'); if(!host||!e.target||!e.target.closest||!host.contains(e.target)) return; const n=e.relatedTarget; _kfBlurTo=(n&&host.contains(n))?{t:Date.now(),el:n}:null; },true);   /* where a Tab or a click is taking the focus, when the blur itself redraws the page (the Rows box) */
 document.addEventListener('click',function(e){ const c=e.target&&e.target.closest?e.target.closest('#io-adv .io-note-cell'):null; if(!c) return; e.stopPropagation(); _nwOpen(c); },true);
 document.addEventListener('keydown',function(e){
@@ -697,7 +698,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{
   cpBuildSwatches();
   // Update tab title when show name changes
   document.getElementById('show-name').addEventListener('input',()=>{
-    const v=document.getElementById('show-name').value.trim();
+    _lbInfoTake(); const v=showInfo('name').trim();
     document.title=(v||'Untitled')+' — Look Book Builder';
     scheduleAutoSave(); try{ _scheduleDirtyCheck(); }catch(e){}   /* 16ks-merge-u4 */
   });

@@ -253,17 +253,13 @@ function confirmQS(){
   if(_kzQsGate()) return;   /* 16kz-answers (C) (F): no used name, at least one screen */
   pushUndo();
   const showName=_qsNameRaw;
-  const snEl=document.getElementById('show-name');
-  if(snEl) snEl.value=showName;
+  setShowInfo('name',showName);
   document.title=showName+' — Look Book Builder';
   // Pull Date + Venue from the wizard and push them into the matching
   // toolbar inputs so the show metadata persists in the .avlb save path.
   const qsDateV=(document.getElementById('qs-date')||{}).value||'';
   const qsVenueV=((document.getElementById('qs-venue')||{}).value||'').trim()||'N/A';
-  const sdEl=document.getElementById('show-date');
-  if(sdEl) sdEl.value=qsDateV;
-  const svEl=document.getElementById('show-venue');
-  if(svEl) svEl.value=qsVenueV;
+  setShowInfo('date',qsDateV); setShowInfo('venue',qsVenueV);
   _qsApplyMeta();
 
   // Build screens — use custom names if enabled
@@ -305,8 +301,8 @@ function confirmQS(){
   // Update canvas size
   let totalW=0,maxH=0;
   for(let i=0;i<_qs.screens;i++){const r=qsGetRes(i);totalW+=r.w;maxH=Math.max(maxH,r.h);}
-  document.getElementById('cv-w').value=totalW;
-  document.getElementById('cv-h').value=maxH;
+  setShowInfo('w',totalW);
+  setShowInfo('h',maxH);
 
   closeQS();
   scheduleRender();
@@ -328,12 +324,11 @@ function confirmQSEdit(){
   const _qsGeo0=_lbQsGeoSig();
   // 1 — Show name / date / venue → live toolbar inputs. 16kt-sic-fix (4): each written only when its trimmed value differs from the
   // trimmed value the show holds (a blank venue and N/A are the same venue), so an unchanged Update Show writes nothing and Save stays off.
-  const snEl=document.getElementById('show-name');
-  if(snEl&&(snEl.value||'').trim()!==showName){ snEl.value=showName; document.title=showName+' — Look Book Builder'; }
+  if(showInfo('name').trim()!==showName){ setShowInfo('name',showName); document.title=showName+' — Look Book Builder'; }
   const qsDateV=(document.getElementById('qs-date')||{}).value||'';
   const qsVenueV=((document.getElementById('qs-venue')||{}).value||'').trim()||'N/A';
-  const sdEl=document.getElementById('show-date'); if(sdEl&&(sdEl.value||'')!==qsDateV) sdEl.value=qsDateV;
-  const svEl=document.getElementById('show-venue'); if(svEl&&(((svEl.value||'').trim())||'N/A')!==qsVenueV) svEl.value=qsVenueV;
+  if(showInfo('date')!==qsDateV) setShowInfo('date',qsDateV);
+  if((showInfo('venue').trim()||'N/A')!==qsVenueV) setShowInfo('venue',qsVenueV);
   _qsApplyMeta();
 
   // 2 — Destinations: update kept ones in place, then add / remove the delta.
@@ -416,8 +411,8 @@ function confirmQSEdit(){
   // 5 — Canvas from the reconciled destinations.
   let totalW=0,maxH=0;
   screens.forEach(function(s){ totalW+=parseInt(s.w)||0; maxH=Math.max(maxH,parseInt(s.h)||0); });
-  const cw=document.getElementById('cv-w'); if(cw) cw.value=totalW;
-  const ch=document.getElementById('cv-h'); if(ch) ch.value=maxH;
+  setShowInfo('w',totalW);
+  setShowInfo('h',maxH);
 
   _qsEditMode=false;
   closeQS();

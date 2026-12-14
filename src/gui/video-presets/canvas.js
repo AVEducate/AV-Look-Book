@@ -216,8 +216,8 @@ function vMetrics(pid){
   const area=document.getElementById('canvas-area');
   const aw=Math.max(area.clientWidth||area.offsetWidth||800, 200);
   const ah=Math.max((area.clientHeight||300)-20, 60);
-  const canvasW=_bdDrawW(Math.max(parseInt(document.getElementById('cv-w').value)||1920, 1));
-  const canvasH=_bdDrawH(Math.max(parseInt(document.getElementById('cv-h').value)||1080, 1));   /* 16kx-backdrop: drawn to scale */
+  const canvasW=_bdDrawW(Math.max(parseInt(showInfo('w'))||1920, 1));
+  const canvasH=_bdDrawH(Math.max(parseInt(showInfo('h'))||1080, 1));   /* 16kx-backdrop: drawn to scale */
   // 2026-06-15: the preset row = header (~88px) + canvas + AUX/DSM band
   // (~half the canvas height). Size the canvas so all three fit the visible
   // area, otherwise a simple show's destinations scale up tall and push the
@@ -398,8 +398,7 @@ function render(){
   syncCanvasSize();renderStats();renderCanvas();renderTable();
   _scheduleDirtyCheck();
   if(fsPresetId) renderFullscreen();
-  const sn=document.getElementById('show-name');
-  if(sn) document.title=(sn.value.trim()||'Untitled')+' — Look Book Builder';
+  document.title=(showInfo('name').trim()||'Untitled')+' — Look Book Builder';
   scheduleAutoSave();
   // Re-attach move symbol after DOM rebuild
   if(_moveSel) requestAnimationFrame(()=>_renderMoveSymbol());

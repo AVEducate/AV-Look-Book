@@ -277,9 +277,9 @@ function deletePreset(pid){
   // If all presets gone, wipe screens too and start clean
   if(presets.length===0){
     screens=[{id:uid(),name:'Destination 01',w:1920,h:1080,color:'#1a1a1a'}];
-    document.getElementById('cv-w').value=1920;
-    document.getElementById('cv-h').value=1080;
-    document.getElementById('show-name').value='';
+    setShowInfo('w',1920);
+    setShowInfo('h',1080);
+    setShowInfo('name','');
     sel=null;selLayer=null;
   }
   renumberPresets();

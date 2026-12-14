@@ -1,7 +1,7 @@
 /* ═══ exports/excel.js ═══ the cue sheet Excel and the Excel file writer ═══ */
 function _doExportCSV(){
   try{
-    const show=document.getElementById('show-name').value||'Show';
+    const show=showInfo('name')||'Show';
     const activeDSMs=dsms.filter(d=>presets.some(p=>getDSMOn(p.id,d.id)));
     const rows=[];
     // Header block
@@ -13,7 +13,7 @@ function _doExportCSV(){
       ...screens.map(s=>s.name),
       ...activeDSMs.map(d=>d.name)]);
     // Column headers — row 2: resolution per screen
-    rows.push(['','','','Canvas: '+document.getElementById('cv-w').value+'x'+document.getElementById('cv-h').value,
+    rows.push(['','','','Canvas: '+showInfo('w')+'x'+showInfo('h'),
       ...screens.map(s=>{
         const chk=checkRes(s);
         if(_bdIs(s)) return _bdSizeTxt(s);   /* 16kx-backdrop */
@@ -241,14 +241,13 @@ function _buildXlsx(rows, cellStyles, colWidths, rowHeights, sheetName, coverTit
    10 black fill, 11 white fill, 12 show name (30 bold), 13 document title (12 bold), 14 venue (18 bold), 15 dates / version (10),
    16 address (9), 17 Show Type (11 bold), 18 designer (10 bold). All Arial, centred both ways, no wrap, no borders; shrink-to-fit so a long name is never cut off. */
 function _xlsxCoverInfo(){
-  const gv=function(id){ const el=document.getElementById(id); return el?String(el.value||'').trim():''; };
   const m=(typeof showMeta==='object'&&showMeta)?showMeta:{};
   const tx=function(k){ return (typeof m[k]==='string')?m[k].trim():''; };
-  const venue=gv('show-venue');
+  const venue=showInfo('venue').trim();
   let dates=tx('dates');
-  if(!dates){ const d=gv('show-date').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(d) dates='Created '+new Date(+d[1],+d[2]-1,+d[3]).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}); }   /* 16kv-dates (Omar): a blank Show Dates prints the Date Created WITH its label, never as if it were the show's date */
+  if(!dates){ const d=showInfo('date').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/); if(d) dates='Created '+new Date(+d[1],+d[2]-1,+d[3]).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}); }   /* 16kv-dates (Omar): a blank Show Dates prints the Date Created WITH its label, never as if it were the show's date */
   const vn=tx('projectVer').replace(/^v(?:er(?:sion)?)?\.?\s*(?=\d)/i,'');
-  return {show:gv('show-name')||'Untitled Show', venue:(/^n\s*\/?\s*a$/i.test(venue)?'':venue), dates:dates, address:tx('address'), format:tx('format'), designer:tx('designer'), version:'VERSION '+(vn||'1')};
+  return {show:showInfo('name').trim()||'Untitled Show', venue:(/^n\s*\/?\s*a$/i.test(venue)?'':venue), dates:dates, address:tx('address'), format:tx('format'), designer:tx('designer'), version:'VERSION '+(vn||'1')};
 }
 function _xlsxCoverSheet(docTitle){
   const i=_xlsxCoverInfo();
@@ -310,9 +309,9 @@ function _buildXlsxMulti(sheets){
 }
 function _doExportExcel(_returnBlob){
   try{
-    const show=document.getElementById('show-name').value||'Untitled Show';
-    const cvW=document.getElementById('cv-w').value||'0';
-    const cvH=document.getElementById('cv-h').value||'0';
+    const show=showInfo('name')||'Untitled Show';
+    const cvW=showInfo('w')||'0';
+    const cvH=showInfo('h')||'0';
     const activeDSMs=dsms.filter(d=>presets.some(p=>getDSMOn(p.id,d.id)));
     const refPid=presets.length?presets[0].id:null;
 

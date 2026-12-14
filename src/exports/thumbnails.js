@@ -225,8 +225,7 @@ async function _wireDownloadAllThumbnails(){
   }
   const zipBlob = _buildBinaryZip(zipFiles);
   // Filename uses the show name (sanitised) + thumbnails.zip
-  const showEl = document.getElementById('show-name');
-  const showName = (showEl && showEl.value) ? safeFilename(showEl.value) : 'lookbook';
+  const showName = showInfo('name') ? safeFilename(showInfo('name')) : 'lookbook';
   const url = URL.createObjectURL(zipBlob);
   const a = document.createElement('a');
   a.href = url;

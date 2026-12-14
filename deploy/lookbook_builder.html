@@ -5651,8 +5651,8 @@ function _fsFitNow(){
     });
     maxX-=minX;maxY-=minY;
   }
-  document.getElementById('cv-w').value=Math.round(maxX);
-  document.getElementById('cv-h').value=Math.round(maxY);
+  setShowInfo('w',Math.round(maxX));
+  setShowInfo('h',Math.round(maxY));
   renderFullscreen();
 }
 
@@ -5827,8 +5827,7 @@ function syncCanvasSize(){
   }
   tw=tw||1920; th=th||1080;
   { const _bdR=_bdCanvasReport(tw,th); if(_bdR){ tw=_bdR.w; th=_bdR.h; } }   /* 16kx-backdrop: the Canvas size leaves backdrops out */
-  const cw=document.getElementById('cv-w');const ch=document.getElementById('cv-h');
-  if(cw)cw.value=tw;if(ch)ch.value=th;
+  setShowInfo('w',tw); setShowInfo('h',th);
 }
 /* ═══ engine/checks.js ═══ the checks before an export, and what a value prints as ═══ */
 
@@ -5864,7 +5863,7 @@ function _ioBkTypeText(name,typeText){ const p=_ioBkPrimaryNameFor(name); return
 // ── Option C: Preflight validation ───────────────────────────────────────────
 function validateProject(){
   const errors=[], warnings=[];
-  const showName=document.getElementById('show-name').value.trim();
+  const showName=showInfo('name').trim();
 
   // ── Errors (blocking) ────────────────────────────────────────────────────
   if(!showName)
@@ -5889,8 +5888,8 @@ function validateProject(){
       warnings.push('Preset '+p.code+' has no name');
   });
 
-  const cvW=parseInt(document.getElementById('cv-w').value)||0;
-  const cvH=parseInt(document.getElementById('cv-h').value)||0;
+  const cvW=parseInt(showInfo('w'))||0;
+  const cvH=parseInt(showInfo('h'))||0;
   const _lrNeed=_lbrCanvasNeed();   /* 16lr-cvcheck: the canvas the destinations need once Fit Canvas has trimmed */
   const actualW=_lrNeed?_lrNeed.w:_bdNoBd(screens).reduce((a,s)=>a+parseInt(s.w),0);
   const actualH=_lrNeed?_lrNeed.h:_bdNoBd(screens).reduce((a,s)=>Math.max(a,parseInt(s.h)),0);   /* 16kx-backdrop */
@@ -6811,12 +6810,12 @@ function getProjectState(){
   return {
     version:3,
     dsmLabel:_dsmLabel,
-    showName:document.getElementById('show-name').value,
-    showDate:(document.getElementById('show-date')||{}).value||'',
-    showVenue:(document.getElementById('show-venue')||{}).value||'',
+    showName:showInfo('name'),
+    showDate:showInfo('date'),
+    showVenue:showInfo('venue'),
     showMeta:_showMetaFrom(showMeta),
-    canvasW:document.getElementById('cv-w').value,
-    canvasH:document.getElementById('cv-h').value,
+    canvasW:showInfo('w'),
+    canvasH:showInfo('h'),
     screens,presets,customLibrary,customTypes,contentColors,dsms,multiviewers,sources,ioDests,
     srcOrder:_srcOrderOut(),   /* 16lo-srcorder */
     wireLayout,
@@ -6828,15 +6827,8 @@ function getProjectState(){
 }
 
 function _saveDownloadFallback(blob, filename, sv){   /* unsaved-16ks3: sv = _lbSaveBegin() taken with the JSON in the blob */
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download=filename;
-  a.style.display='none';
-  document.body.appendChild(a);
-  a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
+  lbSay('here is a file to download',blob,filename);
   _lbSaveEnd(sv||null,true);   /* a download has no "finished" signal: the file holds the show as it was at the click, and that is the baseline */
-  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
 }
 
 async function saveProject(ev){
@@ -6917,7 +6909,7 @@ async function loadProjectPicker(){
     } catch (e) {
       if(e && (e.name==='AbortError' || e.name==='NotAllowedError')) return;
       console.warn('[loadProjectPicker] FileSystem API failed, using hidden input:', e);
-      document.getElementById('load-file-input').click();
+      lbSay('pick a show file');
       return;
     }
     const _doLoad = async () => {
@@ -6940,7 +6932,7 @@ async function loadProjectPicker(){
     return;
   }
   // Legacy fallback
-  document.getElementById('load-file-input').click();
+  lbSay('pick a show file');
 }
 
 function loadProjectFile(input){
@@ -6975,10 +6967,10 @@ function _loadProjectFileOnLoad(e){ return _applyProjectText(e.target.result); }
    half-way puts everything back (_lbOpenKeep). */
 function _lbOpenKeep(){
   const g=[screens,presets,customLibrary,customTypes,contentColors,dsms,wireLayout,wireThumbnails,wireSettings,wireAdvanced,ioAdvanced,multiviewers,sources,ioDests,showMeta,_dsmLabel,srcOrder,ioNums,sel,selLayer,_isDirty,_lbFromDraft];
-  const ids=['show-name','show-date','show-venue','cv-w','cv-h'], box=ids.map(function(i){ return (document.getElementById(i)||{}).value; }), t=document.title;
+  const info=Object.assign({},_showInfo), t=lbSay('what is the window called?');
   return function(){
     [screens,presets,customLibrary,customTypes,contentColors,dsms,wireLayout,wireThumbnails,wireSettings,wireAdvanced,ioAdvanced,multiviewers,sources,ioDests,showMeta,_dsmLabel,srcOrder,ioNums,sel,selLayer,_isDirty,_lbFromDraft]=g;
-    ids.forEach(function(i,k){ const e=document.getElementById(i); if(e&&box[k]!==undefined) e.value=box[k]; }); document.title=t;
+    Object.keys(info).forEach(function(k){ setShowInfo(k,info[k]); }); lbSay('the window is called',t);
     try{ _updateDirtyIndicator(); scheduleRender(); }catch(e){}
   };
 }
@@ -7062,19 +7054,17 @@ function _applyProjectText(text){
     }
     if(s.dsmLabel) _dsmLabel=s.dsmLabel;
     if(s.showName){
-      document.getElementById('show-name').value=s.showName;
-      document.title=s.showName+' — Look Book Builder';
+      setShowInfo('name',s.showName);
+      lbSay('the window is called',s.showName+' — Look Book Builder');
     } else if(typeof s.showName==='string'){
-      document.getElementById('show-name').value='';
-      document.title='Untitled — Look Book Builder';
+      setShowInfo('name','');
+      lbSay('the window is called','Untitled — Look Book Builder');
     }
-    const _sd=document.getElementById('show-date');
-    if(_sd) _sd.value=(typeof s.showDate==='string')?s.showDate:'';
-    const _sv=document.getElementById('show-venue');
-    if(_sv) _sv.value=(typeof s.showVenue==='string')?s.showVenue:'';
+    setShowInfo('date',(typeof s.showDate==='string')?s.showDate:'');
+    setShowInfo('venue',(typeof s.showVenue==='string')?s.showVenue:'');
     showMeta=_showMetaFrom(s.showMeta);
-    if(s.canvasW) document.getElementById('cv-w').value=s.canvasW;
-    if(s.canvasH) document.getElementById('cv-h').value=s.canvasH;
+    if(s.canvasW) setShowInfo('w',s.canvasW);
+    if(s.canvasH) setShowInfo('h',s.canvasH);
     sel=null; selLayer=null;
     // Seed strip positions BEFORE capturing the baseline — the first render
     // would otherwise write p.positions and instantly mark the load dirty.
@@ -7161,12 +7151,12 @@ function _writeAutoSaveNow(){
       ioAdvanced,   /* 16kh: the browser draft left the I/O Patch Advanced pages out, so restoring a draft wiped them (the desktop app was not affected) */
       /* 16lc-vpcards-fix4 (H1): no ioNums in the draft, as in the v0.8.2 candidate */
       dsmLabel:_dsmLabel,
-      showName:document.getElementById('show-name').value,
-      showDate:(document.getElementById('show-date')||{}).value||'',
-      showVenue:(document.getElementById('show-venue')||{}).value||'',
+      showName:showInfo('name'),
+      showDate:showInfo('date'),
+      showVenue:showInfo('venue'),
       showMeta:_showMetaFrom(showMeta),
-      canvasW:document.getElementById('cv-w').value,
-      canvasH:document.getElementById('cv-h').value,
+      canvasW:showInfo('w'),
+      canvasH:showInfo('h'),
       _savedAt:Date.now()
     });
     localStorage.setItem(_AUTO_SAVE_KEY,state);
@@ -7240,14 +7230,12 @@ function restoreAutoSave(){
           _pageData: (s.wireAdvanced._pageData && typeof s.wireAdvanced._pageData === 'object') ? s.wireAdvanced._pageData : {}
         } : { sources: [], dests: [], dsms: [], wires: [], routers: [], customSources: [], customDests: [], customDsms: [] };
         _wireAdvMergeCustomLibrary();   /* 28a: an older draft's per-page custom lists become the one library */
-        if(s.showName)document.getElementById('show-name').value=s.showName;
-        const _asd=document.getElementById('show-date');
-        if(_asd && typeof s.showDate==='string') _asd.value=s.showDate;
-        const _asv=document.getElementById('show-venue');
-        if(_asv && typeof s.showVenue==='string') _asv.value=s.showVenue;
+        if(s.showName)setShowInfo('name',s.showName);
+        if(typeof s.showDate==='string') setShowInfo('date',s.showDate);
+        if(typeof s.showVenue==='string') setShowInfo('venue',s.showVenue);
         showMeta=_showMetaFrom(s.showMeta);
-        if(s.canvasW)document.getElementById('cv-w').value=s.canvasW;
-        if(s.canvasH)document.getElementById('cv-h').value=s.canvasH;
+        if(s.canvasW)setShowInfo('w',s.canvasW);
+        if(s.canvasH)setShowInfo('h',s.canvasH);
         /* 16kt-canvas-draft (Omar, decision 23): the draft comes back exactly as it was written, blends, dead space and free
            placement included, the same as opening a file. The 2026-06-04 re-pack to the flush strip is gone. Missing positions
            are seeded BEFORE the baseline (as _applyProjectText does), so the first draw writes nothing and the draft opens clean. */
@@ -7302,14 +7290,13 @@ function newShow(){
     _updateDirtyIndicator();
     _fileHandle=null; // Next Save will prompt for a fresh file location.
     _dsmRemoveConfirmed=false; // fresh project re-asks before first removal
-    document.getElementById('show-name').value='';
-    const _nsd=document.getElementById('show-date'); if(_nsd) _nsd.value='';
-    const _nsv=document.getElementById('show-venue'); if(_nsv) _nsv.value='';
+    setShowInfo('name','');
+    setShowInfo('date',''); setShowInfo('venue','');
     showMeta=_showMetaFrom(null);
     _dsmLabel='AUX';   // fresh show starts on the default label
-    document.getElementById('cv-w').value='1920';
-    document.getElementById('cv-h').value='1080';
-    document.title='Look Book Builder';
+    setShowInfo('w','1920');
+    setShowInfo('h','1080');
+    lbSay('the window is called','Look Book Builder');
     localStorage.removeItem(_AUTO_SAVE_KEY);
     /* 16lh-mods (Omar 2026-10-08 "Remember all Modifiers"): a new show keeps the Modifiers switches as they are. The phone keeps
        the 2026-06-02 reset (every switch off, the stored value cleared) exactly as before. */
@@ -7346,7 +7333,7 @@ function newShow(){
   _doNew();
 }
 function showFileName(suffix){
-  const raw=document.getElementById('show-name').value.trim()||'Show Title';
+  const raw=showInfo('name').trim()||'Show Title';
   const safe=raw.replace(/[^a-z0-9_\-\s]/gi,'').trim().replace(/\s+/g,'_')||'show';
   return safe+(suffix?'_'+suffix:'');
 }
@@ -9793,7 +9780,7 @@ function _ioAdvRowFrom(kind,o,name,res){ const r=_ioAdvBlank(kind); r.name=name|
 function _ioAdvSeedFromSimple(noUndo){
   _ioAdvEnsurePages();
   const p0=ioAdvanced.pages[0]; if(!p0) return false;
-  const showEl=document.getElementById('show-name'); const nm=String((showEl&&showEl.value)||'').trim().slice(0,32);
+  const nm=showInfo('name').trim().slice(0,32);
   if(nm && /^page\s*1$/i.test(p0.name||'')) p0.name=nm;
   if(_ioAdvPageUsed(p0)) return false;
   const names=_sysIoSources(); const scr=(typeof screens!=='undefined'?screens:[]).filter(function(o){ return o&&!_bdIs(o)&&!_outIoOff(o); }); const ax=(typeof dsms!=='undefined'?dsms:[]).filter(function(o){ return !!o&&!_outIoOff(o); });   /* 16lo-delwin */ const io=(typeof ioDests!=='undefined'?ioDests:[]).filter(Boolean); const mvs=(typeof multiviewers!=='undefined'?multiviewers:[]).filter(Boolean);
@@ -10404,9 +10391,9 @@ function deletePreset(pid){
   // If all presets gone, wipe screens too and start clean
   if(presets.length===0){
     screens=[{id:uid(),name:'Destination 01',w:1920,h:1080,color:'#1a1a1a'}];
-    document.getElementById('cv-w').value=1920;
-    document.getElementById('cv-h').value=1080;
-    document.getElementById('show-name').value='';
+    setShowInfo('w',1920);
+    setShowInfo('h',1080);
+    setShowInfo('name','');
     sel=null;selLayer=null;
   }
   renumberPresets();
@@ -10710,9 +10697,17 @@ let wireSettings = { wireView: 'simple', wireStyle: 'curved', panes: { src: true
 // routers[]        — router-matrix instances: { id, label, size, x, y,
 //                     inputs:[{name}], outputs:[{name, assignedInput}] }.
 let wireAdvanced = { sources: [], dests: [], dsms: [], wires: [], routers: [], customSources: [], customDests: [], customDsms: [] };
-// 16ee: drawing title-block info (RCM-style). Show name / date / venue keep
-// living in the toolbar inputs (#show-name / #show-date / #show-venue); these
-// are the EXTRA fields. Persisted via getProjectState() as `showMeta`; like
+/* The show's own name, date created, venue and canvas size, always text. They used to live only in the boxes of the toolbar, and every part of
+   the app went to read them there. Now the show holds them and the boxes show them: showInfo(k) reads, setShowInfo(k,v) writes, nothing else
+   does. k: 'name', 'date', 'venue', 'w', 'h'. Saved in the show file; as before, not part of an Undo step. */
+const _showInfo={name:'',date:'',venue:'',w:'1920',h:'1080'};
+function showInfo(k){ return _showInfo[k]; }
+function setShowInfo(k,v){
+  v=String((v===null||v===undefined)?'':v); if(k!=='date'&&k!=='venue') v=v.replace(/[\r\n]/g,'');   /* one line, as a box keeps it */
+  _showInfo[k]=v; lbSay('the show is named, dated or sized',k,v);
+}
+// 16ee: drawing title-block info (RCM-style): the fields BESIDE the show's name, date and venue
+// (_showInfo, above). Persisted via getProjectState() as `showMeta`; like
 // the show name they are NOT undo-tracked (typing in a text field isn't an
 // undo step anywhere else in the app either).
 const _SHOW_META_KEYS=['client','jobNo','designer','drawnBy','projectVer','logo','dates','address','format'];   // 16el: logo = data URL (set directly, not via setShowMeta's 60-char cap)
@@ -10938,23 +10933,21 @@ function _wireDirtyAfterEdit(){
 // is focused so a re-render mid-typing never clobbers the user). Bound ONCE
 // (guard flag) because the markup is static, not rebuilt per render.
 function _wireTitleBlockRead(field){
-  if(field === 'project') return (document.getElementById('show-name') || {}).value || '';
-  if(field === 'date')    return (document.getElementById('show-date') || {}).value || '';
-  if(field === 'venue')   return (document.getElementById('show-venue') || {}).value || '';
+  if(field === 'project') return showInfo('name');
+  if(field === 'date')    return showInfo('date');
+  if(field === 'venue')   return showInfo('venue');
   return (showMeta && typeof showMeta[field] === 'string') ? showMeta[field] : '';
 }
 function _wireTitleBlockWrite(field, value){
   const v = (value == null ? '' : String(value));
   if(v === _wireTitleBlockRead(field)) return;   /* unsaved-16ks3: clicked in and left, nothing typed: nothing is written. A blank Venue stays blank (the box, the Look Book and the Excel cover already show N/A for a blank one) */
   if(field === 'project'){
-    const sn = document.getElementById('show-name');
-    if(sn){ sn.value = v.trim(); sn.dispatchEvent(new Event('input', { bubbles: true })); } // reuses the toolbar listener (title + autosave)
+    setShowInfo('name', v.trim()); lbSay('the show name was typed');   // as typed in the toolbar (title + autosave)
     if(typeof _scheduleDirtyCheck === 'function') _scheduleDirtyCheck();
     return;
   }
   if(field === 'date' || field === 'venue'){
-    const el = document.getElementById(field === 'date' ? 'show-date' : 'show-venue');
-    if(el) el.value = (field === 'venue') ? (v.trim() || 'N/A') : v;
+    setShowInfo(field, (field === 'venue') ? (v.trim() || 'N/A') : v);
     if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
     if(typeof _scheduleDirtyCheck === 'function') _scheduleDirtyCheck();
     return;
@@ -11126,7 +11119,6 @@ function _lbRestoreData(s){
   _lbViewStateApply(view,s.ioAdvanced&&s.ioAdvanced.pages);   /* the user's I/O view and page tab (16hm), folded presets, Wire page tab */
   sel=null;selDSM=null;
   /* Close open property panels / pickers: they hold references to the pre-undo objects and would silently edit dead state. */
-  ['layer-panel','screen-panel','dsm-panel'].forEach(function(id){ var _p=document.getElementById(id); if(_p) _p.remove(); });   /* was the phone's mbCloseInlinePanel, which the desktop used here too */
   lbSay('the show was put back');
   scheduleRender();
   _syncUndoButtons();
@@ -12959,7 +12951,7 @@ function _wireSimpleFingerprint(){
 function _wireAdvSeedFromSimple(noUndo){
   _wireAdvHelpers();
   const p0 = wireAdvanced._pages[0]; if(!p0) return;
-  const showEl = document.getElementById('show-name'); const nm = String((showEl && showEl.value) || '').trim().slice(0, 32);
+  const nm = showInfo('name').trim().slice(0, 32);
   if(nm && /^page\s*1$/i.test(p0.name || '')) p0.name = nm;
   if(_wireAdvPageUsed(p0.id)) return;
   if(wireAdvanced._activePageId !== p0.id) _wireSwitchPage(p0.id);
@@ -13984,6 +13976,12 @@ function _lbWirePageOpen(pid){
   wa._activePageId=pid;
 }
 /* ═══ gui/bars.js ═══ top bar, bottom bar, switching between the tools, the Modifiers menu, zoom, tooltips, the autosave note ═══ */
+/* the boxes of the toolbar that show the show's own name, date, venue and canvas size (engine/show.js, _showInfo). The only place, with
+   start.js, that knows them: everybody else asks showInfo / setShowInfo */
+var _LB_INFO_BOX={name:'show-name',date:'show-date',venue:'show-venue',w:'cv-w',h:'cv-h'};
+function _lbInfoBox(k,v){ const e=document.getElementById(_LB_INFO_BOX[k]); if(e&&e.value!==v) e.value=v; }
+function _lbInfoTake(){ Object.keys(_LB_INFO_BOX).forEach(function(k){ const e=document.getElementById(_LB_INFO_BOX[k]); if(e&&e.value!==showInfo(k)) setShowInfo(k,e.value); }); }   /* at the start: what the page came with (1920 x 1080, or what the browser put back into the boxes on a reload) */
+function _lbNameTyped(){ const e=document.getElementById(_LB_INFO_BOX.name); if(e) e.dispatchEvent(new Event('input',{bubbles:true})); }   /* the name set in Wire's Project Info counts as typed in the toolbar */
 // ── Universal sliding thumb for segmented controls (2026-06-23) ──
 // .lb-seg + .lp-mode-toggle slide like the 3-way tool-nav. A registry keyed by
 // data-seg remembers each control's last active index, so a re-rendered control
@@ -14035,8 +14033,8 @@ function _lbCvFit(el){
 function renderStats(){
   const cvwEl=document.getElementById('cv-w');
   const cvhEl=document.getElementById('cv-h');
-  const dispW=parseInt(cvwEl.value)||1920;
-  const dispH=parseInt(cvhEl.value)||1080;
+  const dispW=parseInt(showInfo('w'))||1920;
+  const dispH=parseInt(showInfo('h'))||1080;
   _lbCvFit(cvwEl); _lbCvFit(cvhEl);   /* 16ku-topbar-fix */
   document.getElementById('cv-lbl').textContent=`${dispW} × ${dispH} px`;
   /* 16kt: the top bar's CANVAS label always carries the exact size, so the number a narrow bar has dropped
@@ -19269,7 +19267,7 @@ function _rfDeadHtml(p,sc,bounds,pad){
 /* 16lm-cvtitle (the full test's minor 13, Omar 2026-10-14 "build it"): the Advanced title line reads the canvas size the top bar
    and the status bar show (CANVAS W x H), as it already did with a backdrop. totalW() adds every destination's width, so a 3240 px
    blend read 3840 x 1080. Desktop only; an empty canvas box falls back to the sum, as before. */
-function _fsCvShown(){  const w=document.getElementById('cv-w'), h=document.getElementById('cv-h'); return !!(w&&h&&parseInt(w.value,10)>0&&parseInt(h.value,10)>0); }
+function _fsCvShown(){ return parseInt(showInfo('w'),10)>0&&parseInt(showInfo('h'),10)>0; }
 function renderFullscreen(){
   if(!fsPresetId)return;
   try{ _cbNorm(); }catch(e){}   /* 16lg-blend (R2) */
@@ -19281,11 +19279,11 @@ function renderFullscreen(){
   document.getElementById('fs-title').textContent=p.code+' '+p.name;
   renderFsPresetList();
   _fsRenderSources();
-  document.getElementById('fs-subtitle').textContent=_bdNoBd(screens).length+' screens · '+((_bdDrawn||_fsCvShown())?(document.getElementById('cv-w').value+'×'+document.getElementById('cv-h').value):(totalW()+'×'+totalH()))+'px';   /* 16kx-backdrop: the canvas size, backdrops left out */
+  document.getElementById('fs-subtitle').textContent=_bdNoBd(screens).length+' screens · '+((_bdDrawn||_fsCvShown())?(showInfo('w')+'×'+showInfo('h')):(totalW()+'×'+totalH()))+'px';   /* 16kx-backdrop: the canvas size, backdrops left out */
 
   const vp=document.getElementById('fs-viewport');
-  const canvasW=_bdDrawW(parseInt(document.getElementById('cv-w').value)||totalW());
-  const canvasH=_bdDrawH(parseInt(document.getElementById('cv-h').value)||totalH());   /* 16kx-backdrop */
+  const canvasW=_bdDrawW(parseInt(showInfo('w'))||totalW());
+  const canvasH=_bdDrawH(parseInt(showInfo('h'))||totalH());   /* 16kx-backdrop */
   const tileW=Math.max(640,((vp&&vp.clientWidth)||1000)-52);   // 16ir: fills the viewport edge to edge (16 px margins) at 100%
   const sc=tileW/Math.max(1,canvasW);
   _fsTileSc=sc;
@@ -19381,8 +19379,8 @@ function renderFsPresetList(){
   // blend marks and the AUX band, drawn at the tile's own scale and shrunk with a CSS transform so nothing re-flows.
   const prevW=Math.max(172,(el.clientWidth||312)-40);
   const vp=document.getElementById('fs-viewport');
-  const canvasW=_bdDrawW(parseInt(document.getElementById('cv-w').value)||totalW());
-  const canvasH=_bdDrawH(parseInt(document.getElementById('cv-h').value)||totalH());   /* 16kx-backdrop */
+  const canvasW=_bdDrawW(parseInt(showInfo('w'))||totalW());
+  const canvasH=_bdDrawH(parseInt(showInfo('h'))||totalH());   /* 16kx-backdrop */
   const tileW=Math.max(640,((vp&&vp.clientWidth)||1000)-52);   // same formula as renderFullscreen (16ir)
   const sc=tileW/Math.max(1,canvasW);
   const canvasVW=Math.max(80,Math.round(canvasW*sc)), canvasVH=Math.max(40,Math.round(canvasH*sc));
@@ -20049,8 +20047,8 @@ function vMetrics(pid){
   const area=document.getElementById('canvas-area');
   const aw=Math.max(area.clientWidth||area.offsetWidth||800, 200);
   const ah=Math.max((area.clientHeight||300)-20, 60);
-  const canvasW=_bdDrawW(Math.max(parseInt(document.getElementById('cv-w').value)||1920, 1));
-  const canvasH=_bdDrawH(Math.max(parseInt(document.getElementById('cv-h').value)||1080, 1));   /* 16kx-backdrop: drawn to scale */
+  const canvasW=_bdDrawW(Math.max(parseInt(showInfo('w'))||1920, 1));
+  const canvasH=_bdDrawH(Math.max(parseInt(showInfo('h'))||1080, 1));   /* 16kx-backdrop: drawn to scale */
   // 2026-06-15: the preset row = header (~88px) + canvas + AUX/DSM band
   // (~half the canvas height). Size the canvas so all three fit the visible
   // area, otherwise a simple show's destinations scale up tall and push the
@@ -20231,8 +20229,7 @@ function render(){
   syncCanvasSize();renderStats();renderCanvas();renderTable();
   _scheduleDirtyCheck();
   if(fsPresetId) renderFullscreen();
-  const sn=document.getElementById('show-name');
-  if(sn) document.title=(sn.value.trim()||'Untitled')+' — Look Book Builder';
+  document.title=(showInfo('name').trim()||'Untitled')+' — Look Book Builder';
   scheduleAutoSave();
   // Re-attach move symbol after DOM rebuild
   if(_moveSel) requestAnimationFrame(()=>_renderMoveSymbol());
@@ -22116,12 +22113,11 @@ function openQSEdit(){
   _bdQsWas={};   /* 16kx-r2 */
   _bdQsPrev={};   /* 16kx-r2fix */
   // Show name / date / venue ← live toolbar inputs.
-  const _sn=document.getElementById('show-name');
-  document.getElementById('qs-show').value=(_sn&&_sn.value)||'';
-  const _qd=document.getElementById('qs-date'), _sd=document.getElementById('show-date');
-  if(_qd) _qd.value=(_sd&&_sd.value)||'';
-  const _qv=document.getElementById('qs-venue'), _sv=document.getElementById('show-venue');
-  if(_qv) _qv.value=((_sv&&_sv.value)||'').trim()||'N/A';
+  document.getElementById('qs-show').value=showInfo('name');
+  const _qd=document.getElementById('qs-date');
+  if(_qd) _qd.value=showInfo('date');
+  const _qv=document.getElementById('qs-venue');
+  if(_qv) _qv.value=showInfo('venue').trim()||'N/A';
   _qsFillMeta(showMeta); // edit mode → pre-fill drawing info from the live show
   // Counts ← live show.
   _qs.screens=Math.max(1, (Array.isArray(screens)?screens.length:1));
@@ -25040,7 +25036,13 @@ function _lbHears(what,a,b,c,d,e){
     case 'an empty show is ready':            return openQS();
     case 'another show is coming':            return closeQS();
     case 'a show was opened':                 return buildModalSwatches();
-    case 'the show was put back':             return closeColorPop();                     /* Undo, Redo: a colour window would write into the show that is gone */
+    case 'the show is named, dated or sized': return _lbInfoBox(a,b);                     /* which, its text */
+    case 'the show name was typed':           return _lbNameTyped();
+    case 'the window is called':              document.title=a; return;
+    case 'what is the window called?':        return document.title;
+    case 'the show was put back':             return _lbPanelsGone();                     /* Undo, Redo: an open panel or colour window would write into the show that is gone */
+    case 'pick a show file':                  return document.getElementById('load-file-input').click();   /* a browser without the newer file window */
+    case 'here is a file to download':        return _lbDownload(a,b);                    /* its bytes, its name */
     case 'it was saved':                      return _showAutoSaveIndicator(false,a);     /* a: the words */
     case 'it could not be saved':             return _showAutoSaveIndicator(true);        /* a silent failure loses shows */
     case 'the modifiers are set':             _advReflectMenu(); return _advReflectBtn();
@@ -25074,6 +25076,12 @@ function _lbHears(what,a,b,c,d,e){
 }
 /* the Layer panel stands open on a destination that just became a backdrop: it closes */
 function _lbPanelGoneWith(sid){ var lp=document.getElementById('layer-panel'); if(lp&&lp.dataset&&lp.dataset.sid===sid){ try{ closeLayerPanel(); }catch(e){} } }
+function _lbPanelsGone(){ ['layer-panel','screen-panel','dsm-panel'].forEach(function(id){ var _p=document.getElementById(id); if(_p) _p.remove(); }); closeColorPop(); }
+function _lbDownload(blob,filename){
+  const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=filename; a.style.display='none'; document.body.appendChild(a);
+  a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
+  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
+}
 /* ═══ architect/io-patch/advanced.js ═══ I/O Patch, what happens: drawing the Advanced pages, their rows and page tabs ═══ */
 let _ioAdvEditing=null;
 function _sysMachineClass(meta){ const t=_sysMachineRaw(meta); return t?('mtype-'+t.toLowerCase().replace(/\s+/g,'-')):''; }
@@ -27355,11 +27363,9 @@ function _execMove(pid,sid,dir){
         const pos=p.positions[os.id]||{x:0,y:0};
         setPosition(p,os.id,pos.x,Math.round(pos.y+shift));
       });
-      const cvh=document.getElementById('cv-h');
-      if(cvh) cvh.value=Math.round(parseInt(cvh.value||0)+shift);
+      setShowInfo('h',Math.round(parseInt(showInfo('h')||0)+shift));
     } else {
-      const cvh=document.getElementById('cv-h');
-      if(cvh&&newY+sh>parseInt(cvh.value||0)) cvh.value=newY+sh;
+      if(newY+sh>parseInt(showInfo('h')||0)) setShowInfo('h',newY+sh);
     }
 
   } else if(inEng && _LB_ENG_FREE_STEP){
@@ -27381,11 +27387,9 @@ function _execMove(pid,sid,dir){
         const pos=p.positions[os.id]||{x:0,y:0};
         setPosition(p,os.id,Math.round(pos.x+shift),pos.y);
       });
-      const cvw=document.getElementById('cv-w');
-      if(cvw) cvw.value=Math.round(parseInt(cvw.value||0)+shift);
+      setShowInfo('w',Math.round(parseInt(showInfo('w')||0)+shift));
     } else {
-      const cvw=document.getElementById('cv-w');
-      if(cvw&&newX+sw>parseInt(cvw.value||0)) cvw.value=newX+sw;
+      if(newX+sw>parseInt(showInfo('w')||0)) setShowInfo('w',newX+sw);
     }
 
   } else {
@@ -28144,8 +28148,8 @@ function confirmScreen(){
   presets.forEach(p=>initStripPositions(p.id));
   const totalStripW=screens.reduce((a,s)=>a+parseInt(s.w),0);
   const totalStripH=screens.reduce((a,s)=>Math.max(a,parseInt(s.h)),0);
-  document.getElementById('cv-w').value=totalStripW;
-  document.getElementById('cv-h').value=totalStripH;
+  setShowInfo('w',totalStripW);
+  setShowInfo('h',totalStripH);
   closeModal();scheduleRender();
 }
 
@@ -30503,17 +30507,13 @@ function confirmQS(){
   if(_kzQsGate()) return;   /* 16kz-answers (C) (F): no used name, at least one screen */
   pushUndo();
   const showName=_qsNameRaw;
-  const snEl=document.getElementById('show-name');
-  if(snEl) snEl.value=showName;
+  setShowInfo('name',showName);
   document.title=showName+' — Look Book Builder';
   // Pull Date + Venue from the wizard and push them into the matching
   // toolbar inputs so the show metadata persists in the .avlb save path.
   const qsDateV=(document.getElementById('qs-date')||{}).value||'';
   const qsVenueV=((document.getElementById('qs-venue')||{}).value||'').trim()||'N/A';
-  const sdEl=document.getElementById('show-date');
-  if(sdEl) sdEl.value=qsDateV;
-  const svEl=document.getElementById('show-venue');
-  if(svEl) svEl.value=qsVenueV;
+  setShowInfo('date',qsDateV); setShowInfo('venue',qsVenueV);
   _qsApplyMeta();
 
   // Build screens — use custom names if enabled
@@ -30555,8 +30555,8 @@ function confirmQS(){
   // Update canvas size
   let totalW=0,maxH=0;
   for(let i=0;i<_qs.screens;i++){const r=qsGetRes(i);totalW+=r.w;maxH=Math.max(maxH,r.h);}
-  document.getElementById('cv-w').value=totalW;
-  document.getElementById('cv-h').value=maxH;
+  setShowInfo('w',totalW);
+  setShowInfo('h',maxH);
 
   closeQS();
   scheduleRender();
@@ -30578,12 +30578,11 @@ function confirmQSEdit(){
   const _qsGeo0=_lbQsGeoSig();
   // 1 — Show name / date / venue → live toolbar inputs. 16kt-sic-fix (4): each written only when its trimmed value differs from the
   // trimmed value the show holds (a blank venue and N/A are the same venue), so an unchanged Update Show writes nothing and Save stays off.
-  const snEl=document.getElementById('show-name');
-  if(snEl&&(snEl.value||'').trim()!==showName){ snEl.value=showName; document.title=showName+' — Look Book Builder'; }
+  if(showInfo('name').trim()!==showName){ setShowInfo('name',showName); document.title=showName+' — Look Book Builder'; }
   const qsDateV=(document.getElementById('qs-date')||{}).value||'';
   const qsVenueV=((document.getElementById('qs-venue')||{}).value||'').trim()||'N/A';
-  const sdEl=document.getElementById('show-date'); if(sdEl&&(sdEl.value||'')!==qsDateV) sdEl.value=qsDateV;
-  const svEl=document.getElementById('show-venue'); if(svEl&&(((svEl.value||'').trim())||'N/A')!==qsVenueV) svEl.value=qsVenueV;
+  if(showInfo('date')!==qsDateV) setShowInfo('date',qsDateV);
+  if((showInfo('venue').trim()||'N/A')!==qsVenueV) setShowInfo('venue',qsVenueV);
   _qsApplyMeta();
 
   // 2 — Destinations: update kept ones in place, then add / remove the delta.
@@ -30666,8 +30665,8 @@ function confirmQSEdit(){
   // 5 — Canvas from the reconciled destinations.
   let totalW=0,maxH=0;
   screens.forEach(function(s){ totalW+=parseInt(s.w)||0; maxH=Math.max(maxH,parseInt(s.h)||0); });
-  const cw=document.getElementById('cv-w'); if(cw) cw.value=totalW;
-  const ch=document.getElementById('cv-h'); if(ch) ch.value=maxH;
+  setShowInfo('w',totalW);
+  setShowInfo('h',maxH);
 
   _qsEditMode=false;
   closeQS();
@@ -33817,7 +33816,7 @@ function _wireRenderStyleBar(container){
 /* ═══ exports/excel.js ═══ the cue sheet Excel and the Excel file writer ═══ */
 function _doExportCSV(){
   try{
-    const show=document.getElementById('show-name').value||'Show';
+    const show=showInfo('name')||'Show';
     const activeDSMs=dsms.filter(d=>presets.some(p=>getDSMOn(p.id,d.id)));
     const rows=[];
     // Header block
@@ -33829,7 +33828,7 @@ function _doExportCSV(){
       ...screens.map(s=>s.name),
       ...activeDSMs.map(d=>d.name)]);
     // Column headers — row 2: resolution per screen
-    rows.push(['','','','Canvas: '+document.getElementById('cv-w').value+'x'+document.getElementById('cv-h').value,
+    rows.push(['','','','Canvas: '+showInfo('w')+'x'+showInfo('h'),
       ...screens.map(s=>{
         const chk=checkRes(s);
         if(_bdIs(s)) return _bdSizeTxt(s);   /* 16kx-backdrop */
@@ -34057,14 +34056,13 @@ function _buildXlsx(rows, cellStyles, colWidths, rowHeights, sheetName, coverTit
    10 black fill, 11 white fill, 12 show name (30 bold), 13 document title (12 bold), 14 venue (18 bold), 15 dates / version (10),
    16 address (9), 17 Show Type (11 bold), 18 designer (10 bold). All Arial, centred both ways, no wrap, no borders; shrink-to-fit so a long name is never cut off. */
 function _xlsxCoverInfo(){
-  const gv=function(id){ const el=document.getElementById(id); return el?String(el.value||'').trim():''; };
   const m=(typeof showMeta==='object'&&showMeta)?showMeta:{};
   const tx=function(k){ return (typeof m[k]==='string')?m[k].trim():''; };
-  const venue=gv('show-venue');
+  const venue=showInfo('venue').trim();
   let dates=tx('dates');
-  if(!dates){ const d=gv('show-date').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(d) dates='Created '+new Date(+d[1],+d[2]-1,+d[3]).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}); }   /* 16kv-dates (Omar): a blank Show Dates prints the Date Created WITH its label, never as if it were the show's date */
+  if(!dates){ const d=showInfo('date').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/); if(d) dates='Created '+new Date(+d[1],+d[2]-1,+d[3]).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}); }   /* 16kv-dates (Omar): a blank Show Dates prints the Date Created WITH its label, never as if it were the show's date */
   const vn=tx('projectVer').replace(/^v(?:er(?:sion)?)?\.?\s*(?=\d)/i,'');
-  return {show:gv('show-name')||'Untitled Show', venue:(/^n\s*\/?\s*a$/i.test(venue)?'':venue), dates:dates, address:tx('address'), format:tx('format'), designer:tx('designer'), version:'VERSION '+(vn||'1')};
+  return {show:showInfo('name').trim()||'Untitled Show', venue:(/^n\s*\/?\s*a$/i.test(venue)?'':venue), dates:dates, address:tx('address'), format:tx('format'), designer:tx('designer'), version:'VERSION '+(vn||'1')};
 }
 function _xlsxCoverSheet(docTitle){
   const i=_xlsxCoverInfo();
@@ -34126,9 +34124,9 @@ function _buildXlsxMulti(sheets){
 }
 function _doExportExcel(_returnBlob){
   try{
-    const show=document.getElementById('show-name').value||'Untitled Show';
-    const cvW=document.getElementById('cv-w').value||'0';
-    const cvH=document.getElementById('cv-h').value||'0';
+    const show=showInfo('name')||'Untitled Show';
+    const cvW=showInfo('w')||'0';
+    const cvH=showInfo('h')||'0';
     const activeDSMs=dsms.filter(d=>presets.some(p=>getDSMOn(p.id,d.id)));
     const refPid=presets.length?presets[0].id:null;
 
@@ -34256,7 +34254,7 @@ function _ioAdvSheet(pg, showRaw){
 //   9 = italic grey "Exported …" line             — Date row
 function _sysExportIOExcel(){
   try{
-    const showRaw=(document.getElementById('show-name')&&document.getElementById('show-name').value)||'Untitled Show';
+    const showRaw=showInfo('name')||'Untitled Show';
     const rows=[];
     const styles=[];
 
@@ -34565,7 +34563,7 @@ function _pdfStaticizeAdv(html){
 }
 function exportPDF(_returnHtml){ return _lbUNLookAt(function(){ return _exportPDF0(_returnHtml); }); }   /* 16lr-exportundo */
 function _exportPDF0(_returnHtml){
-  const show = document.getElementById('show-name').value || 'Untitled Show';
+  const show = showInfo('name') || 'Untitled Show';
   if(!presets.length){
     showAlert({variant:'warning', title:'Nothing to export', message:'Add some presets first.'});
     return;
@@ -34574,8 +34572,8 @@ function _exportPDF0(_returnHtml){
   // edit highlights/handles; restored right before the doc opens.
   const _pdfSelSave=(typeof sel!=='undefined')?sel:null, _pdfSelLSave=(typeof selLayer!=='undefined')?selLayer:null, _pdfSelDSave=(typeof selDSM!=='undefined')?selDSM:null;
   sel=null; selLayer=null; selDSM=null;
-  const cvW = document.getElementById('cv-w').value || '0';
-  const cvH = document.getElementById('cv-h').value || '0';
+  const cvW = showInfo('w') || '0';
+  const cvH = showInfo('h') || '0';
   const activeDSMs = dsms.filter(d => presets.some(p => getDSMOn(p.id, d.id)));
   const dateStr = new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'});
   // Phase B: read user's choices from the export modal. If exportPDF is
@@ -35906,7 +35904,7 @@ function _b64FromBuffer(buf){ const u=new Uint8Array(buf); let out=''; for(let i
 // with the text and the folder is revealed for a drag).
 async function _desktopSendShow(){
   const n=_lbNative(); if(!n||!n.sendShow) return;
-  const show=(((document.getElementById('show-name')||{}).value)||'').trim()||'Untitled Show';
+  const show=showInfo('name').trim()||'Untitled Show';
   let xlsxB64='', html='';
   try{ const xblob=_doExportExcel(true); if(xblob){ xlsxB64=_b64FromBuffer(await xblob.arrayBuffer()); } }catch(e){ console.warn('[send] Excel build failed:', e); }
   try{ html=_lbLookBookForSend(); }catch(e){ console.warn('[send] Look Book build failed:', e); }
@@ -35934,7 +35932,7 @@ async function sendShow(){
     return;
   }
   if(_lbNative()) return _desktopSendShow();
-  const show=((document.getElementById('show-name')||{}).value||'Untitled Show');
+  const show=(showInfo('name')||'Untitled Show');
   const files=[];
   try{
     const xblob=_doExportExcel(true);
@@ -36010,7 +36008,7 @@ function _lbMailFrame(href){
 }
 function _lbOpenMail(href){ return _lbMailFrame(href); }
 async function reportBug(){
-  const show=(((document.getElementById('show-name')||{}).value)||'').trim()||'Untitled Show';
+  const show=showInfo('name').trim()||'Untitled Show';
   const fileName=showFileName('')+'.avlb';
   const avlb=JSON.stringify(getProjectState(),null,2);
   const t=_bugReportText(show,fileName);
@@ -36257,8 +36255,7 @@ async function _wireDownloadAllThumbnails(){
   }
   const zipBlob = _buildBinaryZip(zipFiles);
   // Filename uses the show name (sanitised) + thumbnails.zip
-  const showEl = document.getElementById('show-name');
-  const showName = (showEl && showEl.value) ? safeFilename(showEl.value) : 'lookbook';
+  const showName = showInfo('name') ? safeFilename(showInfo('name')) : 'lookbook';
   const url = URL.createObjectURL(zipBlob);
   const a = document.createElement('a');
   a.href = url;
@@ -36935,8 +36932,7 @@ function _wireBuildExportSvg(theme, opts){
 }
 function _wireExportFilename(ext){
   let name = '';
-  const showEl = document.getElementById('show-name');
-  if(showEl && showEl.value) name = showEl.value.replace(/[^a-z0-9_-]/gi, '_');
+  if(showInfo('name')) name = showInfo('name').replace(/[^a-z0-9_-]/gi, '_');
   if(!name) name = 'wire-diagram';
   return name + '_wire.' + ext;
 }
@@ -37078,12 +37074,11 @@ function _wireSheetSvg(innerSvg, o){
   const tbTop = cy;
   barRow('PROJECT');
   const meta = (typeof showMeta === 'object' && showMeta) ? showMeta : {};
-  const gv = id => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
   const drawn = (typeof _fmtMDY === 'function') ? _fmtMDY(new Date()) : '';
   const tbRows = [
-    ['Project',     gv('show-name') || 'Untitled Show', true],
-    ['Date Created', _wireSheetFmtDate(gv('show-date'))],   /* 16kv-dates */
-    ['Venue',       gv('show-venue') || '—'],
+    ['Project',     showInfo('name').trim() || 'Untitled Show', true],
+    ['Date Created', _wireSheetFmtDate(showInfo('date').trim())],   /* 16kv-dates */
+    ['Venue',       showInfo('venue').trim() || '—'],
     ['Client',      meta.client || '—'],
     ['Job No',      meta.jobNo || '—'],
     ['Designer',    meta.designer || '—'],
@@ -37209,7 +37204,7 @@ function _wireExportPdf(theme){
   const bg = (theme === 'light') ? '#ffffff' : '#0a0e16';
   const text = (theme === 'light') ? '#1f2937' : '#e8e8ea';
   const accent = (theme === 'light') ? '#0e7490' : _wireResolveCyan();
-  const title = (document.getElementById('show-name') && document.getElementById('show-name').value) || 'Look Book';
+  const title = showInfo('name') || 'Look Book';
   // In Advanced, build a printable section per page so the PDF naturally
   // breaks one wire-page per PDF page. In Simple there's just the one.
   const isAdv = (wireSettings && wireSettings.wireView === 'advanced');
@@ -37275,6 +37270,7 @@ function _wireLegendSVG(x, y, theme){
   return { svg: s, h: TITLE + 6 + rows.length * ROW + 8 };
 }
 /* ═══ start.js ═══ what runs when the app opens, in this order ═══ */
+_lbInfoTake();
 document.addEventListener('blur',function(e){ const host=document.getElementById('io-adv'); if(!host||!e.target||!e.target.closest||!host.contains(e.target)) return; const n=e.relatedTarget; _kfBlurTo=(n&&host.contains(n))?{t:Date.now(),el:n}:null; },true);   /* where a Tab or a click is taking the focus, when the blur itself redraws the page (the Rows box) */
 document.addEventListener('click',function(e){ const c=e.target&&e.target.closest?e.target.closest('#io-adv .io-note-cell'):null; if(!c) return; e.stopPropagation(); _nwOpen(c); },true);
 document.addEventListener('keydown',function(e){
@@ -37973,7 +37969,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{
   cpBuildSwatches();
   // Update tab title when show name changes
   document.getElementById('show-name').addEventListener('input',()=>{
-    const v=document.getElementById('show-name').value.trim();
+    _lbInfoTake(); const v=showInfo('name').trim();
     document.title=(v||'Untitled')+' — Look Book Builder';
     scheduleAutoSave(); try{ _scheduleDirtyCheck(); }catch(e){}   /* 16ks-merge-u4 */
   });

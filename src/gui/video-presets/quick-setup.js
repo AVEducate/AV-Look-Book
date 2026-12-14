@@ -129,12 +129,11 @@ function openQSEdit(){
   _bdQsWas={};   /* 16kx-r2 */
   _bdQsPrev={};   /* 16kx-r2fix */
   // Show name / date / venue ← live toolbar inputs.
-  const _sn=document.getElementById('show-name');
-  document.getElementById('qs-show').value=(_sn&&_sn.value)||'';
-  const _qd=document.getElementById('qs-date'), _sd=document.getElementById('show-date');
-  if(_qd) _qd.value=(_sd&&_sd.value)||'';
-  const _qv=document.getElementById('qs-venue'), _sv=document.getElementById('show-venue');
-  if(_qv) _qv.value=((_sv&&_sv.value)||'').trim()||'N/A';
+  document.getElementById('qs-show').value=showInfo('name');
+  const _qd=document.getElementById('qs-date');
+  if(_qd) _qd.value=showInfo('date');
+  const _qv=document.getElementById('qs-venue');
+  if(_qv) _qv.value=showInfo('venue').trim()||'N/A';
   _qsFillMeta(showMeta); // edit mode → pre-fill drawing info from the live show
   // Counts ← live show.
   _qs.screens=Math.max(1, (Array.isArray(screens)?screens.length:1));

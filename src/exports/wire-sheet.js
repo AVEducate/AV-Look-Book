@@ -332,8 +332,7 @@ function _wireBuildExportSvg(theme, opts){
 }
 function _wireExportFilename(ext){
   let name = '';
-  const showEl = document.getElementById('show-name');
-  if(showEl && showEl.value) name = showEl.value.replace(/[^a-z0-9_-]/gi, '_');
+  if(showInfo('name')) name = showInfo('name').replace(/[^a-z0-9_-]/gi, '_');
   if(!name) name = 'wire-diagram';
   return name + '_wire.' + ext;
 }
@@ -475,12 +474,11 @@ function _wireSheetSvg(innerSvg, o){
   const tbTop = cy;
   barRow('PROJECT');
   const meta = (typeof showMeta === 'object' && showMeta) ? showMeta : {};
-  const gv = id => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
   const drawn = (typeof _fmtMDY === 'function') ? _fmtMDY(new Date()) : '';
   const tbRows = [
-    ['Project',     gv('show-name') || 'Untitled Show', true],
-    ['Date Created', _wireSheetFmtDate(gv('show-date'))],   /* 16kv-dates */
-    ['Venue',       gv('show-venue') || '—'],
+    ['Project',     showInfo('name').trim() || 'Untitled Show', true],
+    ['Date Created', _wireSheetFmtDate(showInfo('date').trim())],   /* 16kv-dates */
+    ['Venue',       showInfo('venue').trim() || '—'],
     ['Client',      meta.client || '—'],
     ['Job No',      meta.jobNo || '—'],
     ['Designer',    meta.designer || '—'],
@@ -606,7 +604,7 @@ function _wireExportPdf(theme){
   const bg = (theme === 'light') ? '#ffffff' : '#0a0e16';
   const text = (theme === 'light') ? '#1f2937' : '#e8e8ea';
   const accent = (theme === 'light') ? '#0e7490' : _wireResolveCyan();
-  const title = (document.getElementById('show-name') && document.getElementById('show-name').value) || 'Look Book';
+  const title = showInfo('name') || 'Look Book';
   // In Advanced, build a printable section per page so the PDF naturally
   // breaks one wire-page per PDF page. In Simple there's just the one.
   const isAdv = (wireSettings && wireSettings.wireView === 'advanced');

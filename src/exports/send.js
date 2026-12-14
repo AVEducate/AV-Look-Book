@@ -29,7 +29,7 @@ function _b64FromBuffer(buf){ const u=new Uint8Array(buf); let out=''; for(let i
 // with the text and the folder is revealed for a drag).
 async function _desktopSendShow(){
   const n=_lbNative(); if(!n||!n.sendShow) return;
-  const show=(((document.getElementById('show-name')||{}).value)||'').trim()||'Untitled Show';
+  const show=showInfo('name').trim()||'Untitled Show';
   let xlsxB64='', html='';
   try{ const xblob=_doExportExcel(true); if(xblob){ xlsxB64=_b64FromBuffer(await xblob.arrayBuffer()); } }catch(e){ console.warn('[send] Excel build failed:', e); }
   try{ html=_lbLookBookForSend(); }catch(e){ console.warn('[send] Look Book build failed:', e); }
@@ -57,7 +57,7 @@ async function sendShow(){
     return;
   }
   if(_lbNative()) return _desktopSendShow();
-  const show=((document.getElementById('show-name')||{}).value||'Untitled Show');
+  const show=(showInfo('name')||'Untitled Show');
   const files=[];
   try{
     const xblob=_doExportExcel(true);
@@ -133,7 +133,7 @@ function _lbMailFrame(href){
 }
 function _lbOpenMail(href){ return _lbMailFrame(href); }
 async function reportBug(){
-  const show=(((document.getElementById('show-name')||{}).value)||'').trim()||'Untitled Show';
+  const show=showInfo('name').trim()||'Untitled Show';
   const fileName=showFileName('')+'.avlb';
   const avlb=JSON.stringify(getProjectState(),null,2);
   const t=_bugReportText(show,fileName);

@@ -32,7 +32,7 @@ function _ioBkTypeText(name,typeText){ const p=_ioBkPrimaryNameFor(name); return
 // ── Option C: Preflight validation ───────────────────────────────────────────
 function validateProject(){
   const errors=[], warnings=[];
-  const showName=document.getElementById('show-name').value.trim();
+  const showName=showInfo('name').trim();
 
   // ── Errors (blocking) ────────────────────────────────────────────────────
   if(!showName)
@@ -57,8 +57,8 @@ function validateProject(){
       warnings.push('Preset '+p.code+' has no name');
   });
 
-  const cvW=parseInt(document.getElementById('cv-w').value)||0;
-  const cvH=parseInt(document.getElementById('cv-h').value)||0;
+  const cvW=parseInt(showInfo('w'))||0;
+  const cvH=parseInt(showInfo('h'))||0;
   const _lrNeed=_lbrCanvasNeed();   /* 16lr-cvcheck: the canvas the destinations need once Fit Canvas has trimmed */
   const actualW=_lrNeed?_lrNeed.w:_bdNoBd(screens).reduce((a,s)=>a+parseInt(s.w),0);
   const actualH=_lrNeed?_lrNeed.h:_bdNoBd(screens).reduce((a,s)=>Math.max(a,parseInt(s.h)),0);   /* 16kx-backdrop */

@@ -7,7 +7,13 @@ function _lbHears(what,a,b,c,d,e){
     case 'an empty show is ready':            return openQS();
     case 'another show is coming':            return closeQS();
     case 'a show was opened':                 return buildModalSwatches();
-    case 'the show was put back':             return closeColorPop();                     /* Undo, Redo: a colour window would write into the show that is gone */
+    case 'the show is named, dated or sized': return _lbInfoBox(a,b);                     /* which, its text */
+    case 'the show name was typed':           return _lbNameTyped();
+    case 'the window is called':              document.title=a; return;
+    case 'what is the window called?':        return document.title;
+    case 'the show was put back':             return _lbPanelsGone();                     /* Undo, Redo: an open panel or colour window would write into the show that is gone */
+    case 'pick a show file':                  return document.getElementById('load-file-input').click();   /* a browser without the newer file window */
+    case 'here is a file to download':        return _lbDownload(a,b);                    /* its bytes, its name */
     case 'it was saved':                      return _showAutoSaveIndicator(false,a);     /* a: the words */
     case 'it could not be saved':             return _showAutoSaveIndicator(true);        /* a silent failure loses shows */
     case 'the modifiers are set':             _advReflectMenu(); return _advReflectBtn();
@@ -41,3 +47,9 @@ function _lbHears(what,a,b,c,d,e){
 }
 /* the Layer panel stands open on a destination that just became a backdrop: it closes */
 function _lbPanelGoneWith(sid){ var lp=document.getElementById('layer-panel'); if(lp&&lp.dataset&&lp.dataset.sid===sid){ try{ closeLayerPanel(); }catch(e){} } }
+function _lbPanelsGone(){ ['layer-panel','screen-panel','dsm-panel'].forEach(function(id){ var _p=document.getElementById(id); if(_p) _p.remove(); }); closeColorPop(); }
+function _lbDownload(blob,filename){
+  const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=filename; a.style.display='none'; document.body.appendChild(a);
+  a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
+  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
+}

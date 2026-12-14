@@ -1008,7 +1008,7 @@ function _wireSimpleFingerprint(){
 function _wireAdvSeedFromSimple(noUndo){
   _wireAdvHelpers();
   const p0 = wireAdvanced._pages[0]; if(!p0) return;
-  const showEl = document.getElementById('show-name'); const nm = String((showEl && showEl.value) || '').trim().slice(0, 32);
+  const nm = showInfo('name').trim().slice(0, 32);
   if(nm && /^page\s*1$/i.test(p0.name || '')) p0.name = nm;
   if(_wireAdvPageUsed(p0.id)) return;
   if(wireAdvanced._activePageId !== p0.id) _wireSwitchPage(p0.id);

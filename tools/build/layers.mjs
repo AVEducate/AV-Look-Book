@@ -5,6 +5,7 @@
 //   4. only engine/source-door.js looks in the lists a source is kept in: sources, customLibrary, contentColors, customSources
 //   5. nothing in engine/ looks at a variable that lives outside it (what the user holds or has picked is the tools' business: they hand it over)
 //   6. every sentence the Engine says (lbSay '...') has exactly one answer in architect/listens.js, and no answer is left without a sentence
+//   7. the show's name, date, venue and canvas size: showInfo / setShowInfo. Only gui/bars.js and start.js know the boxes that show them
 // Today's code still breaks these rules in many places. Those places are listed in src/layers.json and the list may only get SHORTER:
 // a function that breaks a rule and is not on the list stops the build. --start writes the first list, --tidy takes mended names off it.
 import { createRequire } from 'node:module'; import { readFileSync, writeFileSync, existsSync } from 'node:fs'; import { join } from 'node:path';
@@ -34,6 +35,7 @@ for (const u of U) { const f = home.get(u.name); if (!f || u.kind !== 'function'
   if (eng) for (const c of Object.keys(u.calls || {})) { const t = home.get(c); if (t && !t.startsWith('engine/') && !REDRAW.has(c) && !(u.name === 'lbSay' && c === '_lbHears')) now.engineCallsOut.push(u.name + ' > ' + c); } }
 // ... and a write through an entry the door handed out counts too: the map follows looked-up entries (a name may stand in both)
 for (const u of U) { const f = home.get(u.name); if (f && f !== DOOR && u.kind === 'function' && ['sources', 'customLibrary', 'contentColors'].some(k => (u.writes || {})[k] || (u.replaces || {})[k])) now.reachesSourceLists.push(u.name); }
+for (const f of parts) if (f !== 'gui/bars.js' && f !== 'start.js') for (const m of readFileSync(join(SRC, f), 'utf8').matchAll(/(['"`#])(show-name|show-date|show-venue|cv-w|cv-h)\b(?=['"`\])])/g)) { console.log('A BOX INSTEAD OF THE SHOW: ' + f + ' names ' + m[2] + ' (ask showInfo)'); bad++; }
 { const said = new Map(), heard = new Map(); for (const f of parts) for (const m of readFileSync(join(SRC, f), 'utf8').matchAll(/\blbSay\('([^'\\]+)'/g)) { said.set(m[1], f); if (!f.startsWith('engine/')) { console.log('NOT THE ENGINE: ' + f + ' says "' + m[1] + '"'); bad++; } }
   for (const m of readFileSync(join(SRC, 'architect/listens.js'), 'utf8').matchAll(/\n\s+case '([^'\\]+)':/g)) heard.set(m[1], (heard.get(m[1]) || 0) + 1);
   for (const [s, f] of said) if (heard.get(s) !== 1) { console.log('NO ANSWER (or two) for "' + s + '" said in ' + f); bad++; } for (const s of heard.keys()) if (!said.has(s)) { console.log('NOBODY SAYS "' + s + '"'); bad++; } console.log(String(said.size).padStart(5) + '  sentences the Engine says, each with one answer'); }

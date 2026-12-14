@@ -215,12 +215,12 @@ function getProjectState(){
   return {
     version:3,
     dsmLabel:_dsmLabel,
-    showName:document.getElementById('show-name').value,
-    showDate:(document.getElementById('show-date')||{}).value||'',
-    showVenue:(document.getElementById('show-venue')||{}).value||'',
+    showName:showInfo('name'),
+    showDate:showInfo('date'),
+    showVenue:showInfo('venue'),
     showMeta:_showMetaFrom(showMeta),
-    canvasW:document.getElementById('cv-w').value,
-    canvasH:document.getElementById('cv-h').value,
+    canvasW:showInfo('w'),
+    canvasH:showInfo('h'),
     screens,presets,customLibrary,customTypes,contentColors,dsms,multiviewers,sources,ioDests,
     srcOrder:_srcOrderOut(),   /* 16lo-srcorder */
     wireLayout,
@@ -232,15 +232,8 @@ function getProjectState(){
 }
 
 function _saveDownloadFallback(blob, filename, sv){   /* unsaved-16ks3: sv = _lbSaveBegin() taken with the JSON in the blob */
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download=filename;
-  a.style.display='none';
-  document.body.appendChild(a);
-  a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
+  lbSay('here is a file to download',blob,filename);
   _lbSaveEnd(sv||null,true);   /* a download has no "finished" signal: the file holds the show as it was at the click, and that is the baseline */
-  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
 }
 
 async function saveProject(ev){
@@ -321,7 +314,7 @@ async function loadProjectPicker(){
     } catch (e) {
       if(e && (e.name==='AbortError' || e.name==='NotAllowedError')) return;
       console.warn('[loadProjectPicker] FileSystem API failed, using hidden input:', e);
-      document.getElementById('load-file-input').click();
+      lbSay('pick a show file');
       return;
     }
     const _doLoad = async () => {
@@ -344,7 +337,7 @@ async function loadProjectPicker(){
     return;
   }
   // Legacy fallback
-  document.getElementById('load-file-input').click();
+  lbSay('pick a show file');
 }
 
 function loadProjectFile(input){
@@ -379,10 +372,10 @@ function _loadProjectFileOnLoad(e){ return _applyProjectText(e.target.result); }
    half-way puts everything back (_lbOpenKeep). */
 function _lbOpenKeep(){
   const g=[screens,presets,customLibrary,customTypes,contentColors,dsms,wireLayout,wireThumbnails,wireSettings,wireAdvanced,ioAdvanced,multiviewers,sources,ioDests,showMeta,_dsmLabel,srcOrder,ioNums,sel,selLayer,_isDirty,_lbFromDraft];
-  const ids=['show-name','show-date','show-venue','cv-w','cv-h'], box=ids.map(function(i){ return (document.getElementById(i)||{}).value; }), t=document.title;
+  const info=Object.assign({},_showInfo), t=lbSay('what is the window called?');
   return function(){
     [screens,presets,customLibrary,customTypes,contentColors,dsms,wireLayout,wireThumbnails,wireSettings,wireAdvanced,ioAdvanced,multiviewers,sources,ioDests,showMeta,_dsmLabel,srcOrder,ioNums,sel,selLayer,_isDirty,_lbFromDraft]=g;
-    ids.forEach(function(i,k){ const e=document.getElementById(i); if(e&&box[k]!==undefined) e.value=box[k]; }); document.title=t;
+    Object.keys(info).forEach(function(k){ setShowInfo(k,info[k]); }); lbSay('the window is called',t);
     try{ _updateDirtyIndicator(); scheduleRender(); }catch(e){}
   };
 }
@@ -466,19 +459,17 @@ function _applyProjectText(text){
     }
     if(s.dsmLabel) _dsmLabel=s.dsmLabel;
     if(s.showName){
-      document.getElementById('show-name').value=s.showName;
-      document.title=s.showName+' — Look Book Builder';
+      setShowInfo('name',s.showName);
+      lbSay('the window is called',s.showName+' — Look Book Builder');
     } else if(typeof s.showName==='string'){
-      document.getElementById('show-name').value='';
-      document.title='Untitled — Look Book Builder';
+      setShowInfo('name','');
+      lbSay('the window is called','Untitled — Look Book Builder');
     }
-    const _sd=document.getElementById('show-date');
-    if(_sd) _sd.value=(typeof s.showDate==='string')?s.showDate:'';
-    const _sv=document.getElementById('show-venue');
-    if(_sv) _sv.value=(typeof s.showVenue==='string')?s.showVenue:'';
+    setShowInfo('date',(typeof s.showDate==='string')?s.showDate:'');
+    setShowInfo('venue',(typeof s.showVenue==='string')?s.showVenue:'');
     showMeta=_showMetaFrom(s.showMeta);
-    if(s.canvasW) document.getElementById('cv-w').value=s.canvasW;
-    if(s.canvasH) document.getElementById('cv-h').value=s.canvasH;
+    if(s.canvasW) setShowInfo('w',s.canvasW);
+    if(s.canvasH) setShowInfo('h',s.canvasH);
     sel=null; selLayer=null;
     // Seed strip positions BEFORE capturing the baseline — the first render
     // would otherwise write p.positions and instantly mark the load dirty.
@@ -565,12 +556,12 @@ function _writeAutoSaveNow(){
       ioAdvanced,   /* 16kh: the browser draft left the I/O Patch Advanced pages out, so restoring a draft wiped them (the desktop app was not affected) */
       /* 16lc-vpcards-fix4 (H1): no ioNums in the draft, as in the v0.8.2 candidate */
       dsmLabel:_dsmLabel,
-      showName:document.getElementById('show-name').value,
-      showDate:(document.getElementById('show-date')||{}).value||'',
-      showVenue:(document.getElementById('show-venue')||{}).value||'',
+      showName:showInfo('name'),
+      showDate:showInfo('date'),
+      showVenue:showInfo('venue'),
       showMeta:_showMetaFrom(showMeta),
-      canvasW:document.getElementById('cv-w').value,
-      canvasH:document.getElementById('cv-h').value,
+      canvasW:showInfo('w'),
+      canvasH:showInfo('h'),
       _savedAt:Date.now()
     });
     localStorage.setItem(_AUTO_SAVE_KEY,state);
@@ -644,14 +635,12 @@ function restoreAutoSave(){
           _pageData: (s.wireAdvanced._pageData && typeof s.wireAdvanced._pageData === 'object') ? s.wireAdvanced._pageData : {}
         } : { sources: [], dests: [], dsms: [], wires: [], routers: [], customSources: [], customDests: [], customDsms: [] };
         _wireAdvMergeCustomLibrary();   /* 28a: an older draft's per-page custom lists become the one library */
-        if(s.showName)document.getElementById('show-name').value=s.showName;
-        const _asd=document.getElementById('show-date');
-        if(_asd && typeof s.showDate==='string') _asd.value=s.showDate;
-        const _asv=document.getElementById('show-venue');
-        if(_asv && typeof s.showVenue==='string') _asv.value=s.showVenue;
+        if(s.showName)setShowInfo('name',s.showName);
+        if(typeof s.showDate==='string') setShowInfo('date',s.showDate);
+        if(typeof s.showVenue==='string') setShowInfo('venue',s.showVenue);
         showMeta=_showMetaFrom(s.showMeta);
-        if(s.canvasW)document.getElementById('cv-w').value=s.canvasW;
-        if(s.canvasH)document.getElementById('cv-h').value=s.canvasH;
+        if(s.canvasW)setShowInfo('w',s.canvasW);
+        if(s.canvasH)setShowInfo('h',s.canvasH);
         /* 16kt-canvas-draft (Omar, decision 23): the draft comes back exactly as it was written, blends, dead space and free
            placement included, the same as opening a file. The 2026-06-04 re-pack to the flush strip is gone. Missing positions
            are seeded BEFORE the baseline (as _applyProjectText does), so the first draw writes nothing and the draft opens clean. */
@@ -706,14 +695,13 @@ function newShow(){
     _updateDirtyIndicator();
     _fileHandle=null; // Next Save will prompt for a fresh file location.
     _dsmRemoveConfirmed=false; // fresh project re-asks before first removal
-    document.getElementById('show-name').value='';
-    const _nsd=document.getElementById('show-date'); if(_nsd) _nsd.value='';
-    const _nsv=document.getElementById('show-venue'); if(_nsv) _nsv.value='';
+    setShowInfo('name','');
+    setShowInfo('date',''); setShowInfo('venue','');
     showMeta=_showMetaFrom(null);
     _dsmLabel='AUX';   // fresh show starts on the default label
-    document.getElementById('cv-w').value='1920';
-    document.getElementById('cv-h').value='1080';
-    document.title='Look Book Builder';
+    setShowInfo('w','1920');
+    setShowInfo('h','1080');
+    lbSay('the window is called','Look Book Builder');
     localStorage.removeItem(_AUTO_SAVE_KEY);
     /* 16lh-mods (Omar 2026-10-08 "Remember all Modifiers"): a new show keeps the Modifiers switches as they are. The phone keeps
        the 2026-06-02 reset (every switch off, the stored value cleared) exactly as before. */
@@ -750,7 +738,7 @@ function newShow(){
   _doNew();
 }
 function showFileName(suffix){
-  const raw=document.getElementById('show-name').value.trim()||'Show Title';
+  const raw=showInfo('name').trim()||'Show Title';
   const safe=raw.replace(/[^a-z0-9_\-\s]/gi,'').trim().replace(/\s+/g,'_')||'show';
   return safe+(suffix?'_'+suffix:'');
 }

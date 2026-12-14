@@ -371,8 +371,8 @@ function confirmScreen(){
   presets.forEach(p=>initStripPositions(p.id));
   const totalStripW=screens.reduce((a,s)=>a+parseInt(s.w),0);
   const totalStripH=screens.reduce((a,s)=>Math.max(a,parseInt(s.h)),0);
-  document.getElementById('cv-w').value=totalStripW;
-  document.getElementById('cv-h').value=totalStripH;
+  setShowInfo('w',totalStripW);
+  setShowInfo('h',totalStripH);
   closeModal();scheduleRender();
 }
 

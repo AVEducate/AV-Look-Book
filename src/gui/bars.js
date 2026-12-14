@@ -1,4 +1,10 @@
 /* ═══ gui/bars.js ═══ top bar, bottom bar, switching between the tools, the Modifiers menu, zoom, tooltips, the autosave note ═══ */
+/* the boxes of the toolbar that show the show's own name, date, venue and canvas size (engine/show.js, _showInfo). The only place, with
+   start.js, that knows them: everybody else asks showInfo / setShowInfo */
+var _LB_INFO_BOX={name:'show-name',date:'show-date',venue:'show-venue',w:'cv-w',h:'cv-h'};
+function _lbInfoBox(k,v){ const e=document.getElementById(_LB_INFO_BOX[k]); if(e&&e.value!==v) e.value=v; }
+function _lbInfoTake(){ Object.keys(_LB_INFO_BOX).forEach(function(k){ const e=document.getElementById(_LB_INFO_BOX[k]); if(e&&e.value!==showInfo(k)) setShowInfo(k,e.value); }); }   /* at the start: what the page came with (1920 x 1080, or what the browser put back into the boxes on a reload) */
+function _lbNameTyped(){ const e=document.getElementById(_LB_INFO_BOX.name); if(e) e.dispatchEvent(new Event('input',{bubbles:true})); }   /* the name set in Wire's Project Info counts as typed in the toolbar */
 // ── Universal sliding thumb for segmented controls (2026-06-23) ──
 // .lb-seg + .lp-mode-toggle slide like the 3-way tool-nav. A registry keyed by
 // data-seg remembers each control's last active index, so a re-rendered control
@@ -50,8 +56,8 @@ function _lbCvFit(el){
 function renderStats(){
   const cvwEl=document.getElementById('cv-w');
   const cvhEl=document.getElementById('cv-h');
-  const dispW=parseInt(cvwEl.value)||1920;
-  const dispH=parseInt(cvhEl.value)||1080;
+  const dispW=parseInt(showInfo('w'))||1920;
+  const dispH=parseInt(showInfo('h'))||1080;
   _lbCvFit(cvwEl); _lbCvFit(cvhEl);   /* 16ku-topbar-fix */
   document.getElementById('cv-lbl').textContent=`${dispW} × ${dispH} px`;
   /* 16kt: the top bar's CANVAS label always carries the exact size, so the number a narrow bar has dropped

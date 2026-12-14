@@ -767,7 +767,7 @@ function _rfDeadHtml(p,sc,bounds,pad){
 /* 16lm-cvtitle (the full test's minor 13, Omar 2026-10-14 "build it"): the Advanced title line reads the canvas size the top bar
    and the status bar show (CANVAS W x H), as it already did with a backdrop. totalW() adds every destination's width, so a 3240 px
    blend read 3840 x 1080. Desktop only; an empty canvas box falls back to the sum, as before. */
-function _fsCvShown(){  const w=document.getElementById('cv-w'), h=document.getElementById('cv-h'); return !!(w&&h&&parseInt(w.value,10)>0&&parseInt(h.value,10)>0); }
+function _fsCvShown(){ return parseInt(showInfo('w'),10)>0&&parseInt(showInfo('h'),10)>0; }
 function renderFullscreen(){
   if(!fsPresetId)return;
   try{ _cbNorm(); }catch(e){}   /* 16lg-blend (R2) */
@@ -779,11 +779,11 @@ function renderFullscreen(){
   document.getElementById('fs-title').textContent=p.code+' '+p.name;
   renderFsPresetList();
   _fsRenderSources();
-  document.getElementById('fs-subtitle').textContent=_bdNoBd(screens).length+' screens · '+((_bdDrawn||_fsCvShown())?(document.getElementById('cv-w').value+'×'+document.getElementById('cv-h').value):(totalW()+'×'+totalH()))+'px';   /* 16kx-backdrop: the canvas size, backdrops left out */
+  document.getElementById('fs-subtitle').textContent=_bdNoBd(screens).length+' screens · '+((_bdDrawn||_fsCvShown())?(showInfo('w')+'×'+showInfo('h')):(totalW()+'×'+totalH()))+'px';   /* 16kx-backdrop: the canvas size, backdrops left out */
 
   const vp=document.getElementById('fs-viewport');
-  const canvasW=_bdDrawW(parseInt(document.getElementById('cv-w').value)||totalW());
-  const canvasH=_bdDrawH(parseInt(document.getElementById('cv-h').value)||totalH());   /* 16kx-backdrop */
+  const canvasW=_bdDrawW(parseInt(showInfo('w'))||totalW());
+  const canvasH=_bdDrawH(parseInt(showInfo('h'))||totalH());   /* 16kx-backdrop */
   const tileW=Math.max(640,((vp&&vp.clientWidth)||1000)-52);   // 16ir: fills the viewport edge to edge (16 px margins) at 100%
   const sc=tileW/Math.max(1,canvasW);
   _fsTileSc=sc;
@@ -879,8 +879,8 @@ function renderFsPresetList(){
   // blend marks and the AUX band, drawn at the tile's own scale and shrunk with a CSS transform so nothing re-flows.
   const prevW=Math.max(172,(el.clientWidth||312)-40);
   const vp=document.getElementById('fs-viewport');
-  const canvasW=_bdDrawW(parseInt(document.getElementById('cv-w').value)||totalW());
-  const canvasH=_bdDrawH(parseInt(document.getElementById('cv-h').value)||totalH());   /* 16kx-backdrop */
+  const canvasW=_bdDrawW(parseInt(showInfo('w'))||totalW());
+  const canvasH=_bdDrawH(parseInt(showInfo('h'))||totalH());   /* 16kx-backdrop */
   const tileW=Math.max(640,((vp&&vp.clientWidth)||1000)-52);   // same formula as renderFullscreen (16ir)
   const sc=tileW/Math.max(1,canvasW);
   const canvasVW=Math.max(80,Math.round(canvasW*sc)), canvasVH=Math.max(40,Math.round(canvasH*sc));

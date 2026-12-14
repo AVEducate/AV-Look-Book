@@ -137,7 +137,7 @@ function _ioAdvRowFrom(kind,o,name,res){ const r=_ioAdvBlank(kind); r.name=name|
 function _ioAdvSeedFromSimple(noUndo){
   _ioAdvEnsurePages();
   const p0=ioAdvanced.pages[0]; if(!p0) return false;
-  const showEl=document.getElementById('show-name'); const nm=String((showEl&&showEl.value)||'').trim().slice(0,32);
+  const nm=showInfo('name').trim().slice(0,32);
   if(nm && /^page\s*1$/i.test(p0.name||'')) p0.name=nm;
   if(_ioAdvPageUsed(p0)) return false;
   const names=_sysIoSources(); const scr=(typeof screens!=='undefined'?screens:[]).filter(function(o){ return o&&!_bdIs(o)&&!_outIoOff(o); }); const ax=(typeof dsms!=='undefined'?dsms:[]).filter(function(o){ return !!o&&!_outIoOff(o); });   /* 16lo-delwin */ const io=(typeof ioDests!=='undefined'?ioDests:[]).filter(Boolean); const mvs=(typeof multiviewers!=='undefined'?multiviewers:[]).filter(Boolean);

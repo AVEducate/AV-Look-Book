@@ -105,9 +105,17 @@ let wireSettings = { wireView: 'simple', wireStyle: 'curved', panes: { src: true
 // routers[]        — router-matrix instances: { id, label, size, x, y,
 //                     inputs:[{name}], outputs:[{name, assignedInput}] }.
 let wireAdvanced = { sources: [], dests: [], dsms: [], wires: [], routers: [], customSources: [], customDests: [], customDsms: [] };
-// 16ee: drawing title-block info (RCM-style). Show name / date / venue keep
-// living in the toolbar inputs (#show-name / #show-date / #show-venue); these
-// are the EXTRA fields. Persisted via getProjectState() as `showMeta`; like
+/* The show's own name, date created, venue and canvas size, always text. They used to live only in the boxes of the toolbar, and every part of
+   the app went to read them there. Now the show holds them and the boxes show them: showInfo(k) reads, setShowInfo(k,v) writes, nothing else
+   does. k: 'name', 'date', 'venue', 'w', 'h'. Saved in the show file; as before, not part of an Undo step. */
+const _showInfo={name:'',date:'',venue:'',w:'1920',h:'1080'};
+function showInfo(k){ return _showInfo[k]; }
+function setShowInfo(k,v){
+  v=String((v===null||v===undefined)?'':v); if(k!=='date'&&k!=='venue') v=v.replace(/[\r\n]/g,'');   /* one line, as a box keeps it */
+  _showInfo[k]=v; lbSay('the show is named, dated or sized',k,v);
+}
+// 16ee: drawing title-block info (RCM-style): the fields BESIDE the show's name, date and venue
+// (_showInfo, above). Persisted via getProjectState() as `showMeta`; like
 // the show name they are NOT undo-tracked (typing in a text field isn't an
 // undo step anywhere else in the app either).
 const _SHOW_META_KEYS=['client','jobNo','designer','drawnBy','projectVer','logo','dates','address','format'];   // 16el: logo = data URL (set directly, not via setShowMeta's 60-char cap)
@@ -333,23 +341,21 @@ function _wireDirtyAfterEdit(){
 // is focused so a re-render mid-typing never clobbers the user). Bound ONCE
 // (guard flag) because the markup is static, not rebuilt per render.
 function _wireTitleBlockRead(field){
-  if(field === 'project') return (document.getElementById('show-name') || {}).value || '';
-  if(field === 'date')    return (document.getElementById('show-date') || {}).value || '';
-  if(field === 'venue')   return (document.getElementById('show-venue') || {}).value || '';
+  if(field === 'project') return showInfo('name');
+  if(field === 'date')    return showInfo('date');
+  if(field === 'venue')   return showInfo('venue');
   return (showMeta && typeof showMeta[field] === 'string') ? showMeta[field] : '';
 }
 function _wireTitleBlockWrite(field, value){
   const v = (value == null ? '' : String(value));
   if(v === _wireTitleBlockRead(field)) return;   /* unsaved-16ks3: clicked in and left, nothing typed: nothing is written. A blank Venue stays blank (the box, the Look Book and the Excel cover already show N/A for a blank one) */
   if(field === 'project'){
-    const sn = document.getElementById('show-name');
-    if(sn){ sn.value = v.trim(); sn.dispatchEvent(new Event('input', { bubbles: true })); } // reuses the toolbar listener (title + autosave)
+    setShowInfo('name', v.trim()); lbSay('the show name was typed');   // as typed in the toolbar (title + autosave)
     if(typeof _scheduleDirtyCheck === 'function') _scheduleDirtyCheck();
     return;
   }
   if(field === 'date' || field === 'venue'){
-    const el = document.getElementById(field === 'date' ? 'show-date' : 'show-venue');
-    if(el) el.value = (field === 'venue') ? (v.trim() || 'N/A') : v;
+    setShowInfo(field, (field === 'venue') ? (v.trim() || 'N/A') : v);
     if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
     if(typeof _scheduleDirtyCheck === 'function') _scheduleDirtyCheck();
     return;
@@ -521,7 +527,6 @@ function _lbRestoreData(s){
   _lbViewStateApply(view,s.ioAdvanced&&s.ioAdvanced.pages);   /* the user's I/O view and page tab (16hm), folded presets, Wire page tab */
   sel=null;selDSM=null;
   /* Close open property panels / pickers: they hold references to the pre-undo objects and would silently edit dead state. */
-  ['layer-panel','screen-panel','dsm-panel'].forEach(function(id){ var _p=document.getElementById(id); if(_p) _p.remove(); });   /* was the phone's mbCloseInlinePanel, which the desktop used here too */
   lbSay('the show was put back');
   scheduleRender();
   _syncUndoButtons();

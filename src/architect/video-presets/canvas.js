@@ -79,11 +79,9 @@ function _execMove(pid,sid,dir){
         const pos=p.positions[os.id]||{x:0,y:0};
         setPosition(p,os.id,pos.x,Math.round(pos.y+shift));
       });
-      const cvh=document.getElementById('cv-h');
-      if(cvh) cvh.value=Math.round(parseInt(cvh.value||0)+shift);
+      setShowInfo('h',Math.round(parseInt(showInfo('h')||0)+shift));
     } else {
-      const cvh=document.getElementById('cv-h');
-      if(cvh&&newY+sh>parseInt(cvh.value||0)) cvh.value=newY+sh;
+      if(newY+sh>parseInt(showInfo('h')||0)) setShowInfo('h',newY+sh);
     }
 
   } else if(inEng && _LB_ENG_FREE_STEP){
@@ -105,11 +103,9 @@ function _execMove(pid,sid,dir){
         const pos=p.positions[os.id]||{x:0,y:0};
         setPosition(p,os.id,Math.round(pos.x+shift),pos.y);
       });
-      const cvw=document.getElementById('cv-w');
-      if(cvw) cvw.value=Math.round(parseInt(cvw.value||0)+shift);
+      setShowInfo('w',Math.round(parseInt(showInfo('w')||0)+shift));
     } else {
-      const cvw=document.getElementById('cv-w');
-      if(cvw&&newX+sw>parseInt(cvw.value||0)) cvw.value=newX+sw;
+      if(newX+sw>parseInt(showInfo('w')||0)) setShowInfo('w',newX+sw);
     }
 
   } else {

@@ -928,8 +928,8 @@ function _fsFitNow(){
     });
     maxX-=minX;maxY-=minY;
   }
-  document.getElementById('cv-w').value=Math.round(maxX);
-  document.getElementById('cv-h').value=Math.round(maxY);
+  setShowInfo('w',Math.round(maxX));
+  setShowInfo('h',Math.round(maxY));
   renderFullscreen();
 }
 
@@ -1104,6 +1104,5 @@ function syncCanvasSize(){
   }
   tw=tw||1920; th=th||1080;
   { const _bdR=_bdCanvasReport(tw,th); if(_bdR){ tw=_bdR.w; th=_bdR.h; } }   /* 16kx-backdrop: the Canvas size leaves backdrops out */
-  const cw=document.getElementById('cv-w');const ch=document.getElementById('cv-h');
-  if(cw)cw.value=tw;if(ch)ch.value=th;
+  setShowInfo('w',tw); setShowInfo('h',th);
 }

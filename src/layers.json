@@ -1,24 +1,6 @@
 {
  "engineTouchesScreen": [
-  "_applyProjectText",
-  "_fsFitNow",
-  "_ioAdvSeedFromSimple",
-  "_lbOpenKeep",
-  "_lbRestoreData",
-  "_saveDownloadFallback",
-  "_sysValidateIO",
-  "_wireAdvSeedFromSimple",
-  "_wireTitleBlockRead",
-  "_wireTitleBlockWrite",
-  "_writeAutoSaveNow",
-  "deletePreset",
-  "getProjectState",
-  "loadProjectPicker",
-  "newShow",
-  "restoreAutoSave",
-  "showFileName",
-  "syncCanvasSize",
-  "validateProject"
+  "_sysValidateIO"
  ],
  "changesShowOutsideEngine": [
   "_bdProps",

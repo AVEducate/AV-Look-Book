@@ -165,7 +165,7 @@ function _pdfStaticizeAdv(html){
 }
 function exportPDF(_returnHtml){ return _lbUNLookAt(function(){ return _exportPDF0(_returnHtml); }); }   /* 16lr-exportundo */
 function _exportPDF0(_returnHtml){
-  const show = document.getElementById('show-name').value || 'Untitled Show';
+  const show = showInfo('name') || 'Untitled Show';
   if(!presets.length){
     showAlert({variant:'warning', title:'Nothing to export', message:'Add some presets first.'});
     return;
@@ -174,8 +174,8 @@ function _exportPDF0(_returnHtml){
   // edit highlights/handles; restored right before the doc opens.
   const _pdfSelSave=(typeof sel!=='undefined')?sel:null, _pdfSelLSave=(typeof selLayer!=='undefined')?selLayer:null, _pdfSelDSave=(typeof selDSM!=='undefined')?selDSM:null;
   sel=null; selLayer=null; selDSM=null;
-  const cvW = document.getElementById('cv-w').value || '0';
-  const cvH = document.getElementById('cv-h').value || '0';
+  const cvW = showInfo('w') || '0';
+  const cvH = showInfo('h') || '0';
   const activeDSMs = dsms.filter(d => presets.some(p => getDSMOn(p.id, d.id)));
   const dateStr = new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'});
   // Phase B: read user's choices from the export modal. If exportPDF is

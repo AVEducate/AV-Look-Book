@@ -37,7 +37,7 @@ function _ioAdvSheet(pg, showRaw){
 //   9 = italic grey "Exported …" line             — Date row
 function _sysExportIOExcel(){
   try{
-    const showRaw=(document.getElementById('show-name')&&document.getElementById('show-name').value)||'Untitled Show';
+    const showRaw=showInfo('name')||'Untitled Show';
     const rows=[];
     const styles=[];
 
