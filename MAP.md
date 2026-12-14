@@ -263,7 +263,7 @@ tiny helpers with no rule of the app in them and no screen: an id, escaping text
 - `uid`: Makes a random id for a new item
 
 ## engine/layers.js
-a layer's record: content, size, place, crop, mask, AOI, effects, rotation, order, name (55 functions, 542 lines)
+a layer's record: content, size, place, crop, mask, AOI, effects, rotation, order, name (56 functions, 543 lines)
 
 - `_cbClampOwn` ✎: Pulls a destination's layers back inside its own edges
 - `_clampLayerPos`: Keeps a layer's place inside its limits
@@ -305,6 +305,7 @@ a layer's record: content, size, place, crop, mask, AOI, effects, rotation, orde
 - `getLayerSize`: Reads a layer's size and place in a preset
 - `getRotation`: Reads a destination's rotation in a preset
 - `homeSetL`: Gives a layer its content as one Undo step
+- `layerGone` ✎: A layer leaves its place in one preset
 - `pasteAOI` ✎: Pastes the copied AOI, trimmed to fit the destination
 - `reclampLayers` ✎: Pulls a destination's layers back inside after a size change
 - `removeLayerGlobally` ✎: Removes a layer from every preset and closes its panel
@@ -383,7 +384,7 @@ rules for any name: next free default name, clashes, capitals, length, refusing 
 - `homeSetScreenName` ✎: Renames a destination everywhere, refusing a name already used
 
 ## engine/outputs.js
-destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (105 functions, 759 lines)
+destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (110 functions, 769 lines)
 
 - `_auxSizeOk`: Checks an AUX is no bigger than 3840 x 2160
 - `_auxSizeRefused`: Refuses a size too big for an AUX, with a message
@@ -396,6 +397,7 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `_bdHalf`: Turns pixels into inches, to the nearest half foot
 - `_bdHasAny`: Says whether any preset holds something set for this destination
 - `_bdHi`: Gives a backdrop's height in inches
+- `_bdImgSet` ✎: A backdrop's picture, or none
 - `_bdIn`: Rounds a backdrop size to whole inches inside its limits
 - `_bdIs`: Says whether a destination is a backdrop
 - `_bdIsId`: Says whether the destination with this id is a backdrop
@@ -408,6 +410,7 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `_bdParse`: Reads a typed size in feet and inches
 - `_bdPx`: Turns a backdrop's inches into canvas pixels
 - `_bdResize` ✎: Sets a backdrop's pixels from its feet and shifts its neighbours
+- `_bdSizeSet` ✎: A backdrop's size in inches
 - `_bdSizeTxt`: Writes a backdrop's length and height in feet and inches
 - `_bdSrcParts`: Notes the source lists before and after a backdrop conversion
 - `_bdStale`: Says whether any backdrop's pixels no longer match its feet
@@ -486,8 +489,11 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `_wireSetNodeColor` ✎: Changes the colour of a destination or AUX
 - `addDSM` ✎: Adds an AUX or DSM, turned on in every preset
 - `deleteScreen` ✎: Deletes a destination from the whole show, never the last one
+- `destNotesSet` ✎: The notes of a destination, one Undo step
+- `dsmGone` ✎: An AUX / DSM leaves every preset, one Undo step
 - `duplicateScreen` ✎: Copies a destination with its layers and settings in every preset
 - `fsMakeSameSize` ✎: Gives every destination the first one's size
+- `screenNew` ✎: A new destination at the end of the strip, one Undo step
 - `setScreenApproved` ✎: Records the engineer's approval of a destination's resolution
 - `updateScreenSize` ✎: Changes a destination's width or height and moves its neighbours
 
@@ -565,7 +571,7 @@ I/O Patch Advanced pages as data: pages, rows, keeping page 1 and the show in st
 - `_lbnRowSlot`: Gives a patch row's long label, like Source 3
 
 ## engine/presets.js
-presets: add, copy, paste, reset, delete, order, codes, and the getters / setters of per-preset values (49 functions, 382 lines)
+presets: add, copy, paste, reset, delete, order, codes, and the getters / setters of per-preset values (59 functions, 398 lines)
 
 - `_bgsBase`: Gives the destination colour that shows around a SOURCE background
 - `_bgsClamp`: Keeps a background box's size and place within limits
@@ -574,6 +580,7 @@ presets: add, copy, paste, reset, delete, order, codes, and the getters / setter
 - `_bgsOwn` ✎: Gives a preset its own copy of a shared background box
 - `_bgsPick` ✎: Makes a source the background, at its own resolution
 - `_bgsPre`: Looks up one preset of the show
+- `_bgsPut` ✎: A SOURCE background while it is dragged
 - `_bgsRec` ✎: Gives the size and place of a preset's SOURCE background
 - `_bgsResFollow` ✎: Gives every background of a source its new resolution
 - `_bgsReset`: Puts a SOURCE background back to its own resolution, top left
@@ -592,8 +599,14 @@ presets: add, copy, paste, reset, delete, order, codes, and the getters / setter
 - `_vpDropFirstOverride` ✎: Clears the first preset's own background so the show's colour shows
 - `_vpSetPresetField` ✎: Changes a preset's code, name or notes, one undo step
 - `addPreset` ✎: Adds a preset that starts as a copy of the first
+- `bgClear` ✎: A preset's own background goes
+- `bgClip` ✎: A clip is the background: its name and its cover
+- `bgColourAll` ✎: The background colour every preset shows until it has its own
+- `bgPictureAll` ✎: The background picture every preset shows until it has its own
+- `bgSourceGone` ✎: The source of a background goes, with the cover it brought
 - `collapseAllPresets` ✎: Folds every preset tile.
 - `deletePreset` ✎: Deletes a preset; deleting the last one starts a clean show
+- `destHide` ✎: Takes a destination off one preset
 - `expandAllPresets` ✎: Unfolds every preset tile.
 - `getBgName`: Reads the name of a destination's background in a preset
 - `getDSMColor`: Reads an AUX's colour in a preset
@@ -607,6 +620,8 @@ presets: add, copy, paste, reset, delete, order, codes, and the getters / setter
 - `getScreenName`: Gives a destination's name in one preset
 - `getShowMode`: Says whether a destination shows its labels or only its shape
 - `isGlobalPreset`: Says whether a preset is P01, the global one
+- `presetMove` ✎: A preset moves in the strip
+- `presetPutCopy` ✎: A copied preset is put over another, which keeps its code, name and notes
 - `renumberPresets` ✎: Numbers the presets P01, P02 and so on again
 - `setBgName` ✎: Names a destination's background in a preset
 - `setDSMColor` ✎: Sets an AUX's colour in a preset
@@ -614,6 +629,7 @@ presets: add, copy, paste, reset, delete, order, codes, and the getters / setter
 - `setEdidNote` ✎: Saves a destination's EDID note in one preset
 - `setPColor` ✎: Sets a destination's background colour or picture in a preset
 - `setScreenName` ✎: Gives a destination its own name in one preset (nothing calls it)
+- `setShowMode` ✎: A destination shown with its name and layers, or as a plain shape
 - `toggleDSM` ✎: Turns an AUX on or off in a preset
 - `toggleMinimize` ✎: Folds or unfolds a preset
 
@@ -1161,7 +1177,7 @@ Video Presets, what happens: the Advanced page: opening, its canvas, its side pa
 - `_fsSetLayerNameUI`: Saves the name typed for the picked layer.
 - `_fsSetPropTab`: Switches the right panel between Preset and Layers.
 - `_fsSetSrcTab`: Switches the left panel between Images and Video.
-- `_fsSwapSource` ✎: Changes the source on the picked layer or BG.
+- `_fsSwapSource`: Changes the source on the picked layer or BG.
 - `_fsToggleLook`: Turns black and white, negative or sepia on or off.
 - `_fsTogglePane`: Opens or folds a section of the Advanced left panel
 - `_fsTogglePanel`: Folds or unfolds a side panel on the Advanced page.
@@ -1187,7 +1203,7 @@ Video Presets, what happens: the Advanced page: opening, its canvas, its side pa
 - `fsZoomReset`: Puts the Advanced canvas back to 100%, centred
 
 ## architect/video-presets/aux.js
-Video Presets, what happens: AUX / DSM boxes and their panel (7 functions, 221 lines)
+Video Presets, what happens: AUX / DSM boxes and their panel (7 functions, 204 lines)
 
 - `_fsAssignAux`: Sets what an AUX shows in this preset.
 - `_lbxPill`: AUX button: one click switches it, two clicks open its panel
@@ -1195,10 +1211,10 @@ Video Presets, what happens: AUX / DSM boxes and their panel (7 functions, 221 l
 - `_lbxRemoveAux`: Remove button of an AUX: opens the delete window
 - `dsmPanelSelContent`: Takes the content picked in the AUX panel and closes it
 - `openDSMPanel` ✎ ✂: Opens the AUX / DSM window and saves what you change
-- `removeLastDSM` ✎: Asks, then removes the last AUX from every preset
+- `removeLastDSM`: Asks, then removes the last AUX from every preset
 
 ## architect/video-presets/backgrounds.js
-Video Presets, what happens: BG colours, pictures, clips and a SOURCE as BG (16 functions, 272 lines)
+Video Presets, what happens: BG colours, pictures, clips and a SOURCE as BG (16 functions, 262 lines)
 
 - `_bgsAfter`: Redraws the canvas and the size boxes after a background change
 - `_bgsFrameSoon`: Asks for the background's outline to be redrawn shortly
@@ -1209,16 +1225,16 @@ Video Presets, what happens: BG colours, pictures, clips and a SOURCE as BG (16 
 - `_bgsListPick`: Uses the source clicked in the list as the background
 - `_bgsMode`: Handles the VIDEO and SOURCE buttons of a background
 - `_bgsOpen`: Gets the background row ready when the colour window opens
-- `_bgsStartMove` ✎ ✂: Moves a SOURCE background while you drag it, with snapping
-- `_bgsStartResize` ✎ ✂: Resizes a SOURCE background while you drag a corner
-- `_bgsVideo` ✎ ✂: Asks for a video file and makes it the background
+- `_bgsStartMove`: Moves a SOURCE background while you drag it, with snapping
+- `_bgsStartResize`: Resizes a SOURCE background while you drag a corner
+- `_bgsVideo`: Asks for a video file and makes it the background
 - `_fsAssignBg`: Makes a source, clip or picture a destination's BG.
-- `clearPresetColor` ✎: Removes a preset's own background so it follows the first preset
-- `setScreenColor` ✎: Gives the picked colour to a destination, preset or content name
-- `triggerScreenImageUpload` ✎ ✂: Asks for a picture and makes it the background or logo
+- `clearPresetColor`: Removes a preset's own background so it follows the first preset
+- `setScreenColor`: Gives the picked colour to a destination, preset or content name
+- `triggerScreenImageUpload`: Asks for a picture and makes it the background or logo
 
 ## architect/video-presets/canvas.js
-Video Presets, what happens: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows (18 functions, 469 lines)
+Video Presets, what happens: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows (18 functions, 460 lines)
 
 - `_copiedNameNow`: The name a copied preset's source has in the show today
 - `_copiedNamesNow`: Gives a preset about to be pasted the names of today
@@ -1226,12 +1242,12 @@ Video Presets, what happens: drawing the canvas, the preset rows and their boxes
 - `_execMove` ✎: Moves a destination when a move arrow is clicked
 - `_lbSwapMove`: Does the swap when a move arrow is clicked
 - `_presetResetRun`: Runs the preset reset as one Undo step, closes open panels
-- `_rcBlendGroups` ✎ ✂ ≈ _bgGroups: Draws each blend's total size on the canvas
+- `_rcBlendGroups` ≈ _bgGroups: Draws each blend's total size on the canvas
 - `_safeToggleMinimize`: Folds a preset row unless a box or button was clicked
 - `canvasBgClick`: Lets go of the pick when empty canvas is clicked
 - `layerChipClick`: Picks a layer you click; a second click opens its panel
 - `lbStartShow`: Opens Quick Show Setup from the empty canvas card.
-- `pastePreset` ✎ ✂: Pastes the copied preset over another, keeping its name and notes
+- `pastePreset`: Pastes the copied preset over another, keeping its name and notes
 - `resetPreset`: Opens the Reset preset window with its tick boxes
 - `screenClick`: Picks a destination when its box is clicked
 - `setAOIField`: Takes a typed AOI number and keeps it inside the destination
@@ -1240,12 +1256,12 @@ Video Presets, what happens: drawing the canvas, the preset rows and their boxes
 - `showMoveSymbol`: Shows the move arrows on a destination
 
 ## architect/video-presets/destination-panel.js
-Video Presets, what happens: Destination Properties, the blend window, resolution picker of a destination, approval pills (25 functions, 705 lines)
+Video Presets, what happens: Destination Properties, the blend window, resolution picker of a destination, approval pills (25 functions, 689 lines)
 
 - `_bdFmtBox`: Rewrites a typed backdrop size the way it was understood
-- `_bdProps` ✎ ✂: Opens a backdrop's Destination Properties and saves what is changed
-- `_bdPropsImg` ✎: Sets a backdrop's picture from its properties window
-- `_bdPropsImgClear` ✎: Removes a backdrop's picture from its properties window
+- `_bdProps`: Opens a backdrop's Destination Properties and saves what is changed
+- `_bdPropsImg`: Sets a backdrop's picture from its properties window
+- `_bdPropsImgClear`: Removes a backdrop's picture from its properties window
 - `_blendPopupEsc`: Closes the blend window when you press Escape
 - `_breakBlendY`: Breaks a top / bottom blend, moving the lower destinations down
 - `_bzpCb`: Flips the One combined screen switch in the blend window
@@ -1258,7 +1274,7 @@ Video Presets, what happens: Destination Properties, the blend window, resolutio
 - `closeModal`: Closes the Add Destination window
 - `closeResWarn`: Closes the unusual resolution warning
 - `closeScreenPanel`: Closes Destination Properties
-- `confirmScreen` ✎ ✂: Adds the destination typed in the Add Destination window
+- `confirmScreen`: Adds the destination typed in the Add Destination window
 - `openModal`: Opens the Add Destination window with a free name filled in
 - `openResWarn`: Opens the unusual resolution warning with its approval tick
 - `openScreenPanel` ✎ ✂: Opens Destination Properties and saves what you change
@@ -1266,7 +1282,7 @@ Video Presets, what happens: Destination Properties, the blend window, resolutio
 - `setBlendPx` ✎ ✂: Sets a blend to the typed pixels by moving destinations
 - `setDestResFromPopup` ✎ ✂: Changes a destination's size from the blend window, moving its neighbours
 - `setRotationSmart`: Rotates a destination, asking first when the layout would be lost
-- `spSetShowMode` ✎ ✂: Switches a destination's layers between labels and shapes only
+- `spSetShowMode`: Switches a destination's layers between labels and shapes only
 
 ## architect/video-presets/display.js
 Video Presets, what happens: the Display output window (1 functions, 4 lines)
@@ -1274,7 +1290,7 @@ Video Presets, what happens: the Display output window (1 functions, 4 lines)
 - `_dispToggle`: The Display button: opens or closes the output window
 
 ## architect/video-presets/drag.js
-Video Presets, what happens: dragging, resizing and rotating destinations, layers and AOI with the pointer, snap guides (18 functions, 922 lines)
+Video Presets, what happens: dragging, resizing and rotating destinations, layers and AOI with the pointer, snap guides (18 functions, 919 lines)
 
 - `_bdDragBlocked`: Puts a drag back when it would overlap a backdrop
 - `_fsCanvasDragOver`: Highlights where a dragged source would land on the canvas.
@@ -1287,16 +1303,16 @@ Video Presets, what happens: dragging, resizing and rotating destinations, layer
 - `presetDragEnd`: Tidies up after a preset row is dragged
 - `presetDragOver`: Shows where a dragged preset row will land
 - `presetDragStart`: Starts dragging a preset row and dims it
-- `presetDrop` ✎ ✂: Moves a dragged preset to its new place in the order
-- `startAOIMove` ✎ ✂: Moves the AOI box while you drag it
-- `startAOIResize` ✎ ✂: Resizes the AOI box while you drag a corner
+- `presetDrop`: Moves a dragged preset to its new place in the order
+- `startAOIMove`: Moves the AOI box while you drag it
+- `startAOIResize`: Resizes the AOI box while you drag a corner
 - `startHomeScreenDrag`: Moves a destination, and its blend group, while you drag
 - `startLayerDrag`: Moves a layer while you drag it, with snapping
 - `startLayerResize`: Resizes a layer while you drag one of its corners
 - `startResize` ✎ ✂: Resizes a destination as you drag its corner
 
 ## architect/video-presets/layer-panel.js
-Video Presets, what happens: the Layer panel, the layer strip and the see-through view (36 functions, 598 lines)
+Video Presets, what happens: the Layer panel, the layer strip and the see-through view (36 functions, 577 lines)
 
 - `_lbvBg`: Shows a file's cover instead of a colour dot in lists
 - `_lfxApply`: Redraws the canvas after a Layer panel change
@@ -1315,7 +1331,7 @@ Video Presets, what happens: the Layer panel, the layer strip and the see-throug
 - `_lfxToggleSec`: Opens or folds a section of the Layer panel
 - `_lpNameRemoveAsk`: Asks before removing a custom name and lists where it is used
 - `_lpRemoveAll`: Asks, then takes a layer out of every preset
-- `_lpRemoveHere` ✎: Takes a layer out of this preset and closes the panel
+- `_lpRemoveHere`: Takes a layer out of this preset and closes the panel
 - `_lpSwitchMode`: Switches the open Layer panel between Simple and Advanced
 - `_lsClick`: Picks the background or layer you click on the strip
 - `_lsDbl`: Opens the properties of the strip button you double-click
@@ -1333,7 +1349,7 @@ Video Presets, what happens: the Layer panel, the layer strip and the see-throug
 - `openLayerEdit`: Opens the Layer panel to edit one layer
 - `openLayerPanel`: Opens the Layer panel, on its Simple side unless told otherwise
 - `openLayerPanelSimple` ≈ openLayerPanel: Opens the Layer panel on its Simple side
-- `openLayerPanelWithMode` ✎ ✂: Opens the Layer panel and saves what you change
+- `openLayerPanelWithMode`: Opens the Layer panel and saves what you change
 
 ## architect/video-presets/quick-setup.js
 Video Presets, what happens: Quick Show Setup and Edit Show Info (24 functions, 357 lines)
@@ -1364,11 +1380,11 @@ Video Presets, what happens: Quick Show Setup and Edit Show Info (24 functions, 
 - `qsToggleSetDefault`: Switches Quick Setup's Set default for all on or off
 
 ## architect/video-presets/table.js
-Video Presets, what happens: the combinations table (7 functions, 141 lines)
+Video Presets, what happens: the combinations table (7 functions, 140 lines)
 
 - `_homeClearOpen`: Clears the open mark on the table's cells.
 - `_homeOpenDropdown`: Opens or closes the panel for a table cell's arrow.
-- `_vpSetDestNotes` ✎ ✂: Saves a destination's note and updates its other table rows
+- `_vpSetDestNotes`: Saves a destination's note and updates its other table rows
 - `rowClick`: Picks a destination when its table row is clicked
 - `screenDragStart`: Starts dragging a destination's row in the table
 - `startPanelResize`: Drags the combinations table taller or shorter.

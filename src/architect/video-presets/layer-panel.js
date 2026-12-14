@@ -107,9 +107,7 @@ function lpApplyCustomName(pid, sid, n){
   if(typeof fsPresetId !== 'undefined' && fsPresetId && typeof renderFullscreen === 'function') renderFullscreen();
 }
 function _lpRemoveHere(pid,sid,n){
-  const p=presets.find(x=>x.id===pid);
-  if(p&&p.layers&&p.layers[sid]&&p.layers[sid][n]&&typeof pushUndo==='function') pushUndo();
-  if(p&&p.layers&&p.layers[sid]) delete p.layers[sid][n];
+  layerGone(pid,sid,n);
   closeLayerPanel(); selLayer=null;
   scheduleRender();
 }
@@ -293,25 +291,6 @@ function openLayerPanelWithMode(e,pid,sid,n,_adv){
     if(wInp) wInp.addEventListener('keydown',ev=>{if(ev.key==='Enter')_vpApplyLayerSize(pop,pid,sid,n);});
     const hInp=pop.querySelector('.lp-h');
     if(hInp) hInp.addEventListener('keydown',ev=>{if(ev.key==='Enter')_vpApplyLayerSize(pop,pid,sid,n);});
-
-    // Show/Shape
-    pop.querySelectorAll('.lp-show-btn').forEach(btn=>{
-      btn.addEventListener('click',ev=>{
-        ev.stopPropagation();
-        const p2=presets.find(x=>x.id===pid);if(!p2)return;
-        if(getShowMode(pid,sid)!==btn.dataset.mode) pushUndo();
-        if(!p2.showMode)p2.showMode={};
-        p2.showMode[sid]=btn.dataset.mode;
-        pop.querySelectorAll('.lp-show-btn').forEach(b=>{
-          const a=b.dataset.mode===btn.dataset.mode;
-          b.style.borderColor=a?'var(--n-cyan)':'var(--n-line)';
-          b.style.background=a?'linear-gradient(180deg,rgba(var(--n-cyan-rgb),.18) 0%,rgba(var(--n-cyan-rgb),.06) 100%)':'linear-gradient(180deg,#1c222c 0%,#14181f 100%)';
-          b.style.color=a?'var(--n-cyan)':'var(--text2)';
-          b.style.boxShadow=a?'inset 0 0 8px rgba(var(--n-cyan-rgb),.2), 0 0 6px rgba(var(--n-cyan-rgb),.2)':'var(--n-shadow-raised)';
-        });
-        scheduleRender();
-      });
-    });
 
     /* 16kt: both Remove keys carry their own onclick (_lpRemoveLocal), so the docked Advanced panel is wired too */
 

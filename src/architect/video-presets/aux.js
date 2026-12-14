@@ -48,16 +48,7 @@ function removeLastDSM(){
   const last = dsms[dsms.length - 1];
   const lastName = (last && last.name) || (_dsmLabel||'AUX');
   const _doRemove = function(){
-    if(typeof pushUndo === 'function') pushUndo();
-    const lastId = last.id;
-    dsms = dsms.filter(d => d.id !== lastId);
-    presets.forEach(pr => {
-      if(pr.dsmOn) delete pr.dsmOn[lastId];
-      if(pr.dsmContent) delete pr.dsmContent[lastId];
-      if(pr.dsmColor) delete pr.dsmColor[lastId];
-      if(pr.dsmName) delete pr.dsmName[lastId];
-      if(pr.dsmType) delete pr.dsmType[lastId];
-    });
+    dsmGone(last.id);
     scheduleRender();
   };
   // Once confirmed this session, remove directly — no dialog. Cancel does
@@ -220,15 +211,7 @@ function openDSMPanel(e,pid,dsmId){
   pop.querySelector('#dsmp-remove').addEventListener('click',()=>{
     pop.remove();   /* 16lc-vpaux (C3): asks first, like the I/O Patch trash; Cancel changes nothing */
     _lbxRemoveAux(dsmId,function(){
-    pushUndo();
-    dsms=dsms.filter(x=>x.id!==dsmId);
-    presets.forEach(pr=>{
-      if(pr.dsmOn)delete pr.dsmOn[dsmId];
-      if(pr.dsmContent)delete pr.dsmContent[dsmId];
-      if(pr.dsmColor)delete pr.dsmColor[dsmId];
-      if(pr.dsmName)delete pr.dsmName[dsmId];
-      if(pr.dsmType)delete pr.dsmType[dsmId];
-    });
+    dsmGone(dsmId);
     scheduleRender();
     });
   });

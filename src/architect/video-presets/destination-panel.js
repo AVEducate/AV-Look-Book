@@ -41,10 +41,10 @@ function _bdProps(e,p,s){
     var cur=screens.find(function(x){ return x.id===sid; }); if(!cur||!_bdIs(cur)){ closeScreenPanel(); return; }
     var L=_bdParse(pop.querySelector('#lbbd-l').value), H=_bdParse(pop.querySelector('#lbbd-h').value);   /* 16kx-r2: feet and inches */
     if(L==null) L=_bdLi(cur); if(H==null) H=_bdHi(cur);
-    if(L!==_bdLi(cur)||H!==_bdHi(cur)||cur.bdL!==undefined){ var snap=_snapshot(); cur.bdLin=L; cur.bdHin=H; delete cur.bdL; delete cur.bdH; _bdResize(cur); pushUndoFrom(snap); }
+    if(L!==_bdLi(cur)||H!==_bdHi(cur)||cur.bdL!==undefined)_bdSizeSet(cur,L,H);
     closeScreenPanel(); scheduleRender();
   });
-  pop.querySelector('#sp-remove-preset').addEventListener('click',function(ev){ ev.stopPropagation(); pushUndo(); var pr=presets.find(function(x){ return x.id===pid; }); if(pr){ if(!pr.hiddenScreens) pr.hiddenScreens={}; pr.hiddenScreens[sid]=true; } closeScreenPanel(); scheduleRender(); });
+  pop.querySelector('#sp-remove-preset').addEventListener('click',function(ev){ ev.stopPropagation(); destHide(pid,sid); closeScreenPanel(); scheduleRender(); });
   pop.querySelector('#sp-remove').addEventListener('click',function(ev){ ev.stopPropagation(); closeScreenPanel(); _lbxRemoveDest(sid); });   /* 16lc-vpaux (C3): asks first, like the I/O Patch trash */
   pop.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); pop.querySelector('#sp-apply').click(); } if(ev.key==='Escape') closeScreenPanel(); });
   var anc=(e&&e.target&&e.target.closest&&e.target.closest('.screen-box'))||(e&&e.target)||document.body;
@@ -56,8 +56,8 @@ function _bdProps(e,p,s){
   if(typeof makeDraggable==='function') makeDraggable(pop,pop.querySelector('div'));
   pop.tabIndex=-1; pop.style.outline='none'; pop.focus();
 }
-function _bdPropsImg(sid){ _bdPickImage(function(url){ var s=screens.find(function(x){ return x.id===sid; }); if(!s||!_bdIs(s)) return; var snap=_snapshot(); s.bdImg=url; pushUndoFrom(snap); scheduleRender(); _bdPropsRefresh(sid); }); }
-function _bdPropsImgClear(sid){ var s=screens.find(function(x){ return x.id===sid; }); if(!s||!_bdIs(s)||!s.bdImg) return; var snap=_snapshot(); delete s.bdImg; pushUndoFrom(snap); scheduleRender(); _bdPropsRefresh(sid); }
+function _bdPropsImg(sid){ _bdPickImage(function(url){ if(!_bdImgSet(sid,url)) return; scheduleRender(); _bdPropsRefresh(sid); }); }
+function _bdPropsImgClear(sid){ if(!_bdImgSet(sid,'')) return; scheduleRender(); _bdPropsRefresh(sid); }
 /* a Length / Height box: what was typed reads back the way it was understood (or goes back to the last good value) */
 function _bdFmtBox(el){
   if(!el) return; var v=_bdParse(el.value), last=parseInt(el.getAttribute('data-in'),10);
@@ -361,18 +361,7 @@ function closeModal(){
 
 function confirmScreen(){
   if(_kzAddNameRefused()) return;   /* 16kz-refresh (L2): a name another output has is refused, the window stays open */
-  if(typeof pushUndo==='function') pushUndo();   /* shell-toolbar: Add Destination had no undo step */
-  const sc={id:uid(),name:document.getElementById('ms-n').value||'Destination',w:_lbDestDim(document.getElementById('ms-w').value,'w'),h:_lbDestDim(document.getElementById('ms-h').value,'h'),color:selModalBg?'#1a1a1a':(document.getElementById('ms-c').value||'#1a1a1a')};
-  if(selModalBg)sc.bg=selModalBg;
-  screens.push(sc);
-  if(presets.length===0){
-    presets.push({id:uid(),code:'P01',name:'GLOBAL PRESET 00',layers:{},active:{}});
-  }
-  presets.forEach(p=>initStripPositions(p.id));
-  const totalStripW=screens.reduce((a,s)=>a+parseInt(s.w),0);
-  const totalStripH=screens.reduce((a,s)=>Math.max(a,parseInt(s.h)),0);
-  setShowInfo('w',totalStripW);
-  setShowInfo('h',totalStripH);
+  screenNew({name:document.getElementById('ms-n').value,w:document.getElementById('ms-w').value,h:document.getElementById('ms-h').value,color:document.getElementById('ms-c').value,bg:selModalBg});
   closeModal();scheduleRender();
 }
 
@@ -603,9 +592,7 @@ function openScreenPanel(e,pid,sid){
   // Remove from preset only (hides screen in this preset)
   pop.querySelector('#sp-remove-preset').addEventListener('click',(ev)=>{
     ev.stopPropagation();
-    pushUndo();
-    const pr=presets.find(x=>x.id===pid);
-    if(pr){if(!pr.hiddenScreens)pr.hiddenScreens={};pr.hiddenScreens[sid]=true;}
+    destHide(pid,sid);
     closeScreenPanel();
     scheduleRender();
   });
@@ -676,11 +663,8 @@ function spSetShowMode(mode){
   const pop=document.getElementById('screen-panel');
   if(!pop)return;
   const pid=pop.dataset.pid, sid=pop.dataset.sid;
-  const p=presets.find(x=>x.id===pid);if(!p)return;
-  if(getShowMode(pid,sid)===mode) return;
-  pushUndo();
-  if(!p.showMode)p.showMode={};
-  p.showMode[sid]=mode;
+  if(!presets.some(x=>x.id===pid)||getShowMode(pid,sid)===mode) return;
+  setShowMode(pid,sid,mode);
   const _on='linear-gradient(180deg,rgba(255,138,61,.18) 0%,rgba(255,138,61,.06) 100%)';
   const _off='linear-gradient(180deg,#1c222c 0%,#14181f 100%)';
   const _onShadow='inset 0 0 8px rgba(255,138,61,.2), 0 0 6px rgba(255,138,61,.2)';

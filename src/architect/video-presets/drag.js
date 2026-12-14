@@ -435,8 +435,7 @@ function startAOIResize(e,pid,sid,corner,sc){
     nh=Math.max(10,Math.min(sh-Math.max(0,ny),nh));
     nx=Math.max(0,Math.min(sw-nw,nx));
     ny=Math.max(0,Math.min(sh-nh,ny));
-    aoi.x=Math.round(nx);aoi.y=Math.round(ny);
-    aoi.w=Math.round(nw);aoi.h=Math.round(nh);
+    setAOI(pid,sid,{x:Math.round(nx),y:Math.round(ny),w:Math.round(nw),h:Math.round(nh)});
     render();
     scheduleRender();
   }
@@ -470,7 +469,7 @@ function startAOIMove(e,pid,sid,sc){
     // Clamp: box can't go past destination edges (W/H stay constant)
     nx=Math.max(0,Math.min(sw-w,nx));
     ny=Math.max(0,Math.min(sh-h,ny));
-    aoi.x=Math.round(nx);aoi.y=Math.round(ny);
+    setAOI(pid,sid,{x:Math.round(nx),y:Math.round(ny)});
     render();
     scheduleRender();
   }
@@ -922,9 +921,7 @@ function presetDrop(e,targetPid){
     toIdx=_vpDropIndex(fromIdx,toIdx,e.clientY>=rect.top+rect.height/2);
     if(toIdx===fromIdx){ _undoStack.pop(); _syncUndoButtons(); _dragPid=null; return; }   /* dropped where it already sits: no undo step */
   }
-  const [moved]=presets.splice(fromIdx,1);
-  toIdx=Math.max(0,Math.min(presets.length,toIdx));
-  presets.splice(toIdx,0,moved);
+  presetMove(fromIdx,toIdx);
   _dragPid=null;
   scheduleRender();
 }

@@ -64,8 +64,7 @@ function setScreenColor(sid,c,pid){
   }
   const isFirst=!pid||presets[0]&&presets[0].id===pid;
   if(isFirst){
-    const s=screens.find(x=>x.id===sid);
-    if(s){s.color=c;delete s.bg;} _vpDropFirstOverride(sid,pid);
+    bgColourAll(sid,c,pid);
   } else {
     setPColor(pid,sid,c,null);scheduleRender();closeColorPop();return;
   }
@@ -74,13 +73,7 @@ function setScreenColor(sid,c,pid){
 }
 
 function clearPresetColor(sid,pid){
-  const p=presets.find(x=>x.id===pid);
-  if(p){
-    if(p.colors)delete p.colors[sid];
-    if(p.bgs)delete p.bgs[sid];
-    if(p.bgNames)delete p.bgNames[sid];
-    if(p.bgBox)delete p.bgBox[sid];   /* 16li-bgsrc */
-  }
+  bgClear(pid,sid);
   closeColorPop();
   scheduleRender();
 }
@@ -127,9 +120,7 @@ function _bgsVideo(sid,pid){
       const it=r.it; if(it&&!r.kept) _fsImportSay([],[f.name||it.l]);
       if(!it){ _fsSay({variant:'warning',title:'Video not read',message:'This file could not be read as a video in this app.'}); return; }
       land();
-      setBgName(pid,sid,it.l);
-      if(presets[0]&&presets[0].id===pid&&s.bg) delete s.bg;   /* 16lq-bgone */
-      if(typeof setPColor==='function'){ if(it.img) setPColor(pid,sid,null,it.img); else if(it.c) setPColor(pid,sid,it.c,null); }   /* _fsAssignBg's data path: the BG name and its cover as the picture */
+      bgClip(pid,sid,it);   /* the BG name and its cover as the picture */
       try{ _fsSrcSig=''; if(typeof _fsRenderSources==='function') _fsRenderSources(true); }catch(e){}
       if(typeof _isDirty!=='undefined'){ _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
       if(typeof scheduleAutoSave==='function') scheduleAutoSave();
@@ -209,7 +200,7 @@ function _bgsStartResize(e,pid,sid,corner,h){
     let w=R-L, hh=B-T;
     if(ev.shiftKey){ if(Math.abs(dx)>=Math.abs(dy)) hh=w*ar; else w=hh/ar; }
     w=Math.max(16,Math.round(w)); hh=Math.max(16,Math.round(hh));
-    r.w=w; r.h=hh; r.x=mL?Math.round(R-w):st.x; r.y=mT?Math.round(B-hh):st.y;
+    _bgsPut(r,mL?Math.round(R-w):st.x,mT?Math.round(B-hh):st.y,w,hh);
     _bgsPaint(p,s); _bgsFrameSync(); _bgsSizeSync(true);
   }
   function up(){
@@ -265,7 +256,7 @@ function _bgsStartMove(e,pid,sid,w){
     if(!r) return;
     let dx=(ev.clientX-sx)/z/k, dy=(ev.clientY-sy)/z/k;
     if(rot===90){ const q=dx; dx=dy; dy=-q; } else if(rot===180){ dx=-dx; dy=-dy; } else if(rot===270){ const q=dx; dx=-dy; dy=q; }
-    r.x=Math.round(cl(snap(cl(st.x+dx,RX),tx,SX),RX)); r.y=Math.round(cl(snap(cl(st.y+dy,RY),ty,SY),RY));
+    _bgsPut(r,Math.round(cl(snap(cl(st.x+dx,RX),tx,SX),RX)),Math.round(cl(snap(cl(st.y+dy,RY),ty,SY),RY)));
     _bgsPaint(p,s); _bgsFrameSync(); _bgsSizeSync(true);
   }
   function up(){
@@ -303,7 +294,7 @@ function triggerScreenImageUpload(sid,pid,mode){
       if(_labelEntry){
         pushUndo();
         _lbDownscaleImage(ev.target.result, 512, function(scaled){
-          _labelEntry.img=scaled;   // logo image on the content type
+          _srcPut(_labelEntry,{img:scaled});   // logo image on the content type
           scheduleRender();
         });
         return;
@@ -311,8 +302,7 @@ function triggerScreenImageUpload(sid,pid,mode){
       if(typeof pushUndo==='function') pushUndo(); _lbqBgOne(pid,sid,isFirst);   /* 16lq-bgone */
       _bgsDrop(pid,sid);   /* 16li-bgsrc: the picture replaces a SOURCE BG */
       if(isFirst){
-        const s=screens.find(x=>x.id===sid);
-        if(s){s.bg=ev.target.result;s.color='#1a1a1a';}
+        bgPictureAll(sid,ev.target.result);
       } else {
         setPColor(pid,sid,null,ev.target.result);closeColorPop();scheduleRender();return;
       }

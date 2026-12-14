@@ -84,6 +84,8 @@ function getAOI(pid,sid){
   return p.aoi[sid];
 }
 
+/* a layer leaves its place in one preset; an Undo step only when there was one */
+function layerGone(pid,sid,n){ const p=presets.find(function(x){ return x.id===pid; }), L=p&&p.layers&&p.layers[sid]; if(!L) return; if(L[n]) pushUndo(); delete L[n]; }
 function setAOI(pid,sid,fields){
   if(_bdIsId(sid)) return;   /* 16kx-backdrop */
   const p=presets.find(x=>x.id===pid);if(!p)return;

@@ -1212,7 +1212,7 @@ function _exportPDF0(_returnHtml){
     const _wAdv = !!_lbWireBook[0].id;
     const _wWant = _wAdv ? 'advanced' : 'simple';
     const _wSwap = !!(wireSettings && _wPrevView !== _wWant);
-    if(_wSwap){ wireSettings.wireView = _wWant; try{ if(typeof _wireRefreshIfOpen === 'function') _wireRefreshIfOpen(); }catch(e){} }
+    if(_wSwap){ wireViewSet('wireView', _wWant); try{ if(typeof _wireRefreshIfOpen === 'function') _wireRefreshIfOpen(); }catch(e){} }
     const _wHome = (_wAdv && typeof wireAdvanced === 'object' && wireAdvanced) ? wireAdvanced._activePageId : null;
     const _wVer = (typeof showMeta === 'object' && showMeta && showMeta.projectVer) ? showMeta.projectVer : 'V1';
     const _wSheets = _lbWireBook.map(function(_w, _i){
@@ -1222,7 +1222,7 @@ function _exportPDF0(_returnHtml){
       return { name: _w.name, svg: (_inner && typeof _wireSheetSvg === 'function') ? _wireSheetSvg(_inner, { theme: _wTheme, pageLabel: 'Page ' + (_i + 1), title: _lbWireSheetTitle(_w.name), version: _wVer, legendRows: _rows }) : _inner };
     });
     if(_wHome && typeof _wireSwitchPage === 'function') _wireSwitchPage(_wHome);   /* 16kt: back to the page the user is on */
-    if(_wSwap){ wireSettings.wireView = _wPrevView; try{ if(typeof _wireRefreshIfOpen === 'function') _wireRefreshIfOpen(); }catch(e){} }   // 16ez: put the screen back
+    if(_wSwap){ wireViewSet('wireView', _wPrevView); try{ if(typeof _wireRefreshIfOpen === 'function') _wireRefreshIfOpen(); }catch(e){} }   // 16ez: put the screen back
     wireHtml = _wSheets.map(function(_s, _i){
       const wireSvg = _s.svg;
       const _wId = _i ? 'pdf-wire-' + (_i + 1) : 'pdf-wire';

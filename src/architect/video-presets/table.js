@@ -33,10 +33,9 @@ function rowClick(e,pid,sid){
 }
 /* table Notes cell: the note belongs to the destination, so the same destination's rows in the other presets follow at once */
 function _vpSetDestNotes(sid,value,el){
-  var s=screens.find(function(x){ return x.id===sid; }); if(!s) return;
+  if(!screens.some(function(x){ return x.id===sid; })) return;
   var v=String(value==null?'':value);
-  if(String(s.notes==null?'':s.notes)!==v){
-    pushUndo(); s.notes=v;
+  if(destNotesSet(sid,v)){
     document.querySelectorAll('#tbody input[name="t-d-notes"]').forEach(function(i){ if(i!==el && i.id && i.id.slice(-(sid.length+1))==='-'+sid) { i.value=v; i.defaultValue=v; } });
     if(typeof _scheduleDirtyCheck==='function') _scheduleDirtyCheck();
     if(typeof scheduleAutoSave==='function') scheduleAutoSave();

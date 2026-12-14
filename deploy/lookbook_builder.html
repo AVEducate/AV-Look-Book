@@ -7615,6 +7615,8 @@ function getAOI(pid,sid){
   return p.aoi[sid];
 }
 
+/* a layer leaves its place in one preset; an Undo step only when there was one */
+function layerGone(pid,sid,n){ const p=presets.find(function(x){ return x.id===pid; }), L=p&&p.layers&&p.layers[sid]; if(!L) return; if(L[n]) pushUndo(); delete L[n]; }
 function setAOI(pid,sid,fields){
   if(_bdIsId(sid)) return;   /* 16kx-backdrop */
   const p=presets.find(x=>x.id===pid);if(!p)return;
@@ -9332,6 +9334,19 @@ function _lbDelOutAll(kind,id){
   _lbDelWire(kind==='dest'?'dst':'dsm',id,true);
   if(typeof wireThumbnails==='object'&&wireThumbnails) delete wireThumbnails[(kind==='dest'?'dst:':'dsm:')+id];
 }
+/* a new destination from its window, at the end of the strip; the canvas is as wide as all of them. One Undo step */
+function screenNew(o){
+  pushUndo(); const s={id:uid(),name:o.name||'Destination',w:_lbDestDim(o.w,'w'),h:_lbDestDim(o.h,'h'),color:o.bg?'#1a1a1a':(o.color||'#1a1a1a')}; if(o.bg) s.bg=o.bg; screens.push(s);
+  if(!presets.length) presets.push({id:uid(),code:'P01',name:'GLOBAL PRESET 00',layers:{},active:{}});
+  presets.forEach(function(p){ initStripPositions(p.id); });
+  setShowInfo('w',screens.reduce(function(a,x){ return a+parseInt(x.w); },0)); setShowInfo('h',screens.reduce(function(a,x){ return Math.max(a,parseInt(x.h)); },0));
+}
+function destNotesSet(sid,v){ const s=screens.find(function(x){ return x.id===sid; }); if(!s||String(s.notes==null?'':s.notes)===v) return false; pushUndo(); s.notes=v; return true; }
+/* an AUX / DSM leaves every preset; one Undo step */
+function dsmGone(id){ pushUndo(); dsms=dsms.filter(function(d){ return d.id!==id; }); presets.forEach(function(p){ ['dsmOn','dsmContent','dsmColor','dsmName','dsmType'].forEach(function(k){ if(p[k]) delete p[k][id]; }); }); }
+/* a backdrop's picture ('' = none) and its size in inches; one Undo step each. false = nothing to do */
+function _bdImgSet(sid,url){ const s=screens.find(function(x){ return x.id===sid; }); if(!s||!_bdIs(s)||(!url&&!s.bdImg)) return false; const was=_snapshot(); if(url) s.bdImg=url; else delete s.bdImg; pushUndoFrom(was); return true; }
+function _bdSizeSet(s,L,H){ const was=_snapshot(); s.bdLin=L; s.bdHin=H; delete s.bdL; delete s.bdH; _bdResize(s); pushUndoFrom(was); }
 /* Reset on a card: what the card shows. An I/O-only output: its cable type (nothing when it has none) ... */
 function _ioOutClear(id){ const d=ioDests.find(function(x){ return x.id===id; }); if(!d||!d.connectorType) return; pushUndo(); d.connectorType=''; _ioAdvFollowTwinDest(d,['connectorType']); _isDirty=true; lbSay('show whether it is saved'); }
 /* ... a show item: a source its cable type and resolution, an output its cable type (its resolution is its size) */
@@ -10319,6 +10334,12 @@ function setPColor(pid,sid,c,bg){
 
 // Show mode: 'show' (default, name+res visible) or 'shape' (color/image only)
 
+/* shown with its name and layers, or as a plain shape, in one preset. Its own Undo step, none when it is so already */
+function setShowMode(pid,sid,mode){ const p=presets.find(function(x){ return x.id===pid; }); if(!p) return; if(getShowMode(pid,sid)!==mode) pushUndo(); if(!p.showMode) p.showMode={}; p.showMode[sid]=mode; }
+function destHide(pid,sid){ pushUndo(); const p=presets.find(function(x){ return x.id===pid; }); if(p){ if(!p.hiddenScreens) p.hiddenScreens={}; p.hiddenScreens[sid]=true; } }   /* Remove from Preset */
+/* a preset moves in the strip; one that was copied is put over another, which keeps its place, code, name and notes */
+function presetMove(from,to){ const m=presets.splice(from,1)[0]; presets.splice(Math.max(0,Math.min(presets.length,to)),0,m); }
+function presetPutCopy(pid,copy){ const i=presets.findIndex(function(x){ return x.id===pid; }), t=presets[i]; if(!t) return; copy.id=t.id; copy.code=t.code; copy.name=t.name; copy.notes=t.notes; presets[i]=copy; }
 function getShowMode(pid,sid){const p=presets.find(p=>p.id===pid);return(p&&p.showMode&&p.showMode[sid])||'show'}
 
 // ── Per-preset rotation with P01-as-global semantics ─────────────────
@@ -10337,6 +10358,21 @@ function _vpSetPresetField(pid,field,value){
   if(typeof _scheduleDirtyCheck==='function') _scheduleDirtyCheck();
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   return true;
+}
+/* a preset's own background goes: it follows P01 again (on P01: the show-wide name) */
+function bgClear(pid,sid){ const p=presets.find(function(x){ return x.id===pid; }); if(!p) return; ['colors','bgs','bgNames','bgBox'].forEach(function(k){ if(p[k]) delete p[k][sid]; }); }
+/* the source of a background goes, and the cover it had brought; one Undo step */
+function bgSourceGone(pid,sid){
+  pushUndo(); const old=getBgName(pid,sid), ct=old?findContent(old):null, p=presets.find(function(x){ return x.id===pid; });
+  if(p&&p.bgs&&ct&&ct.img&&p.bgs[sid]===ct.img) delete p.bgs[sid]; setBgName(pid,sid,'');
+}
+/* the colour or the picture every preset shows until it has its own: kept on the destination */
+function bgColourAll(sid,c,pid){ const s=screens.find(function(x){ return x.id===sid; }); if(s){ s.color=c; delete s.bg; } _vpDropFirstOverride(sid,pid); }
+function bgPictureAll(sid,url){ const s=screens.find(function(x){ return x.id===sid; }); if(s){ s.bg=url; s.color='#1a1a1a'; } }
+/* a clip is the background: its name and its cover */
+function bgClip(pid,sid,it){
+  setBgName(pid,sid,it.l); const s=screens.find(function(x){ return x.id===sid; }); if(presets[0]&&presets[0].id===pid&&s&&s.bg) delete s.bg;   /* 16lq-bgone */
+  if(it.img) setPColor(pid,sid,null,it.img); else if(it.c) setPColor(pid,sid,it.c,null);
 }
 /* a colour picked on the first preset is the show-wide colour: drop that preset's own override so the pick is visible */
 function _vpDropFirstOverride(sid,pid){
@@ -10563,6 +10599,7 @@ function _bgsOwn(p,s){
   if(!p.bgNames) p.bgNames={}; p.bgNames[s.id]=r.src;
   return p.bgBox[s.id];
 }
+function _bgsPut(r,x,y,w,h){ r.x=x; r.y=y; if(w!==undefined){ r.w=w; r.h=h; } }   /* a SOURCE background while it is dragged */
 function _bgsClamp(r){ r.w=Math.max(16,Math.min(32768,Math.round(r.w))); r.h=Math.max(16,Math.min(32768,Math.round(r.h))); r.x=Math.max(-32768,Math.min(32768,Math.round(r.x))); r.y=Math.max(-32768,Math.min(32768,Math.round(r.y))); return r; }
 /* W × H / X / Y from a box, Fill, Reset: one undo step, none when nothing changes */
 function _bgsSetBox(pid,sid,patch){
@@ -26287,7 +26324,7 @@ function _fsBuildSourceOptions(){
   return opts;
 }
 function _fsSwapSource(val){ if(!selLayer||!fsPresetId) return; const nm=val||null;
-  if(selLayer.n===0){ if((getBgName(selLayer.pid,selLayer.sid)||null)===nm) return; if(nm) _fsAssignBg(selLayer.pid,selLayer.sid,nm); else { if(typeof pushUndo==='function') pushUndo(); const _old=getBgName(selLayer.pid,selLayer.sid); const _ct=_old?findContent(_old):null; const _pp=presets.find(x=>x.id===selLayer.pid); if(_pp&&_pp.bgs&&_ct&&_ct.img&&_pp.bgs[selLayer.sid]===_ct.img) delete _pp.bgs[selLayer.sid];   /* 16kb: the cleared clip takes its poster with it */ setBgName(selLayer.pid,selLayer.sid,''); scheduleRender(); renderFullscreen(); } return; }   // 16jn: the BG row ('' clears it)
+  if(selLayer.n===0){ if((getBgName(selLayer.pid,selLayer.sid)||null)===nm) return; if(nm) _fsAssignBg(selLayer.pid,selLayer.sid,nm); else { bgSourceGone(selLayer.pid,selLayer.sid); scheduleRender(); renderFullscreen(); } return; }   // 16jn: the BG row ('' clears it)
   if((getL(selLayer.pid,selLayer.sid,selLayer.n)||null)===nm) return; homeSetL(selLayer.pid,selLayer.sid,selLayer.n,nm); scheduleRender(); renderFullscreen(); }
 function _fsSetLayerNameUI(val){ if(!selLayer) return; if(typeof pushUndo==='function') pushUndo(); setLayerName(selLayer.pid,selLayer.sid,selLayer.n,(val||'').trim().slice(0,40)); scheduleRender(); renderFullscreen(); }
 function _fsRenameContentUI(val){
@@ -26386,16 +26423,7 @@ function removeLastDSM(){
   const last = dsms[dsms.length - 1];
   const lastName = (last && last.name) || (_dsmLabel||'AUX');
   const _doRemove = function(){
-    if(typeof pushUndo === 'function') pushUndo();
-    const lastId = last.id;
-    dsms = dsms.filter(d => d.id !== lastId);
-    presets.forEach(pr => {
-      if(pr.dsmOn) delete pr.dsmOn[lastId];
-      if(pr.dsmContent) delete pr.dsmContent[lastId];
-      if(pr.dsmColor) delete pr.dsmColor[lastId];
-      if(pr.dsmName) delete pr.dsmName[lastId];
-      if(pr.dsmType) delete pr.dsmType[lastId];
-    });
+    dsmGone(last.id);
     scheduleRender();
   };
   // Once confirmed this session, remove directly — no dialog. Cancel does
@@ -26558,15 +26586,7 @@ function openDSMPanel(e,pid,dsmId){
   pop.querySelector('#dsmp-remove').addEventListener('click',()=>{
     pop.remove();   /* 16lc-vpaux (C3): asks first, like the I/O Patch trash; Cancel changes nothing */
     _lbxRemoveAux(dsmId,function(){
-    pushUndo();
-    dsms=dsms.filter(x=>x.id!==dsmId);
-    presets.forEach(pr=>{
-      if(pr.dsmOn)delete pr.dsmOn[dsmId];
-      if(pr.dsmContent)delete pr.dsmContent[dsmId];
-      if(pr.dsmColor)delete pr.dsmColor[dsmId];
-      if(pr.dsmName)delete pr.dsmName[dsmId];
-      if(pr.dsmType)delete pr.dsmType[dsmId];
-    });
+    dsmGone(dsmId);
     scheduleRender();
     });
   });
@@ -26682,8 +26702,7 @@ function setScreenColor(sid,c,pid){
   }
   const isFirst=!pid||presets[0]&&presets[0].id===pid;
   if(isFirst){
-    const s=screens.find(x=>x.id===sid);
-    if(s){s.color=c;delete s.bg;} _vpDropFirstOverride(sid,pid);
+    bgColourAll(sid,c,pid);
   } else {
     setPColor(pid,sid,c,null);scheduleRender();closeColorPop();return;
   }
@@ -26692,13 +26711,7 @@ function setScreenColor(sid,c,pid){
 }
 
 function clearPresetColor(sid,pid){
-  const p=presets.find(x=>x.id===pid);
-  if(p){
-    if(p.colors)delete p.colors[sid];
-    if(p.bgs)delete p.bgs[sid];
-    if(p.bgNames)delete p.bgNames[sid];
-    if(p.bgBox)delete p.bgBox[sid];   /* 16li-bgsrc */
-  }
+  bgClear(pid,sid);
   closeColorPop();
   scheduleRender();
 }
@@ -26745,9 +26758,7 @@ function _bgsVideo(sid,pid){
       const it=r.it; if(it&&!r.kept) _fsImportSay([],[f.name||it.l]);
       if(!it){ _fsSay({variant:'warning',title:'Video not read',message:'This file could not be read as a video in this app.'}); return; }
       land();
-      setBgName(pid,sid,it.l);
-      if(presets[0]&&presets[0].id===pid&&s.bg) delete s.bg;   /* 16lq-bgone */
-      if(typeof setPColor==='function'){ if(it.img) setPColor(pid,sid,null,it.img); else if(it.c) setPColor(pid,sid,it.c,null); }   /* _fsAssignBg's data path: the BG name and its cover as the picture */
+      bgClip(pid,sid,it);   /* the BG name and its cover as the picture */
       try{ _fsSrcSig=''; if(typeof _fsRenderSources==='function') _fsRenderSources(true); }catch(e){}
       if(typeof _isDirty!=='undefined'){ _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
       if(typeof scheduleAutoSave==='function') scheduleAutoSave();
@@ -26827,7 +26838,7 @@ function _bgsStartResize(e,pid,sid,corner,h){
     let w=R-L, hh=B-T;
     if(ev.shiftKey){ if(Math.abs(dx)>=Math.abs(dy)) hh=w*ar; else w=hh/ar; }
     w=Math.max(16,Math.round(w)); hh=Math.max(16,Math.round(hh));
-    r.w=w; r.h=hh; r.x=mL?Math.round(R-w):st.x; r.y=mT?Math.round(B-hh):st.y;
+    _bgsPut(r,mL?Math.round(R-w):st.x,mT?Math.round(B-hh):st.y,w,hh);
     _bgsPaint(p,s); _bgsFrameSync(); _bgsSizeSync(true);
   }
   function up(){
@@ -26883,7 +26894,7 @@ function _bgsStartMove(e,pid,sid,w){
     if(!r) return;
     let dx=(ev.clientX-sx)/z/k, dy=(ev.clientY-sy)/z/k;
     if(rot===90){ const q=dx; dx=dy; dy=-q; } else if(rot===180){ dx=-dx; dy=-dy; } else if(rot===270){ const q=dx; dx=-dy; dy=q; }
-    r.x=Math.round(cl(snap(cl(st.x+dx,RX),tx,SX),RX)); r.y=Math.round(cl(snap(cl(st.y+dy,RY),ty,SY),RY));
+    _bgsPut(r,Math.round(cl(snap(cl(st.x+dx,RX),tx,SX),RX)),Math.round(cl(snap(cl(st.y+dy,RY),ty,SY),RY)));
     _bgsPaint(p,s); _bgsFrameSync(); _bgsSizeSync(true);
   }
   function up(){
@@ -26921,7 +26932,7 @@ function triggerScreenImageUpload(sid,pid,mode){
       if(_labelEntry){
         pushUndo();
         _lbDownscaleImage(ev.target.result, 512, function(scaled){
-          _labelEntry.img=scaled;   // logo image on the content type
+          _srcPut(_labelEntry,{img:scaled});   // logo image on the content type
           scheduleRender();
         });
         return;
@@ -26929,8 +26940,7 @@ function triggerScreenImageUpload(sid,pid,mode){
       if(typeof pushUndo==='function') pushUndo(); _lbqBgOne(pid,sid,isFirst);   /* 16lq-bgone */
       _bgsDrop(pid,sid);   /* 16li-bgsrc: the picture replaces a SOURCE BG */
       if(isFirst){
-        const s=screens.find(x=>x.id===sid);
-        if(s){s.bg=ev.target.result;s.color='#1a1a1a';}
+        bgPictureAll(sid,ev.target.result);
       } else {
         setPColor(pid,sid,null,ev.target.result);closeColorPop();scheduleRender();return;
       }
@@ -27202,7 +27212,7 @@ function _rcBlendGroups(pos,sc,pid){
   const n = screens.length;
   if(n < 2) return '';
   const _hp = presets.find(x=>x.id===pid);
-  const parent = screens.map((_, i) => i);
+  const parent = Array.from({length:n}, (_, i) => i);
   function find(i){ while(parent[i] !== i){ parent[i] = parent[parent[i]]; i = parent[i]; } return i; }
   function union(i, j){ const ri = find(i), rj = find(j); if(ri !== rj) parent[ri] = rj; }
   // Pair-wise overlap → union
@@ -27424,17 +27434,8 @@ function pastePreset(targetPid){
   const target=presets.find(x=>x.id===targetPid);
   if(!target) return;
   pushUndo();
-  // Clone the source's full state, then preserve the TARGET's slot
-  // identity (id, code, name, notes). Result: the target keeps its
-  // position in the strip + its label, but its content snapshot is
-  // replaced by the copied preset's content.
   const cloned=JSON.parse(JSON.stringify(_copiedPreset)); _copiedNamesNow(cloned);
-  cloned.id=target.id;
-  cloned.code=target.code;
-  cloned.name=target.name;
-  cloned.notes=target.notes;
-  const idx=presets.findIndex(x=>x.id===targetPid);
-  if(idx>=0) presets[idx]=cloned;
+  presetPutCopy(targetPid,cloned);   // the target keeps its place, code, name and notes; its content is the copy's
   scheduleRender();
   scheduleAutoSave();
   // Scroll the updated preset into view + brief green highlight pulse.
@@ -27497,10 +27498,10 @@ function _bdProps(e,p,s){
     var cur=screens.find(function(x){ return x.id===sid; }); if(!cur||!_bdIs(cur)){ closeScreenPanel(); return; }
     var L=_bdParse(pop.querySelector('#lbbd-l').value), H=_bdParse(pop.querySelector('#lbbd-h').value);   /* 16kx-r2: feet and inches */
     if(L==null) L=_bdLi(cur); if(H==null) H=_bdHi(cur);
-    if(L!==_bdLi(cur)||H!==_bdHi(cur)||cur.bdL!==undefined){ var snap=_snapshot(); cur.bdLin=L; cur.bdHin=H; delete cur.bdL; delete cur.bdH; _bdResize(cur); pushUndoFrom(snap); }
+    if(L!==_bdLi(cur)||H!==_bdHi(cur)||cur.bdL!==undefined)_bdSizeSet(cur,L,H);
     closeScreenPanel(); scheduleRender();
   });
-  pop.querySelector('#sp-remove-preset').addEventListener('click',function(ev){ ev.stopPropagation(); pushUndo(); var pr=presets.find(function(x){ return x.id===pid; }); if(pr){ if(!pr.hiddenScreens) pr.hiddenScreens={}; pr.hiddenScreens[sid]=true; } closeScreenPanel(); scheduleRender(); });
+  pop.querySelector('#sp-remove-preset').addEventListener('click',function(ev){ ev.stopPropagation(); destHide(pid,sid); closeScreenPanel(); scheduleRender(); });
   pop.querySelector('#sp-remove').addEventListener('click',function(ev){ ev.stopPropagation(); closeScreenPanel(); _lbxRemoveDest(sid); });   /* 16lc-vpaux (C3): asks first, like the I/O Patch trash */
   pop.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); pop.querySelector('#sp-apply').click(); } if(ev.key==='Escape') closeScreenPanel(); });
   var anc=(e&&e.target&&e.target.closest&&e.target.closest('.screen-box'))||(e&&e.target)||document.body;
@@ -27512,8 +27513,8 @@ function _bdProps(e,p,s){
   if(typeof makeDraggable==='function') makeDraggable(pop,pop.querySelector('div'));
   pop.tabIndex=-1; pop.style.outline='none'; pop.focus();
 }
-function _bdPropsImg(sid){ _bdPickImage(function(url){ var s=screens.find(function(x){ return x.id===sid; }); if(!s||!_bdIs(s)) return; var snap=_snapshot(); s.bdImg=url; pushUndoFrom(snap); scheduleRender(); _bdPropsRefresh(sid); }); }
-function _bdPropsImgClear(sid){ var s=screens.find(function(x){ return x.id===sid; }); if(!s||!_bdIs(s)||!s.bdImg) return; var snap=_snapshot(); delete s.bdImg; pushUndoFrom(snap); scheduleRender(); _bdPropsRefresh(sid); }
+function _bdPropsImg(sid){ _bdPickImage(function(url){ if(!_bdImgSet(sid,url)) return; scheduleRender(); _bdPropsRefresh(sid); }); }
+function _bdPropsImgClear(sid){ if(!_bdImgSet(sid,'')) return; scheduleRender(); _bdPropsRefresh(sid); }
 /* a Length / Height box: what was typed reads back the way it was understood (or goes back to the last good value) */
 function _bdFmtBox(el){
   if(!el) return; var v=_bdParse(el.value), last=parseInt(el.getAttribute('data-in'),10);
@@ -27817,18 +27818,7 @@ function closeModal(){
 
 function confirmScreen(){
   if(_kzAddNameRefused()) return;   /* 16kz-refresh (L2): a name another output has is refused, the window stays open */
-  if(typeof pushUndo==='function') pushUndo();   /* shell-toolbar: Add Destination had no undo step */
-  const sc={id:uid(),name:document.getElementById('ms-n').value||'Destination',w:_lbDestDim(document.getElementById('ms-w').value,'w'),h:_lbDestDim(document.getElementById('ms-h').value,'h'),color:selModalBg?'#1a1a1a':(document.getElementById('ms-c').value||'#1a1a1a')};
-  if(selModalBg)sc.bg=selModalBg;
-  screens.push(sc);
-  if(presets.length===0){
-    presets.push({id:uid(),code:'P01',name:'GLOBAL PRESET 00',layers:{},active:{}});
-  }
-  presets.forEach(p=>initStripPositions(p.id));
-  const totalStripW=screens.reduce((a,s)=>a+parseInt(s.w),0);
-  const totalStripH=screens.reduce((a,s)=>Math.max(a,parseInt(s.h)),0);
-  setShowInfo('w',totalStripW);
-  setShowInfo('h',totalStripH);
+  screenNew({name:document.getElementById('ms-n').value,w:document.getElementById('ms-w').value,h:document.getElementById('ms-h').value,color:document.getElementById('ms-c').value,bg:selModalBg});
   closeModal();scheduleRender();
 }
 
@@ -28059,9 +28049,7 @@ function openScreenPanel(e,pid,sid){
   // Remove from preset only (hides screen in this preset)
   pop.querySelector('#sp-remove-preset').addEventListener('click',(ev)=>{
     ev.stopPropagation();
-    pushUndo();
-    const pr=presets.find(x=>x.id===pid);
-    if(pr){if(!pr.hiddenScreens)pr.hiddenScreens={};pr.hiddenScreens[sid]=true;}
+    destHide(pid,sid);
     closeScreenPanel();
     scheduleRender();
   });
@@ -28132,11 +28120,8 @@ function spSetShowMode(mode){
   const pop=document.getElementById('screen-panel');
   if(!pop)return;
   const pid=pop.dataset.pid, sid=pop.dataset.sid;
-  const p=presets.find(x=>x.id===pid);if(!p)return;
-  if(getShowMode(pid,sid)===mode) return;
-  pushUndo();
-  if(!p.showMode)p.showMode={};
-  p.showMode[sid]=mode;
+  if(!presets.some(x=>x.id===pid)||getShowMode(pid,sid)===mode) return;
+  setShowMode(pid,sid,mode);
   const _on='linear-gradient(180deg,rgba(255,138,61,.18) 0%,rgba(255,138,61,.06) 100%)';
   const _off='linear-gradient(180deg,#1c222c 0%,#14181f 100%)';
   const _onShadow='inset 0 0 8px rgba(255,138,61,.2), 0 0 6px rgba(255,138,61,.2)';
@@ -28649,8 +28634,7 @@ function startAOIResize(e,pid,sid,corner,sc){
     nh=Math.max(10,Math.min(sh-Math.max(0,ny),nh));
     nx=Math.max(0,Math.min(sw-nw,nx));
     ny=Math.max(0,Math.min(sh-nh,ny));
-    aoi.x=Math.round(nx);aoi.y=Math.round(ny);
-    aoi.w=Math.round(nw);aoi.h=Math.round(nh);
+    setAOI(pid,sid,{x:Math.round(nx),y:Math.round(ny),w:Math.round(nw),h:Math.round(nh)});
     render();
     scheduleRender();
   }
@@ -28684,7 +28668,7 @@ function startAOIMove(e,pid,sid,sc){
     // Clamp: box can't go past destination edges (W/H stay constant)
     nx=Math.max(0,Math.min(sw-w,nx));
     ny=Math.max(0,Math.min(sh-h,ny));
-    aoi.x=Math.round(nx);aoi.y=Math.round(ny);
+    setAOI(pid,sid,{x:Math.round(nx),y:Math.round(ny)});
     render();
     scheduleRender();
   }
@@ -29136,9 +29120,7 @@ function presetDrop(e,targetPid){
     toIdx=_vpDropIndex(fromIdx,toIdx,e.clientY>=rect.top+rect.height/2);
     if(toIdx===fromIdx){ _undoStack.pop(); _syncUndoButtons(); _dragPid=null; return; }   /* dropped where it already sits: no undo step */
   }
-  const [moved]=presets.splice(fromIdx,1);
-  toIdx=Math.max(0,Math.min(presets.length,toIdx));
-  presets.splice(toIdx,0,moved);
+  presetMove(fromIdx,toIdx);
   _dragPid=null;
   scheduleRender();
 }
@@ -29289,9 +29271,7 @@ function lpApplyCustomName(pid, sid, n){
   if(typeof fsPresetId !== 'undefined' && fsPresetId && typeof renderFullscreen === 'function') renderFullscreen();
 }
 function _lpRemoveHere(pid,sid,n){
-  const p=presets.find(x=>x.id===pid);
-  if(p&&p.layers&&p.layers[sid]&&p.layers[sid][n]&&typeof pushUndo==='function') pushUndo();
-  if(p&&p.layers&&p.layers[sid]) delete p.layers[sid][n];
+  layerGone(pid,sid,n);
   closeLayerPanel(); selLayer=null;
   scheduleRender();
 }
@@ -29475,25 +29455,6 @@ function openLayerPanelWithMode(e,pid,sid,n,_adv){
     if(wInp) wInp.addEventListener('keydown',ev=>{if(ev.key==='Enter')_vpApplyLayerSize(pop,pid,sid,n);});
     const hInp=pop.querySelector('.lp-h');
     if(hInp) hInp.addEventListener('keydown',ev=>{if(ev.key==='Enter')_vpApplyLayerSize(pop,pid,sid,n);});
-
-    // Show/Shape
-    pop.querySelectorAll('.lp-show-btn').forEach(btn=>{
-      btn.addEventListener('click',ev=>{
-        ev.stopPropagation();
-        const p2=presets.find(x=>x.id===pid);if(!p2)return;
-        if(getShowMode(pid,sid)!==btn.dataset.mode) pushUndo();
-        if(!p2.showMode)p2.showMode={};
-        p2.showMode[sid]=btn.dataset.mode;
-        pop.querySelectorAll('.lp-show-btn').forEach(b=>{
-          const a=b.dataset.mode===btn.dataset.mode;
-          b.style.borderColor=a?'var(--n-cyan)':'var(--n-line)';
-          b.style.background=a?'linear-gradient(180deg,rgba(var(--n-cyan-rgb),.18) 0%,rgba(var(--n-cyan-rgb),.06) 100%)':'linear-gradient(180deg,#1c222c 0%,#14181f 100%)';
-          b.style.color=a?'var(--n-cyan)':'var(--text2)';
-          b.style.boxShadow=a?'inset 0 0 8px rgba(var(--n-cyan-rgb),.2), 0 0 6px rgba(var(--n-cyan-rgb),.2)':'var(--n-shadow-raised)';
-        });
-        scheduleRender();
-      });
-    });
 
     /* 16kt: both Remove keys carry their own onclick (_lpRemoveLocal), so the docked Advanced panel is wired too */
 
@@ -30283,10 +30244,9 @@ function rowClick(e,pid,sid){
 }
 /* table Notes cell: the note belongs to the destination, so the same destination's rows in the other presets follow at once */
 function _vpSetDestNotes(sid,value,el){
-  var s=screens.find(function(x){ return x.id===sid; }); if(!s) return;
+  if(!screens.some(function(x){ return x.id===sid; })) return;
   var v=String(value==null?'':value);
-  if(String(s.notes==null?'':s.notes)!==v){
-    pushUndo(); s.notes=v;
+  if(destNotesSet(sid,v)){
     document.querySelectorAll('#tbody input[name="t-d-notes"]').forEach(function(i){ if(i!==el && i.id && i.id.slice(-(sid.length+1))==='-'+sid) { i.value=v; i.defaultValue=v; } });
     if(typeof _scheduleDirtyCheck==='function') _scheduleDirtyCheck();
     if(typeof scheduleAutoSave==='function') scheduleAutoSave();
@@ -34995,7 +34955,7 @@ function _exportPDF0(_returnHtml){
     const _wAdv = !!_lbWireBook[0].id;
     const _wWant = _wAdv ? 'advanced' : 'simple';
     const _wSwap = !!(wireSettings && _wPrevView !== _wWant);
-    if(_wSwap){ wireSettings.wireView = _wWant; try{ if(typeof _wireRefreshIfOpen === 'function') _wireRefreshIfOpen(); }catch(e){} }
+    if(_wSwap){ wireViewSet('wireView', _wWant); try{ if(typeof _wireRefreshIfOpen === 'function') _wireRefreshIfOpen(); }catch(e){} }
     const _wHome = (_wAdv && typeof wireAdvanced === 'object' && wireAdvanced) ? wireAdvanced._activePageId : null;
     const _wVer = (typeof showMeta === 'object' && showMeta && showMeta.projectVer) ? showMeta.projectVer : 'V1';
     const _wSheets = _lbWireBook.map(function(_w, _i){
@@ -35005,7 +34965,7 @@ function _exportPDF0(_returnHtml){
       return { name: _w.name, svg: (_inner && typeof _wireSheetSvg === 'function') ? _wireSheetSvg(_inner, { theme: _wTheme, pageLabel: 'Page ' + (_i + 1), title: _lbWireSheetTitle(_w.name), version: _wVer, legendRows: _rows }) : _inner };
     });
     if(_wHome && typeof _wireSwitchPage === 'function') _wireSwitchPage(_wHome);   /* 16kt: back to the page the user is on */
-    if(_wSwap){ wireSettings.wireView = _wPrevView; try{ if(typeof _wireRefreshIfOpen === 'function') _wireRefreshIfOpen(); }catch(e){} }   // 16ez: put the screen back
+    if(_wSwap){ wireViewSet('wireView', _wPrevView); try{ if(typeof _wireRefreshIfOpen === 'function') _wireRefreshIfOpen(); }catch(e){} }   // 16ez: put the screen back
     wireHtml = _wSheets.map(function(_s, _i){
       const wireSvg = _s.svg;
       const _wId = _i ? 'pdf-wire-' + (_i + 1) : 'pdf-wire';

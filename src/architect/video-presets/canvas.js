@@ -250,7 +250,7 @@ function _rcBlendGroups(pos,sc,pid){
   const n = screens.length;
   if(n < 2) return '';
   const _hp = presets.find(x=>x.id===pid);
-  const parent = screens.map((_, i) => i);
+  const parent = Array.from({length:n}, (_, i) => i);
   function find(i){ while(parent[i] !== i){ parent[i] = parent[parent[i]]; i = parent[i]; } return i; }
   function union(i, j){ const ri = find(i), rj = find(j); if(ri !== rj) parent[ri] = rj; }
   // Pair-wise overlap → union
@@ -472,17 +472,8 @@ function pastePreset(targetPid){
   const target=presets.find(x=>x.id===targetPid);
   if(!target) return;
   pushUndo();
-  // Clone the source's full state, then preserve the TARGET's slot
-  // identity (id, code, name, notes). Result: the target keeps its
-  // position in the strip + its label, but its content snapshot is
-  // replaced by the copied preset's content.
   const cloned=JSON.parse(JSON.stringify(_copiedPreset)); _copiedNamesNow(cloned);
-  cloned.id=target.id;
-  cloned.code=target.code;
-  cloned.name=target.name;
-  cloned.notes=target.notes;
-  const idx=presets.findIndex(x=>x.id===targetPid);
-  if(idx>=0) presets[idx]=cloned;
+  presetPutCopy(targetPid,cloned);   // the target keeps its place, code, name and notes; its content is the copy's
   scheduleRender();
   scheduleAutoSave();
   // Scroll the updated preset into view + brief green highlight pulse.

@@ -114,6 +114,12 @@ function setPColor(pid,sid,c,bg){
 
 // Show mode: 'show' (default, name+res visible) or 'shape' (color/image only)
 
+/* shown with its name and layers, or as a plain shape, in one preset. Its own Undo step, none when it is so already */
+function setShowMode(pid,sid,mode){ const p=presets.find(function(x){ return x.id===pid; }); if(!p) return; if(getShowMode(pid,sid)!==mode) pushUndo(); if(!p.showMode) p.showMode={}; p.showMode[sid]=mode; }
+function destHide(pid,sid){ pushUndo(); const p=presets.find(function(x){ return x.id===pid; }); if(p){ if(!p.hiddenScreens) p.hiddenScreens={}; p.hiddenScreens[sid]=true; } }   /* Remove from Preset */
+/* a preset moves in the strip; one that was copied is put over another, which keeps its place, code, name and notes */
+function presetMove(from,to){ const m=presets.splice(from,1)[0]; presets.splice(Math.max(0,Math.min(presets.length,to)),0,m); }
+function presetPutCopy(pid,copy){ const i=presets.findIndex(function(x){ return x.id===pid; }), t=presets[i]; if(!t) return; copy.id=t.id; copy.code=t.code; copy.name=t.name; copy.notes=t.notes; presets[i]=copy; }
 function getShowMode(pid,sid){const p=presets.find(p=>p.id===pid);return(p&&p.showMode&&p.showMode[sid])||'show'}
 
 // ── Per-preset rotation with P01-as-global semantics ─────────────────
@@ -132,6 +138,21 @@ function _vpSetPresetField(pid,field,value){
   if(typeof _scheduleDirtyCheck==='function') _scheduleDirtyCheck();
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   return true;
+}
+/* a preset's own background goes: it follows P01 again (on P01: the show-wide name) */
+function bgClear(pid,sid){ const p=presets.find(function(x){ return x.id===pid; }); if(!p) return; ['colors','bgs','bgNames','bgBox'].forEach(function(k){ if(p[k]) delete p[k][sid]; }); }
+/* the source of a background goes, and the cover it had brought; one Undo step */
+function bgSourceGone(pid,sid){
+  pushUndo(); const old=getBgName(pid,sid), ct=old?findContent(old):null, p=presets.find(function(x){ return x.id===pid; });
+  if(p&&p.bgs&&ct&&ct.img&&p.bgs[sid]===ct.img) delete p.bgs[sid]; setBgName(pid,sid,'');
+}
+/* the colour or the picture every preset shows until it has its own: kept on the destination */
+function bgColourAll(sid,c,pid){ const s=screens.find(function(x){ return x.id===sid; }); if(s){ s.color=c; delete s.bg; } _vpDropFirstOverride(sid,pid); }
+function bgPictureAll(sid,url){ const s=screens.find(function(x){ return x.id===sid; }); if(s){ s.bg=url; s.color='#1a1a1a'; } }
+/* a clip is the background: its name and its cover */
+function bgClip(pid,sid,it){
+  setBgName(pid,sid,it.l); const s=screens.find(function(x){ return x.id===sid; }); if(presets[0]&&presets[0].id===pid&&s&&s.bg) delete s.bg;   /* 16lq-bgone */
+  if(it.img) setPColor(pid,sid,null,it.img); else if(it.c) setPColor(pid,sid,it.c,null);
 }
 /* a colour picked on the first preset is the show-wide colour: drop that preset's own override so the pick is visible */
 function _vpDropFirstOverride(sid,pid){
@@ -358,6 +379,7 @@ function _bgsOwn(p,s){
   if(!p.bgNames) p.bgNames={}; p.bgNames[s.id]=r.src;
   return p.bgBox[s.id];
 }
+function _bgsPut(r,x,y,w,h){ r.x=x; r.y=y; if(w!==undefined){ r.w=w; r.h=h; } }   /* a SOURCE background while it is dragged */
 function _bgsClamp(r){ r.w=Math.max(16,Math.min(32768,Math.round(r.w))); r.h=Math.max(16,Math.min(32768,Math.round(r.h))); r.x=Math.max(-32768,Math.min(32768,Math.round(r.x))); r.y=Math.max(-32768,Math.min(32768,Math.round(r.y))); return r; }
 /* W × H / X / Y from a box, Fill, Reset: one undo step, none when nothing changes */
 function _bgsSetBox(pid,sid,patch){

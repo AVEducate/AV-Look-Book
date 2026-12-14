@@ -437,7 +437,7 @@ function _fsBuildSourceOptions(){
   return opts;
 }
 function _fsSwapSource(val){ if(!selLayer||!fsPresetId) return; const nm=val||null;
-  if(selLayer.n===0){ if((getBgName(selLayer.pid,selLayer.sid)||null)===nm) return; if(nm) _fsAssignBg(selLayer.pid,selLayer.sid,nm); else { if(typeof pushUndo==='function') pushUndo(); const _old=getBgName(selLayer.pid,selLayer.sid); const _ct=_old?findContent(_old):null; const _pp=presets.find(x=>x.id===selLayer.pid); if(_pp&&_pp.bgs&&_ct&&_ct.img&&_pp.bgs[selLayer.sid]===_ct.img) delete _pp.bgs[selLayer.sid];   /* 16kb: the cleared clip takes its poster with it */ setBgName(selLayer.pid,selLayer.sid,''); scheduleRender(); renderFullscreen(); } return; }   // 16jn: the BG row ('' clears it)
+  if(selLayer.n===0){ if((getBgName(selLayer.pid,selLayer.sid)||null)===nm) return; if(nm) _fsAssignBg(selLayer.pid,selLayer.sid,nm); else { bgSourceGone(selLayer.pid,selLayer.sid); scheduleRender(); renderFullscreen(); } return; }   // 16jn: the BG row ('' clears it)
   if((getL(selLayer.pid,selLayer.sid,selLayer.n)||null)===nm) return; homeSetL(selLayer.pid,selLayer.sid,selLayer.n,nm); scheduleRender(); renderFullscreen(); }
 function _fsSetLayerNameUI(val){ if(!selLayer) return; if(typeof pushUndo==='function') pushUndo(); setLayerName(selLayer.pid,selLayer.sid,selLayer.n,(val||'').trim().slice(0,40)); scheduleRender(); renderFullscreen(); }
 function _fsRenameContentUI(val){

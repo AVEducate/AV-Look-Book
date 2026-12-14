@@ -612,6 +612,19 @@ function _lbDelOutAll(kind,id){
   _lbDelWire(kind==='dest'?'dst':'dsm',id,true);
   if(typeof wireThumbnails==='object'&&wireThumbnails) delete wireThumbnails[(kind==='dest'?'dst:':'dsm:')+id];
 }
+/* a new destination from its window, at the end of the strip; the canvas is as wide as all of them. One Undo step */
+function screenNew(o){
+  pushUndo(); const s={id:uid(),name:o.name||'Destination',w:_lbDestDim(o.w,'w'),h:_lbDestDim(o.h,'h'),color:o.bg?'#1a1a1a':(o.color||'#1a1a1a')}; if(o.bg) s.bg=o.bg; screens.push(s);
+  if(!presets.length) presets.push({id:uid(),code:'P01',name:'GLOBAL PRESET 00',layers:{},active:{}});
+  presets.forEach(function(p){ initStripPositions(p.id); });
+  setShowInfo('w',screens.reduce(function(a,x){ return a+parseInt(x.w); },0)); setShowInfo('h',screens.reduce(function(a,x){ return Math.max(a,parseInt(x.h)); },0));
+}
+function destNotesSet(sid,v){ const s=screens.find(function(x){ return x.id===sid; }); if(!s||String(s.notes==null?'':s.notes)===v) return false; pushUndo(); s.notes=v; return true; }
+/* an AUX / DSM leaves every preset; one Undo step */
+function dsmGone(id){ pushUndo(); dsms=dsms.filter(function(d){ return d.id!==id; }); presets.forEach(function(p){ ['dsmOn','dsmContent','dsmColor','dsmName','dsmType'].forEach(function(k){ if(p[k]) delete p[k][id]; }); }); }
+/* a backdrop's picture ('' = none) and its size in inches; one Undo step each. false = nothing to do */
+function _bdImgSet(sid,url){ const s=screens.find(function(x){ return x.id===sid; }); if(!s||!_bdIs(s)||(!url&&!s.bdImg)) return false; const was=_snapshot(); if(url) s.bdImg=url; else delete s.bdImg; pushUndoFrom(was); return true; }
+function _bdSizeSet(s,L,H){ const was=_snapshot(); s.bdLin=L; s.bdHin=H; delete s.bdL; delete s.bdH; _bdResize(s); pushUndoFrom(was); }
 /* Reset on a card: what the card shows. An I/O-only output: its cable type (nothing when it has none) ... */
 function _ioOutClear(id){ const d=ioDests.find(function(x){ return x.id===id; }); if(!d||!d.connectorType) return; pushUndo(); d.connectorType=''; _ioAdvFollowTwinDest(d,['connectorType']); _isDirty=true; lbSay('show whether it is saved'); }
 /* ... a show item: a source its cable type and resolution, an output its cable type (its resolution is its size) */
