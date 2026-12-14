@@ -122,12 +122,7 @@ function _sysValidateIO(){
       }
     });
   }
-  // Colour-coded section tag — orange = sources palette, cyan =
-  // destinations palette, matching the I/O Patch table headers.
-  function tag(section){
-    const color=(section==='SOURCES')?'#ff8a3d':'var(--n-cyan)';
-    return '<span style="display:inline-block;font-size:9px;font-weight:800;letter-spacing:.10em;text-transform:uppercase;color:'+color+';background:rgba('+(section==='SOURCES'?'255,138,61':'var(--n-cyan-rgb)')+',.08);padding:1px 6px;border-radius:3px;margin-right:8px;vertical-align:1px">'+section+'</span>';
-  }
+  const tag=function(section){ return lbSay('mark a check with its section',section)||(section+': '); };   /* the coloured label is the window's */
   // Lightweight HTML escape for user-supplied names interpolated into
   // the warning HTML.
   function esc(s){return String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));}

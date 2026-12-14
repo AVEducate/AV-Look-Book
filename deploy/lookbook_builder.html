@@ -5953,12 +5953,7 @@ function _sysValidateIO(){
       }
     });
   }
-  // Colour-coded section tag — orange = sources palette, cyan =
-  // destinations palette, matching the I/O Patch table headers.
-  function tag(section){
-    const color=(section==='SOURCES')?'#ff8a3d':'var(--n-cyan)';
-    return '<span style="display:inline-block;font-size:9px;font-weight:800;letter-spacing:.10em;text-transform:uppercase;color:'+color+';background:rgba('+(section==='SOURCES'?'255,138,61':'var(--n-cyan-rgb)')+',.08);padding:1px 6px;border-radius:3px;margin-right:8px;vertical-align:1px">'+section+'</span>';
-  }
+  const tag=function(section){ return lbSay('mark a check with its section',section)||(section+': '); };   /* the coloured label is the window's */
   // Lightweight HTML escape for user-supplied names interpolated into
   // the warning HTML.
   function esc(s){return String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));}
@@ -7427,6 +7422,7 @@ function _fsFmtTime(t){ t=Math.max(0,Math.floor(t||0)); const h=Math.floor(t/360
 function _fsFmtType(t){ t=String(t||''); const m=t.split('/')[1]||''; return (m==='quicktime'?'MOV':m.toUpperCase()).replace('X-','').slice(0,6)||'FILE'; }
 function _fsFmtTC(t,fps){ t=Math.max(0,t||0); fps=fps||30; const s=Math.floor(t+1e-6); const ff=Math.min(Math.round(fps)-1,Math.floor((t-s)*fps+1e-6)); const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60; const p=function(x,n){ return String(x).padStart(n||2,'0'); }; return p(h)+':'+p(m)+':'+p(sec)+':'+p(ff,fps>=100?3:2); }
 /* ═══ engine/layers.js ═══ a layer's record: content, size, place, crop, mask, AOI, effects, rotation, order, name ═══ */
+var _lfxLock=true;   // 16js: a layer keeps the picture's shape unless you unlock it
 // ── Layer FX (2026-09-13, 16fo) ─────────────────────────────────────────────
 // Per-preset, per-destination, per-layer properties beyond crop, modelled on
 // a switcher's layer Properties panel (Omar's "advance controls" photos):
@@ -9862,7 +9858,7 @@ function _ioCopyPage(i){
   const cp=_ioAdvPageShape(0,JSON.parse(JSON.stringify(src))); cp.uid=uid(); cp.name=((src.name||'Page')+' copy').slice(0,32); cp.seed=''; cp.seedAsked=''; _ioAdvStripGone(cp);   /* unsaved-16ks3: the copy keeps the one page shape (it was never built from Simple, so both notes are blank, not missing) */
   if(idx<0){ ps.push(cp); idx=ps.length-1; } else ps[idx]=cp;
   ps.forEach(function(x,k){ x.id='p'+(k+1); });
-  _ioAdvEnsurePages(); ioAdvanced.page=idx; _ioAdvEditing=null;
+  _ioAdvEnsurePages(); ioAdvanced.page=idx; lbSay('an I/O page was copied');
   _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   _sysRender();
 }
@@ -10444,7 +10440,7 @@ function _bgsRec(p,s){
   if(!r){ const g=presets[0], fill=(p.colors&&p.colors[s.id])||(p.bgs&&p.bgs[s.id]);
     if(!fill&&g&&g.id!==p.id){ const q=g.bgBox&&g.bgBox[s.id]; if(q&&typeof q==='object'&&q.src===getBgName(g.id,s.id)&&(q.src===nm)){ r=q; ok=true; } } }   /* 16ln-bgown (the full test's major 3, Omar 2026-10-17): a later preset with a BG name of its own (MEDIA SERVER) keeps its own BG; it drew P01's SOURCE box while the table and the Excel said MEDIA SERVER. P01's box fills only the presets whose BG is P01's (no name of their own, or the same name), as P01's clip does (_fuClip) */   /* 16li-fix (D5): a later preset without a fill of its own follows P01's SOURCE BG, as it follows P01's IMAGE and APPLY (its own BG name or not) */
   if(!ok||!(r.w>0&&r.h>0)) return null;
-  if(r!==_bgsHold){ const R=_bgsRes(r.src); if(R&&(r.w!==R.w||r.h!==R.h)){ r.w=R.w; r.h=R.h; } }   /* 16li-fix (A4): the source's resolution changed somewhere: the BG takes it (its X / Y kept) */
+  if(!lbSay('is this background in the hand?',r)){ const R=_bgsRes(r.src); if(R&&(r.w!==R.w||r.h!==R.h)){ r.w=R.w; r.h=R.h; } }   /* 16li-fix (A4): the source's resolution changed somewhere: the BG takes it (its X / Y kept) */
   return r;
 }
 /* the destination's colour around the box */
@@ -10508,7 +10504,7 @@ function _bgsResFollow(name){
   if(!name||typeof presets==='undefined'||!Array.isArray(presets)) return 0;
   const R=_bgsRes(name); if(!R) return 0;
   let n=0;
-  presets.forEach(function(p){ if(p&&p.bgBox&&typeof p.bgBox==='object') Object.keys(p.bgBox).forEach(function(sid){ const b=p.bgBox[sid]; if(b&&b.src===name&&b!==_bgsHold&&(b.w!==R.w||b.h!==R.h)){ b.w=R.w; b.h=R.h; n++; } }); });
+  presets.forEach(function(p){ if(p&&p.bgBox&&typeof p.bgBox==='object') Object.keys(p.bgBox).forEach(function(sid){ const b=p.bgBox[sid]; if(b&&b.src===name&&(b.w!==R.w||b.h!==R.h)&&!lbSay('is this background in the hand?',b)){ b.w=R.w; b.h=R.h; n++; } }); });
   if(n){ lbSay('a source background has a new size'); if(typeof scheduleRender==='function') scheduleRender(); if(typeof fsPresetId!=='undefined'&&fsPresetId&&typeof renderFullscreen==='function') setTimeout(renderFullscreen,0); }   /* every canvas draws the new size (a resolution changed in I/O Patch or Wire does not redraw Video Presets by itself) */
   return n;
 }
@@ -11008,7 +11004,7 @@ function _lbViewStateApply(v,ioPages){
       const ps=wireAdvanced._pages; let want=v.wirePage;
       if(!ps.some(function(p){ return p&&p.id===want; })){
         want=(ps[Math.max(0,Math.min(ps.length-1,v.wirePageIdx-1))]||ps[0]).id;
-        if(typeof _wireState!=='undefined'&&_wireState){ _wireState.selectedNodes=new Set(); _wireState.selectedEdgeKey=null; _wireState.editingPageId=null; }
+        lbSay('the open Wire page is gone');
       }
       if(want!==wireAdvanced._activePageId) _lbNotAChange(function(){ _lbWirePageOpen(want); });
     }
@@ -12096,7 +12092,7 @@ function _bdDropDevs(pg,wires,cands,feed){
     wires=wires.filter(function(w){ return !(w&&(mine(w.fromId)||mine(w.toId))); });
   }
   if(Object.keys(gone).length){ pg.devices=devs.filter(function(d){ return !(d&&gone[d.id]); }); pg.wires=wires;
-    if(pg===wireAdvanced&&typeof _wireState!=='undefined'&&_wireState&&_wireState.selectedNodes instanceof Set) Object.keys(gone).forEach(function(d){ _wireState.selectedNodes.delete('device:'+d); }); }
+    if(pg===wireAdvanced) lbSay('these tiles left the Wire page',Object.keys(gone).map(function(d){ return 'device:'+d; })); }
   return wires;
 }
 /* W1: the hand-made source cards whose name is not a show source already, with their C number (Wire's: the card's place in the list) */
@@ -12703,7 +12699,7 @@ function _slbRemoveTiles(keys){
       else { if(!Array.isArray(M.off)) M.off = []; if(M.off.indexOf(k) < 0) M.off.push(k); }
       if(typeof wireLayout === 'object' && wireLayout) delete wireLayout[k];
     });
-    if(typeof _wireState === 'object' && _wireState){ _wireState.selectedNodes.clear(); _wireState.selectedEdgeKey = null; }
+    lbSay('the picked tiles are gone');
   });
   return true;
 }
@@ -12992,10 +12988,7 @@ function _wireSwitchPageNow(pid){
   /* 28a: customSources / customDests / customDsms stay where they are — one library for the whole show */
   wireAdvanced.devices       = Array.isArray(nxt.devices)       ? nxt.devices       : [];   // 16jd
   wireAdvanced._activePageId = pid;
-  if(_wireState){
-    _wireState.selectedNodes = new Set();
-    _wireState.selectedEdgeKey = null;
-  }
+  lbSay('another Wire page is open');
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   _wireRender();
 }
@@ -13777,10 +13770,9 @@ function _wireAdvDropCustomTiles(kind, id){
 /* Removing a custom source card takes its tiles (and their cables) off this page, the way destinations and AUX do. */
 function _wireAdvDropCustomSourceTiles(customId){ _wireAdvDropCustomTiles('src', customId); }
 
-function _wireAdvDeleteSelected(){
-  // Called by keyboard handler for Delete/Backspace in Advanced view.
-  _wireAdvHelpers();
-  const sel = _wireState.selectedNodes;
+function _wireAdvDeleteTiles(sel){
+  // sel: a Set of tile ids (asrc: / adst: / adsm: / device: / router:); it is emptied when they are gone. Delete / Backspace in
+  // Wire Advanced: _wireAdvDeleteSelected hands over what is picked.
   if(sel.size === 0) return;
   // Undo snapshot BEFORE the mutation (pushUndo captures current state;
   // pushing after deletion made node deletes un-undoable). A stale-id
@@ -22531,6 +22523,12 @@ function _homeReapplyOpen(){
   const chev=document.querySelector(sel); const f=chev&&chev.closest('.home-field,.home-field-bg'); if(f) f.classList.add('open');
 }
 /* ═══ gui/windows.js ═══ message and question windows, tick-box windows, the rules of a window that is open, small pop-ups ═══ */
+// Colour-coded section tag — orange = sources palette, cyan =
+// destinations palette, matching the I/O Patch table headers.
+function _sysCheckTag(section){
+  const color=(section==='SOURCES')?'#ff8a3d':'var(--n-cyan)';
+  return '<span style="display:inline-block;font-size:9px;font-weight:800;letter-spacing:.10em;text-transform:uppercase;color:'+color+';background:rgba('+(section==='SOURCES'?'255,138,61':'var(--n-cyan-rgb)')+',.08);padding:1px 6px;border-radius:3px;margin-right:8px;vertical-align:1px">'+section+'</span>';
+}
 /* ── no blend with a backdrop: a drag or a change that would put a backdrop on a destination (or one on it) is put back ── */
 var _BD_NO_BLEND='A backdrop can’t overlap';
 var _OVL_BLOCK_TITLE="Destinations can't overlap";
@@ -25064,13 +25062,20 @@ function _lbHears(what,a,b,c,d,e){
     case 'a source background changed':       return _bgsAfter();
     case 'a source background has a new size': _bgsSizeSync(true); return _bgsFrameSoon();
     case 'a source background keeps its size': return _bgsSizeSync(true);
+    case 'is this background in the hand?':   return a===_bgsHold;                        /* being dragged or resized: its size is the hand's */
     /* sources, the I/O Patch */
     case 'the source list changed':           return _fsRenderSources(true);
+    case 'an I/O page was copied':            _ioAdvEditing=null; return;
+    case 'mark a check with its section':     return _sysCheckTag(a);
     case 'set for all':                       return _sysApplyToAll(a,b,c);
     case 'set for all on a page':             return _ioAdvApplyToAll(a,b,c);
     /* Wire */
     case 'the title block changed':           return _wireSyncTitleBlock();
     case 'a tool has a new name':             return _wtlRefreshPic(a,b);
+    case 'another Wire page is open':         _wireState.selectedNodes=new Set(); _wireState.selectedEdgeKey=null; return;
+    case 'the open Wire page is gone':        _wireState.selectedNodes=new Set(); _wireState.selectedEdgeKey=null; _wireState.editingPageId=null; return;   /* Undo took it */
+    case 'the picked tiles are gone':         _wireState.selectedNodes.clear(); _wireState.selectedEdgeKey=null; return;
+    case 'these tiles left the Wire page':    a.forEach(function(id){ _wireState.selectedNodes.delete(id); }); return;
     case 'Wire: bring it into view':          return _wireZoomFit(a);                     /* a: one tool; none: the whole drawing */
   }
 }
@@ -29605,7 +29610,6 @@ function _fsCanvasDrop(ev){
 /* ═══ architect/video-presets/layer-panel.js ═══ Video Presets, what happens: the Layer panel, the layer strip and the see-through view ═══ */
 let pickerTarget=null;
 
-var _lfxLock=true;   // 16js: a layer keeps the picture's shape unless you unlock it
 var _lfxClip={};
 function _vpApplyLayerSize(pop,pid,sid,n){ var u=_vpSnap(); applyLayerSize(pop,pid,sid,n); _vpPush(u); }
 function _lsWheel(ev,el){
@@ -32999,6 +33003,7 @@ function _fxIpCommitCustom(inp){   /* its own undo step, as _wireSetSourceIp; no
 }
 /* ═══ architect/wire/page.js ═══ Wire, what happens: opening and closing Wire, its bar, zoom, Fit, page tabs, panes, keys ═══ */
 let _wireState = { activePreset: null, selectedNodes: new Set(), selectedEdgeKey: null };
+function _wireAdvDeleteSelected(){ _wireAdvHelpers(); _wireAdvDeleteTiles(_wireState.selectedNodes); }   // Delete / Backspace in Advanced
 
 // Snapshot the live editing arrays into the inactive-page store, then
 // load the requested page's arrays into the live position. Selection

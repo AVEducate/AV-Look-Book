@@ -330,7 +330,7 @@ function _bgsRec(p,s){
   if(!r){ const g=presets[0], fill=(p.colors&&p.colors[s.id])||(p.bgs&&p.bgs[s.id]);
     if(!fill&&g&&g.id!==p.id){ const q=g.bgBox&&g.bgBox[s.id]; if(q&&typeof q==='object'&&q.src===getBgName(g.id,s.id)&&(q.src===nm)){ r=q; ok=true; } } }   /* 16ln-bgown (the full test's major 3, Omar 2026-10-17): a later preset with a BG name of its own (MEDIA SERVER) keeps its own BG; it drew P01's SOURCE box while the table and the Excel said MEDIA SERVER. P01's box fills only the presets whose BG is P01's (no name of their own, or the same name), as P01's clip does (_fuClip) */   /* 16li-fix (D5): a later preset without a fill of its own follows P01's SOURCE BG, as it follows P01's IMAGE and APPLY (its own BG name or not) */
   if(!ok||!(r.w>0&&r.h>0)) return null;
-  if(r!==_bgsHold){ const R=_bgsRes(r.src); if(R&&(r.w!==R.w||r.h!==R.h)){ r.w=R.w; r.h=R.h; } }   /* 16li-fix (A4): the source's resolution changed somewhere: the BG takes it (its X / Y kept) */
+  if(!lbSay('is this background in the hand?',r)){ const R=_bgsRes(r.src); if(R&&(r.w!==R.w||r.h!==R.h)){ r.w=R.w; r.h=R.h; } }   /* 16li-fix (A4): the source's resolution changed somewhere: the BG takes it (its X / Y kept) */
   return r;
 }
 /* the destination's colour around the box */
@@ -394,7 +394,7 @@ function _bgsResFollow(name){
   if(!name||typeof presets==='undefined'||!Array.isArray(presets)) return 0;
   const R=_bgsRes(name); if(!R) return 0;
   let n=0;
-  presets.forEach(function(p){ if(p&&p.bgBox&&typeof p.bgBox==='object') Object.keys(p.bgBox).forEach(function(sid){ const b=p.bgBox[sid]; if(b&&b.src===name&&b!==_bgsHold&&(b.w!==R.w||b.h!==R.h)){ b.w=R.w; b.h=R.h; n++; } }); });
+  presets.forEach(function(p){ if(p&&p.bgBox&&typeof p.bgBox==='object') Object.keys(p.bgBox).forEach(function(sid){ const b=p.bgBox[sid]; if(b&&b.src===name&&(b.w!==R.w||b.h!==R.h)&&!lbSay('is this background in the hand?',b)){ b.w=R.w; b.h=R.h; n++; } }); });
   if(n){ lbSay('a source background has a new size'); if(typeof scheduleRender==='function') scheduleRender(); if(typeof fsPresetId!=='undefined'&&fsPresetId&&typeof renderFullscreen==='function') setTimeout(renderFullscreen,0); }   /* every canvas draws the new size (a resolution changed in I/O Patch or Wire does not redraw Video Presets by itself) */
   return n;
 }

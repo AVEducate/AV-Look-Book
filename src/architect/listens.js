@@ -35,13 +35,20 @@ function _lbHears(what,a,b,c,d,e){
     case 'a source background changed':       return _bgsAfter();
     case 'a source background has a new size': _bgsSizeSync(true); return _bgsFrameSoon();
     case 'a source background keeps its size': return _bgsSizeSync(true);
+    case 'is this background in the hand?':   return a===_bgsHold;                        /* being dragged or resized: its size is the hand's */
     /* sources, the I/O Patch */
     case 'the source list changed':           return _fsRenderSources(true);
+    case 'an I/O page was copied':            _ioAdvEditing=null; return;
+    case 'mark a check with its section':     return _sysCheckTag(a);
     case 'set for all':                       return _sysApplyToAll(a,b,c);
     case 'set for all on a page':             return _ioAdvApplyToAll(a,b,c);
     /* Wire */
     case 'the title block changed':           return _wireSyncTitleBlock();
     case 'a tool has a new name':             return _wtlRefreshPic(a,b);
+    case 'another Wire page is open':         _wireState.selectedNodes=new Set(); _wireState.selectedEdgeKey=null; return;
+    case 'the open Wire page is gone':        _wireState.selectedNodes=new Set(); _wireState.selectedEdgeKey=null; _wireState.editingPageId=null; return;   /* Undo took it */
+    case 'the picked tiles are gone':         _wireState.selectedNodes.clear(); _wireState.selectedEdgeKey=null; return;
+    case 'these tiles left the Wire page':    a.forEach(function(id){ _wireState.selectedNodes.delete(id); }); return;
     case 'Wire: bring it into view':          return _wireZoomFit(a);                     /* a: one tool; none: the whole drawing */
   }
 }

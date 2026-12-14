@@ -1,4 +1,5 @@
 /* ═══ engine/layers.js ═══ a layer's record: content, size, place, crop, mask, AOI, effects, rotation, order, name ═══ */
+var _lfxLock=true;   // 16js: a layer keeps the picture's shape unless you unlock it
 // ── Layer FX (2026-09-13, 16fo) ─────────────────────────────────────────────
 // Per-preset, per-destination, per-layer properties beyond crop, modelled on
 // a switcher's layer Properties panel (Omar's "advance controls" photos):

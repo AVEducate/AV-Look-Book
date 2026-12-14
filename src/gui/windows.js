@@ -1,4 +1,10 @@
 /* ═══ gui/windows.js ═══ message and question windows, tick-box windows, the rules of a window that is open, small pop-ups ═══ */
+// Colour-coded section tag — orange = sources palette, cyan =
+// destinations palette, matching the I/O Patch table headers.
+function _sysCheckTag(section){
+  const color=(section==='SOURCES')?'#ff8a3d':'var(--n-cyan)';
+  return '<span style="display:inline-block;font-size:9px;font-weight:800;letter-spacing:.10em;text-transform:uppercase;color:'+color+';background:rgba('+(section==='SOURCES'?'255,138,61':'var(--n-cyan-rgb)')+',.08);padding:1px 6px;border-radius:3px;margin-right:8px;vertical-align:1px">'+section+'</span>';
+}
 /* ── no blend with a backdrop: a drag or a change that would put a backdrop on a destination (or one on it) is put back ── */
 var _BD_NO_BLEND='A backdrop can’t overlap';
 var _OVL_BLOCK_TITLE="Destinations can't overlap";

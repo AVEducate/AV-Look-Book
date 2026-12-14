@@ -153,7 +153,7 @@ function _bdDropDevs(pg,wires,cands,feed){
     wires=wires.filter(function(w){ return !(w&&(mine(w.fromId)||mine(w.toId))); });
   }
   if(Object.keys(gone).length){ pg.devices=devs.filter(function(d){ return !(d&&gone[d.id]); }); pg.wires=wires;
-    if(pg===wireAdvanced&&typeof _wireState!=='undefined'&&_wireState&&_wireState.selectedNodes instanceof Set) Object.keys(gone).forEach(function(d){ _wireState.selectedNodes.delete('device:'+d); }); }
+    if(pg===wireAdvanced) lbSay('these tiles left the Wire page',Object.keys(gone).map(function(d){ return 'device:'+d; })); }
   return wires;
 }
 /* W1: the hand-made source cards whose name is not a show source already, with their C number (Wire's: the card's place in the list) */
@@ -760,7 +760,7 @@ function _slbRemoveTiles(keys){
       else { if(!Array.isArray(M.off)) M.off = []; if(M.off.indexOf(k) < 0) M.off.push(k); }
       if(typeof wireLayout === 'object' && wireLayout) delete wireLayout[k];
     });
-    if(typeof _wireState === 'object' && _wireState){ _wireState.selectedNodes.clear(); _wireState.selectedEdgeKey = null; }
+    lbSay('the picked tiles are gone');
   });
   return true;
 }
@@ -1049,10 +1049,7 @@ function _wireSwitchPageNow(pid){
   /* 28a: customSources / customDests / customDsms stay where they are — one library for the whole show */
   wireAdvanced.devices       = Array.isArray(nxt.devices)       ? nxt.devices       : [];   // 16jd
   wireAdvanced._activePageId = pid;
-  if(_wireState){
-    _wireState.selectedNodes = new Set();
-    _wireState.selectedEdgeKey = null;
-  }
+  lbSay('another Wire page is open');
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   _wireRender();
 }
@@ -1834,10 +1831,9 @@ function _wireAdvDropCustomTiles(kind, id){
 /* Removing a custom source card takes its tiles (and their cables) off this page, the way destinations and AUX do. */
 function _wireAdvDropCustomSourceTiles(customId){ _wireAdvDropCustomTiles('src', customId); }
 
-function _wireAdvDeleteSelected(){
-  // Called by keyboard handler for Delete/Backspace in Advanced view.
-  _wireAdvHelpers();
-  const sel = _wireState.selectedNodes;
+function _wireAdvDeleteTiles(sel){
+  // sel: a Set of tile ids (asrc: / adst: / adsm: / device: / router:); it is emptied when they are gone. Delete / Backspace in
+  // Wire Advanced: _wireAdvDeleteSelected hands over what is picked.
   if(sel.size === 0) return;
   // Undo snapshot BEFORE the mutation (pushUndo captures current state;
   // pushing after deletion made node deletes un-undoable). A stale-id

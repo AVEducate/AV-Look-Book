@@ -1,5 +1,6 @@
 /* ═══ architect/wire/page.js ═══ Wire, what happens: opening and closing Wire, its bar, zoom, Fit, page tabs, panes, keys ═══ */
 let _wireState = { activePreset: null, selectedNodes: new Set(), selectedEdgeKey: null };
+function _wireAdvDeleteSelected(){ _wireAdvHelpers(); _wireAdvDeleteTiles(_wireState.selectedNodes); }   // Delete / Backspace in Advanced
 
 // Snapshot the live editing arrays into the inactive-page store, then
 // load the requested page's arrays into the live position. Selection

@@ -1,7 +1,6 @@
 /* ═══ architect/video-presets/layer-panel.js ═══ Video Presets, what happens: the Layer panel, the layer strip and the see-through view ═══ */
 let pickerTarget=null;
 
-var _lfxLock=true;   // 16js: a layer keeps the picture's shape unless you unlock it
 var _lfxClip={};
 function _vpApplyLayerSize(pop,pid,sid,n){ var u=_vpSnap(); applyLayerSize(pop,pid,sid,n); _vpPush(u); }
 function _lsWheel(ev,el){

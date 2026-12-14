@@ -219,7 +219,7 @@ function _ioCopyPage(i){
   const cp=_ioAdvPageShape(0,JSON.parse(JSON.stringify(src))); cp.uid=uid(); cp.name=((src.name||'Page')+' copy').slice(0,32); cp.seed=''; cp.seedAsked=''; _ioAdvStripGone(cp);   /* unsaved-16ks3: the copy keeps the one page shape (it was never built from Simple, so both notes are blank, not missing) */
   if(idx<0){ ps.push(cp); idx=ps.length-1; } else ps[idx]=cp;
   ps.forEach(function(x,k){ x.id='p'+(k+1); });
-  _ioAdvEnsurePages(); ioAdvanced.page=idx; _ioAdvEditing=null;
+  _ioAdvEnsurePages(); ioAdvanced.page=idx; lbSay('an I/O page was copied');
   _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); if(typeof scheduleAutoSave==='function') scheduleAutoSave();
   _sysRender();
 }

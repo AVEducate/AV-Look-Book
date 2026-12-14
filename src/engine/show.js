@@ -416,7 +416,7 @@ function _lbViewStateApply(v,ioPages){
       const ps=wireAdvanced._pages; let want=v.wirePage;
       if(!ps.some(function(p){ return p&&p.id===want; })){
         want=(ps[Math.max(0,Math.min(ps.length-1,v.wirePageIdx-1))]||ps[0]).id;
-        if(typeof _wireState!=='undefined'&&_wireState){ _wireState.selectedNodes=new Set(); _wireState.selectedEdgeKey=null; _wireState.editingPageId=null; }
+        lbSay('the open Wire page is gone');
       }
       if(want!==wireAdvanced._activePageId) _lbNotAChange(function(){ _lbWirePageOpen(want); });
     }

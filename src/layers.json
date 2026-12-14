@@ -1,7 +1,5 @@
 {
- "engineTouchesScreen": [
-  "_sysValidateIO"
- ],
+ "engineTouchesScreen": [],
  "changesShowOutsideEngine": [
   "_bdProps",
   "_bdPropsImg",
@@ -187,16 +185,5 @@
   "setContentColor",
   "triggerScreenImageUpload"
  ],
- "engineLooksOut": [
-  "_bdDropDevs > _wireState",
-  "_bgsRec > _bgsHold",
-  "_bgsResFollow > _bgsHold",
-  "_fsSnapAspect > _lfxLock",
-  "_ioCopyPage > _ioAdvEditing",
-  "_lbPlaceNewLayer > _lfxLock",
-  "_lbViewStateApply > _wireState",
-  "_slbRemoveTiles > _wireState",
-  "_wireAdvDeleteSelected > _wireState",
-  "_wireSwitchPageNow > _wireState"
- ]
+ "engineLooksOut": []
 }
