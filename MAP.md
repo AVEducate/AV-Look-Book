@@ -112,7 +112,7 @@ the checks before an export, and what a value prints as (8 functions, 147 lines)
 - `validateProject`: Checks the show before an export: name, sizes, presets, canvas
 
 ## engine/clips.js
-the picture and video files of the open show: their keys, the store, finding one, keeping one, taking one out (32 functions, 87 lines)
+the picture and video files of the open show: their keys, the store, finding one, keeping one, taking one out (33 functions, 88 lines)
 
 - `_fileBmp`: Is this file a .bmp picture (all of one resolution have the same size)
 - `_fileBusy`: Counts a file that is being read and copied into the show, until its work ends
@@ -146,6 +146,7 @@ the picture and video files of the open show: their keys, the store, finding one
 - `fileFacts`: What a stored file tells about itself later is written into its entry
 - `fileFactsDone`: After a file's details are filled in: no edit of the user's
 - `fileFactsFrom`: Before a file's details are filled in
+- `laterInShow`: do something in a moment, but only while the same show is open
 
 ## engine/connectors.js
 connector, cable and device types and their colours, resolution lists and parsing, refresh rates, IP addresses (52 functions, 350 lines)
@@ -719,7 +720,7 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `showInfo`: The show's own name, date, venue or canvas size
 
 ## engine/sizes.js
-every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (23 functions, 129 lines)
+every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (23 functions, 134 lines)
 
 - `_szBox`: A layer's place as one text
 - `_szDims`: Each destination's size as it stands in a preset

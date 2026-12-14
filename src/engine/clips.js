@@ -22,6 +22,8 @@ var _files=_filesNew();
 function _filesNew(){ return { blob:{}, url:{}, gone:{}, other:{}, tried:{}, run:null, again:false, busy:0, pick:{} }; }
 function _fileBmp(m){ return /bmp/i.test((m&&m.type)||'')||/\.bmp$/i.test((m&&m.fileName)||''); }
 function _fileMark(s){ let h=0; s=String(s||''); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h.toString(36); }
+/* in a moment, but only while the same show is open: what one show still had to say is not done to the next */
+function laterInShow(fn,ms){ const F=_files; setTimeout(function(){ if(F===_files) fn(); },ms); }
 function _fileBusy(F,p){ const off=function(){ F.busy--; }; F.busy++; p.then(off,off); return p; }
 function _filesSettled(ms){ const F=_files, t0=Date.now(); return new Promise(function(res){ const look=function(){ if(!F.busy||F!==_files||Date.now()-t0>=ms) res(); else setTimeout(look,60); }; look(); }); }   /* when the last one has landed, or after ms */
 function _fileKeyNew(){ return 'f_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); }

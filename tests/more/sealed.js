@@ -122,3 +122,8 @@
   await check('Clips 16ma-sealed SE27: forty files that cannot be read: the window names eight and says how many more, and its button is on the screen', _seDo(async () => {
     await _seAdd(...Array.from({ length: 40 }, (_, i) => new File(['x'], 'phone picture ' + i + '.heic', { type: 'image/heic' }))); for (let i = 0; i < 40 && !_seWin(); i++) await wait(100); const r = $('#dlg-confirm') ? $('#dlg-confirm').getBoundingClientRect() : { bottom: 9999 }; return is([/and 32 more/.test(_seWin()), r.bottom < innerHeight], [true, true], 'names eight and 32 more / OK is on the screen');
   }));
+  await check('Every show sealed 16ma-sealed SE28: Wire or the I/O Patch switched to Advanced and another show opened at once: the question that comes a moment later is not asked there and nothing is written into that show', _seDo(async () => {
+    const show = () => { const s = JSON.parse(JSON.stringify(getProjectState())); delete s.savedAt; return JSON.stringify([s.wireAdvanced, s.ioAdvanced]); }, open = async id => { _isDirty = false; lbOpenExample(id); okDialogs(); await wait(30); okDialogs(); }; await restore(); await open('awards-night'); await wait(500); const want = show(), got = [];
+    for (const go of [async () => { openWireMode(); await wait(60); _wireSwitchToAdvanced(); okDialogs(); }, async () => { openSystem(); await wait(60); _ioSetView('advanced'); }]) { await restore(); await go(); await open('awards-night'); await wait(600); const d = $('#dlg-overlay'); got.push(show() === want, !!(d && d.classList.contains('show'))); try { closeWireMode(); closeSystem(); } catch (e) {} }
+    await restore(); return is(got, [true, false, true, false], 'Wire [the same show, a question is up] / the I/O Patch');
+  }));

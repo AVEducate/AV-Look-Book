@@ -259,7 +259,7 @@ function _wireSwitchToAdvanced(){
     _wireSetSetting('wireView', 'advanced');
     });
     requestAnimationFrame(function(){ if(typeof _wireZoomFit === 'function') _wireZoomFit(); });
-    setTimeout(_wireAdvOfferResync, 350);   // 16iv: Simple changed since page 1 was built? offer a rebuild (asks first)
+    laterInShow(_wireAdvOfferResync, 350);   // 16iv: Simple changed since page 1 was built? offer a rebuild (asks first)
   };
   if(firstTime && typeof showConfirm === 'function'){
     showConfirm({

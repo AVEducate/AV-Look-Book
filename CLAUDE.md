@@ -294,7 +294,8 @@ sharing anything". `src/engine/clips.js` owns the files: `customLibrary[].media.
 in `_filesKeysOpen` before the clean baseline) is the only way to the bytes. RULES: bytes are written once (`_mdbAdd`), never over, never
 deleted for another show (`_mdbDel` only for an import that never landed); nothing is ever stored or looked up by a bare name, except an older
 show's copy, and then only with the size the show knows (`_fileFetch`); a card says RELINK only when the store has answered (`_fsMediaGone`);
-an import or a relink ends on the key it began with and checks `F===_files` (another show may be open by then). Anything a window remembers
+an import or a relink ends on the key it began with and checks `F===_files` (another show may be open by then). Something that happens a moment
+later goes through `laterInShow(fn, ms)`, never a bare `setTimeout`, when it reads or writes the show. Anything a window remembers
 ABOUT A SHOW must be emptied where a show is taken: `_lbShowTaken` (Engine) / `_lbOtherShow` (listens.js), called at the END of every door
 (a file, an example, a restored draft, New), never before. Nothing about a show may go into localStorage. A file lands by itself, seconds after
 the drop: a note about it goes through `_fsSay` (waits for an open question), a put-back of the show through `_filesStay`, work on a file through

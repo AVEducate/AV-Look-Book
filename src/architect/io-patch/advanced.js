@@ -19,7 +19,7 @@ function _ioSetView(v){
 function _ioSetViewNow(v){
   _ioAdvEditing=null; _ioViewSet(v);
   _sysRender();
-  if(v==='advanced') setTimeout(_ioAdvOfferResync,350);   // 16iw: Simple changed since page 1 was built? offer a rebuild
+  if(v==='advanced') laterInShow(_ioAdvOfferResync,350);   // 16iw: Simple changed since page 1 was built? offer a rebuild
 }
 function _ioSetPage(i){ if(ioAdvanced.page===i) return; _ioPageOpen(i); _ioAdvEditing=null; _sysRender(); }
 // 16iv (Omar): × on the active tab closes the page; a page with rows asks first, undo brings it back
