@@ -91,7 +91,7 @@ function _lbwTypedLib(v){
   if(typeof sources!=='undefined'&&has(sources,'name')) return false;
   if(typeof wireAdvanced!=='undefined'&&wireAdvanced&&has(wireAdvanced.customSources,'name')) return false;
   if(typeof _fsMediaItem==='function'&&_fsMediaItem(v)) return false;
-  customLibrary.push({l:v,c:_LP_CUSTOM_GREY});
+  _srcLibBorn({l:v,c:_LP_CUSTOM_GREY});
   return true;
 }
 function _bgNameFromImage(img){
@@ -125,7 +125,7 @@ function setContentColor(entry,c){
   const now=isCustom?(entry.c||''):((contentColors&&contentColors[label])||entry.c||'');
   if(now===c) return false;
   if(typeof pushUndo==='function') pushUndo();
-  if(isCustom){ entry.c=c; delete entry.img; }
+  if(isCustom){ _srcPut(entry,{c:c}); delete entry.img; }
   else {
     if(!contentColors||typeof contentColors!=='object') contentColors={};
     contentColors[label]=c;
@@ -156,7 +156,7 @@ function _bgsResWrite(name,w,h){
     const e2=src(), pg=(e2&&e2.fromAdv&&typeof _ioP1Page==='function')?_ioP1Page():null;
     if(pg) (pg.sources||[]).forEach(function(r){ if(r&&String(r.name||'').trim().toLowerCase()===low) r.resolution=v; });   /* a source I/O Patch Advanced page 1 made follows its page-1 row: the row takes it too */
   }
-  if(wc&&String(wc.resolution||'')!==v) wc.resolution=v;   /* a Wire hand-made source card */
+  if(wc&&String(wc.resolution||'')!==v) _srcPut(wc,{resolution:v});   /* a Wire hand-made source card */
   _bgsResFollow(name);
   return true;
 }
@@ -167,7 +167,7 @@ function _fuWcAdopt(name){
   const i=arr.findIndex(function(c){ return c&&c.name===name; }); if(i<0) return false;
   if(typeof sources==='undefined'||!Array.isArray(sources)) sources=[];
   const c=arr[i]; let e=_srcIo(name);
-  if(!e){ e={name:name}; sources.push(e); }
+  if(!e) e=_srcBorn({name:name});
   ['resolution','connectorType','wireColor','ip','notes','refresh','type','customType'].forEach(function(k){ const v=c[k]; if(v!=null&&v!==''&&(e[k]==null||e[k]==='')) e[k]=v; });   /* what the show's card has kept; the hand-made card fills the rest */
   arr.splice(i,1);
   return true;
@@ -238,8 +238,8 @@ function _sysSetSourceMeta(name,patch){
   if(patch&&patch.customType) _sysRememberType(true,patch.customType);   // 16is
   if(typeof sources==='undefined') sources=[];
   let entry=_srcIo(name);
-  if(!entry){entry={name:name}; const _fc=(typeof _lbnFileCol==='function')?_lbnFileCol(name):null; if(_fc&&!(patch&&patch.wireColor)) entry.wireColor=_fc; sources.push(entry);}   /* 16lc-vpcards-fix (C): a file keeps its own colour */
-  Object.assign(entry,patch);
+  if(!entry){entry={name:name}; const _fc=(typeof _lbnFileCol==='function')?_lbnFileCol(name):null; if(_fc&&!(patch&&patch.wireColor)) _srcPut(entry,{wireColor:_fc}); _srcBorn(entry);}   /* 16lc-vpcards-fix (C): a file keeps its own colour */
+  _srcPut(entry,patch);
   if(patch&&Object.prototype.hasOwnProperty.call(patch,'resolution')&&typeof _bgsResFollow==='function') _bgsResFollow(name);   /* 16li-fix (A4): its SOURCE BGs take the new resolution */
   if(typeof _markDirty==='function') _markDirty();
   else { _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
@@ -278,14 +278,14 @@ function _lbDelSrcVP(nm,keepIO){
     if(p.bgNames) Object.keys(p.bgNames).forEach(function(sid){ if(p.bgNames[sid]===nm){ delete p.bgNames[sid]; if(p.bgBox&&p.bgBox[sid]&&p.bgBox[sid].src===nm) delete p.bgBox[sid]; } });
     if(p.dsmContent) Object.keys(p.dsmContent).forEach(function(did){ if(p.dsmContent[did]===nm) delete p.dsmContent[did]; });
   });
-  if(Array.isArray(customLibrary)){ for(let i=customLibrary.length-1;i>=0;i--){ if(customLibrary[i]&&customLibrary[i].l===nm) customLibrary.splice(i,1); } }
-  if(keepIO){ if(!Array.isArray(sources)) sources=[]; const e=_srcIo(nm); if(e) e.ioOnly=true; else sources.push({ name:nm, ioOnly:true }); }
+  _srcLibGone(nm);
+  if(keepIO){ if(!Array.isArray(sources)) sources=[]; const e=_srcIo(nm); if(e) _srcPut(e,{ioOnly:true}); else _srcBorn({ name:nm, ioOnly:true }); }
 }
 /* a source off the I/O Patch: its card, page-1 row, Excel and Look Book rows; it keeps its number */
 function _lbDelSrcIO(nm){
   if(!Array.isArray(sources)) sources=[];
-  let e=_srcIo(nm); if(!e){ e={ name:nm }; sources.push(e); }
-  e.ioOff=true;
+  let e=_srcIo(nm); if(!e) e=_srcBorn({ name:nm });
+  _srcPut(e,{ioOff:true});
   _ioAdvDropTwin('src',nm);
 }
 /* a source everywhere: it leaves the show */
@@ -293,7 +293,7 @@ function _lbDelSrcAll(nm){
   _lbDelSrcVP(nm,false);
   _ioAdvDropTwin('src',nm);
   if(Array.isArray(sources)){
-    for(let i=sources.length-1;i>=0;i--){ if(sources[i]&&sources[i].name===nm) sources.splice(i,1); }
+    _srcGone(nm);
     sources.forEach(function(s){ if(s&&s.backupOf===nm){ s.backupOf=null; s.type='Primary'; } if(s&&s.autoB===nm) delete s.autoB; if(s&&s.pairOf===nm) delete s.pairOf; });
   }
   _lbDelWire('src',nm,true);
@@ -348,7 +348,7 @@ function _lbfFreeCable(){
 }
 function _lbfFileItem(it){ if(it&&!it.wireColor) it.wireColor=_lbfFreeCable(); return it; }
 function _lbfFileCable(it){
-  if(!it.wireColor){ _lbNotAChange(function(){ it.wireColor=_lbfFreeCable(); }); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }
+  if(!it.wireColor){ _lbNotAChange(function(){ _srcPut(it,{wireColor:_lbfFreeCable()}); }); if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }
   return it.wireColor;
 }
 function _lbnOk(x){ return typeof x==='string'&&x!==''&&x!=='__proto__'; }
@@ -467,7 +467,7 @@ function _sysAddSource(){
     // I/O-Patch-only source: lives in sources[] (ioOnly) but is NOT pushed to
     // the content library and NOT auto-assigned as a background.
     if(typeof pushUndo==='function') pushUndo();
-    sources.push({name:nm,connectorType:'',resolution:'',notes:'',type:'PC',ioOnly:true});
+    _srcBorn({name:nm,connectorType:'',resolution:'',notes:'',type:'PC',ioOnly:true});
     if(_lbnNew) _lbnPin('src',nm,_lbnNew.no);   /* 16lc-vpcards-fix (E2, F1): in the same Undo step */
     _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
     _sysRender();
@@ -500,7 +500,7 @@ function _sysSyncSourceToCustomLibrary(name){
       color=CUSTOM_COLORS[customLibrary.length%CUSTOM_COLORS.length];
     }
   }catch(e){}
-  customLibrary.push({l:name,c:color});
+  _srcLibBorn({l:name,c:color});
 }
 // One-time sync: any source already in sources[] that lacks a
 // customLibrary entry gets one. Call before rendering so existing
@@ -514,8 +514,8 @@ function _sysSyncAllSourcesToCustomLibrary(){
 function _wireSetSourceColorQuiet(name, value){
   if(!Array.isArray(sources)) sources = [];
   var entry = _srcIo(name);
-  if(!entry){ entry = { name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' }; sources.push(entry); }
-  entry.wireColor = value;
+  if(!entry){ entry = { name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' }; _srcBorn(entry); }
+  _srcPut(entry,{wireColor:value});
 }
 
 function _wireBuildAllSourceNames(){
@@ -553,7 +553,7 @@ function _wireGetSourceColor(name){
     const custom = _srcWc(name);
     if(custom){
       if(!custom.wireColor){
-        _lbNotAChange(function(){ custom.wireColor = _wireRandomPaletteColor(); });
+        _lbNotAChange(function(){ _srcPut(custom,{wireColor:_wireRandomPaletteColor()}); });
         if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
       }
       return custom.wireColor;
@@ -571,10 +571,10 @@ function _wireGetSourceColor(name){
       return _lbnFileCol(name) || _wireRandomPaletteColor();   /* 16lc-vpcards-fix (C) */
     }
     entry = { name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' };
-    _lbNotAChange(function(){ sources.push(entry); entry.wireColor = _lbnFileCol(name) || _wireRandomPaletteColor(); });   /* 16lc-vpcards-fix (C) */
+    _lbNotAChange(function(){ _srcBorn(entry); _srcPut(entry,{wireColor:_lbnFileCol(name) || _wireRandomPaletteColor()}); });   /* 16lc-vpcards-fix (C) */
   }
   if(!entry.wireColor){
-    _lbNotAChange(function(){ entry.wireColor = _lbnFileCol(name) || _wireRandomPaletteColor(); });   /* 16lc-vpcards-fix (C) */
+    _lbNotAChange(function(){ _srcPut(entry,{wireColor:_lbnFileCol(name) || _wireRandomPaletteColor()}); });   /* 16lc-vpcards-fix (C) */
     if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   }
   return entry.wireColor;
@@ -625,10 +625,10 @@ function _wireSetSourceField(name, field, value){
   if(typeof pushUndo === 'function') pushUndo();   /* 16lc-vpcards-fix (C): before the entry is made, so the step holds it */
   if(!entry){
     entry = { name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' };
-    const _fc = _lbnFileCol(name); if(_fc && field !== 'wireColor') entry.wireColor = _fc;
-    sources.push(entry);
+    const _fc = _lbnFileCol(name); if(_fc && field !== 'wireColor') _srcPut(entry,{wireColor:_fc});
+    _srcBorn(entry);
   }
-  entry[field] = value;
+  _srcPut(entry,{[field]:value});
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   _wireRender();
 }
@@ -653,4 +653,4 @@ function _fsSourceNames(){
   const names=(typeof _srcNameOrder==='function')?_srcNameOrder():[];
   return names.filter(n=>n&&String(n).trim());
 }
-function _fsSetContentNotes(val){ if(!selLayer) return; const v=_fsPickedSrcName(); const it=_srcLib(v); if(!it) return; if(typeof pushUndo==='function') pushUndo(); it.notes=(val||'').slice(0,200); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }
+function _fsSetContentNotes(val){ if(!selLayer) return; const v=_fsPickedSrcName(); const it=_srcLib(v); if(!it) return; if(typeof pushUndo==='function') pushUndo(); _srcPut(it,{notes:(val||'').slice(0,200)}); _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator(); }

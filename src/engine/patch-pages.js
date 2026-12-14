@@ -171,7 +171,7 @@ function _ioAdvSyncPage1ToSimple(pg){
     if(!s){
       if(lower.has(nm.toLowerCase())) return;   // a preset-side source by that name already exists
       if(scan.gone.indexOf(r)>=0) return;   /* ghost-rows: its source left the show, no I/O-only twin */
-      s={ name:nm, ioOnly:true, fromAdv:true }; sources.push(s); lower.add(nm.toLowerCase()); changed=true;
+      s=_srcBorn({ name:nm, ioOnly:true, fromAdv:true }); lower.add(nm.toLowerCase()); changed=true;
     }
     if(!s.fromAdv) return;
     const patch={ connectorType:r.connectorType||'', resolution:r.resolution||'', notes:r.notes||'', type:r.type||'', customType:r.customType||'', refresh:r.refresh||'' };   /* 16kz-fix (R4): its refresh rate too: the source's own, in the Excel, the Simple card's red pill and the phone */

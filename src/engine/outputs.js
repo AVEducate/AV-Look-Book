@@ -622,7 +622,7 @@ function _lbhcMakeIo(kd){
   if(typeof pushUndo==='function') pushUndo();
   if(kd==='src'){
     if(typeof sources==='undefined'||!Array.isArray(sources)) sources=[];
-    sources.push({ name:_lbvNewName('src'), connectorType:'', resolution:'', notes:'', type:'PC', ioOnly:true });
+    _srcBorn({ name:_lbvNewName('src'), connectorType:'', resolution:'', notes:'', type:'PC', ioOnly:true });
   } else {
     if(typeof ioDests==='undefined'||!Array.isArray(ioDests)) ioDests=[];
     const aux=(kd==='dsm'), o={ id:uid(), name:_lbvNewName(aux?'dsm':'dst'), connectorType:'', deviceType:'', customType:'', w:1920, h:1080, notes:'' };

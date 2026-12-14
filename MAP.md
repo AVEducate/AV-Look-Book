@@ -660,11 +660,17 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `setShowMeta` ✎: Changes one piece of show info, like client or designer
 
 ## engine/source-door.js
-the one door to a source: the only code that looks in the lists a source is kept in (3 functions)
+the one door to a source: the only code that looks in the lists a source is kept in (9 functions)
 
+- `_srcBorn` ✎: Adds a source's I/O card to the show
+- `_srcGone` ✎: Takes a source's I/O card out of the show
 - `_srcIo`: Finds a source's I/O card by its exact name
 - `_srcLib`: Finds a source's content entry (a typed name or a file) by its exact name
+- `_srcLibBorn` ✎: Adds a source's content entry (a typed name or a file)
+- `_srcLibGone` ✎: Takes a source's content entry out
+- `_srcPut` ✎: Writes a field of a source's entry
 - `_srcWc`: Finds a source card made by hand in Wire by its exact name
+- `_srcWcBorn` ✎: Adds a source card made by hand in Wire
 
 ## engine/sources.js
 the sources: order and S numbers, a source's record (type, connector, resolution, refresh, notes, colour), library items, built-in content types and their colours, on / off the I/O Patch (68 functions, 516 lines)

@@ -527,8 +527,8 @@ function _wireSetSourceIp(name, ip){
   const sys = Array.isArray(sources) ? _srcIo(name) : null;
   const custom = (wireAdvanced && Array.isArray(wireAdvanced.customSources)) ? _srcWc(name) : null;
   if(typeof pushUndo === 'function') pushUndo();
-  if(sys) sys.ip = ip;
-  else if(custom) custom.ip = ip;
+  if(sys) _srcPut(sys,{ip:ip});
+  else if(custom) _srcPut(custom,{ip:ip});
   else _sysSetSourceMeta(name, { ip: ip });
   if(typeof scheduleAutoSave === 'function') scheduleAutoSave();
   if(typeof _scheduleDirtyCheck === 'function') _scheduleDirtyCheck();

@@ -109,7 +109,7 @@ function lpApplyCustomName(pid, sid, n){
   if(typeof customLibrary !== 'undefined' && Array.isArray(customLibrary)){
     const existing = _srcLib(customName);
     if(!existing){
-      customLibrary.push({l: customName, c: _LP_CUSTOM_GREY});
+      _srcLibBorn({l: customName, c: _LP_CUSTOM_GREY});
       _isDirty = true;
       if(typeof _updateDirtyIndicator === 'function') _updateDirtyIndicator();
     }

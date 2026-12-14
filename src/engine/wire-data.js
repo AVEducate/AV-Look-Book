@@ -178,12 +178,12 @@ function _lbfWcSet(k,id,field,value){
     }
     it.name=v;
   } else if(field==='resolution'){
-    if(kd==='src'){ const v=String(value==null?'':value).trim(); if(v===String(it.resolution||'')) return false; it.resolution=v; if(typeof _bgsResFollow==='function') _bgsResFollow(it.name); }   /* 16li-fix (A4) */
+    if(kd==='src'){ const v=String(value==null?'':value).trim(); if(v===String(it.resolution||'')) return false; _srcPut(it,{resolution:v}); if(typeof _bgsResFollow==='function') _bgsResFollow(it.name); }   /* 16li-fix (A4) */
     else { const m=/^(\d{2,5})\s*[x×X*]\s*(\d{2,5})$/.exec(String(value==null?'':value).trim()); if(!m) return false; const w=parseInt(m[1],10), h=parseInt(m[2],10); if(w===it.w&&h===it.h) return false; if(k==='wcaux'&&_auxSizeRefused(w,h)) return false; it.w=w; it.h=h; }   /* 16lq-auxsize */
   } else if(field==='connectorType'){
     const v=String(value==null?'':value); if(v===String(it.connectorType||'')) return false;
     it.connectorType=v;
-    if(kd==='src'&&typeof _wireCableSpec==='function'){ const sp=_wireCableSpec(v); if(sp) it.wireColor=sp.color; }
+    if(kd==='src'&&typeof _wireCableSpec==='function'){ const sp=_wireCableSpec(v); if(sp) _srcPut(it,{wireColor:sp.color}); }
     if(typeof _ipGiveCustom==='function') _ipGiveCustom(it);
   } else return false;
   _isDirty=true; if(typeof _updateDirtyIndicator==='function') _updateDirtyIndicator();
@@ -1002,7 +1002,7 @@ function _wireSwitchPageNow(pid){
 function _wireAdvAddCustomSource(){
   _wireAdvHelpers();
   if(typeof pushUndo === 'function') pushUndo();
-  wireAdvanced.customSources.push({
+  _srcWcBorn({
     id: _wireAdvNewId('cs'),
     name: _lbvNewName('src'),   /* 16lv-newnames: SOURCE 12, not NEW SOURCE */   /* 16lc-vpcards-fix (E1) */   /* 16ls-onename: never an output's name */
     resolution: '',

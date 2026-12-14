@@ -157,7 +157,7 @@ function _fsImportOne(file,land){
     const c=CUSTOM_COLORS[customLibrary.length%CUSTOM_COLORS.length];
     if(typeof land==='function') land();   /* 16ks: the undo step, straight before the write */
     media.path=_fsPathFor(file);   // desktop shell only; '' in a browser
-    customLibrary.push(_lbfFileItem({l:name,c:c,kind:isVideo?'video':'image',img:img,media:media}));   /* 16lc-vpfinish (D12): its own cable colour, in the import's Undo step */
+    _srcLibBorn(_lbfFileItem({l:name,c:c,kind:isVideo?'video':'image',img:img,media:media}));   /* 16lc-vpfinish (D12): its own cable colour, in the import's Undo step */
     return _mdbPut(name,file);
   });
 }
