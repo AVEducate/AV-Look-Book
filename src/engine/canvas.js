@@ -719,41 +719,6 @@ function _bgsFrame(p,s){
   return {x:Math.round(b.x0*sw), y:Math.round(b.y0*sh), w:Math.round((b.x1-b.x0)*sw), h:Math.round((b.y1-b.y0)*sh)};
 }
 
-// ── Reflow canvas after a screen resize ──
-// Mirrors the inline reflow logic in the drag-resize handler. Shifts
-// all screens whose left edge is to the right of the resized screen's
-// right edge by the width delta. Re-centers all vertically if height
-// changed. Operates across every preset's positions map.
-function _sysReflowAfterResize(sid, oldW, oldH){
-  if(typeof screens==='undefined'||!Array.isArray(screens)) return;
-  if(typeof presets==='undefined'||!Array.isArray(presets)) return;
-  const s=screens.find(x=>x.id===sid);
-  if(!s) return;
-  const newW=parseInt(s.w)||0;
-  const newH=parseInt(s.h)||0;
-  const deltaW=newW-oldW;
-  const deltaH=newH-oldH;
-  if(deltaW===0&&deltaH===0) return;
-  presets.forEach(p=>{
-    if(!p.positions) return;
-    const thisPos=p.positions[sid];
-    if(!thisPos) return;
-    const thisX=thisPos.x;
-    screens.forEach(other=>{
-      if(other.id===sid) return;
-      const op=p.positions[other.id];
-      if(op&&op.x>=thisX+oldW) op.x+=deltaW;
-    });
-    if(deltaH!==0){
-      const maxH=screens.reduce((a,ss)=>Math.max(a,parseInt(ss.h)),1);
-      screens.forEach(ss=>{
-        const pos=p.positions[ss.id];
-        if(pos) pos.y=Math.round((maxH-parseInt(ss.h))/2);
-      });
-    }
-  });
-  if(typeof reclampLayers==='function') reclampLayers(sid);
-}
 /* ── 16lr-cvcheck (#29, Omar: "29. yes"): the export check's canvas size is the one the destinations need once Fit Canvas has trimmed
    every preset, measured as the Canvas size is (syncCanvasSize: positions, so a blend's overlap and moved destinations count;
    backdrops left out as _bdCanvasReport does), no longer the sum of the destinations' widths. A blended show no longer gets a

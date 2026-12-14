@@ -36,7 +36,7 @@ what Quick Setup asks for: a show built from its list (Build My Show), an open s
 - `showBuild` ✎: A new show from Quick Setup's list
 
 ## engine/canvas.js
-where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (62 functions, 644 lines)
+where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (61 functions, 614 lines)
 
 - `_bdCanvasReport`: Works out the canvas size without the backdrops
 - `_bdDrawH`: Gives the canvas height to draw, backdrops included
@@ -89,7 +89,6 @@ where destinations sit: positions, packing, canvas size, overlaps, blends, combi
 - `_pxToFt`: Turns pixels into feet
 - `_rotKeepInPlace`: Refits a row after a rotation, keeping every gap and blend
 - `_setBlendPxY`: Sets a top / bottom blend by moving the lower destinations
-- `_sysReflowAfterResize` ✎: Shifts the other destinations after one changes size
 - `effH` ≈ getEffectiveDims: Gives a destination's height after it is turned.
 - `effW` ≈ getEffectiveDims: Gives a destination's width after it is turned.
 - `fitCanvasTrim`: Fits the canvas of one or every preset, one undo step
@@ -380,7 +379,7 @@ rules for any name: next free default name, clashes, capitals, length, refusing 
 - `homeSetScreenName` ✎: Renames a destination everywhere, refusing a name already used
 
 ## engine/outputs.js
-destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (110 functions, 759 lines)
+destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (110 functions, 722 lines)
 
 - `_auxSizeOk`: Checks an AUX is no bigger than 3840 x 2160
 - `_auxSizeRefused`: Refuses a size too big for an AUX, with a message
@@ -405,7 +404,7 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `_bdNoBd`: Gives a destination list without its backdrops
 - `_bdParse`: Reads a typed size in feet and inches
 - `_bdPx`: Turns a backdrop's inches into canvas pixels
-- `_bdResize` ✎: Sets a backdrop's pixels from its feet and shifts its neighbours
+- `_bdResize`: Sets a backdrop's pixels from its feet and shifts its neighbours
 - `_bdSizeSet` ✎: A backdrop's size in inches
 - `_bdSizeTxt`: Writes a backdrop's length and height in feet and inches
 - `_bdSrcParts`: Notes the source lists before and after a backdrop conversion
@@ -708,13 +707,17 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `showInfo`: The show's own name, date, venue or canvas size
 
 ## engine/sizes.js
-every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (5 functions, 317 lines)
+every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (9 functions, 108 lines)
 
 - `blendBreak` ✎: A blend taken away, side by side or one above the other
 - `blendPxSet` ✎: The overlap of two destinations in pixels; what comes after moves with it
-- `destSizeInBlend` ✎: A size typed in the blend window
+- `destSize` ✎: A destination gets another resolution, wherever it is typed or picked
+- `destSizeInBlend`: A size typed in the blend window
 - `destSizing` ✎: A corner is dragged: works the strip out again on every move
 - `posTyped` ✎: A place typed in Destination Properties
+- `sizesChange`: THE rule for every size change: picture, change, place
+- `sizesPicture`: How every destination stands in every preset, before sizes change
+- `sizesPlace`: Places everything again from that picture: blends keep their share, gaps stay
 
 ## engine/source-door.js
 the one door to a source: the only code that looks in the lists a source is kept in (27 functions, 75 lines)

@@ -106,9 +106,7 @@ function _bdHasAny(sid){   /* something set for it in some preset (an empty map,
 function _bdResize(s){
   var oldW=parseInt(s.w)||0, oldH=parseInt(s.h)||0, w=_bdPx(_bdLi(s)), h=_bdPx(_bdHi(s));   /* 16kx-r2 */
   if(w===oldW&&h===oldH) return false;
-  s.w=w; s.h=h;
-  if(typeof _sysReflowAfterResize==='function') _sysReflowAfterResize(s.id,oldW,oldH);
-  return true;
+  return destSize(s,w,h);
 }
 /* the destination becomes a backdrop (o = {L,H,img}: feet and picture; without them its size in feet at the current px per foot) */
 function _bdMake(s,o){
@@ -128,8 +126,7 @@ function _bdUnmake(s,px){
   if(!_bdIs(s)) return;
   var w=(px&&px.w>0)?px.w:(s.bdWasW>0?s.bdWasW:_bdPx(_bdLi(s))), h=(px&&px.h>0)?px.h:(s.bdWasH>0?s.bdWasH:_bdPx(_bdHi(s)));   /* 16kx-r3 (M) */
   s.deviceType=s.bdWas||''; delete s.bdWas; delete s.bdWasW; delete s.bdWasH; delete s.bdL; delete s.bdH; delete s.bdLin; delete s.bdHin; delete s.bdImg;   /* 16kx-r2 */
-  var oldW=parseInt(s.w)||0, oldH=parseInt(s.h)||0;
-  if(w!==oldW||h!==oldH){ s.w=w; s.h=h; if(typeof _sysReflowAfterResize==='function') _sysReflowAfterResize(s.id,oldW,oldH); }
+  destSize(s,w,h);
 }
 /* every draw: a backdrop's pixels follow its feet at the current px per foot, and it carries nothing (a show opened at
    another PPI, an Undo across a PPI change, an older or hand-edited file). What the draw writes here is not an edit. */
@@ -325,39 +322,7 @@ function updateScreenSize(sid,dim,val){
   const minV=67, maxV=dim==='w'?7680:_lbMaxH();   /* 16ln-anysize */
   if(isNaN(n)||n<minV||n>maxV) return;
 
-  // Capture old dimension before applying change
-  const oldVal=parseInt(s[dim]);
-  const delta=n-oldVal;
-  s[dim]=n;
-
-  // Option A: shift downstream screens in every preset that has positions
-  if(delta!==0){
-    presets.forEach(p=>{
-      // Ensure positions are initialised before we try to reflow them
-      initStripPositions(p.id);
-      if(!p.positions) return;
-      const myPos=p.positions[sid];
-      if(!myPos) return;
-      if(dim==='w'){
-        // Right edge of resized screen (old size) — shift any screen whose x >= that edge
-        const rightEdge=myPos.x+oldVal;
-        screens.forEach(other=>{
-          if(other.id===sid) return;
-          const op=p.positions[other.id];
-          if(op&&op.x>=rightEdge) op.x+=delta;
-        });
-      } else {
-        // Height change: re-center every screen on the common vertical axis,
-        // matching setDestResFromPopup / fsPanelScreenSize / _sysReflowAfterResize
-        // so a resolution edit always re-lines-up the strip (no stale Y offset).
-        const maxH=screens.reduce((a,ss)=>Math.max(a,parseInt(ss.h)||0),1);
-        screens.forEach(ss=>{
-          const pos=p.positions[ss.id];
-          if(pos) pos.y=Math.round((maxH-(parseInt(ss.h)||0))/2);
-        });
-      }
-    });
-  }
+  if(n!==parseInt(s[dim])) sizesChange(function(){ s[dim]=n; }); else s[dim]=n;
 
   // Re-clamp all layer sizes for this screen across all presets
   presets.forEach(p=>{
@@ -486,10 +451,8 @@ function _sysSetMetaNow(kind,id,field,value){
     if(field==='resolution'){
       const parts=String(value||'').split('x').map(n=>parseInt(n)||0);
       if(parts[0]&&parts[1]){
-        const oldW=parseInt(s.w)||0, oldH=parseInt(s.h)||0;
         const _ovlT=_ovlBegin();   /* no-overlap guard */
-        s.w=parts[0];s.h=parts[1];
-        _sysReflowAfterResize(id,oldW,oldH);
+        destSize(s,parts[0],parts[1]);
         lbSay('destinations moved',_ovlT);
       }
     } else {

@@ -1,8 +1,50 @@
 /* ═══ engine/sizes.js ═══ every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged ═══ */
 
-/* They stand together because they ought to be ONE rule. Today each does what it did where it came from: the blend window keeps the overlap in pixels, the
-   corner drag and the other boxes let a blend grow. Omar's rule for all of them (2026-12-13, not built yet): "the blend zone should keep it percentage size of
-   the new overall destinations": the red % stays, the pixels are worked out again. */
+/* ══ THE rule for every size change (16md-blendpct; Omar 2026-12-13: "the blend zone should keep it percentage size of the new overall destinations") ══
+   Two 1920 that blend by 10 % (192 px) and both become 2400 blend by 240; when only one becomes wider it stays 192: the share counts on the NARROWER
+   one, as the red % does (_blendPairInfo). Until now it depended on where the size was changed: the neighbour stayed and the blend grew to 672 px, or
+   the pixels stayed, or the blend was gone.
+   A picture of every preset is taken first (sizesPicture), then the sizes change, then everything is placed again from that picture (sizesPlace), in
+   each preset, from left to right and from top to bottom:
+     blended with one before it   at that one's new far edge, less the same share of the narrower one now (at least 1 px, at most its size less 1)
+     past another one's far edge  moves by what that edge moved; gaps stay as they are
+     centred on the common line   stays centred on it (only up and down)
+     anything else                stays where it is: a place set by hand, one in front of another
+   Sizes are as they stand in the preset (a turned destination has its sides swapped). One removed from a preset blends with nobody there. */
+function sizesPicture(){
+  return presets.map(function(p){
+    initStripPositions(p.id); const at={}; let high=1;
+    screens.forEach(function(s){ const q=p.positions&&p.positions[s.id]; if(!q) return; const e=getEffectiveDims(s,p.id); at[s.id]={x:q.x,y:q.y,w:e.w,h:e.h,off:_screenHidden(p,s.id)}; high=Math.max(high,e.h); });
+    return {p:p,at:at,high:high};
+  });
+}
+function sizesPlace(picture){
+  picture.forEach(function(o){
+    const at=o.at, ids=screens.map(function(s){ return s.id; }).filter(function(id){ return at[id]; }), now={}, to={}; let high=1;
+    ids.forEach(function(id){ const e=getEffectiveDims(screens.find(function(s){ return s.id===id; }),o.p.id); now[id]={w:e.w,h:e.h}; to[id]={x:at[id].x,y:at[id].y}; high=Math.max(high,e.h); });
+    [['x','w'],['y','h']].forEach(function(ax){
+      const k=ax[0], d=ax[1], order=ids.slice().sort(function(a,b){ return at[a][k]-at[b][k]||ids.indexOf(a)-ids.indexOf(b); }), moved=[], before={};
+      const keep=function(b,small){ return Math.max(1,Math.min(small-1,Math.round(b.share*small))); };
+      order.forEach(function(id,i){
+        for(let j=i-1;j>=0;j--){ const a=at[order[j]], b=at[id], small=Math.min(a[d],b[d]), over=Math.min(a[k]+a[d],b[k]+b[d])-b[k];   /* the nearest one before it that it blends with on this side */
+          if(a.off||b.off||over<=0||over>=small||Math.min(a.x+a.w,b.x+b.w)<=Math.max(a.x,b.x)||Math.min(a.y+a.h,b.y+b.h)<=Math.max(a.y,b.y)||_blendAxisOf(a,b,a,b)!==k) continue;
+          before[id]={id:order[j],share:over/small,over:over}; break; }
+        const grew=now[id][d]-at[id][d]; if(grew) moved.push([at[id][k]+at[id][d],grew]);
+      });
+      order.forEach(function(id){
+        const b=before[id], me=at[id]; let v;
+        if(k==='y'&&Math.abs(me.y-Math.round((o.high-me.h)/2))<=1) v=Math.round((high-now[id].h)/2);
+        else if(b){ const over=keep(b,Math.min(now[b.id][d],now[id][d])); v=to[b.id][k]+now[b.id][d]-over; moved.push([me[k],b.over-over]); }
+        else v=me[k]+moved.reduce(function(sum,m){ return sum+(m[0]<=me[k]?m[1]:0); },0);
+        to[id][k]=v;
+      });
+    });
+    ids.forEach(function(id){ setPosition(o.p,id,to[id].x,to[id].y); });
+  });
+}
+function sizesChange(change){ const was=sizesPicture(); change(); sizesPlace(was); }
+/* a destination gets another resolution, wherever it is typed or picked */
+function destSize(s,w,h){ if((parseInt(s.w)||0)===w&&(parseInt(s.h)||0)===h) return false; sizesChange(function(){ s.w=w; s.h=h; }); reclampLayers(s.id); return true; }
 
 /* the overlap of two destinations in pixels; everything after the pair moves with its right one, so no new blend and no gap comes further down. true = done */
 function blendPxSet(pid,aSid,bSid,newPx){
@@ -64,265 +106,24 @@ function blendBreak(pid,aSid,bSid){
   });
   return true;
 }
-/* a size typed in the blend window: the destination alone changes; what stood right of it moves along, a blended group as one. One Undo step. false = the same */
-function destSizeInBlend(sid,dim,newVal){
-  const s = screens.find(x => x.id === sid); if(!s) return false;
-  const oldVal = parseInt(dim === 'w' ? s.w : s.h) || 0; if(newVal === oldVal) return false;
-  pushUndo();
-  const delta = newVal - oldVal;
-  if(dim === 'w'){
-    s.w = newVal;
-    // Phase 2 cascade per preset
-    presets.forEach(pr => {
-      if(!pr.positions) return;
-      const thisPos = pr.positions[sid];
-      if(!thisPos) return;
-      const thisX = thisPos.x;
-      const _bgList2 = (typeof _bgGroups === 'function') ? _bgGroups(pr.positions, pr.id) : [];
-      const _bgOf = {};
-      _bgList2.forEach(g => { if(g.length > 1) g.forEach(id => { _bgOf[id] = g; }); });
-      const _getGroup = id => _bgOf[id] || [id];
-      const _toShift = new Set();
-      // Pass 1: cascade rule (op.x >= edited screen's OLD right edge)
-      screens.forEach(other => {
-        if(other.id === sid) return;
-        const op = pr.positions[other.id];
-        if(op && op.x >= thisX + oldVal){
-          _getGroup(other.id).forEach(id => _toShift.add(id));
-        }
-      });
-      // Pass 2: blend group members to the right of edited screen's center
-      const _myGroup = _getGroup(sid);
-      if(_myGroup.length > 1){
-        const _sidCenter = thisX + oldVal / 2;
-        _myGroup.forEach(id => {
-          if(id === sid) return;
-          const op = pr.positions[id];
-          if(!op) return;
-          const os = screens.find(x => x.id === id);
-          if(!os) return;
-          const oCenter = op.x + (parseInt(os.w) || 0) / 2;
-          if(oCenter > _sidCenter) _toShift.add(id);
-        });
-      }
-      _toShift.forEach(id => {
-        if(id === sid) return;
-        const op = pr.positions[id];
-        if(op) op.x += delta;
-      });
-    });
-  } else {
-    // dim === 'h' — set height + re-center all screens vertically per preset
-    s.h = newVal;
-    presets.forEach(pr => {
-      if(!pr.positions) return;
-      const maxH = screens.reduce((a, ss) => Math.max(a, parseInt(ss.h) || 0), 1);
-      screens.forEach(ss => {
-        const pos = pr.positions[ss.id];
-        if(pos) pos.y = Math.round((maxH - (parseInt(ss.h) || 0)) / 2);
-      });
-    });
-  }
-  return true;
+/* a size typed in the blend window; one Undo step. false = the same */
+function destSizeInBlend(sid,dim,v){
+  const s=screens.find(function(x){ return x.id===sid; }); if(!s||v===(parseInt(dim==='w'?s.w:s.h)||0)) return false;
+  pushUndo(); return destSize(s,dim==='w'?v:(parseInt(s.w)||0),dim==='w'?(parseInt(s.h)||0):v);
 }
 /* a place typed in Destination Properties: only a box that was changed counts, so the place a new size just gave it stays */
 function posTyped(p,sid,x0,y0,x,y){
   if(!p.positions) p.positions={}; if(!p.positions[sid]) setPosition(p,sid,x0||0,y0||0);
   if(!isNaN(x)&&x!==x0) p.positions[sid].x=Math.max(0,x); if(!isNaN(y)&&y!==y0) p.positions[sid].y=Math.max(0,y);
 }
-/* a corner is dragged: remembers how everything stands, to(w, h) works the strip out again from there on every move, end() once at the end */
+/* a corner is dragged: to(w, h) on every move, from the picture at the press, so moving back ends where it began; end() at the end. Destinations that blend
+   with it in any preset grow by the same amount (2026-06-03: a blend is sized as one) */
 function destSizing(sid){
-  const s=screens.find(x=>x.id===sid), sw=parseInt(s.w), sh=parseInt(s.h);
-  // 2026-06-03: blend-group-as-unit resize. Capture each preset's
-  // group containing s. Members will grow by the same delta and
-  // shift positions so the leftmost stays anchored and the blend
-  // overlap stays constant in pixels.
-  const _grpState = {}; // {pid: {members: [sortedIds], orig: {sid: {w,h,x,y}}}}
-  presets.forEach(pr => {
-    if(!pr.positions) return;
-    const grps = (typeof _bgGroups === 'function') ? _bgGroups(pr.positions, pr.id) : [];
-    let myGrp = null;
-    for(const g of grps){
-      if(g.length > 1 && g.includes(sid)){ myGrp = g.slice(); break; }
-    }
-    if(!myGrp) return;
-    const sorted = myGrp.slice().sort((a, b) => {
-      const ax = (pr.positions[a] || {x:0}).x;
-      const bx = (pr.positions[b] || {x:0}).x;
-      return ax - bx;
-    });
-    const orig = {};
-    myGrp.forEach(id => {
-      const osc = screens.find(x => x.id === id);
-      if(osc && pr.positions[id]){
-        orig[id] = { w: parseInt(osc.w), h: parseInt(osc.h),
-                     x: pr.positions[id].x, y: pr.positions[id].y };
-      }
-    });
-    _grpState[pr.id] = { members: sorted, orig: orig };
-  });
-  const _hasGroup = Object.keys(_grpState).length > 0;
-  // Reference group for global sibling-dim updates. All presets where s
-  // is in a group will have siblings; if siblings differ across presets,
-  // the union is grown (because s.w is global).
-  const _refSibs = new Set();
-  Object.values(_grpState).forEach(state => {
-    state.members.forEach(id => { if(id !== sid) _refSibs.add(id); });
-  });
-
-  // 2026-06-13: snapshot every preset's positions so the non-group cascade can
-  // run on EVERY mousemove (live re-flow) instead of only on release. Each call
-  // recomputes from this snapshot, so repeated calls never accumulate/drift —
-  // the committed result on mouse-up is identical to before, we just also show
-  // it live during the drag (no jarring snap). Mirrors the blend-group path.
-  const _origPosAll = {};
-  presets.forEach(pr => {
-    if(!pr.positions) return;
-    const snap = {};
-    Object.keys(pr.positions).forEach(id => {
-      const p0 = pr.positions[id];
-      if(p0) snap[id] = { x: p0.x, y: p0.y };
-    });
-    _origPosAll[pr.id] = snap;
-  });
-  function _restoreOrigPositions(){
-    for(const pid in _origPosAll){
-      const pr = presets.find(x => x.id === pid);
-      if(!pr || !pr.positions) continue;
-      const snap = _origPosAll[pid];
-      for(const id in snap){
-        if(pr.positions[id]){ pr.positions[id].x = snap[id].x; pr.positions[id].y = snap[id].y; }
-      }
-    }
-  }
-  function _nonGroupCascade(deltaW, deltaH){
-    _restoreOrigPositions();
-    presets.forEach(p => {
-      if(!p.positions) return;
-      const thisPos = p.positions[sid];
-      if(!thisPos) return;
-      const thisX = thisPos.x;
-      const _bgList = (typeof _bgGroups === 'function') ? _bgGroups(p.positions || {}, p.id) : [];
-      const _bgOf = {};
-      _bgList.forEach(g => { if(g.length > 1) g.forEach(id => { _bgOf[id] = g; }); });
-      const _getGroup = id => _bgOf[id] || [id];
-      const _toShift = new Set();
-      screens.forEach(other => {
-        if(other.id === sid) return;
-        const op = p.positions[other.id];
-        if(op && op.x >= thisX + sw){
-          _getGroup(other.id).forEach(id => _toShift.add(id));
-        }
-      });
-      const _myGroup = _getGroup(sid);
-      if(_myGroup.length > 1){
-        const _sidCenter = thisX + sw / 2;
-        _myGroup.forEach(id => {
-          if(id === sid) return;
-          const op = p.positions[id];
-          if(!op) return;
-          const os = screens.find(x => x.id === id);
-          if(!os) return;
-          const oCenter = op.x + parseInt(os.w) / 2;
-          if(oCenter > _sidCenter) _toShift.add(id);
-        });
-      }
-      _toShift.forEach(id => {
-        if(id === sid) return;
-        const op = p.positions[id];
-        if(op) op.x += deltaW;
-      });
-      if(deltaH !== 0){
-        const maxH = screens.reduce((a, ss) => Math.max(a, parseInt(ss.h)), 1);
-        screens.forEach(ss => {
-          const pos = p.positions[ss.id];
-          if(pos) pos.y = Math.round((maxH - parseInt(ss.h)) / 2);
-        });
-      }
-    });
-  }
-
+  const s0=screens.find(function(x){ return x.id===sid; }), was=sizesPicture(), w0=parseInt(s0.w), h0=parseInt(s0.h), all=new Set([sid]);
+  presets.forEach(function(p){ if(p.positions) _bgGroups(p.positions,p.id).forEach(function(g){ if(g.length>1&&g.includes(sid)) g.forEach(function(id){ all.add(id); }); }); });
+  const L=screens.filter(function(s){ return all.has(s.id); }).map(function(s){ return {s:s,w:parseInt(s.w),h:parseInt(s.h)}; }), fit=function(v){ return Math.max(67,Math.min(7680,v)); };
   return {
-    to: function(fw,fh){
-    s.w=fw; s.h=fh;
-    const deltaW = fw - sw, deltaH = fh - sh;
-
-    // 2026-06-03: also grow blend-group siblings live (full delta each)
-    if(_hasGroup){
-      _refSibs.forEach(id => {
-        const osc = screens.find(x => x.id === id);
-        if(!osc) return;
-        // Capture original from any preset's orig (siblings share global w/h)
-        let origData = null;
-        for(const pid in _grpState){
-          if(_grpState[pid].orig[id]){ origData = _grpState[pid].orig[id]; break; }
-        }
-        if(!origData) return;
-        osc.w = origData.w + deltaW;
-        osc.h = origData.h + deltaH;
-      });
-      // Per-preset position updates: anchor leftmost, shift others
-      presets.forEach(pr => {
-        const state = _grpState[pr.id];
-        if(!state || !pr.positions) return;
-        state.members.forEach((id, i) => {
-          if(i === 0){
-            // anchor leftmost: position unchanged
-            const o = state.orig[id];
-            if(o) setPosition(pr,id,o.x,o.y);
-            return;
-          }
-          const o = state.orig[id];
-          if(!o) return;
-          setPosition(pr,id,o.x + i * deltaW,o.y);
-        });
-      });
-    }
-
-    if(!_hasGroup) _nonGroupCascade(deltaW, deltaH);   // live: what you see during the drag IS the final layout
-    },
-    end: function(){
-    const deltaW=parseInt(s.w)-sw, deltaH=parseInt(s.h)-sh;
-    if(deltaW!==0||deltaH!==0){
-      if(_hasGroup){
-        // Group-as-unit cascade: external screens past group's OLD right
-        // edge shift by N * deltaW (each member grew by deltaW, so the
-        // group's right edge moved by N * deltaW).
-        presets.forEach(pr => {
-          const state = _grpState[pr.id];
-          if(!state || !pr.positions) return;
-          let oldGroupRight = -Infinity;
-          state.members.forEach(id => {
-            const o = state.orig[id];
-            if(!o) return;
-            const r = o.x + o.w;
-            if(r > oldGroupRight) oldGroupRight = r;
-          });
-          const N = state.members.length;
-          const groupRightDelta = N * deltaW;
-          const memberSet = new Set(state.members);
-          screens.forEach(other => {
-            if(memberSet.has(other.id)) return;
-            const op = pr.positions[other.id];
-            if(op && op.x >= oldGroupRight){
-              op.x += groupRightDelta;
-            }
-          });
-          // Vertical re-center if height changed
-          if(deltaH !== 0){
-            const maxH = screens.reduce((a, ss) => Math.max(a, parseInt(ss.h)), 1);
-            screens.forEach(ss => {
-              const pos = pr.positions[ss.id];
-              if(pos) pos.y = Math.round((maxH - parseInt(ss.h)) / 2);
-            });
-          }
-        });
-      } else {
-        // Non-group cascade — same logic, now shared with the live mv path.
-        _nonGroupCascade(deltaW, deltaH);
-      }
-      reclampLayers(sid);
-    }
-    }
+    to:function(w,h){ L.forEach(function(x){ x.s.w=x.s.id===sid?w:fit(x.w+w-w0); x.s.h=x.s.id===sid?h:fit(x.h+h-h0); }); sizesPlace(was); },
+    end:function(){ if(parseInt(s0.w)!==w0||parseInt(s0.h)!==h0) L.forEach(function(x){ reclampLayers(x.s.id); }); }
   };
 }
