@@ -36,7 +36,7 @@ what Quick Setup asks for: a show built from its list (Build My Show), an open s
 - `showBuild` ✎: A new show from Quick Setup's list
 
 ## engine/canvas.js
-where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (60 functions, 613 lines)
+where destinations sit: positions, packing, canvas size, overlaps, blends, combined screens, gaps, the no-overlap guard, move steps (60 functions, 614 lines)
 
 - `_bdCanvasReport`: Works out the canvas size without the backdrops
 - `_bdDrawH`: Gives the canvas height to draw, backdrops included
@@ -262,7 +262,7 @@ tiny helpers with no rule of the app in them and no screen: an id, escaping text
 - `uid`: Makes a random id for a new item
 
 ## engine/layers.js
-a layer's record: content, size, place, crop, mask, AOI, effects, rotation, order, name (50 functions, 439 lines)
+a layer's record: content, size, place, crop, mask, AOI, effects, rotation, order, name (50 functions, 442 lines)
 
 - `_cbClampOwn` ✎: Pulls a destination's layers back inside its own edges
 - `_clampLayerPos`: Keeps a layer's place inside its limits
@@ -377,7 +377,7 @@ rules for any name: next free default name, clashes, capitals, length, refusing 
 - `homeSetScreenName` ✎: Renames a destination everywhere, refusing a name already used
 
 ## engine/outputs.js
-destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (108 functions, 719 lines)
+destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (108 functions, 706 lines)
 
 - `_auxSizeOk`: Checks an AUX is no bigger than 3840 x 2160
 - `_auxSizeRefused`: Refuses a size too big for an AUX, with a message
@@ -703,8 +703,13 @@ the show as a whole: snapshot, restore, Undo / Redo, the unsaved mark and the cl
 - `showInfo`: The show's own name, date, venue or canvas size
 
 ## engine/sizes.js
-every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (9 functions, 110 lines)
+every way a destination's size or a blend changes: a blend typed or taken away, a size typed in the blend window, a corner dragged (15 functions, 141 lines)
 
+- `_szAlong`: Places the destinations along one side: share of a blend, gap, or along with their column or row
+- `_szMemory`: What the sizes rule remembers while a show is open: the first picture, layers before they were cut
+- `_szNow`: How every destination of a preset stands now
+- `_szOver`: How much two boxes share on one side
+- `_szState`: A short name for how a preset stands, to know it again
 - `blendBreak` ✎: A blend taken away, side by side or one above the other
 - `blendPxSet` ✎: The overlap of two destinations in pixels; what comes after moves with it
 - `destSize` ✎: A destination gets another resolution, wherever it is typed or picked
@@ -712,8 +717,9 @@ every way a destination's size or a blend changes: a blend typed or taken away, 
 - `destSizing` ✎: A corner is dragged: works the strip out again on every move
 - `posTyped` ✎: A place typed in Destination Properties
 - `sizesChange`: THE rule for every size change: picture, change, place
-- `sizesPicture`: How every destination stands in every preset, before sizes change
-- `sizesPlace`: Places everything again from that picture: blends keep their share, gaps stay
+- `sizesPicture`: How every destination stands in every preset before the first of several size changes
+- `sizesPlace`: Places every destination again after a size change, by the ones it stands beside or under
+- `sizesSameBlend`: Two screens of one blended wall that only come to touch while the sizes change: nothing is asked
 
 ## engine/source-door.js
 the one door to a source: the only code that looks in the lists a source is kept in (27 functions, 75 lines)

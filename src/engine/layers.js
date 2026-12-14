@@ -377,18 +377,21 @@ function _cbClampOwn(p,sid){
 function _lsLayerOff(p,sid,n){ return !!(p&&p.active&&p.active[sid]&&p.active[sid][n]===false); }
 function _lsAnyLayer(g){ var p=presets.find(function(x){ return x.id===g.pid; }), L=(p&&p.layers&&p.layers[g.sid])||{}; return Object.keys(L).some(function(k){ return !!L[k]; }); }
 
-function reclampLayers(sid){
+function reclampLayers(sid,more){
   const s=screens.find(x=>x.id===sid);if(!s)return;
+  if(!more) new Set(Object.keys(_szMemory().layer).map(function(k){ return k.split('|')[1]; })).forEach(function(id){ if(id!==sid) reclampLayers(id,true); });   /* those a size in between cut, on a combined screen also by its neighbour's */
   const sw=parseInt(s.w),sh=parseInt(s.h);
   const minWf=Math.min(1,67/sw),minHf=Math.min(1,67/sh);
   presets.forEach(p=>{
     if(!p.layerSizes||!p.layerSizes[sid])return;
     Object.keys(p.layerSizes[sid]).forEach(ln=>{
-      const lsz=p.layerSizes[sid][ln];
+      const lsz=p.layerSizes[sid][ln], kept=_szMemory().layer, key=[p.id,sid,ln].join('|'), k=kept[key], box=function(){ return [lsz.xf||0,lsz.yf||0,lsz.wf,lsz.hf].join(); };
+      if(k&&k.cut===box()) Object.assign(lsz,k.was);   /* 16md-blendpct: nobody touched it since a size in between cut it: start from where it was put */
+      const was={xf:lsz.xf||0,yf:lsz.yf||0,wf:lsz.wf,hf:lsz.hf}, full=box();
       lsz.wf=Math.max(minWf,Math.min(_cbMaxF(p.id,sid).w,lsz.wf));   /* 16lg-blend (R5) */
       lsz.hf=Math.max(minHf,Math.min(_cbMaxF(p.id,sid).h,lsz.hf));
       const _c=_clampLayerPos(p.id,sid,parseInt(ln),lsz.wf,lsz.hf,lsz.xf||0,lsz.yf||0);
-      lsz.xf=_c.xf; lsz.yf=_c.yf;
+      lsz.xf=_c.xf; lsz.yf=_c.yf; if(box()===full) delete kept[key]; else kept[key]={was:was,cut:box()};
     });
   });
 }

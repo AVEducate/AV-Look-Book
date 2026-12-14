@@ -117,8 +117,7 @@ function _bdMake(s,o){
   if(!was){ s.bdWas=s.deviceType||''; s.deviceType=_BD_TYPE; var _ow=parseInt(s.w)||0, _oh=parseInt(s.h)||0; if(!(o&&o.fresh)&&_ow>0&&_oh>0){ s.bdWasW=_ow; s.bdWasH=_oh; } }   /* 16kx-r3 (M): the resolution it had, given back as a screen again */
   s.bdLin=L; s.bdHin=H; delete s.bdL; delete s.bdH;
   if(o&&o.img!==undefined){ if(o.img) s.bdImg=o.img; else delete s.bdImg; }
-  _bdStrip(s);
-  _bdResize(s);
+  sizesChange(function(){ _bdStrip(s); _bdResize(s); });   /* one picture for both: the turn it loses is a new size too */
   _bdUnblend(s.id);
 }
 /* back to a screen, with no content; its pixel size is px when given (Quick Setup's row), else its feet at the current px per foot */
@@ -324,19 +323,7 @@ function updateScreenSize(sid,dim,val){
 
   if(n!==parseInt(s[dim])) sizesChange(function(){ s[dim]=n; }); else s[dim]=n;
 
-  // Re-clamp all layer sizes for this screen across all presets
-  presets.forEach(p=>{
-    if(!p.layerSizes||!p.layerSizes[sid])return;
-    const sw=parseInt(s.w), sh=parseInt(s.h);
-    const minWf=Math.min(1,67/sw), minHf=Math.min(1,67/sh);
-    Object.keys(p.layerSizes[sid]).forEach(ln=>{
-      const lsz=p.layerSizes[sid][ln];
-      lsz.wf=Math.max(minWf,Math.min(_cbMaxF(p.id,sid).w,lsz.wf));   /* 16lg-blend (R5) */
-      lsz.hf=Math.max(minHf,Math.min(_cbMaxF(p.id,sid).h,lsz.hf));
-      const _c=_clampLayerPos(p.id,sid,parseInt(ln),lsz.wf,lsz.hf,lsz.xf||0,lsz.yf||0);
-      lsz.xf=_c.xf; lsz.yf=_c.yf;
-    });
-  });
+  reclampLayers(sid);
   scheduleRender();
 }
 

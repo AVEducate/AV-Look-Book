@@ -33,6 +33,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const probeSrc = readFileSync(join(ROOT, 'tests', 'smoke_probe.js'), 'utf8');
 const flowsSrc = readFileSync(join(ROOT, 'tests', 'flows_probe.js'), 'utf8');
 const clipsSrc = readFileSync(join(ROOT, 'tests', 'flows_clips.js'), 'utf8');   // how the older checks hand the app a clip, on today's doors (16ma-sealed)
+const doorsSrc = readFileSync(join(ROOT, 'tests', 'flows_doors.js'), 'utf8');   // four functions the app no longer has and older checks still call
 // checks in files of their own (tests/more/, help.js first), run after the flows in a fresh page; they count like every other check
 const MORE = join(ROOT, 'tests', 'more'), moreSrc = '(async () => {' + ['help.js', ...readdirSync(MORE).filter(f => f.endsWith('.js') && f !== 'help.js').sort()].map(f => readFileSync(join(MORE, f), 'utf8')).join('\n') + '\n await restore(); return out; })()';
 // older checks whose rule was changed on purpose: {"a piece of the old name": {"now": "the check that states the rule today, and why", "says": "what the old
@@ -188,7 +189,7 @@ try {
     if (done !== lastDone) { lastDone = done; lastNow = now; lastMove = Date.now(); return; }
     if (Date.now() - lastMove > STALL_MIN * 60000) { stalled = { why: 'STALLED — no check finished in ' + STALL_MIN + ' minutes', done, now, vis }; clearInterval(guard); }
   }, 60000);
-  await evalJs(send, clipsSrc);
+  await evalJs(send, clipsSrc); await evalJs(send, doorsSrc);
   const flows = await Promise.race([
     evalJs(send, '(' + flowsSrc + ')()'),
     new Promise(res => { const t = setInterval(() => {
@@ -207,7 +208,7 @@ try {
   for (const [k, r] of REPLACED) { const hit = old.filter(c => c.name.includes(k)), c = hit[0];
     if (hit.length !== 1) { failed = true; console.log('✗ replaced.json: "' + k + '" fits ' + hit.length + ' checks, it must fit one'); }
     else if (c.ok) console.log('    rule changed on purpose, but the old check PASSES (take it off tests/more/replaced.json): ' + k);
-    else if (c.detail !== r.says) { failed = true; console.log('    BROKE (its rule changed on purpose, but it says something new): ' + c.name + '\n        recorded: ' + r.says + '\n        now:      ' + c.detail); }
+    else if (c.detail !== r.says && !new RegExp('^' + r.says.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{a colour\\\}/g, '#[0-9a-f]{6}') + '$').test(c.detail)) {   /* {a colour}: one the app picks at random */ failed = true; console.log('    BROKE (its rule changed on purpose, but it says something new): ' + c.name + '\n        recorded: ' + r.says + '\n        now:      ' + c.detail); }
     else console.log('    rule changed on purpose, the rest as recorded: ' + k + ' -> ' + r.now); }
   const result = { checks: flows.checks, pageErrors };
   writeFileSync(join(OUT, 'flows.json'), JSON.stringify(result, null, 1));

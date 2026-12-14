@@ -3531,6 +3531,18 @@
   {
    "name": "Video Presets 16md-blendpct BP7: Edit Show Info > Update Show: new resolutions keep the blend (both 2400 = 240 px, one = stays 192), only a name moves nothing, one destination more stands at the end and the blend stays, one Undo step",
    "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP8: a wall of 2 x 2 blended by 10 % both ways: one screen 2400 wide keeps 192 px and leaves the lower row alone; all four made 4K one after another, in any order, are the exact wall (384 / 216 px), asked nothing, still one combined screen with its layers where they stood; back to 1080p = the beginning",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP9: rows and stacks: an LED wall above two blended projectors is left alone when one of them gets wider; a floor under three goes by the deepest of them; a screen beside a wall stays flush with it; one screen over two keeps them level; the top of a stack stays at 0",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP10: single arrow presses of 1 px lose no pixel (both from 1920 to 2400 = 240 px); a width emptied or mistyped in the blend window and then typed right leaves the blend as it was; one taken off a preset fits when it comes back",
+   "ok": true
   }
  ],
  "pageErrors": []

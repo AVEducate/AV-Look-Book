@@ -1947,17 +1947,26 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   one's, `_blendPairInfo`).
   - **Why it was so**: five cascades, one per way to change a size. `updateScreenSize` and `_sysReflowAfterResize` moved only what stood past the old
     edge, so a blended neighbour stayed and the blend grew to 672 px; the blend window and the corner drag kept the pixels.
-  - **Now one rule** (`engine/sizes.js`): `sizesPicture()` notes every place, size and share in every preset, the sizes change, `sizesPlace()` places
-    everything again from left to right and from top to bottom. `sizesChange(fn)` = both; `destSize(s,w,h)` = a resolution, wherever it is typed;
-    the corner drag (`destSizing`) keeps the picture of the press, so moving back ends where it began. The exact share is kept, not the rounded %.
-    A NEW way to change a size must go through one of these: never write `s.w` and move others yourself.
-  - With it: a height no longer re-centres a stack somebody built by hand (only what stood centred is centred again); a turned destination counts with its
-    sides swapped.
+  - **Now one rule** (`engine/sizes.js`): `sizesPicture()` notes every place and size in every preset, the sizes change, `sizesPlace()` places everything again
+    from that picture. `sizesChange(fn)` = both; `destSize(s,w,h)` = a resolution, wherever it is typed; the corner drag = `destSizing`. A NEW way to change a
+    size must go through one of these: never write `s.w` and move others yourself.
+  - **Who goes by whom** (the first version sorted by left edges and added up; a reviewer broke it with walls, stacks and arrow keys, 16 findings): a destination
+    is placed by the ones it really stands beside (x) or under (y), measured by the smaller one's side; a mere corner of somebody else places nobody. A blend =
+    the same share of the narrower one; the nearest one = the same gap; everybody else is just not run into. Wholly in front of bigger ones: it goes along with
+    the one behind it. Nobody before it: it stays, or goes along with its column (row). One row: on its common line, when its place is one the strip ever gave it.
+  - **The picture is the one from before the FIRST of several changes** (`_szMemory().pic`, per preset, for the open show): as long as a preset stands as the rule
+    left it (every state it made is known, so Undo is fine too). Without it an in-between state (one screen of a wall bigger, the others not yet) had lost who
+    belonged to whom, 1 px arrow presses rounded the blend back to its old pixels, and an emptied box lost it. `reclampLayers` keeps the place of a layer before a
+    smaller size cut it, the same way (`_szMemory().layer`); `updateScreenSize` had a second copy of that clamp, gone.
+  - A wall asks no "Create Blend Zone?" for two of its own screens that only come to touch in between (`sizesSameBlend`, in `_ovlNew`).
+  - With it: a height no longer re-centres a stack somebody built by hand; a turned destination counts with its sides swapped; `_blendAxisOf` reads above / below for
+    a narrow one wholly under a wide one (it read side by side, 100 %).
   - Set for all > Resolution (`destsSetAll`) and Edit Show Info > Update Show (`confirmQSEdit`) laid the strip again and threw every blend away; they go
     through the rule too. A destination that comes in stands at the end (`initStripPositions`, as + Destination). Open question A of the fault list is what is
     left: deleting or duplicating a destination, and fewer of them in Update Show, still lay the strip again (`repackPositions`).
-  - Checks BP1-BP7 (`tests/more/blend.js`); `tools/blendpct/` beside the redesign copy: 49 cases by every way (the version before: 24 of the first 38 wrong), 3,400
-    random layouts (without a blend exactly the old result, with blends every share holds).
+  - Checks BP1-BP10 (`tests/more/blend.js`); `tools/blendpct/` beside the redesign copy: 49 cases by every way (the version before: 24 of the first 38 wrong), 3,400
+    random rows (without a blend exactly the old result, with blends every share holds), 1,768 walls and stacks (walls.mjs: changed one by one in any order =
+    the exact wall, and back), 1,500 layouts of any kind (any.mjs: the order makes no difference, back is exactly back).
 
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
   interpolation filter toggles, upscale-factor notes, per-layer "sharp pixels", any licence mention.

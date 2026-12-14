@@ -360,7 +360,7 @@ function _ovlNew(tok){
   const out=[];
   presets.forEach(function(p){
     const was=tok.pairs[p.id]; if(!was) return;   /* a preset the action itself created: it only inherits */
-    _ovlPairs(p).forEach(function(k){ if(!was.has(k)){ const ab=k.split('|'); out.push({pid:p.id,code:p.code||'',a:ab[0],b:ab[1]}); } });
+    _ovlPairs(p).forEach(function(k){ if(!was.has(k)){ const ab=k.split('|'); if(sizesSameBlend(p,ab[0],ab[1])) return; out.push({pid:p.id,code:p.code||'',a:ab[0],b:ab[1]}); } });
   });
   return out;
 }
@@ -439,10 +439,12 @@ function _bgNeighbors(pos,pid){
 /* ── adv-canvas merge (round 3): blend axis + 15-25% guidance, large-gap warning, snap-guide geometry, destination-drag
    safety, Fit Canvas. Self-contained helpers; the live functions below call into them. ── */
 /* Which way two overlapping destinations blend. 'y' (top / bottom) only when the overlap is wider than it is tall AND the
-   two centres sit more above / below each other than side by side. Everything else stays 'x', exactly as before. */
+   two centres sit more above / below each other than side by side, or when one lies wholly under (over) a wider one, wherever along it (16md-blendpct: it
+   read side by side, 100 %). Everything else stays 'x', exactly as before. */
 function _blendAxisOf(pa,pb,ea,eb){
   const ow=Math.min(pa.x+ea.w,pb.x+eb.w)-Math.max(pa.x,pb.x), oh=Math.min(pa.y+ea.h,pb.y+eb.h)-Math.max(pa.y,pb.y);
   const dcx=Math.abs((pa.x+ea.w/2)-(pb.x+eb.w/2)), dcy=Math.abs((pa.y+ea.h/2)-(pb.y+eb.h/2));
+  if(ow>=Math.min(ea.w,eb.w)&&oh<Math.min(ea.h,eb.h)) return 'y';
   return (ow>=oh&&dcy>dcx)?'y':'x';
 }
 /* One pair's blend numbers on the right axis, from EFFECTIVE (rotation-aware) sizes: {axis, px, smaller, pct}. */
