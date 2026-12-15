@@ -82,7 +82,7 @@ The top bar is the same on every page, so adding a destination, undoing, saving 
 
 ### 3.3 Quick Show Setup
 
-Opens by itself on a new show, from **New**, from Cmd / Ctrl + N, and from the "Click here to start" card on an empty canvas. The cursor starts in Show name and the window opens at the top. <!-- 16ls-qsgrey -->It wears the grey of the Welcome window (build 16ls-qsgrey, from the mock-up Omar picked): grey panels, boxes and rows, light headings, and each section's heading keeps a thin strip of its colour (Show cyan, Destinations orange …) without the glow. Edit Show Info looks the same. <!-- 16lv-qshover -->Start blank and Build My Show highlight grey when you point at them, as the Welcome window's buttons do (build 16lv-qshover; their words turned cyan until then).
+Opens by itself on a new show, from **New**, from Cmd / Ctrl + N, and from the "Click here to start" card on an empty canvas. The cursor starts in Show name and the window opens at the top. <!-- 16ls-qsgrey -->It wears the grey of the Welcome window (build 16ls-qsgrey, from the mock-up Omar picked; the card on the empty canvas too since build 16lz-noglow, 3.5): grey panels, boxes and rows, light headings, and each section's heading keeps a thin strip of its colour (Show cyan, Destinations orange …) without the glow. Edit Show Info looks the same. <!-- 16lv-qshover -->Start blank and Build My Show highlight grey when you point at them, as the Welcome window's buttons do (build 16lv-qshover; their words turned cyan until then).
 
 | Control | What it does |
 |---|---|
@@ -132,6 +132,29 @@ Build My Show is one Undo step: the first Undo after it takes you back to an emp
 | **Bug** | Downloads the show file and opens an email to AV Educate with a short form and your build stamp. Remove the attachment if you would rather not share the show. |
 
 The status bar is on every page: Video Presets Simple and Advanced, Wire and I/O Patch all end just above it, the way they start just below the top bar. Help opens over whichever page you are on and Escape closes Help only, the page underneath stays open. The numbers follow the show while you work on any page. The phone layout has no status bar.
+
+### 3.5 The look, and what the colours mean
+
+<!-- 16lz-noglow -->(Build 16lz-noglow.) The app is dark grey and quiet, so your content is the brightest thing on the screen. **Nothing on a button, a card, a word or an outline glows.** A colour is a small flat mark, and it always means the same thing:
+
+| Colour | Where you see it, and what it means |
+|---|---|
+| **Grey** | Everything you can press. Point at it and its edge or its words turn lighter: light blue on most controls, grey on the empty canvas, the Welcome window and Quick Show Setup; reach it with the keyboard and it has a grey outline. |
+| **White** | The words you read, and where you are: the open page, the open tab and the chosen side of a switch read white, the others grey. |
+| **Cyan** | The show and its layers: Show, History & Presets, Project, the LAYER columns, Layer Properties. On the canvas it marks the destination you picked: a clear cyan line, a square on each corner, and the arrows that move it. |
+| **Orange** | Destinations: their count, their cards and lists, Destination Properties and the blend window. |
+| **Amber** | AUX / DSM: their count, their columns, their cards and AUX Properties. Multiviewers wear a brighter yellow. |
+| **Blue** | Sources, in the lists of Wire and the I/O Patch. |
+| **Green** | Presets, adding and exporting: Add, Export, Destination Combinations, and an AUX that is switched on. |
+| **Purple** | The canvas and its size. |
+| **Pink** | The number of outputs. |
+| **Red** | Removing something, and what needs your attention. |
+
+A source, a layer and a cable wear colours of their own; those are yours to choose (4.7 and 6).
+
+What still has a soft edge, on purpose: the thin strip in front of a heading, the small dots of the bottom bar, the icon and the title of the page you are on, and in Wire a tile you picked and the cable point under the mouse.
+
+**The empty canvas** is one grey card with the launch mark, *No Preset Yet*, **Click here to start** (opens Quick Show Setup, 3.3) and *or open an example show*. Point at it and its edge turns a lighter grey, as on the Welcome window. You see it when a show has no destinations or no presets, for example after a file that could not be opened (10).
 
 ---
 

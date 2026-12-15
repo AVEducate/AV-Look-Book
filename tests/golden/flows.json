@@ -3339,6 +3339,14 @@
   {
    "name": "Messages 16lx-entercancel SF4 (USER_MANUAL 11: \"In a message, Enter is the highlighted button\"): Tab to Cancel and Enter cancels (it ran the action: a show with unsaved changes was thrown away); Enter with the main button lit still runs it",
    "ok": true
+  },
+  {
+   "name": "Look 16lz-noglow LZ1 (Omar 2026-12-13, testing 16lx: \"a lot of the one I saw in the test felt like older visual lay out\"; \"yes lets fix/update them\"): the card on an empty canvas is the Welcome window's grey (no glow, no cyan, nothing moves), a picked destination keeps its clear cyan line without a glow in Simple and Advanced, its arrows are flat also when pointed at, the dot in a properties title keeps its colour without a glow, the open Help tab reads white on a grey line",
+   "ok": true
+  },
+  {
+   "name": "Look 16lz-noglow LZ2 (USER_MANUAL 3.5: \"Nothing on a button, a card, a word or an outline glows\"): on Video Presets, its Layer panel and Advanced page, the I/O Patch, Wire, Quick Show Setup and Help nothing bigger than a heading's thin strip has a blurred cyan edge",
+   "ok": true
   }
  ],
  "pageErrors": []
