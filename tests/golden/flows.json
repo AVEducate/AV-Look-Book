@@ -3509,6 +3509,18 @@
    "ok": true
   },
   {
+   "name": "Every show sealed 16ma-sealed SE28: Wire or the I/O Patch switched to Advanced and another show opened at once: the question that comes a moment later is not asked there and nothing is written into that show",
+   "ok": true
+  },
+  {
+   "name": "Every show sealed 16ma-sealed SE29: everything of one show scrolled to its end, another one opened: each of its pages starts at the top; its menu of sizes names only its own under \"Used in this show\"; a copied resolution does not come along",
+   "ok": true
+  },
+  {
+   "name": "Help HW1: the sentences nine older checks looked for, in today's words: the draft, the Pre-Export Check, Reset on an Advanced page, names on two rows, the trash of a file card, the blend options; the old words are gone",
+   "ok": true
+  },
+  {
    "name": "Video Presets 16md-blendpct BP1 (Omar: \"the blend zone should keep it percentage size of the new overall destinations\"): two 1920 that blend by 192 px: only one made 2400 = stays 192, the other one too = 240, both back = 192 at the old place, in every preset, by Destination Properties, the blend window and the I/O Patch",
    "ok": true
   },
@@ -3577,6 +3589,18 @@
    "ok": true
   },
   {
+   "name": "Video Presets 16md-blendpct BP18: in Destination Properties a size, a turn by 90 degrees and a place that reaches 40 px into the neighbour, applied at once: refused while Blend Zones is off (nothing changed, no Undo step), asked about while it is on",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP19: a destination taken off P02, its neighbours narrower meanwhile, put back where it touches nobody: at the next new size it does not land on one it once blended with; a wall with one taken off and put back in between ends right",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP20: the Total Canvas that Edit Show Info promises is the canvas the show has after Update Show: two that blend by 25 % with nothing changed, both made 4K, one destination more, one less, a wall of 2 x 2 made 4K, one turned by 90 degrees, with a backdrop",
+   "ok": true
+  },
+  {
    "name": "I/O Patch 16mb-onecol LX16: a show from before one colour per source keeps the colours it was saved with through a rename (CAM 1: red layers, a pink card) also after saving and opening; a name typed on an AUX or as a background in it keeps its colour too (it turned grey at the next opening)",
    "ok": true
   },
@@ -3594,6 +3618,18 @@
   },
   {
    "name": "I/O Patch 16mb-onecol LX20: one name, one source: a source cannot be renamed to the name of an I/O-only source on Advanced, nor to a hand-made Wire card's name on its I/O card (\"Name in use\", nothing lost); a name with an inch mark can be picked in AUX Properties; two names that differ in capitals keep their own colours on Advanced page 1; the Colour tag shows the colour Media Info shows",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mb-onecol LX21: a colour the app gives by itself is one nobody has yet, also for a new clip beside typed names, while the palette lasts; never mint (white words cannot be read on it; the random button may still give it)",
+   "ok": true
+  },
+  {
+   "name": "Wire 16mb-onecol LX22: the name of a destination and of an AUX with a dark colour (navy) can be read on its Wire tile, as that of a source; a bright one keeps its colour",
+   "ok": true
+  },
+  {
+   "name": "Wire 16mb-cablering LX23: the cable key of Wire Advanced, on screen and printed, counts every cable of the page once; a type that is only the line around a destination is listed without a count",
    "ok": true
   }
  ],
