@@ -15,13 +15,17 @@ the Excel cue sheet, the I/O Excel, the Wire drawing, and Send. (The old CSV exp
   `src/exports/` and `src/start.js` (what runs when the app opens, in that order). `src/parts.json` = the order they are joined in.
   **`MAP.md` = every function, what it does, where it lives.** See "Where the code lives" below.
 - `deploy/lookbook_builder.html` — the ONE page users get, **made from `src/` by `node tools/build.mjs`** (one second; about 3 MB). Never
-  edit it by hand: `node tools/build.mjs --check` and the gate stop when it is not exactly the files joined. Users do NOT
+  edit it by hand: `node tools/build.mjs --check` and the gate stop when it is not exactly the files joined, and so do a commit
+  (`tools/hooks/pre-commit`, switched on by `git config core.hooksPath tools/hooks`) and GitHub (`.github/workflows/parts.yml` on every push;
+  the release builds no installer when it fails). Owner's rule, 2026-12-14: the parts stay separate; never join them back into one file to
+  work on, never edit the joined page. Users do NOT
   get this file when you save it: it reaches them only through a GitHub release (see "Release channels" below).
   The phone / tablet version is gone (owner, 2026-12-13); notes below that mention it are history. The last release with it: tag v0.9.2.
 - `electron/` — the desktop shell (Electron 33): `main.js` (Welcome window, one window per project, recents, content
   updater that pulls the page from the latest FULL release, Send show, Report a bug), `preload.js`,
   `welcome-preload.js`, `welcome.html`, `build/` icons. `package.json` version must equal the tag.
-- `.github/workflows/release.yml` — builds Mac + Windows installers on every `v*` tag; tags with a `-` are pre-releases.
+- `.github/workflows/release.yml` — builds Mac + Windows installers on every `v*` tag; tags with a `-` are pre-releases. Its first job is
+  the parts check (`node tools/build.mjs --check`, as `.github/workflows/parts.yml` runs on every push): no installer when it fails.
 - `tests/` — the regression gate: `run_smoke.mjs`, `smoke_probe.js` (what each example show produces),
   `flows_probe.js` (drives the app like a user, Simple + Advanced, all three tools), `more/` (newer checks in files of their own, `help.js` first), `golden/`.
 - `tools/` — `build.mjs` (THE build command: joins `src/` and stops on a missing name, a double function, a newly broken layer rule),

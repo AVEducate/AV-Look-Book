@@ -33,7 +33,8 @@ Nothing is pushed, tagged or released until the owner has tried it on his own Ma
   v0.4.0 on 2026-09-25 from 16ku; v0.3.0 on 2026-09-22 from 16ks, lifting the 2026-09-14 freeze.)
 
 ## The release gate (before any tag without a suffix)
-0. `node tools/build.mjs --check` says the page is exactly the files of `src/` joined, and the layers hold.
+0. `node tools/build.mjs --check` says the page is exactly the files of `src/` joined, and the layers hold (GitHub's Parts check runs the
+   same on every push, and the release workflow's first job: no installer when it fails).
 1. `node tests/run_smoke.mjs` prints `SMOKE: PASS`. Every difference it reports must be one we meant; if a change
    was intended, regenerate the goldens from that build (`--golden`) in the same commit and say so in the message.
 2. `python3 tools/check_js.py` exits 0 (syntax, brace balance, no new duplicate function names).

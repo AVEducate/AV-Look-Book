@@ -12,7 +12,11 @@ conversation that produced it. CLAUDE.md holds the rules in short; this is the h
   Shell or bundled-file changes need a fresh install on Mac (unsigned, no shell self-update); Windows self-updates.
   Page-only changes reach installed copies through the content updater (latest full release).
 - `.github/workflows/release.yml` — every `v*` tag builds Mac (arm64 + x64 DMG) and Windows (EXE), attaches the
-  page + Quick Guide. Tags with a `-` publish as pre-releases (see RELEASE.md).
+  page + Quick Guide. Tags with a `-` publish as pre-releases (see RELEASE.md). Its first job, `parts`, runs
+  `node tools/build.mjs --check` on Linux; when the page is not exactly the files of `src/` joined, or a part newly reaches into another layer,
+  nothing is built. `.github/workflows/parts.yml` runs the same check on every push (a green tick or a red X on GitHub), and
+  `tools/hooks/pre-commit` before every local commit (land.sh switched it on: `git config core.hooksPath tools/hooks`; a branch without
+  `src/`, release/0.9, is let through). Owner, 2026-12-14: the program stays in separate files.
 - `tests/` — the gate (`run_smoke.mjs`, `smoke_probe.js` = what the examples produce, `flows_probe.js` = user flows in
   Simple + Advanced, `golden/`). When a feature ships or a bug is fixed, add a check to `flows_probe.js`. `tools/` — `check_js.py`, `cdp.mjs`.
 - `deploy/quick_guide.html` / `.pdf` — the Quick Guide (v7, 2026-10-10: 26 pages, chapters 00 Intro · 01 Video Presets · 02 Modifiers · 03 I/O Patch · 04 Wire · 05 Hand-off; build kit archived in `backups/rounds/qg7/`); `docs/quick_guide.html` mirrors it.

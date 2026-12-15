@@ -21,7 +21,22 @@ permissions:
   contents: write
 
 jobs:
+  # 2026-12-14: the program is in src/ (the parts check, parts.yml). No installer is built from a page that is not exactly the
+  # files of src/ joined, or from parts that newly reach into another layer.
+  parts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: The page is exactly the files of src/, and every layer rule holds
+        run: node tools/build.mjs --check
+
   mac:
+    needs: parts          # nothing is built when the parts check fails
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4

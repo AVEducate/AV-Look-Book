@@ -1,0 +1,15 @@
+#!/bin/sh
+# Runs before every commit in this folder (land.sh switched it on: git config core.hooksPath tools/hooks).
+# The program lives in src/ in three layers (gui/, engine/, architect/). deploy/lookbook_builder.html, the ONE page users get, is made from
+# those files by `node tools/build.mjs` and is never edited by hand: owner's rule, 2026-12-14, the parts stay separate.
+# The commit stops when the page is not exactly the files of src/ joined, or when a part newly reaches into another layer.
+# GitHub runs the same check on every push (.github/workflows/parts.yml) and the release builds nothing when it fails.
+# A branch without src/ (release/0.9, the old one-page line) has nothing to check.
+[ -f tools/build.mjs ] || exit 0
+export PATH="/usr/local/bin:/opt/homebrew/bin:$PATH"
+out=$(node tools/build.mjs --check 2>&1) && exit 0
+printf '%s\n' "$out" | tail -6
+echo ""
+echo "COMMIT STOPPED: the one page must be exactly the files of src/ joined, and every layer rule must hold."
+echo "Change the file in src/ that owns the thing, run: node tools/build.mjs   then commit again."
+exit 1
