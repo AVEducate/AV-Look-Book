@@ -109,7 +109,7 @@ function homeSetScreenName(pid, sid, v){
 /* ══ 16lc-vpaux block (r16lm SPEC section C: AUX / DSM and destination names, AUX boxes) ══ */
 /* (C1, Omar: "Rename everywhere") a destination or an AUX / DSM renamed from any place (its card's name box or name menu on the I/O Patch,
    Wire or Video Presets > Advanced, AUX PROPERTIES, the Video Presets table on any preset's row, Edit Show Info) is renamed in every preset
-   and on every page. The names presets were given for it in an older show (ORGILL P07 calls AUX3 'dsm3') are kept until it is renamed;
+   and on every page. The names presets were given for it in an older show (one show's P07 calls AUX3 'dsm3') are kept until it is renamed;
    that rename takes them away, so the new name applies to every preset. The phone keeps its own ways (frozen): every change of this block
    is desktop only (_lbcOn). */
 function _lbxOwnNamesGo(kind,id){

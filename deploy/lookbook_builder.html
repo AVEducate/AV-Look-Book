@@ -32,7 +32,7 @@
   /* ── StyleSeed-adapted design tokens (2026-06-21) ──────────────────────
      Principles from StyleSeed (llms-full.txt) translated to this app's DARK
      neon identity + vanilla CSS (no Tailwind). The CSS is the source of truth;
-     see feedback_styleseed_design memory for the rationale. These are additive
+     the rationale is kept in the owner's design notes. These are additive
      — referencing them is opt-in, so adding them changes nothing on its own. */
   --ss-space-1:4px; --ss-space-2:8px; --ss-space-3:12px; --ss-space-4:16px; --ss-space-6:24px; --ss-space-8:32px;
   --ss-fs-micro:10px; --ss-fs-label:12px; --ss-fs-body:14px; --ss-fs-amount:17px; --ss-fs-title:18px;
@@ -1886,7 +1886,7 @@ button[onclick="_wireDownloadAllThumbnails()"]:hover::before{filter:brightness(1
 #wire-overlay .wire-router-grid input:focus{outline:1px solid rgba(var(--lbs-focus-rgb,var(--n-cyan-rgb)),.5);background:rgba(var(--lbs-focus-rgb,var(--n-cyan-rgb)),.06)}
 #wire-overlay .wire-router-grid select{background:#0a0e16;border:1px solid rgba(255,255,255,0.1);color:var(--text);font-family:inherit;font-size:inherit;outline:none;width:100%;height:18px;padding:0 4px;cursor:pointer;border-radius:3px;line-height:1;box-sizing:border-box}
 #wire-overlay .wire-router-grid select:focus{border-color:var(--lbs-focus,var(--n-cyan))}
-/* 16jd: converter / network-switch device tiles (Omar, Sibos drawing) — router chrome, smaller rows, a cable type per port */
+/* 16jd: converter / network-switch device tiles (Omar, a show drawing) — router chrome, smaller rows, a cable type per port */
 #wire-overlay .wire-device-tile{border-color:rgba(90,169,255,.45)}
 #wire-overlay .wire-device-tile.selected{border-color:#5aa9ff;box-shadow:0 0 14px rgba(90,169,255,.4)}
 #wire-overlay .wire-device-tile:hover{border-color:rgba(90,169,255,.75)}
@@ -5078,7 +5078,7 @@ function _fitCanvasAfterDrop(p){
   _fitCanvasApply(p,plan); scheduleRender(); return true;
 }
 
-/* ══ 16lg-blend block (r16lo, Omar 2026-10-07 / 08, his picture of KENNY B: "when doing blends the combined screen should allow layers to
+/* ══ 16lg-blend block (r16lo, Omar 2026-10-07 / 08, his picture of a two-projector blend: "when doing blends the combined screen should allow layers to
    move between both screen ... PJ 1 and PJ 2 are one image now ... the first destination now becomes the master the second one should
    grey out on the bottom excel sheet since it now tied to the first Destination ... BG should look like one solid image across both
    screens, and Layers should sit on top of everything and be able to be placed any where on the screens ... but clicking on the red line
@@ -5086,7 +5086,7 @@ function _fitCanvasAfterDrop(p){
    un-blend; the bottom table's slave row greyed, tied to the master; the Look Book the same as the app).
    ONE COMBINED SCREEN, per preset, per EDGE blend group: destinations whose boxes overlap partly (side by side or top / bottom), found
    the way the BLEND GROUP chip finds them (_cbGroups: hidden destinations and backdrops left out); never a full stack or one box inside
-   another (ORGILL's P04 / P05 stay exactly as they are), never a group with a rotated member. The MASTER is the group's first
+   another (a real show's stacked P04 / P05 stay exactly as they are), never a group with a rotated member. The MASTER is the group's first
    destination in the destination list (D1 before D2, whatever the canvas order); the others are slaves. Stored in the preset:
    p.combo[<master id>] = {on, ids[, keep]}, saved, undone and copied with + Preset / Paste like positions.
    While on: the master's BG (colour, picture, clip, with its fit / crop) is ONE picture over the group's bounding box (the BLEND GROUP
@@ -5915,7 +5915,7 @@ function _fsSpeedLabel(pct){ const n=Number(pct); if(!isFinite(n)) return '1.0';
    name is never taken by itself. Found under today's name only, the bytes are kept under the key too, so a rename does not lose them.
    _files = what the open show has in memory, by key. It is replaced as a whole where a show is taken (_lbShowTaken), so work that still runs
    for the last show holds the old one and cannot reach the new. Nothing the app does deletes stored bytes, except those of an import that
-   never landed. The design, what three attackers found in the first one and the random test of these rules: tools/sealed/DESIGN_v2.md. */
+   never landed. The design notes and the random test of these rules are kept outside the repo. */
 var _files=_filesNew();
 /* blob / url: the bytes and the address the player gets · gone: the store answered, it is not on this computer · other: a different file lies
    under its old name (an older version's RELINK took any file without noting its size) · tried: what was looked for once already · busy: how many
@@ -6148,7 +6148,7 @@ var _SYS_CONNECTORS=[
   {value:"SFP",label:"SFP / QSFP",family:"ndi",meta:"transceiver cage"},   /* 16jj: Omar wanted both fibre looks, the cage and the LC eye */
   {value:"Dante",label:"Dante",family:"dante",meta:"audio over IP"},
   {value:"MV",label:"MV (Multiviewer)",family:"mv"},
-  {group:"Network / Sync"},   /* 16jd (Sibos drawing): network + sync lines get their own colours */
+  {group:"Network / Sync"},   /* 16jd (a show drawing): network + sync lines get their own colours */
   {value:"Ethernet",label:"Ethernet",family:"ethernet",meta:"RJ45 · Cat6"},
   {value:"Genlock",label:"Genlock",family:"genlock",meta:"ref · tri-level"},
   {value:"LTC",label:"LTC",family:"ltc",meta:"timecode"},
@@ -6674,7 +6674,7 @@ let _autoSaveTimer=null;
 var _lbFromDraft=false;
 /* (D7, Omar: "Older shows: clean up names on open") a show whose presets gave a destination or an AUX / DSM a name of their own opens with ONE
    name for it in every preset: its main name. Part of opening (before the clean baseline, before the Undo history starts): no Undo step, no
-   Save light. ORGILL P07's 'dsm3' is AUX3 again. */
+   Save light. An older show's P07 'dsm3' is AUX3 again. */
 function _lbfOneName(){
   (Array.isArray(presets)?presets:[]).forEach(function(p){
     if(!p) return;
@@ -8185,7 +8185,7 @@ function _fsParseIsoBmff(file){
     return (out.vcodec||out.acodec||out.fps)?out:null;
   }).catch(function(){ return null; });
 }
-/* 16lt-prores (Omar 2026-10-30: a .mov "show no video and say no [audio] yet plays audio"): AV505_GCS26_CaptureNowPromo_v1.mov is Apple
+/* 16lt-prores (Omar 2026-10-30: a .mov "show no video and say no [audio] yet plays audio"): the clip (470 MB) is Apple
    ProRes 422 LT with PCM sound. The app's browser engine has no ProRes decoder: it plays the sound and shows a black picture, so the
    import measured no size (0 x 0) and kept a black cover; and the card's sound bar read NO AUDIO whenever it had no wave, which is never
    drawn for a file over 400 MB. Now: a file whose video track the engine cannot open (its details loaded, no picture size) is marked
@@ -8325,7 +8325,7 @@ function homeSetScreenName(pid, sid, v){
 /* ══ 16lc-vpaux block (r16lm SPEC section C: AUX / DSM and destination names, AUX boxes) ══ */
 /* (C1, Omar: "Rename everywhere") a destination or an AUX / DSM renamed from any place (its card's name box or name menu on the I/O Patch,
    Wire or Video Presets > Advanced, AUX PROPERTIES, the Video Presets table on any preset's row, Edit Show Info) is renamed in every preset
-   and on every page. The names presets were given for it in an older show (ORGILL P07 calls AUX3 'dsm3') are kept until it is renamed;
+   and on every page. The names presets were given for it in an older show (one show's P07 calls AUX3 'dsm3') are kept until it is renamed;
    that rename takes them away, so the new name applies to every preset. The phone keeps its own ways (frozen): every change of this block
    is desktop only (_lbcOn). */
 function _lbxOwnNamesGo(kind,id){
@@ -11215,8 +11215,8 @@ function srcGet(name){
   return { name:name, colour:look.c, img:look.img||'', kind:(lib&&lib.kind)||'', card:(io&&io.wireColor)||'', wireCard:(wc&&wc.wireColor)||'',
     connector:at.connectorType||'', resolution:at.resolution||'', type:at.type||'', notes:at.notes||'', ip:at.ip||'', io:!!io, lib:!!lib, wire:!!wc };
 }
-/* 16lw-cardcol (a user's report 2026-10-22: "All Layers will be grey when I choose a selfmade input" / "Even when i did choose the
-   color, it still was grey"; Omar 2026-10-30: "Yes, follow the card"): a source made with + Add source is I/O-only and never a library
+/* 16lw-cardcol (a user's report 2026-10-22: the layers of a source they made themselves stayed grey,
+   even with a colour chosen; Omar 2026-10-30: "Yes, follow the card"): a source made with + Add source is I/O-only and never a library
    item, so its layers fell to grey and nothing could colour them. Such a name (and a Wire hand-made source card's) is drawn in its
    card's colour, READ here on every draw (never written: _wireGetSourceColor writes), so the layer follows CABLE COLOR, the random
    button and a picture. Same shape as the grey answer ({c} only). Library items, built-in types, show colours and Custom Names are
@@ -11773,7 +11773,7 @@ function _lbnSet(k,id,n){
 /* ══ end 16lc-vpcards-fix3 block ══ */
 /* ══ 16lc-vpcards-fix4 block (r16lm SPEC section H, the main session 2026-10-08 00:35; Omar's standing instruction: "the number change
    should not rearrange anything, if that will be any issue then it should be skipped complete for now"). The fix3 verifier found three
-   more numbering defects (a B made with the I/O Patch on its Advanced view moved a file added in the session and later itself; ORGILL's
+   more numbering defects (a B made with the I/O Patch on its Advanced view moved a file added in the session and later itself; a real show's
    Advanced page 1 and its Excel sheet not as the previous build; deleting an older show's auto B left Wire Simple's router out of step),
    so the number features of this round are switched off and every number is set by order EXACTLY as in the v0.8.2 candidate (r16lj/fix):
    S = the source's place in the order first seen (_srcNameOrderRaw: the library, the presets, the sources; an automatic or paired B right
@@ -11869,7 +11869,7 @@ function _wireRandomPaletteColor(){
 // create a pollute-the-home-view entry in sources[] just to fetch a colour.
 function _wireGetSourceColor(name){
   const r=srcGet(name);
-  /* drawing Wire Simple still lists every name as a source (step 7 of tools/sources/PLAN.md ends that); it no longer gives it a colour */
+  /* drawing Wire Simple still lists every name as a source (a later step ends that); it no longer gives it a colour */
   if(!r.io&&!r.wire&&!(wireSettings&&wireSettings.wireView==='advanced')) _lbNotAChange(function(){ _srcBorn({ name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' }); });
   return srcColour(name);
 }
@@ -12429,7 +12429,7 @@ function _wtlObj(kind, id, make){
 function _wtlName(kind, t){ if(kind === 'hub') return _slbTitle(); if(kind === 'device') return _wireAdvDevLabel(t); return (t && String(t.title || '').trim()) || 'ROUTER I/O'; }
 /* page 1 built from Simple: its router wears Simple's router's colour and picture */
 function _wtlCopyLook(to, M){ to.hdr = _WTL_HDR; to.color = _wtlPalette(M, 'hub'); if(M && M.pic){ to.pic = M.pic; if(M.picColor) to.picColor = M.picColor; } }
-/* 16ld-fix (B1, the regression attacker 2026-09-30: on Omar's ORGILL page 1 the router's taller header covered the Decimator under it and
+/* 16ld-fix (B1, the regression attacker 2026-09-30: on page 1 of one of Omar's shows the router's taller header covered the Decimator under it and
    the cable between them vanished under the two tiles; in AVE_TEST_File a hand-drawn cable under a converter ran inside the taller
    converter). A tool drawn before the tall header (no hdr stored on it) grows ONCE, as a tile that grows does (16kf): the tiles stacked
    right under it move down to stay clear (16kf's push-below rule, worked out for every tool of the page together), and a hand-drawn
@@ -12466,7 +12466,7 @@ function _wtlSettle0(){
      its page is first drawn, and ONLY a tile it would now cover moves: a tile under it (sharing some of its width) whose top was at or
      below the tool's old bottom and is now above its new bottom moves down to 40 under it (16kf's gap), and a tile that one would then
      cover moves the same way, and so on down; a tile still clear stays where it is (16ld-fix also moved a tile less than 20 clear, 16kf's
-     margin: on ORGILL page 1 that moved the Decimator 32 down and the automatic path of the router's cable into it then ran under the two
+     margin: on that show's page 1 that moved the Decimator 32 down and the automatic path of the router's cable into it then ran under the two
      tiles); a hand-drawn cable path that now runs through a tool that grew or a tile that moved goes back to the automatic path. Inside
      the draw's _lbNotAChange: no undo step, no Save light. A converter's header stays 44: nothing is written or moved for it. */
   /* 16lc-fix (S2) (the like-Omar attacker 2026-10-02: a router saved by a 16ld test build stores hdr 125; v0.8.0 drew it with its 56
@@ -13365,7 +13365,7 @@ function _wireAdvRouterRemovePort(id, side, idx){
   lbSay('draw Wire now');
 }
 
-// ── Devices (16jd, Omar / Sibos drawing) ─────────────────────────────────
+// ── Devices (16jd, Omar / a show drawing) ─────────────────────────────────
 // Converter = two independent port lists (In | Out), each port with its own
 // cable type + name, "+" per side, "×" per port, dead cells where a side is
 // shorter. Switch = one list of ports (a network switch: every port is in AND
@@ -23977,7 +23977,7 @@ const _WIRE_ROUTER_MENU = [
   // spliced in after the default by _wireToggleRouterMenu.
   { swCustom: true, label: 'Custom switcher\u2026', sub: 'Pick inputs & outputs (1\u201364), saved for reuse' },
   { sw: '8\u00d72 Switcher', nIn: 8, nOut: 2, sub: '8 in \u00b7 2 out \u00b7 default', defaultSw: true },
-  // 16jd (Omar, Sibos drawing): gear that is not a matrix — converters (Decimator, DA, scaler) with a cable
+  // 16jd (Omar, a show drawing): gear that is not a matrix — converters (Decimator, DA, scaler) with a cable
   // type on every port, and network switches that are one list of ports. Both live in wireAdvanced.devices.
   { section: 'Devices' },
   { dev: 'converter', label: 'Converter\u2026', sub: 'In / out ports, a cable type on each' },
@@ -32229,7 +32229,7 @@ function _sysExportIOExcel(){
 /* ═══ exports/look-book.js ═══ the Look Book (PDF) ═══ */
 /* ── 16lr-bookprint (#28, Omar: "28. yes"): the Look Book always prints full size. Chrome measured a layer's corner tag inside a
    destination picture centred by a transform (left 50%, translate -50%) as if the transform were not there, on a preset page with a
-   page after it, so the tag reached past the paper's edge and Chrome shrank EVERY page to fit (ORGILL 96 %, Town Hall 90 %). The
+   page after it, so the tag reached past the paper's edge and Chrome shrank EVERY page to fit (a real show 96 %, Town Hall 90 %). The
    book's canvas pictures place the destination picture by calc(50% - half its size) instead: the same place to the pixel (inside
    the box's border, as the transform put it), the same stacking (isolation), a turned destination keeps its turn. The canvas on
    screen is drawn as before. ── */

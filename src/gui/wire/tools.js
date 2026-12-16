@@ -19,7 +19,7 @@ const _WIRE_ROUTER_MENU = [
   // spliced in after the default by _wireToggleRouterMenu.
   { swCustom: true, label: 'Custom switcher\u2026', sub: 'Pick inputs & outputs (1\u201364), saved for reuse' },
   { sw: '8\u00d72 Switcher', nIn: 8, nOut: 2, sub: '8 in \u00b7 2 out \u00b7 default', defaultSw: true },
-  // 16jd (Omar, Sibos drawing): gear that is not a matrix — converters (Decimator, DA, scaler) with a cable
+  // 16jd (Omar, a show drawing): gear that is not a matrix — converters (Decimator, DA, scaler) with a cable
   // type on every port, and network switches that are one list of ports. Both live in wireAdvanced.devices.
   { section: 'Devices' },
   { dev: 'converter', label: 'Converter\u2026', sub: 'In / out ports, a cable type on each' },

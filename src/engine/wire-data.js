@@ -503,7 +503,7 @@ function _wtlObj(kind, id, make){
 function _wtlName(kind, t){ if(kind === 'hub') return _slbTitle(); if(kind === 'device') return _wireAdvDevLabel(t); return (t && String(t.title || '').trim()) || 'ROUTER I/O'; }
 /* page 1 built from Simple: its router wears Simple's router's colour and picture */
 function _wtlCopyLook(to, M){ to.hdr = _WTL_HDR; to.color = _wtlPalette(M, 'hub'); if(M && M.pic){ to.pic = M.pic; if(M.picColor) to.picColor = M.picColor; } }
-/* 16ld-fix (B1, the regression attacker 2026-09-30: on Omar's ORGILL page 1 the router's taller header covered the Decimator under it and
+/* 16ld-fix (B1, the regression attacker 2026-09-30: on page 1 of one of Omar's shows the router's taller header covered the Decimator under it and
    the cable between them vanished under the two tiles; in AVE_TEST_File a hand-drawn cable under a converter ran inside the taller
    converter). A tool drawn before the tall header (no hdr stored on it) grows ONCE, as a tile that grows does (16kf): the tiles stacked
    right under it move down to stay clear (16kf's push-below rule, worked out for every tool of the page together), and a hand-drawn
@@ -540,7 +540,7 @@ function _wtlSettle0(){
      its page is first drawn, and ONLY a tile it would now cover moves: a tile under it (sharing some of its width) whose top was at or
      below the tool's old bottom and is now above its new bottom moves down to 40 under it (16kf's gap), and a tile that one would then
      cover moves the same way, and so on down; a tile still clear stays where it is (16ld-fix also moved a tile less than 20 clear, 16kf's
-     margin: on ORGILL page 1 that moved the Decimator 32 down and the automatic path of the router's cable into it then ran under the two
+     margin: on that show's page 1 that moved the Decimator 32 down and the automatic path of the router's cable into it then ran under the two
      tiles); a hand-drawn cable path that now runs through a tool that grew or a tile that moved goes back to the automatic path. Inside
      the draw's _lbNotAChange: no undo step, no Save light. A converter's header stays 44: nothing is written or moved for it. */
   /* 16lc-fix (S2) (the like-Omar attacker 2026-10-02: a router saved by a 16ld test build stores hdr 125; v0.8.0 drew it with its 56
@@ -1439,7 +1439,7 @@ function _wireAdvRouterRemovePort(id, side, idx){
   lbSay('draw Wire now');
 }
 
-// ── Devices (16jd, Omar / Sibos drawing) ─────────────────────────────────
+// ── Devices (16jd, Omar / a show drawing) ─────────────────────────────────
 // Converter = two independent port lists (In | Out), each port with its own
 // cable type + name, "+" per side, "×" per port, dead cells where a side is
 // shorter. Switch = one list of ports (a network switch: every port is in AND

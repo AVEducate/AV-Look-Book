@@ -56,7 +56,7 @@ let _autoSaveTimer=null;
 var _lbFromDraft=false;
 /* (D7, Omar: "Older shows: clean up names on open") a show whose presets gave a destination or an AUX / DSM a name of their own opens with ONE
    name for it in every preset: its main name. Part of opening (before the clean baseline, before the Undo history starts): no Undo step, no
-   Save light. ORGILL P07's 'dsm3' is AUX3 again. */
+   Save light. An older show's P07 'dsm3' is AUX3 again. */
 function _lbfOneName(){
   (Array.isArray(presets)?presets:[]).forEach(function(p){
     if(!p) return;

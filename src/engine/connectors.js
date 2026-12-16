@@ -113,7 +113,7 @@ var _SYS_CONNECTORS=[
   {value:"SFP",label:"SFP / QSFP",family:"ndi",meta:"transceiver cage"},   /* 16jj: Omar wanted both fibre looks, the cage and the LC eye */
   {value:"Dante",label:"Dante",family:"dante",meta:"audio over IP"},
   {value:"MV",label:"MV (Multiviewer)",family:"mv"},
-  {group:"Network / Sync"},   /* 16jd (Sibos drawing): network + sync lines get their own colours */
+  {group:"Network / Sync"},   /* 16jd (a show drawing): network + sync lines get their own colours */
   {value:"Ethernet",label:"Ethernet",family:"ethernet",meta:"RJ45 · Cat6"},
   {value:"Genlock",label:"Genlock",family:"genlock",meta:"ref · tri-level"},
   {value:"LTC",label:"LTC",family:"ltc",meta:"timecode"},

@@ -421,7 +421,7 @@ function _lbnSet(k,id,n){
 /* ══ end 16lc-vpcards-fix3 block ══ */
 /* ══ 16lc-vpcards-fix4 block (r16lm SPEC section H, the main session 2026-10-08 00:35; Omar's standing instruction: "the number change
    should not rearrange anything, if that will be any issue then it should be skipped complete for now"). The fix3 verifier found three
-   more numbering defects (a B made with the I/O Patch on its Advanced view moved a file added in the session and later itself; ORGILL's
+   more numbering defects (a B made with the I/O Patch on its Advanced view moved a file added in the session and later itself; a real show's
    Advanced page 1 and its Excel sheet not as the previous build; deleting an older show's auto B left Wire Simple's router out of step),
    so the number features of this round are switched off and every number is set by order EXACTLY as in the v0.8.2 candidate (r16lj/fix):
    S = the source's place in the order first seen (_srcNameOrderRaw: the library, the presets, the sources; an automatic or paired B right
@@ -517,7 +517,7 @@ function _wireRandomPaletteColor(){
 // create a pollute-the-home-view entry in sources[] just to fetch a colour.
 function _wireGetSourceColor(name){
   const r=srcGet(name);
-  /* drawing Wire Simple still lists every name as a source (step 7 of tools/sources/PLAN.md ends that); it no longer gives it a colour */
+  /* drawing Wire Simple still lists every name as a source (a later step ends that); it no longer gives it a colour */
   if(!r.io&&!r.wire&&!(wireSettings&&wireSettings.wireView==='advanced')) _lbNotAChange(function(){ _srcBorn({ name: name, connectorType: '', resolution: '', notes: '', type: 'Primary' }); });
   return srcColour(name);
 }

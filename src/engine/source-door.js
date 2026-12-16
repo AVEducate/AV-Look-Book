@@ -33,8 +33,8 @@ function srcGet(name){
   return { name:name, colour:look.c, img:look.img||'', kind:(lib&&lib.kind)||'', card:(io&&io.wireColor)||'', wireCard:(wc&&wc.wireColor)||'',
     connector:at.connectorType||'', resolution:at.resolution||'', type:at.type||'', notes:at.notes||'', ip:at.ip||'', io:!!io, lib:!!lib, wire:!!wc };
 }
-/* 16lw-cardcol (a user's report 2026-10-22: "All Layers will be grey when I choose a selfmade input" / "Even when i did choose the
-   color, it still was grey"; Omar 2026-10-30: "Yes, follow the card"): a source made with + Add source is I/O-only and never a library
+/* 16lw-cardcol (a user's report 2026-10-22: the layers of a source they made themselves stayed grey,
+   even with a colour chosen; Omar 2026-10-30: "Yes, follow the card"): a source made with + Add source is I/O-only and never a library
    item, so its layers fell to grey and nothing could colour them. Such a name (and a Wire hand-made source card's) is drawn in its
    card's colour, READ here on every draw (never written: _wireGetSourceColor writes), so the layer follows CABLE COLOR, the random
    button and a picture. Same shape as the grey answer ({c} only). Library items, built-in types, show colours and Custom Names are

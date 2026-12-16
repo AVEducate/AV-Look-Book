@@ -492,7 +492,7 @@ Never add a time-based "ignore clicks for N ms": a quick user answers the moment
   (`_lbvWithHand` / `_lbvHandHas` in `_r4fNewDest`, `_kzAuxName`, `_lbfNewSource`): Wire finds a source by its NAME. 16lv-qshover:
   Quick Show Setup's Start blank / Build My Show highlight grey on hover (edge #5d6778, the Welcome face), never the black skin's
   cyan words (`#qs-modal .pm-btn-*:hover`, end of the main style block). HANDBOOK › 16lv.
-  16lw (2026-10-30, a user's report "All Layers will be grey when I choose a selfmade input"; Omar's answers; desktop only):
+  16lw (2026-10-30, a user's report: the layers of a self-made source stayed grey; Omar's answers; desktop only):
   16lw-cardcol: `findContent` asks `_lbwCardCol(label)` just before its grey answer: an I/O-only source (made with + Add source,
   never a library item) or a Wire hand-made source card of that name gives its card's `wireColor`, READ on every draw (never
   written; `_wireGetSourceColor` writes), so a layer follows CABLE COLOR, the random button and a picture; library items, built-in

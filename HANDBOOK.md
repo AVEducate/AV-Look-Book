@@ -15,7 +15,7 @@ conversation that produced it. CLAUDE.md holds the rules in short; this is the h
   page + Quick Guide. Tags with a `-` publish as pre-releases (see RELEASE.md). Its first job, `parts`, runs
   `node tools/build.mjs --check` on Linux; when the page is not exactly the files of `src/` joined, or a part newly reaches into another layer,
   nothing is built. `.github/workflows/parts.yml` runs the same check on every push (a green tick or a red X on GitHub), and
-  `tools/hooks/pre-commit` before every local commit (land.sh switched it on: `git config core.hooksPath tools/hooks`; a branch without
+  `tools/hooks/pre-commit` before every local commit (switched on once with `git config core.hooksPath tools/hooks`; a branch without
   `src/`, release/0.9, is let through). Owner, 2026-12-14: the program stays in separate files.
 - `tests/` — the gate (`run_smoke.mjs`, `smoke_probe.js` = what the examples produce, `flows_probe.js` = user flows in
   Simple + Advanced, `golden/`). When a feature ships or a bug is fixed, add a check to `flows_probe.js`. `tools/` — `check_js.py`, `cdp.mjs`.
@@ -419,7 +419,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   kinds), the Advanced Reset (the note) and `_ioAdvApplyToAll` (Type), in the edit's own undo step; a destination's note
   redraws the Video Presets table. Item -> page 1: `_ioP1Follow(pg)` at the end of `_ioAdvFollowShow` (every I/O Patch draw
   and the I/O Excel export), `_lbNotAChange` + `_ioAdvNetRebase` like the ghost rows: the SHOW'S value wins (an older file
-  prints nothing new in the Look Book or the Video I-O tab; measured: 0 disagreeing rows in ORGILL and the three examples).
+  prints nothing new in the Look Book or the Video I-O tab; measured: 0 disagreeing rows in a real show and the three examples).
   Hand-typed page-1 rows keep the 16kt / 16ji twin rules; pages 2+ are untouched (`_ioP1Map` holds page-1 rows only; a copied
   page's rows are other objects with the same ids). (I) `_bdTypeOpts` also offers Backdrop when the trigger is `adv-dst` and
   `_ioP1Screen(id)` finds a real screen (page 1 open, the row maps to a non-backdrop screen); `_sysHandlePickCore`'s adv branch
@@ -683,7 +683,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   numbers of the first IP + a dot, is gone); the box shows the note's address when there is one (`data-prefill`, untouched =
   nothing stored, as before) else the next free one (`data-suggest`; Enter stores it as the source's 16el ip, one undo step).
   Flows checks P1..P3, phone check Q1. A new path that writes connectorType must call `_ipGive` (or `_ipGiveAll`), or it
-  silently skips the address. Known gap, not new: a Simple card's connector pick on a source page 1 made (fromAdv: ORGILL's P1,
+  silently skips the address. Known gap, not new: a Simple card's connector pick on a source page 1 made (fromAdv: a real show's P1,
   LEFT SIDE, RIGHT SIDE) is put back by page 1 on the next Advanced look (page 1 wins, 16ji), its address with it.
 - **16la-colour-mv** (owner, 2026-09-29 ~13:30 - 15:40; search `16la-colour-mv`, prefix `_cm`). (Q) destination / AUX colours
   work like a source's: ONE stored colour (screens[] / dsms[] `wireColor`, `_wireNodeColor`, default orange / yellow) shown by
@@ -838,7 +838,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   keyboard buttons (tabindex, role, aria-label, Enter / Space: `_wtlKey`; the focus comes back, `_wtlRefocus`); B7 Help > Wire >
   Tool headers says the lock, the worked-out colour, the wrap, the keyboard, the drag, page 1 and older shows. Also renamed in place:
   16lb's check about Simple drawing the Advanced tile (its name still said 4 in / 12 in). Rejected (questions): the phone's
-  wire-landscape small-text budget (16lb's, approved), page 1 following a logo added later (the fingerprint rule). Known: on ORGILL
+  wire-landscape small-text budget (16lb's, approved), page 1 following a logo added later (the fingerprint rule). Known: on a real show's
   page 1 the Decimator now sits lower (pushed under the taller router), level with the NETGEAR switch 21 px to its left, so the
   automatic path of the cable into its In 1 crosses under NETGEAR (the auto-router finds no path through the 21 px gap).
 - **16ld-fix2** (owner, 2026-09-30 21:45, the v0.8.0 candidate; search `16ld-fix2`). (X2) REPLACED: Omar after the 176 x 99
@@ -848,7 +848,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   most, a line needing under 6 px cut with ... (`_wtlLines`). The bar is back to its pre-16ld-tools height, `_WTL_HDR` 56 (router,
   switcher, I/O Patch page tile, Generic Router: rows from 144) and `_WTL_HDR_D` 44 (converter, network switch: rows from 80;
   `_wtlBarStyle(bg, ink, h)`), so every row / point / cable end is where it was on 16la and an older tool grows by nothing:
-  `_wtlSettle` now acts only on a header that GROWS (no `hdr` is written, nothing moves; ORGILL page 1 and AVE_TEST_File are as on
+  `_wtlSettle` now acts only on a header that GROWS (no `hdr` is written, nothing moves; a real show's page 1 and AVE_TEST_File are as on
   the join page: 16ld-fix's Decimator push-down and its NETGEAR cable residual are gone). The name gets the width back (164 px on
   the 300-wide switch, 304 on a converter, 684 on a router) at the bar's own size (18 / 15 px; 16ld-fix's `_wtlNameFit`, 3 lines
   down to 9 px, is gone): one line, or two (`-webkit-line-clamp:2`), longer cut with ...; the whole name is the `.wtl-nm` block's
@@ -865,8 +865,8 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   `_WTL_PH_S`) in its 44 bar (`_WTL_HDR_D`), byte for byte the same markup; `_wtlBarStyle(bg, ink, h, pw)` pads for the box it holds.
   The network switch's name has 109 px beside its pencil (16ld-fix2: 164): NETGEAR M4250-26G4F ends in ... (tooltip whole). An older
   show (v0.8.0 stored `hdr` 56 / 44; older none): `_wtlSettle` grows the tool once at its page's draw (no undo step, no Save light) and
-  now moves ONLY a tile the taller tool would cover (16ld-fix also moved a tile less than 20 clear, 16kf's margin: on ORGILL page 1
-  that pushed the Decimator under NETGEAR's level and its In 2 cable lost its path; now nothing on ORGILL moves). Help > Wire > Tool
+  now moves ONLY a tile the taller tool would cover (16ld-fix also moved a tile less than 20 clear, 16kf's margin: on a real show's page 1
+  that pushed the Decimator under NETGEAR's level and its In 2 cable lost its path; now nothing on that show moves). Help > Wire > Tool
   headers says so. (Y) "add this to tonights run" + "Every switch in the app": every sliding switch (`.lb-seg`, `.lp-mode-toggle`, the
   top bar's tool switch) and Help's Mac / PC switch read white on the chosen side, `--ss-t3` on the others (`--ss-t2` hovered), the
   thumb's inset line neutral (`rgba(255,255,255,.05)`, the black skin's pills); the page tabs (`_pageTabStyle`, both tab bars) white /
@@ -1049,7 +1049,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   (`p.screenName` / `p.dsmName`) for that output; called by `_sysSetMeta` dest / aux 'name' when the name changes (every card name box and
   name menu: I/O, Wire, Video Presets), by AUX PROPERTIES' Apply (now `_lbxAuxRename` = `_sysSetMeta('aux')` + the drop; its header reads
   "Name · all presets"), by `homeSetScreenName` (the table's NAME box renames globally from ANY preset row; an emptied box renames
-  nothing) and by Edit Show Info. An older show's own preset names (ORGILL P07 'dsm3') stay until that output is renamed. Destination
+  nothing) and by Edit Show Info. An older show's own preset names (one show's P07 'dsm3') stay until that output is renamed. Destination
   Properties still has no Name box. C2 ALWAYS FILL: `renderDSMVisual` fills the box with `_lbxAuxFill(label, findContent(label))` (the
   content's `img` or its colour; no content = #1a1a1a), so a drop or a table cell fills like AUX PROPERTIES did; the stored `dsmColor` is
   no longer read for the fill; the Look Book's aux chips take the same colour. C3: the band pill's click goes through `_lbxPill` (a
@@ -1139,7 +1139,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   released; search `16lc-vpcards-fix4`). The number features are SWITCHED OFF, numbering is the v0.8.2 candidate's (r16lj/fix) again.
   Why (the fix3 verifier, r16lm/fix3/verify): a B made with the I/O Patch on its Advanced view comes in as a page-1 twin
   (`_ioAdvEnsureAutoPairs` + `_ioAdvSyncPage1ToSimple`, `_sysRender` returns before `_sysEnsureAutoPairs`), unpinned, so a session file
-  moved and later the B itself; ORGILL's Advanced page 1 / its Excel sheet were not the previous build's; deleting an older show's auto B
+  moved and later the B itself; a real show's Advanced page 1 / its Excel sheet were not the previous build's; deleting an older show's auto B
   left Wire Simple's (positional) router out of step with the kept S numbers. One switch, `_lbnOff()` (the fix4 block, returns true),
   gates every place the number code decides: `_srcNameOrder` = `_srcNameOrderRaw` (D9 off; `_srcNameOrderRaw` is r16lj/fix's
   `_srcNameOrder` byte for byte); `_lbnPins` {} and `_lbnPin` a no-op (no ioNums read or written: F1 / F3 / G2 pins, `_lbnFreezeAll`);
@@ -1162,7 +1162,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   on top of everything ... clicking on the red line can still bring the pop up"; answers 2026-10-08: the slave's own BG / layers hidden
   and kept, its table row greyed, the Look Book the same as the app. One block of helpers (`_cb*`, before `_rcOverlapVis`):
   `_cbGroups(p)` = the EDGE blend groups of a preset (union-find over overlapping boxes, hidden destinations and backdrops left out; a
-  group with a containment pair = a full stack such as ORGILL P04 / P05, or with a rotated member, is NOT one); master = first in
+  group with a containment pair = a full stack such as a real show's P04 / P05, or with a rotated member, is NOT one); master = first in
   `screens` order. Stored per preset: `p.combo[<master id>] = {on, ids[, keep]}` (saved / undone / pasted with the preset; `addPreset`
   inherits it). `_cbNorm()` runs at the top of `render()` / `renderFullscreen()`: a group with no entry (matched by its master, else by a
   shared member, so a reorder or a deleted master keeps it) is NEW = made with this build = `{on:true}`; an entry whose group is gone
@@ -1244,7 +1244,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   printed). A blended slave keeps `Blended with <master>` (Excel, Breakdown); its Show Combinations cell is EXACTLY as before
   (`getBgName`, its own BG is hidden). Not changed: `getBgName` (sources, the pre-export check, Send, the smoke layout read the NAME),
   `_bgExportInfo` (name / detail / css), the CSV exporter (no button), Wire / I/O exports, the phone. Known: `_lsBgInfo` puts a
-  picture before a colour, the canvas an own colour before `screen.bg` (Kenny B P02 PJ 2: dark colour shown, "Image" in the table,
+  picture before a colour, the canvas an own colour before `screen.bg` (a blend show's P02 PJ 2: dark colour shown, "Image" in the table,
   the strip and now the exports; asked). Checks: new F3-1, F3-2. Snapshots unchanged (every example BG is named).
 - **16lh-fix** (r16lp fix step, 2026-10-09, on top of the combined page 9fb34568 = v0.8.3 + 16lh-fit + 16lh-mods + 16lh-bgtxt;
   search `16lh-fix`). The attacks on the combined page found: D1 (NEW, from 16lh-fit) on a fitted Simple tile a Free Position drag
@@ -1334,7 +1334,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   (`.bgs-wrap`, z 12). D3 the Preset Background window ran off the screen (APPLY out of reach at 1440x900 with the list open, at the
   Electron minimum 1024x700 after every pick); now it takes the room under the toolbar and scrolls, APPLY kept at its bottom
   (`_bgsFit`). D4 Advanced Properties of a file picked with SOURCE still showed the old Source crop (centred Size check, dead sliders):
-  not shown for a SOURCE BG. D5 SOURCE on P01 did not reach later presets carrying only P01's BG name (ORGILL P07 / P08): a later
+  not shown for a SOURCE BG. D5 SOURCE on P01 did not reach later presets carrying only P01's BG name (a real show's P07 / P08): a later
   preset without a fill of its own follows P01's SOURCE BG, as it follows IMAGE / APPLY (`_bgsRec`). Not fixed (pre-existing in v0.8.4
   for a clip dropped in Advanced): VIDEO on P01, later presets show the clip's name but no cover in Simple / the Look Book.
   Omar's additions: A1 "the blend group goes bottom right of the blend destinations, the PX and % stay inside the blend zone and go to
@@ -1417,7 +1417,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     its A; the S numbers follow (`_lbnSrcMap` reads the same order). The three "Simple changed since page 1 was built" readers
     (`_ioSimpleFingerprint`, `_wireSimpleFingerprint`, `_bdSrcParts`) run under `_srcBHold` (the order before the move), so no show
     is asked about a rebuild because a B moved up; `_slbFingerprintPart` calls rows that are the default in EITHER order no plan (rows
-    stored by a Wire Simple edit after the move). Seen on ORGILL (S9 PBP B / S10 PBP A became PBP A / PBP B, its page-1 note still
+    stored by a Wire Simple edit after the move). Seen on a real show (S9 PBP B / S10 PBP A became PBP A / PBP B, its page-1 note still
     equal) and on a show saved by 16ll with B above A and both page-1 notes made (no question in I/O or Wire Advanced). Touches
     major 4 (a rename renumbers the sources after it), still open. Check SO1. **Taken back out in 16ln** (Omar 2026-10-17, the
     sources rules: "when the user pick primary and back up the source numbers stay the same"): the five edits read as in build 16ll
@@ -1434,7 +1434,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   - **16lm-cvtitle** (minor 13): the Advanced title line reads `#cv-w` x `#cv-h` (the top bar's read-out, `syncCanvasSize`: the
     bounding box of every preset) instead of `totalW()` (the sum of the widths): Test_Blend 3840 -> 3240 x 1080. `_fsCvShown`. TS1.
   - **16lm-tablew** (minor 20): CSS `body:not(.is-mobile) #tbody .home-field input[name="t-s-name"]{min-width:110px}` (and
-    `t-d-notes` 150 px): the Destination Combinations table keeps Name and Notes readable and scrolls sideways (ORGILL at 1280 px:
+    `t-d-notes` 150 px): the Destination Combinations table keeps Name and Notes readable and scrolls sideways (a real show at 1280 px:
     25 / 51 px -> 110 / 150). No word of the CSS trap list. Check TW1.
   - **16lm-whcheck** (minor 22): `_spSizeOk` at the top of Destination Properties' Apply: a Width / Height outside 67-7680 /
     67-4320 (`updateScreenSize`'s limits) says "Size out of range" with the range, puts the size back (and the Aspect line,
@@ -1632,7 +1632,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     window, hover tips) place themselves the same old way: not dropdowns, left for the owner to decide. MZ1.
   - **16lr-bookprint** (#28, "28. yes"): Chrome's print layout measured a layer's corner tag (absolute, right 3 px) inside the
     destination picture's translate(-50%,-50%) as if the transform were not there, on a preset page with a page after it; the tag
-    then reached past the paper and Chrome shrank EVERY page (ORGILL 96 %, Town Hall 90 %, General Session 98.6 %). Under
+    then reached past the paper and Chrome shrank EVERY page (a real show 96 %, Town Hall 90 %, General Session 98.6 %). Under
     `_lbBookBoxes` (the book's `_pdfBoxes`) `_rcScreenBox` writes the picture's place as calc(50% - half its size) with
     `isolation:isolate` (the same pixels and stacking) and keeps only a turn (`_lbrInnerPos`); the canvas on screen keeps the
     transform. Containment did not help. Measured with printToPDF of the tab the app opens. BP1.
@@ -1737,7 +1737,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     capture `dragover` moves it (`translate`, divided by `_menuZoom` for the UI Size) and sets `scale` .5 over a `_fsDropTarget`
     (a layer chip, a BG, an AUX box, a layer-list row), about the point it was picked up by (transform-origin). `_fsClearDropHot`
     (drop, dragend) removes it. Every card of that panel (files and sources). LT3.
-  - **16lt-prores** (AV505_GCS26_CaptureNowPromo_v1.mov = Apple ProRes 422 LT + PCM, 470 MB: black picture, size —, NO AUDIO,
+  - **16lt-prores** (a show's .mov = Apple ProRes 422 LT + PCM, 470 MB: black picture, size —, NO AUDIO,
     yet its sound played): the engine has no ProRes decoder. `_lbtNoPic` (import and RELINK, after `_fsApplyBoxInfo`): a video
     track whose details loaded with no picture size is `media.noPic` and takes the header's size (`_fsParseIsoBmff` w / h);
     `_lbtCantShow` also tells an older show's item (a codec, no size), and `_fsEnrichMedia` reads that item's size from its header
@@ -1834,8 +1834,8 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     footer buttons keep their hover. NR8.
 
 - **16lw** (2026-10-30, build 16lw on 16lv = v0.9.0; search `16lw-`). A user's bug report by email, 2026-10-22, app v0.8.5 /
-  page 16ll: "All Layers will be grey when I choose a selfmade input", then "Even when i did choose the color, it still was
-  grey". Reproduced on 16ll and 16lv, and on the user's own show (a customer's file: kept OUT of the repo, local notes only).
+  page 16ll: the layers of a source they had made themselves stayed grey, even after they
+  chose a colour. Reproduced on 16ll and 16lv, and on the user's own show (a customer's file: kept OUT of the repo, local notes only).
   Omar's answers (2026-10-30): "Yes, follow the card" and "Yes, like Custom Name". Desktop only (`_lbcOn`): the phone keeps
   its ways.
   - **16lw-cardcol**. A layer's colour is `findContent(name)` (show colour, the six common types, CONTENT + customLibrary, else
@@ -1910,7 +1910,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   - The older checks hand the app a clip by its bare name: `tests/flows_clips.js`, loaded into the page before them, gives them today's doors.
   - **SE28, SE29 (2026-12-14, testers with fresh eyes):** what comes a moment later goes through `laterInShow`; another show's pages start at their top (`pagesToTop`: the browser
     keeps the place of a page that is not shown); a menu's "Used in this show" reads only what is on the screen (a hidden page holds the last show until it is drawn again);
-    the copied resolution is forgotten. `tools/layers/scrolled.mjs` beside the copy lists what does not stand at the top.
+    the copied resolution is forgotten. a local test tool (not in the repo) lists what does not stand at the top.
 
 - **16mb-onecol, 16mb-cablering** (2026-12-14, build 16mb on the split app; search `16mb-`). Omar 2026-12-13, testing 16lw: "when i added a layer to
   D5 which was logo and it was red, in I/O Patch the newest layer added to the patch list in simple should have been red but its pink"; "changing
@@ -1939,7 +1939,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     A built-in type has no library item (an older version would not show its colour). In a show from before this rule a rename keeps both of its colours
     (`_srcColourKeep`'s third value). A colour dragged through a picker is one change: who wore the old colour is asked at its first step (`_srcWore`). A copied
     preset remembers which fills wore their source's colour (`srcWornIn`, `srcWearNow`). A NEW way to take an entry out or to give a name must call these.
-  - Checks LX1-LX20; `tools/onecol/drift.mjs` (beside the redesign copy) looks at every source after each of 512 actions on four shows; the reviewer's random
+  - Checks LX1-LX20; a local test tool (not in the repo) looks at every source after each of 512 actions on four shows; the reviewer's random
     sessions: 6,500 steps, 882 names from older shows, 3,153 names through an older version and back, 0 differences.
 
 - **16lz** (2026-12-14, build 16lz on 16lx; search `16lz-`; carried into the split app the same night = build 16mc: 16ma + 16mb + this look). Omar testing 16lx: "if you look at the current version ... most if not all of the neon
@@ -1956,7 +1956,7 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   - **The rest (2026-12-14 morning): LZ2 had looked for cyan on seven pages; a sweep over 44 windows, panels, menus and pages for ANY colour found 72 places.** Flat since then, the
     colour and the line stay: the red x of every window, the lit keys (Show Labels / Shape Only, the AUX switches, the switches in Help), the colour window and its handles, the
     Quick Setup number, messages and questions, the panel the cursor is in, every "pointed at" and "dragged over", the pasted preset's green edge, the pulse of the red warning mark
-    (it fades now). 100 rules: `tools/layers/noglow.py` and `noglow_code.py` beside the redesign copy. LZ3 opens 20 windows and reads every style rule, so none comes back.
+    (it fades now). 100 rules, found by two local scripts (not in the repo). LZ3 opens 20 windows and reads every style rule, so none comes back.
   - A copied-in style: the Look Book carries the canvas's rules, so its three reference files changed by the style text of rules that never
     print (`.screen-box.sel`, `:hover`).
 
@@ -1985,20 +1985,20 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
     combined screen that breaks up for a moment because a width box was emptied.
   - A wall asks no "Create Blend Zone?" for two of its own screens that only come to touch in between (`sizesSameBlend`, in `_ovlNew`). They count as one
     blend only when they were one BEFORE the action (`stood`, taken by `_ovlBegin`): a place typed in the same Apply that puts one on another is refused or asked about
-    like any other (BP18; until b612421 it passed without a word when the Apply also turned the destination by 90 degrees).
+    like any other (BP18; until 887f552 it passed without a word when the Apply also turned the destination by 90 degrees).
   - One put back on a preset where it touches other ones than the kept picture knows counts as it stands now (`sizesPicture`: a new picture; BP19): else the next new size
     pulled it onto one it had blended with long before.
   - Edit Show Info's Total Canvas asks `sizesCanvas(list)`: the same rule without writing anything (BP20). Before, it added the widths up, also over a blend that stays.
-  - The test for all of this: `tools/blendpct/asked.mjs` beside the copy (random shows, random actions through the real windows): never a new overlap without a word,
+  - The test for all of this: a local test tool, not in the repo (random shows, random actions through the real windows): never a new overlap without a word,
     never a question without one.
   - With it: a height no longer re-centres a stack somebody built by hand; a turned destination counts with its sides swapped; `_blendAxisOf` reads above / below for
     a narrow one wholly under a wide one (it read side by side, 100 %).
   - Set for all > Resolution (`destsSetAll`) and Edit Show Info > Update Show (`confirmQSEdit`) laid the strip again and threw every blend away; they go
-    through the rule too. A destination that comes in stands at the end (`initStripPositions`, as + Destination). Open question A of the fault list is what is
+    through the rule too. A destination that comes in stands at the end (`initStripPositions`, as + Destination). What is still
     left: deleting or duplicating a destination, and fewer of them in Update Show, still lay the strip again (`repackPositions`).
   - A corner drag sizes only what blends with the dragged one; one behind it, in front of it or taken off that preset keeps its resolution (an LED behind a small
     screen grew along, in every version before).
-  - Checks BP1-BP17 (`tests/more/blend.js`), `tests/layout_rule.mjs`; `tools/blendpct/` beside the redesign copy: 49 cases by every way, 3,400 random rows (without a blend
+  - Checks BP1-BP17 (`tests/more/blend.js`), `tests/layout_rule.mjs`; local test tools (not in the repo): 49 cases by every way, 3,400 random rows (without a blend
     exactly the old result), walls.mjs (changed one by one in any order = the exact wall, and back), any.mjs. LESSON: a home-made random generator `(r * 1103515245 + 12345) &
     0x7fffffff` runs in a circle of 14,000 numbers in JavaScript (the product does not fit a double): use `Math.imul`. The tests before that looked at a fraction of what they said.
 

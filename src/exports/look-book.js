@@ -1,7 +1,7 @@
 /* ═══ exports/look-book.js ═══ the Look Book (PDF) ═══ */
 /* ── 16lr-bookprint (#28, Omar: "28. yes"): the Look Book always prints full size. Chrome measured a layer's corner tag inside a
    destination picture centred by a transform (left 50%, translate -50%) as if the transform were not there, on a preset page with a
-   page after it, so the tag reached past the paper's edge and Chrome shrank EVERY page to fit (ORGILL 96 %, Town Hall 90 %). The
+   page after it, so the tag reached past the paper's edge and Chrome shrank EVERY page to fit (a real show 96 %, Town Hall 90 %). The
    book's canvas pictures place the destination picture by calc(50% - half its size) instead: the same place to the pixel (inside
    the box's border, as the transform put it), the same stacking (isolation), a turned destination keeps its turn. The canvas on
    screen is drawn as before. ── */

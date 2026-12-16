@@ -144,7 +144,7 @@ function _fsParseIsoBmff(file){
     return (out.vcodec||out.acodec||out.fps)?out:null;
   }).catch(function(){ return null; });
 }
-/* 16lt-prores (Omar 2026-10-30: a .mov "show no video and say no [audio] yet plays audio"): AV505_GCS26_CaptureNowPromo_v1.mov is Apple
+/* 16lt-prores (Omar 2026-10-30: a .mov "show no video and say no [audio] yet plays audio"): the clip (470 MB) is Apple
    ProRes 422 LT with PCM sound. The app's browser engine has no ProRes decoder: it plays the sound and shows a black picture, so the
    import measured no size (0 x 0) and kept a black cover; and the card's sound bar read NO AUDIO whenever it had no wave, which is never
    drawn for a file over 400 MB. Now: a file whose video track the engine cannot open (its details loaded, no picture size) is marked

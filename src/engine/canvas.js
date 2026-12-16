@@ -473,7 +473,7 @@ function _fitCanvasAfterDrop(p){
   _fitCanvasApply(p,plan); scheduleRender(); return true;
 }
 
-/* ══ 16lg-blend block (r16lo, Omar 2026-10-07 / 08, his picture of KENNY B: "when doing blends the combined screen should allow layers to
+/* ══ 16lg-blend block (r16lo, Omar 2026-10-07 / 08, his picture of a two-projector blend: "when doing blends the combined screen should allow layers to
    move between both screen ... PJ 1 and PJ 2 are one image now ... the first destination now becomes the master the second one should
    grey out on the bottom excel sheet since it now tied to the first Destination ... BG should look like one solid image across both
    screens, and Layers should sit on top of everything and be able to be placed any where on the screens ... but clicking on the red line
@@ -481,7 +481,7 @@ function _fitCanvasAfterDrop(p){
    un-blend; the bottom table's slave row greyed, tied to the master; the Look Book the same as the app).
    ONE COMBINED SCREEN, per preset, per EDGE blend group: destinations whose boxes overlap partly (side by side or top / bottom), found
    the way the BLEND GROUP chip finds them (_cbGroups: hidden destinations and backdrops left out); never a full stack or one box inside
-   another (ORGILL's P04 / P05 stay exactly as they are), never a group with a rotated member. The MASTER is the group's first
+   another (a real show's stacked P04 / P05 stay exactly as they are), never a group with a rotated member. The MASTER is the group's first
    destination in the destination list (D1 before D2, whatever the canvas order); the others are slaves. Stored in the preset:
    p.combo[<master id>] = {on, ids[, keep]}, saved, undone and copied with + Preset / Paste like positions.
    While on: the master's BG (colour, picture, clip, with its fit / crop) is ONE picture over the group's bounding box (the BLEND GROUP

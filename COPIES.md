@@ -1,7 +1,7 @@
 # Rules written more than once (read by the sorters, 2026-12-13)
 
-One family at a time: one copy in the Engine, the others gone. Already known to have drifted apart and to cause faults: renaming a source
-(FAULT_LIST 7), adding a preset (2), changing a source (the colour). Not checked one by one yet.
+One family at a time: one copy in the Engine, the others gone. Already known to have drifted apart and to cause faults: renaming a source,
+adding a preset, changing a source (the colour). Not checked one by one yet.
 
 - **Copies, pastes or resets a destination's size, position or rotation** (`_spTool`, architect/video-presets/destination-panel.js): `fsCopyProp`, engine/layers.js, `fsPasteProp`, engine/layers.js, `fsResetProp`, engine/layers.js
 - **Closes the Remove Destination window** (`_sysCloseRemoveDestModal`, architect/io-patch/edit.js): `_sysCloseRemoveAUXModal`, architect/io-patch/edit.js, `_sysCloseRemoveMVModal`, architect/io-patch/edit.js, `_sysCloseRemoveSourceModal`, architect/io-patch/edit.js

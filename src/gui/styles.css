@@ -23,7 +23,7 @@
   /* ── StyleSeed-adapted design tokens (2026-06-21) ──────────────────────
      Principles from StyleSeed (llms-full.txt) translated to this app's DARK
      neon identity + vanilla CSS (no Tailwind). The CSS is the source of truth;
-     see feedback_styleseed_design memory for the rationale. These are additive
+     the rationale is kept in the owner's design notes. These are additive
      — referencing them is opt-in, so adding them changes nothing on its own. */
   --ss-space-1:4px; --ss-space-2:8px; --ss-space-3:12px; --ss-space-4:16px; --ss-space-6:24px; --ss-space-8:32px;
   --ss-fs-micro:10px; --ss-fs-label:12px; --ss-fs-body:14px; --ss-fs-amount:17px; --ss-fs-title:18px;
@@ -1877,7 +1877,7 @@ button[onclick="_wireDownloadAllThumbnails()"]:hover::before{filter:brightness(1
 #wire-overlay .wire-router-grid input:focus{outline:1px solid rgba(var(--lbs-focus-rgb,var(--n-cyan-rgb)),.5);background:rgba(var(--lbs-focus-rgb,var(--n-cyan-rgb)),.06)}
 #wire-overlay .wire-router-grid select{background:#0a0e16;border:1px solid rgba(255,255,255,0.1);color:var(--text);font-family:inherit;font-size:inherit;outline:none;width:100%;height:18px;padding:0 4px;cursor:pointer;border-radius:3px;line-height:1;box-sizing:border-box}
 #wire-overlay .wire-router-grid select:focus{border-color:var(--lbs-focus,var(--n-cyan))}
-/* 16jd: converter / network-switch device tiles (Omar, Sibos drawing) — router chrome, smaller rows, a cable type per port */
+/* 16jd: converter / network-switch device tiles (Omar, a show drawing) — router chrome, smaller rows, a cable type per port */
 #wire-overlay .wire-device-tile{border-color:rgba(90,169,255,.45)}
 #wire-overlay .wire-device-tile.selected{border-color:#5aa9ff;box-shadow:0 0 14px rgba(90,169,255,.4)}
 #wire-overlay .wire-device-tile:hover{border-color:rgba(90,169,255,.75)}

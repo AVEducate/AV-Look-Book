@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs before every commit in this folder (land.sh switched it on: git config core.hooksPath tools/hooks).
+# Runs before every commit in this folder (switched on once with: git config core.hooksPath tools/hooks).
 # The program lives in src/ in three layers (gui/, engine/, architect/). deploy/lookbook_builder.html, the ONE page users get, is made from
 # those files by `node tools/build.mjs` and is never edited by hand: owner's rule, 2026-12-14, the parts stay separate.
 # The commit stops when the page is not exactly the files of src/ joined, or when a part newly reaches into another layer.

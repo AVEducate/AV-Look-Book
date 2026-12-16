@@ -13,7 +13,7 @@
    name is never taken by itself. Found under today's name only, the bytes are kept under the key too, so a rename does not lose them.
    _files = what the open show has in memory, by key. It is replaced as a whole where a show is taken (_lbShowTaken), so work that still runs
    for the last show holds the old one and cannot reach the new. Nothing the app does deletes stored bytes, except those of an import that
-   never landed. The design, what three attackers found in the first one and the random test of these rules: tools/sealed/DESIGN_v2.md. */
+   never landed. The design notes and the random test of these rules are kept outside the repo. */
 var _files=_filesNew();
 /* blob / url: the bytes and the address the player gets · gone: the store answered, it is not on this computer · other: a different file lies
    under its old name (an older version's RELINK took any file without noting its size) · tried: what was looked for once already · busy: how many
