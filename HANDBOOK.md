@@ -2009,7 +2009,8 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   I/O Patch in the delete window (16lo-delwin) stays out. This ends the June rule kept on 2026-10-17 ("Keep the rule": I/O-only items printed in the
   I/O Excel, not in the Look Book). The I/O Excel, Wire and the I/O Patch are unchanged. The three example shows have no I/O-only item, so their
   reference files did not change. Three gate checks stated the old rule (I/O Patch 16lc-vpvideo VV6, Wire 16lp-wirecards WC1 and WC2: "not on
-  the Look Book's I/O pages"): they are recorded in `tests/more/replaced.json` as changed on purpose, with what they say now.
+  the Look Book's I/O pages"): they are recorded in `tests/more/replaced.json` as changed on purpose, with what they say now. The full gate on
+  178ae59 passed (2026-12-22 15:50: SMOKE: PASS, 875 of 875 flows checks, the three example shows the same as their reference files).
 
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
   interpolation filter toggles, upscale-factor notes, per-layer "sharp pixels", any licence mention.
