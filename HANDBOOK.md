@@ -2001,6 +2001,14 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   - Checks BP1-BP17 (`tests/more/blend.js`), `tests/layout_rule.mjs`; local test tools (not in the repo): 49 cases by every way, 3,400 random rows (without a blend
     exactly the old result), walls.mjs (changed one by one in any order = the exact wall, and back), any.mjs. LESSON: a home-made random generator `(r * 1103515245 + 12345) &
     0x7fffffff` runs in a circle of 14,000 numbers in JavaScript (the product does not fit a double): use `Math.imul`. The tests before that looked at a fraction of what they said.
+- **16me-ioprints** (2026-12-22, build 16me on the split app; search `16me-`). Omar, after the Look Book of a show whose nine sources were all made
+  on the I/O Patch printed an empty Sources page: "that rule is correct and i did say that, lets update the rule so Source and Destination always show up
+  on the print out." The Look Book's I/O Reference pages now print every source, destination and AUX the I/O Patch shows, used by a preset or not
+  (`exports/look-book.js`: the Sources filter keeps only `_srcIoOff`; the I/O-only AUX and destinations print after the AUX rows as `I/O AUX n` /
+  `I/O Dest n`, the order of the I/O Excel; the page's counts include them; the empty page's line names the I/O Patch). Only an item taken off the
+  I/O Patch in the delete window (16lo-delwin) stays out. This ends the June rule kept on 2026-10-17 ("Keep the rule": I/O-only items printed in the
+  I/O Excel, not in the Look Book). The I/O Excel, Wire and the I/O Patch are unchanged. The three example shows have no I/O-only item, so their
+  reference files did not change.
 
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
   interpolation filter toggles, upscale-factor notes, per-layer "sharp pixels", any licence mention.

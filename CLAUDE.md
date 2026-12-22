@@ -432,7 +432,8 @@ Never add a time-based "ignore clicks for N ms": a quick user answers the moment
   hand-made Wire card names unique in any capitals (`_lbwWcClash`); the + of a Wire Advanced heading asks Wire only / Wire and the
   I/O Patch (`_lbhcPlus` / `_lbhcWin`, the rule `wireCards` in the a11y settings); an I/O-only AUX is an `ioDests` row with
   `aux:true` (`_lbhcIoOuts(aux)`); I/O-only destinations / AUX are IO cards and tiles in Wire Advanced; their trash asks
-  (`_lbhcDelAsk`). The Look Book still prints no I/O-only item. HANDBOOK › 16lp.
+  (`_lbhcDelAsk`). The Look Book printed no I/O-only item until 16me-ioprints (2026-12-22): since then every source, destination and
+  AUX the I/O Patch shows prints. HANDBOOK › 16lp, 16me-ioprints.
   16lq (2026-10-18, Round 2 part 1, the fixes; desktop only): an engineer's approval remembers its size (`approvedRes`,
   `_resApproved`, `_resApproveSweep` in render and at open); an AUX stops at 3840 x 2160 (`_auxSizeOk` / `_auxSizeRefused`, the
   AUX resolution menus grey a copy of each bigger size); Tab skips empty layer slots; a click anywhere on a table row picks it

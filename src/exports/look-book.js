@@ -238,9 +238,9 @@ function _exportPDF0(_returnHtml){
   // ── I/O Reference: Sources page ───────────────────────────────────────────
   // Same data path as _sysExportIOExcel — discover + meta; a source prints its own note (decision 30).
   // Slot column reads "Source N" (full name, matches Excel convention).
-  const sourceNames = ((typeof _sysDiscoverSources === 'function') ? _sysDiscoverSources() : []).filter(function(nm){ return !(((typeof _sysGetSourceMeta==='function'?_sysGetSourceMeta(nm):{}) || {}).ioOnly && !_lbvInPresets(nm)) && !_srcIoOff(nm); });   /* 16lc-vpvideo: an I/O-only source a preset uses is a preset source; 16lo-delwin: not one off the patch */
+  const sourceNames = ((typeof _sysDiscoverSources === 'function') ? _sysDiscoverSources() : []).filter(function(nm){ return !_srcIoOff(nm); });   /* 16me-ioprints (Omar 2026-12-22, "Source and Destination always show up on the print out"): every source the I/O Patch shows prints, used by a preset or not; only one taken off the I/O Patch in the delete window stays out (16lo-delwin). Until 16me an I/O-only source no preset used was left off (the June rule, kept on 2026-10-17). */
   const sourceRowsHtml = sourceNames.length === 0
-    ? '<tr><td colspan="6" class="io-empty">No sources discovered yet — add layers, BG names, or AUX content to populate this list.</td></tr>'
+    ? '<tr><td colspan="6" class="io-empty">No sources yet — add sources on the I/O Patch, or layers, BG names or AUX content.</td></tr>'
     : sourceNames.map((nm, i) => {
         const meta = (typeof _sysGetSourceMeta === 'function') ? _sysGetSourceMeta(nm) : {};
         const _mr = (typeof _sysMachineRaw==='function') ? _sysMachineRaw(meta) : '';
@@ -308,6 +308,30 @@ function _exportPDF0(_returnHtml){
       </tr>`);
     });
   }
+  /* 16me-ioprints (Omar 2026-12-22): the I/O-only AUX and destinations (made on the I/O Patch or in Wire, no preset uses them) print after the
+     AUX rows, as the I/O Excel lists them (16lp-wirecards); until 16me the Look Book left every I/O-only item out */
+  _lbhcIoOuts(true).forEach((d, i) => {
+    const _iod = (typeof _sysDeviceRaw==='function') ? _sysDeviceRaw(d) : '';
+    destRowsArr.push(`<tr>
+      <td class="slot-aux">I/O AUX ${i+1}</td>
+      <td>${_esc(d.connectorType || '')}</td>
+      <td class="io-name-cell">${_esc(d.name || '')}</td>
+      <td>${_esc(_iod==='Custom'?(d.customType||''):_iod)}</td>
+      <td${_rfTd(d.refresh)}>${(d.w && d.h) ? (d.w + '\u00d7' + d.h) : ''}${_esc(_rfLb(d.w && d.h, d.refresh))}</td>
+      <td class="io-notes-cell">${_esc(d.notes || '')}</td>
+    </tr>`);
+  });
+  _lbhcIoOuts(false).forEach((d, i) => {
+    const _iod = (typeof _sysDeviceRaw==='function') ? _sysDeviceRaw(d) : '';
+    destRowsArr.push(`<tr>
+      <td class="slot-dst">I/O Dest ${i+1}</td>
+      <td>${_esc(d.connectorType || '')}</td>
+      <td class="io-name-cell">${_esc(d.name || '')}</td>
+      <td>${_esc(_iod==='Custom'?(d.customType||''):_iod)}</td>
+      <td${_rfTd(d.refresh)}>${(d.w && d.h) ? (d.w + '\u00d7' + d.h) : ''}${_esc(_rfLb(d.w && d.h, d.refresh))}</td>
+      <td class="io-notes-cell">${_esc(d.notes || '')}</td>
+    </tr>`);
+  });
   if (typeof multiviewers !== 'undefined' && Array.isArray(multiviewers)) {
     multiviewers.forEach((m, i) => {
       destRowsArr.push(`<tr>
@@ -324,8 +348,8 @@ function _exportPDF0(_returnHtml){
     ? destRowsArr.join('')
     : '<tr><td colspan="6" class="io-empty">No destinations yet.</td></tr>';
   const destCounts = {
-    screens: Array.isArray(screens) ? _bdNoBd(screens).length : 0,
-    aux: (typeof dsms !== 'undefined' && Array.isArray(dsms)) ? dsms.length : 0,
+    screens: (Array.isArray(screens) ? _bdNoBd(screens).length : 0) + _lbhcIoOuts(false).length,   /* 16me-ioprints: with the I/O-only ones */
+    aux: ((typeof dsms !== 'undefined' && Array.isArray(dsms)) ? dsms.length : 0) + _lbhcIoOuts(true).length,
     mv: (typeof multiviewers !== 'undefined' && Array.isArray(multiviewers)) ? multiviewers.length : 0,
   };
   const destTotal = destCounts.screens + destCounts.aux + destCounts.mv;
