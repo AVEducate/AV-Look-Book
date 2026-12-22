@@ -118,5 +118,17 @@
  "Help 16lg-blend VB7": {
   "now": "HW1: the same sentence without 'red': the chip is amber at 10 %",
   "says": "Help lines missing: expected [], got [\"Double-click the blend zone or its red % for the blend options\"]"
+ },
+ "I/O Patch 16lc-vpvideo VV6": {
+  "now": "16me-ioprints (Omar 2026-12-22, 'Source and Destination always show up on the print out'): the Look Book's I/O Sources page lists every source the I/O Patch shows, so the unused I/O-only one too (lookBook [true,true]); the rest of VV6 holds",
+  "says": "[Look Book I/O Sources page: lists the one a preset uses, the unused I/O-only one] / [used by a preset: trash asks, still there, Undo steps] / [Remove picker: lists the used one, lists the unused one] / [unused: asks, gone with Everywhere, Undo steps]: expected {\"lookBook\":[true,false],\"asks\":[true,true,0],\"picker\":[false,true],\"straight\":[true,false,1]}, got {\"lookBook\":[true,true],\"asks\":[true,true,0],\"picker\":[false,true],\"straight\":[true,false,1]}"
+ },
+ "Wire 16lp-wirecards WC1 (": {
+  "now": "16me-ioprints: SOURCE 12, an I/O-only source no preset uses, IS on the Look Book's I/O pages now (lb [true,true]); the rest of WC1 holds",
+  "says": "the window [title, picked, Always, focus] / Cancel [window, sources added, steps] / Escape [window, added, steps] / OK [I/O-only, sources added, the next S number, Wire's I/O card, hand-made cards added, steps] / on the I/O Patch / the Look Book's I/O pages [CAM 1, SOURCE 12] / after Undo: expected {\"win\":[\"New source\",\"io\",false,\"lbhc-go\"],\"cancel\":[false,0,0],\"esc\":[false,0,0],\"made\":[true,1,true,true,0,1],\"patch\":true,\"lb\":[true,false],\"undo\":false}, got {\"win\":[\"New source\",\"io\",false,\"lbhc-go\"],\"cancel\":[false,0,0],\"esc\":[false,0,0],\"made\":[true,1,true,true,0,1],\"patch\":true,\"lb\":[true,true],\"undo\":false}"
+ },
+ "Wire 16lp-wirecards WC2 (": {
+  "now": "16me-ioprints: DESTINATION 04, an I/O-only destination, IS on the Look Book's I/O pages now (lb [true,true]); the rest of WC2 holds",
+  "says": "in Wire [its I/O card, IO, a destination] / the drop [its data, the tile, the tile's name] / the I/O Patch [in Destinations, not in AUX] / the I/O Excel rows / the Look Book's I/O pages [LEFT LED, DESTINATION 04] / renamed on the I/O Patch [the card, the tile] / Wire's trash [Everywhere, I/O Patch, Wire, rows] / its Delete [a tile left, still in the show, its Wire card] / the I/O Patch trash [ticks] / its Delete [in the show, tiles, steps] / one Undo [back, its tile]: expected {\"wire\":[true,true,true],\"tile\":[true,true,\"DESTINATION 04\"],\"patch\":[true,true],\"xl\":[\"I/O Dest 1|DESTINATION 04\"],\"lb\":[true,false],\"renamed\":[\"RECORD FEED\",\"RECORD FEED\"],\"wireWin\":[false,false,true,3],\"wireDel\":[false,true,true],\"ioWin\":[true,true,true,3],\"ioDel\":[false,0,1],\"undo\":[true,1]}, got {\"wire\":[true,true,true],\"tile\":[true,true,\"DESTINATION 04\"],\"patch\":[true,true],\"xl\":[\"I/O Dest 1|DESTINATION 04\"],\"lb\":[true,true],\"renamed\":[\"RECORD FEED\",\"RECORD FEED\"],\"wireWin\":[false,false,true,3],\"wireDel\":[false,true,true],\"ioWin\":[true,true,true,3],\"ioDel\":[false,0,1],\"undo\":[true,1]}"
  }
 }
