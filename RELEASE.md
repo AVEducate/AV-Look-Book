@@ -4,7 +4,7 @@ Two lines, two kinds of tag. Users only ever see full releases.
 
 | Line | Branch | Tags | Who gets it |
 |---|---|---|---|
-| Stable | `release/0.9` | `v0.9.1`, `v0.9.2` … (no suffix) | Every user: Windows self-update + Mac page update |
+| Stable | `release/0.10` | `v0.10.0`, `v0.10.1` … (no suffix) | Every user: Windows self-update + Mac page update |
 | Development | `main` | `v0.10.0-beta.1`, `v0.10.0-beta.2` … (a `-` in the tag) | Nobody automatically. Install by hand from the pre-release |
 
 The workflow marks a tag with a `-` in it as a **pre-release**. The Windows updater and the in-app content updater
@@ -27,6 +27,7 @@ Nothing is pushed, tagged or released until the owner has tried it on his own Ma
 - Features ship in one jump: when `main` is ready, run the gate below, then tag `v0.10.0` (no suffix) from `main`,
   and cut `release/0.10` from that tag. `release/0.9` retires. (v0.9.0 shipped this way on 2026-10-30 from 16lv, with 16lm-16lu;
   v0.8.0 on 2026-10-02 from 16lb, with 16la;
+  v0.10.0 on 2026-12-22 from 16mf (the redesign, with 16ma-16mf; v0.9.2 was never tagged);
   v0.7.0 on 2026-09-29 from 16kz;
   v0.6.0 on 2026-09-28 from 16ky;
   v0.5.0 on 2026-09-27 from 16kv;
@@ -64,7 +65,7 @@ Nothing is pushed, tagged or released until the owner has tried it on his own Ma
 - Source: tag `v0.9.1`, branch `release/0.9` (the previous trusted version: tag `v0.9.0`; the 0.8 line's last: tag `v0.8.7`,
   branch `release/0.8`).
 - Installers and page: the GitHub release for v0.9.1 (Mac arm64 / x64 DMG, Windows EXE, `lookbook_builder.html`).
-- Local: `deploy/lookbook_builder.html` is build 16lx (not released yet; the page at v0.9.1 is build 16lw,
+- Local: `deploy/lookbook_builder.html` is build 16mf = v0.10.0 (2026-12-22; the redesign; the page at v0.9.1 is build 16lw,
   `backups/deploy_lookbook_builder_2026-12-13_before-16lx.html`; 16lv at v0.9.0 is
   `backups/deploy_lookbook_builder_2026-10-30_before-16lw.html`; 16lu is
   `backups/deploy_lookbook_builder_2026-10-30_before-16lv.html`, 16lt is
