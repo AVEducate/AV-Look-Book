@@ -77,7 +77,15 @@ function _lbPlaceNewLayer(pid,sid,n){
 function getLayerSize(pid,sid,n){const p=presets.find(p=>p.id===pid);return(p&&p.layerSizes&&p.layerSizes[sid]&&p.layerSizes[sid][n])||null}
 // ── AOI helpers ──────────────────────────────────────────────────────────────
 
+/* 16mg-aoioff (Omar 2026-12-22, "if the modifier is off it should disable any effects"): whether AOI Overlays is on in this window. The GUI tells
+   the Engine (aoiSwitchSet, from toggleAdvFeature / _advApply); off = no AOI acts anywhere: getAOI answers null, so the layers use the whole
+   destination, nothing is drawn and nothing prints. The switch is a setting of this computer (16lh-mods), never show data. */
+var _aoiSwitch=false;
+function aoiSwitchSet(on){ _aoiSwitch=!!on; }
+/* the frame a layer's pixels are counted in: the AOI in effect, else the destination (the numbers read what is drawn) */
+function _layerFrame(pid,sid,sw,sh){ const a=getAOI(pid,sid); return a?{w:Math.max(1,parseInt(a.w)||sw),h:Math.max(1,parseInt(a.h)||sh)}:{w:sw,h:sh}; }
 function getAOI(pid,sid){
+  if(!_aoiSwitch) return null;   /* 16mg-aoioff: off means off */
   const p=presets.find(x=>x.id===pid);if(!p)return null;
   if(!p.aoi||!p.aoi[sid]||!p.aoi[sid].enabled) return null;
   return p.aoi[sid];
@@ -161,6 +169,7 @@ function _clampLayerPos(pid,sid,n,wf,hf,xf,yf){
 }
 // Visible (post-crop) pixel size of a layer — what the chip label shows.
 function _layerVisibleSize(pid,sid,n,sw,sh,wf,hf){
+  { const _f=_layerFrame(pid,sid,sw,sh); sw=_f.w; sh=_f.h; }   /* 16mg-aoioff: counted in the AOI when one is in effect */
   const cr=getCrop(pid,sid,n)||{};
   const lw=Math.round(sw*wf), lh=Math.round(sh*hf);
   const w=lw-Math.round(lw*(cr.l||0)/100)-Math.round(lw*(cr.r||0)/100);
@@ -424,6 +433,19 @@ function aoiTurnOff(pid,sid){
   setAOI(pid,sid,{enabled:false});
   scheduleRender();
 }
+/* 16mg-aoioff: an AOI never reaches past its destination. Trims every preset's AOI of one destination into it (x and y inside, x + w and y + h at
+   most the size, at least 1 px). Runs inside sizesChange, at the end of a corner drag, after Quick Setup and once at every open door (before the
+   baseline, so an older show heals silently). true when something changed. */
+function _aoiFit(sid){
+  const s=screens.find(function(x){ return x.id===sid; }); if(!s) return false;
+  const W=Math.max(1,parseInt(s.w)||1), H=Math.max(1,parseInt(s.h)||1); let changed=false;
+  presets.forEach(function(p){ const a=p.aoi&&p.aoi[sid]; if(!a) return;
+    const x=Math.max(0,Math.min(W-1,Math.round(a.x||0))), y=Math.max(0,Math.min(H-1,Math.round(a.y||0)));
+    const w=Math.max(1,Math.min(W-x,Math.round(a.w||W))), h=Math.max(1,Math.min(H-y,Math.round(a.h||H)));
+    if(x!==a.x||y!==a.y||w!==a.w||h!==a.h){ a.x=x; a.y=y; a.w=w; a.h=h; changed=true; } });
+  return changed;
+}
+function _aoiFitAll(){ let c=false; screens.forEach(function(s){ if(_aoiFit(s.id)) c=true; }); return c; }
 // Box geometry in destination px (x/y = top-left of the UNCROPPED box). Layers
 // without a stored position use the same stagger the canvas draws them with.
 function _lfxGeo(pid,sid,n,sw,sh){
@@ -443,7 +465,7 @@ function _lfxCropDims(pid,sid,n){ const v=getL(pid,sid,n); const it=v?_fsMediaIt
 // keep the shape and fit inside the destination: a window can't be bigger than the screen it sits on
 function _lfxFitLocked(w,h,ar,sw,sh){ if(w>sw){ w=sw; h=Math.round(w*ar); } if(h>sh){ h=sh; w=Math.round(h/ar); } return {w:Math.max(67,w),h:Math.max(67,h)}; }
 // the layer window follows the picture's shape (crop aspect) while the lock is on; true when it changed anything
-function _fsSnapAspect(pid,sid,n){ if(!n||!_lfxLock) return false; const cd=_lfxCropDims(pid,sid,n); if(!cd) return false; const s=screens.find(function(x){ return x.id===sid; }); if(!s) return false; const sw=parseInt(s.w)||1, sh=parseInt(s.h)||1; const g=_lfxGeo(pid,sid,n,sw,sh); const _cbM=_cbMaxF(pid,sid); const f=_lfxFitLocked(g.w,Math.round(g.w*cd.ch/cd.cw),cd.ch/cd.cw,Math.round(sw*_cbM.w),Math.round(sh*_cbM.h));   /* 16lg-blend (R5) */ if(f.w===g.w&&f.h===g.h) return false; setLayerSize(pid,sid,n,f.w/sw,f.h/sh,g.x/sw,g.y/sh); return true; }
+function _fsSnapAspect(pid,sid,n){ if(!n||!_lfxLock) return false; const cd=_lfxCropDims(pid,sid,n); if(!cd) return false; const s=screens.find(function(x){ return x.id===sid; }); if(!s) return false; const _f=_layerFrame(pid,sid,parseInt(s.w)||1,parseInt(s.h)||1), sw=_f.w, sh=_f.h; const g=_lfxGeo(pid,sid,n,sw,sh); const _cbM=_cbMaxF(pid,sid);   /* 16mg-aoioff */ const f=_lfxFitLocked(g.w,Math.round(g.w*cd.ch/cd.cw),cd.ch/cd.cw,Math.round(sw*_cbM.w),Math.round(sh*_cbM.h));   /* 16lg-blend (R5) */ if(f.w===g.w&&f.h===g.h) return false; setLayerSize(pid,sid,n,f.w/sw,f.h/sh,g.x/sw,g.y/sh); return true; }
 function _lfxSetPath(c,path,value){
   const parts=String(path||'').split('.');
   if(!parts[0]) return;

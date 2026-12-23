@@ -1,4 +1,4 @@
-/* ═══ architect/video-presets/aux.js ═══ Video Presets, what happens: AUX / DSM boxes and their panel ═══ */
+/* ═══ architect/video-presets/aux-boxes.js ═══ Video Presets, what happens: AUX / DSM boxes and their panel ═══ */
 
 // Removes the LAST DSM/AUX in the list. Mirrors addDSM but with a
 // destructive-confirm gate since this wipes the entry from every

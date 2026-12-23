@@ -1,4 +1,4 @@
-/* ═══ gui/video-presets/aux.js ═══ Video Presets, what is drawn: AUX / DSM boxes and their panel ═══ */
+/* ═══ gui/video-presets/aux-boxes.js ═══ Video Presets, what is drawn: AUX / DSM boxes and their panel ═══ */
 
 
 

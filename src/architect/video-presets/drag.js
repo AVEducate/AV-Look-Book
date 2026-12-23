@@ -95,7 +95,7 @@ function startLayerResize(e,pid,sid,n,corner,vw,vh){
     nwf=Math.max(0.1,Math.min(_cbM.w,nwf));
     nhf=Math.max(0.1,Math.min(_cbM.h,nhf));
     if(_lfxLock&&_rzScr){   // 16js: the lock keeps the picture's shape on a corner drag too (dominant axis wins)
-      const cd=_lfxCropDims(pid,sid,n); const _sw=parseInt(_rzScr.w)||1, _sh=parseInt(_rzScr.h)||1; const ar=cd?(cd.ch/cd.cw):((startHf*_sh)/Math.max(1,startWf*_sw));
+      const cd=_lfxCropDims(pid,sid,n); const _f=_layerFrame(pid,sid,parseInt(_rzScr.w)||1,parseInt(_rzScr.h)||1), _sw=_f.w, _sh=_f.h;   /* 16mg-aoioff */ const ar=cd?(cd.ch/cd.cw):((startHf*_sh)/Math.max(1,startWf*_sw));
       if(Math.abs(dx*vw)>=Math.abs(dy*vh)) nhf=nwf*_sw*ar/_sh; else nwf=nhf*_sh/ar/_sw;
       if(nwf>_cbM.w){ nwf=_cbM.w; nhf=nwf*_sw*ar/_sh; } if(nhf>_cbM.h){ nhf=_cbM.h; nwf=nhf*_sh/ar/_sw; }   /* 16lg-blend (R5) */
       if(corner==='tl'||corner==='tr') nyf=startYf+startHf-nhf;

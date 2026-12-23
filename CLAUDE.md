@@ -275,7 +275,7 @@ Details: HANDBOOK section 5
 `16lq-cropreset`, `16lq-webmdur`, `16lq-bgone`, `16lq-ptabs`; `16lr-wirebar`, `16lr-sheetfit`, `16lr-twoout`, `16lr-menuzoom`,
 `16lr-bookprint`, `16lr-cvcheck`, `16lr-noneticked`, `16lr-kbvcal`, `16lr-exportundo`, `16lr-mailtext`; `16ls-vponly`,
 `16ls-delsize`, `16ls-onename`, `16ls-greyfocus`, `16ls-qsgrey`; `16lt-wirefit`, `16lt-wiregrid`,
-`16lt-dragshrink`, `16lt-prores`, `16lt-thumbdrag`; `16lu-nobars`, `16lu-modmenu`, `16lu-cablekey`; `16lv-names`, `16lv-newnames`, `16lv-qshover`; `16lw-cardcol`, `16lw-typedlib`; `16lx-openguard`, `16lx-keysbehind`, `16lx-entercancel`; `16lz-noglow`; `16ma-sealed`; `16mb-onecol`, `16mb-cablering`; `16mf-led`).
+`16lt-dragshrink`, `16lt-prores`, `16lt-thumbdrag`; `16lu-nobars`, `16lu-modmenu`, `16lu-cablekey`; `16lv-names`, `16lv-newnames`, `16lv-qshover`; `16lw-cardcol`, `16lw-typedlib`; `16lx-openguard`, `16lx-keysbehind`, `16lx-entercancel`; `16lz-noglow`; `16ma-sealed`; `16mb-onecol`, `16mb-cablering`; `16mf-led`; `16mg-aoioff`).
 
 **One card (16lc-vpcards, 2026-10-06)** — the I/O Patch > Simple card (`_iogCardHTML` + `_iogSrcObj` / `_iogOutObj`) is also the card of
 Wire's left panel (desktop; the phone keeps Wire's own) and of the Video Presets > Advanced left panel (Wire > Simple's sections:
@@ -515,6 +515,15 @@ Never add a time-based "ignore clicks for N ms": a quick user answers the moment
   through `_ledBoxHTML` (inline styles only, so the Look Book's canvas pictures and the Display carry them; not on a member of one
   combined screen) and the box's line reads the resolution, then `_ledWords`; the Look Book's Destinations page prints the same.
   HANDBOOK › 16mf-led.
+  16mg-aoioff (2026-12-22, Omar: "if the modifier is off it should disable any effects", his choice "off means off"; desktop only): the AOI Overlays
+  switch is an Engine fact told by the GUI (`_aoiSwitch` in engine/layers.js, `aoiSwitchSet` from `toggleAdvFeature` / `_advApply`; still a setting
+  of this computer, never show data): with it off `getAOI` answers null everywhere, so no AOI shapes a layer, is drawn or prints (canvas, Look Book,
+  cue sheet, Display), the destination keeps its own corner handles, and the Look Book window greys its AOI tick and counts the AOIs not in effect
+  (`#pdf-opt-aoi-note`). A layer's pixels are counted in `_layerFrame(pid,sid,sw,sh)` (the AOI in effect, else the destination): `_layerVisibleSize`,
+  the Layer panel (`_lfxPanelCtx`, its Fill button), the drag's live label and the exports read it, so the numbers are what is drawn. An AOI never
+  reaches past its destination: `_aoiFit` / `_aoiFitAll` run inside `sizesChange`, at the end of a corner drag (`destSizing().end`), after Quick Setup
+  (build-show.js) and once at every open door next to `_cbOpen` (before the baseline, so an older show heals silently). A flip of the switch redraws
+  and rebuilds an open layer panel; it is still no edit and no Undo step. HANDBOOK › 16mg-aoioff.
 - Exports' readable print (16li-print: `_lbpInk`, `_wireLogoWordSvg`, `_wireTbFitText`): a value the Look Book prints in a colour made
   for the white page gets an inline colour from `_lbpInk(opts)` in the Dark book (never a stylesheet rule); words drawn into the Wire
   sheet's boxes are measured with `_wireTextWidth` and fitted (smaller, then "…"), never left to run past a line. HANDBOOK › 16li-print.

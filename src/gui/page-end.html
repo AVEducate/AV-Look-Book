@@ -43,6 +43,7 @@
       <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--n-amber);margin-bottom:8px">Details</div>
       <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text)">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-aoi"> Show AOI markers + dimensions</label>
+        <div id="pdf-opt-aoi-note" style="display:none;font-size:10px;line-height:1.4;color:#d4a644;margin:0 0 6px 26px"></div>
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-crop"> Show Crop and layer FX (opacity, flip, border) in breakdown table</label>
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-blend"> Show Blend Zones (destination overlaps)</label>
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-dead"> Show Dead Space (gaps between destinations)</label>
@@ -80,7 +81,7 @@
 <!-- Advanced Dropdown, wired 2026-06-02 with AOI master visibility. -->
 <div id="adv-menu" role="menu" aria-label="Modifiers menu">
   <div class="menu-section-label">View Overlays</div>
-  <div class="adv-item" role="menuitemcheckbox" data-adv="aoi" title="Areas of Interest" onclick="actions.toggleAdvFeature('aoi')">
+  <div class="adv-item" role="menuitemcheckbox" data-adv="aoi" title="AOI Overlays: with this on, a picked destination can have an Area of Interest, shown with its tools, and every AOI acts; with it off no AOI acts: the layers use the whole destination and nothing of the AOI prints (off means off)" onclick="actions.toggleAdvFeature('aoi')">
     <span class="chk">✓</span>
     <span class="lbl">AOI Overlays</span>
   </div>

@@ -136,12 +136,13 @@ function openLayerPanelWithMode(e,pid,sid,n,_adv){
   closeLayerPanel();
   const s=screens.find(x=>x.id===sid); if(!s)return;
   const lsz=getLayerSize(pid,sid,n)||{wf:0.5,hf:0.5};
-  const layerW=Math.round(parseInt(s.w)*lsz.wf);
-  const layerH=Math.round(parseInt(s.h)*lsz.hf);
+  const _lf0=_layerFrame(pid,sid,parseInt(s.w),parseInt(s.h));   /* 16mg-aoioff: counted in the AOI when one is in effect */
+  const layerW=Math.round(_lf0.w*lsz.wf);
+  const layerH=Math.round(_lf0.h*lsz.hf);
   const v=getL(pid,sid,n)||'';
   const crop=getCrop(pid,sid,n);
   const curMode=getShowMode(pid,sid);
-  const sw=parseInt(s.w), sh=parseInt(s.h);
+  const sw=_lf0.w, sh=_lf0.h;   /* 16mg-aoioff */
   const layerName=(lsz&&lsz.name)||'';
   let isAdv=(_adv===true); // 2026-05-21: respect the _adv arg (was always overridden to false, so dblclick → advanced never worked)
 
@@ -548,7 +549,7 @@ function applyLayerSize(pop,pid,sid,n){
   const s=screens.find(x=>x.id===sid);if(!s)return;
   const w=parseInt(pop.querySelector('.lp-w').value);
   const h=parseInt(pop.querySelector('.lp-h').value);
-  const sw=parseInt(s.w),sh=parseInt(s.h);
+  const _lf=_layerFrame(pid,sid,parseInt(s.w),parseInt(s.h)), sw=_lf.w, sh=_lf.h;   /* 16mg-aoioff */
   const wf=Math.max(67/sw,Math.min(1,w/sw));
   const hf=Math.max(67/sh,Math.min(1,h/sh));
   const lsz=getLayerSize(pid,sid,n);

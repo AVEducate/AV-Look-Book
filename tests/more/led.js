@@ -93,9 +93,9 @@
     return is(got, { examples: [true, true, true], book: [true, true, true], saved: '{"px":192,"py":216,"cols":10,"rows":5}', opened: ['{"px":192,"py":216,"cols":10,"rows":5}', true, 'BG · 1920x1080 · 10 × 5 tiles at 192 × 216 each'] }, 'examples / the book [pictures, the line, the Destinations cell] / saved / opened');
   });
   await check('Video Presets 16mf-led LD8: the click that ends a destination drag, a corner handle and an AOI control open no LED window; the next click does', async () => {
-    await _ldReset(); const p = _ldP(), s = _ldS(), got = {}; _ldOn(true);
+    await _ldReset(); const p = _ldP(), s = _ldS(), got = {}; _advApply({ led: 'shown', aoi: 'shown' });   /* 16mg-aoioff: the AOI tools act only with AOI Overlays on */
     _ledAfterDrag(); _ldClick(_ldBox(s.id)); got.afterDrag = !$('#led-popup'); await wait(30); _ldClick(_ldBox(s.id)); await wait(100); got.next = !!$('#led-popup'); closeLedPopup();
     const rh = $('#canvas-area .screen-box[data-sid="' + s.id + '"] .rh'); rh.dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(50); got.handle = !$('#led-popup');
-    const ab = $('#canvas-area .screen-box[data-sid="' + s.id + '"] .aoi-actions .aoi-btn.activate'); ab.dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(100); got.aoiBtn = [!$('#led-popup'), !!getAOI(p.id, s.id)]; okDialogs();
+    const ab = $('#canvas-area .screen-box[data-sid="' + s.id + '"] .aoi-actions .aoi-btn.activate'); ab.dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(100); got.aoiBtn = [!$('#led-popup'), !!getAOI(p.id, s.id)]; okDialogs(); _ldOn(false);   /* 16mg-aoioff: AOI Overlays off again for the checks after this one */
     return is(got, { afterDrag: true, next: true, handle: true, aoiBtn: [true, true] }, 'after a drag / the next click / a handle / an AOI button');
   });

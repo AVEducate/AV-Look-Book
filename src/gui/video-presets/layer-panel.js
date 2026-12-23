@@ -237,8 +237,9 @@ function _lpAdvancedSection(v, cr, pid, sid, n, isAdv){
   // open state persists per browser (_lfxOpen). Crop IDs/classes are unchanged
   // so updateCropPreview + lpCropChange keep working.
   const _s = (typeof screens !== 'undefined' && Array.isArray(screens)) ? screens.find(x=>x.id===sid) : null;
-  const _sw = _s ? parseInt(_s.w) : 1920;
-  const _sh = _s ? parseInt(_s.h) : 1080;
+  const _f0 = _layerFrame(pid, sid, _s ? parseInt(_s.w) : 1920, _s ? parseInt(_s.h) : 1080);   /* 16mg-aoioff: counted in the AOI when one is in effect */
+  const _sw = _f0.w;
+  const _sh = _f0.h;
   const _lsz = (typeof getLayerSize === 'function') ? (getLayerSize(pid,sid,n) || {wf:0.5,hf:0.5}) : {wf:0.5,hf:0.5};
   const _layerW = Math.round(_sw * _lsz.wf);
   const _layerH = Math.round(_sh * _lsz.hf);
@@ -322,7 +323,8 @@ function _lpAdvancedSection(v, cr, pid, sid, n, isAdv){
 function _lfxPanelCtx(){
   const pop=document.getElementById('layer-panel')||document.getElementById('fs-props'); if(!pop) return null;   // 16hu
   const sid=pop.dataset.sid, s=screens.find(x=>x.id===sid); if(!s) return null;
-  return {pop, pid:pop.dataset.pid, sid, n:parseInt(pop.dataset.n), s, sw:parseInt(s.w)||1, sh:parseInt(s.h)||1};
+  const _f=_layerFrame(pop.dataset.pid,sid,parseInt(s.w)||1,parseInt(s.h)||1);   /* 16mg-aoioff */
+  return {pop, pid:pop.dataset.pid, sid, n:parseInt(pop.dataset.n), s, sw:_f.w, sh:_f.h};
 }
 function _lfxGeoRow(dim,label,val,min,max,unit){ return '<div class="fs-geom-row"><span class="lfx-lbl">'+label+'</span><input type="range" class="fs-range lfx-geo" data-dim="'+dim+'" min="'+min+'" max="'+max+'" step="1" value="'+val+'" oninput="_lfxGeoLive(this)" onpointerdown="_lfxFocus()" onchange="_lfxGeoCommit()" aria-label="'+label+'"><input class="lfx-inp fs-num lfx-geo" data-dim="'+dim+'" type="number" step="1" value="'+val+'" onfocus="_lfxFocus()" oninput="_lfxGeoLive(this)" onchange="_lfxGeoCommit()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur()}"><span class="fs-unit">'+unit+'</span></div>'; }
 function _lfxPosBody(pid,sid,n,sw,sh){ const g=_lfxGeo(pid,sid,n,sw,sh); const bd=_layerPosBounds(pid,sid,n,g.w/sw,g.h/sh);   /* 16kj: a masked layer may sit past the edge by the masked amount, so its faders start below 0 */
@@ -344,11 +346,12 @@ function _lfxSizeBody(pid,sid,n,sw,sh){
 function _lfxVizSync(c){ const cd=_lfxCropDims(c.pid,c.sid,c.n); if(!cd) return; const g=_lfxGeo(c.pid,c.sid,c.n,c.sw,c.sh); const geom=_fsMediaGeom(cd.it,getLayerMedia(c.pid,c.sid,c.n),g.w,g.h,false); if(geom) _fsGeomVizUpdate(geom); const chk=document.getElementById('fs-geom-check'); if(chk) chk.innerHTML=_fsSizeCheckText(cd.it,c.pid,c.sid,c.n); }
 function _lfxRefreshGeo(pop,pid,sid,n){
   const s=screens.find(x=>x.id===sid); if(!s) return;
-  const g=_lfxGeo(pid,sid,n,parseInt(s.w)||1,parseInt(s.h)||1);
-  const _cbO=_cbOrg(pid,sid,parseInt(s.w)||1,parseInt(s.h)||1); g.x-=_cbO.x; g.y-=_cbO.y;   /* 16lg-blend-fix (D6) */
+  const _ff=_layerFrame(pid,sid,parseInt(s.w)||1,parseInt(s.h)||1), _fw=_ff.w, _fh=_ff.h;   /* 16mg-aoioff */
+  const g=_lfxGeo(pid,sid,n,_fw,_fh);
+  const _cbO=_cbOrg(pid,sid,_fw,_fh); g.x-=_cbO.x; g.y-=_cbO.y;   /* 16lg-blend-fix (D6) */
   const cd=_lfxCropDims(pid,sid,n); if(cd){ g.sh=Math.round(g.w/cd.cw*100); g.sv=Math.round(g.h/cd.ch*100); }   // 16js: the percent rows follow too
-  const _bd=_layerPosBounds(pid,sid,n,g.w/(parseInt(s.w)||1),g.h/(parseInt(s.h)||1));   /* 16kj: keep the X / Y fader floors in step with the mask */
-  pop.querySelectorAll('input[type=range].lfx-geo').forEach(i=>{ if(i.dataset.dim==='x') i.min=Math.min(0,Math.round(_bd.minX*(parseInt(s.w)||1))-_cbO.x); else if(i.dataset.dim==='y') i.min=Math.min(0,Math.round(_bd.minY*(parseInt(s.h)||1))-_cbO.y); });   /* 16lg-blend-fix (D6) */
+  const _bd=_layerPosBounds(pid,sid,n,g.w/_fw,g.h/_fh);   /* 16kj: keep the X / Y fader floors in step with the mask */
+  pop.querySelectorAll('input[type=range].lfx-geo').forEach(i=>{ if(i.dataset.dim==='x') i.min=Math.min(0,Math.round(_bd.minX*_fw)-_cbO.x); else if(i.dataset.dim==='y') i.min=Math.min(0,Math.round(_bd.minY*_fh)-_cbO.y); });   /* 16lg-blend-fix (D6) */
   pop.querySelectorAll('.lfx-geo').forEach(i=>{ if(document.activeElement!==i&&g[i.dataset.dim]!==undefined) i.value=g[i.dataset.dim]; });
 }
 function _lfxEditAr(inp,cur){   /* 16kp-sfk: the shape when this edit began (cleared when the edit is committed or the field is left) */

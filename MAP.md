@@ -266,8 +266,10 @@ tiny helpers with no rule of the app in them and no screen: an id, escaping text
 - `uid`: Makes a random id for a new item
 
 ## engine/layers.js
-a layer's record: content, size, place, crop, mask, AOI, effects, rotation, order, name (51 functions, 440 lines)
+a layer's record: content, size, place, crop, mask, AOI, effects, rotation, order, name (55 functions, 454 lines)
 
+- `_aoiFit` ✎: trims every preset's AOI of one destination into the destination (an AOI never reaches past it); true when something changed
+- `_aoiFitAll`: _aoiFit for every destination: inside sizesChange, at the end of a corner drag, after Quick Setup and once at every open door
 - `_cbClampOwn` ✎: Pulls a destination's layers back inside its own edges
 - `_clampLayerPos`: Keeps a layer's place inside its limits
 - `_computeVisibleLayerCount`: Works out how many layer slots every preset shows.
@@ -278,6 +280,7 @@ a layer's record: content, size, place, crop, mask, AOI, effects, rotation, orde
 - `_fsSnapAspect`: Reshapes a layer to its picture while the lock is on
 - `_fsTakeSnap`: Remembers a preset's sizes and places for the old, unused Reset.
 - `_fuRot`: Gives a destination's rotation, always between 0 and 359 degrees
+- `_layerFrame`: the frame a layer's pixels are counted in: the AOI in effect, else the destination, so the numbers read what is drawn
 - `_layerPosBounds`: Works out how far a layer may move
 - `_layerVisibleSize`: Gives a layer's visible size after its crop
 - `_lbCropLimit`: Keeps a crop from hiding the whole layer
@@ -291,6 +294,7 @@ a layer's record: content, size, place, crop, mask, AOI, effects, rotation, orde
 - `_lsAnyLayer`: Says if a destination has any layer in a preset
 - `_lsLayerOff`: Says if a layer is switched off (no switch exists yet)
 - `_moveSelLayer`: Moves the picked layer by a few pixels (arrow keys)
+- `aoiSwitchSet`: the GUI tells the Engine whether AOI Overlays is on in this window (16mg-aoioff); off means off: no AOI acts anywhere
 - `aoiTurnOff`: Switches a destination's AOI off, one undo step
 - `copyAOI`: Copies a destination's AOI, ready to paste
 - `getAOI`: Reads a destination's AOI when it is on
@@ -1576,7 +1580,7 @@ Wire, what happens: routers, switchers, converters, network switches, the I/O pa
 - `_wtlUpload`: Lets the user pick a picture and puts it on a tool
 
 ## gui/bars.js
-top bar, bottom bar, switching between the tools, the Modifiers menu, zoom, tooltips, the autosave note (47 functions, 484 lines)
+top bar, bottom bar, switching between the tools, the Modifiers menu, zoom, tooltips, the autosave note (47 functions, 487 lines)
 
 - `_advApply`: Turns the Modifiers on or off to match saved settings.
 - `_advClearToggles`: Turns the Modifiers button's arrow back.
@@ -2155,7 +2159,7 @@ Video Presets, what is drawn: dragging, resizing and rotating destinations, laye
 - `_vpSwallowClick`: Ignores the stray click that follows a drag
 
 ## gui/video-presets/layer-panel.js
-Video Presets, what is drawn: the Layer panel, the layer strip and the see-through view (35 functions, 380 lines)
+Video Presets, what is drawn: the Layer panel, the layer strip and the see-through view (35 functions, 383 lines)
 
 - `_fsGeomVizHTML`: Builds the small picture of how the source fits.
 - `_fsGeomVizRects`: Works out the boxes of the small fit picture.
@@ -2481,7 +2485,7 @@ the Asset Pack and the ZIP writer (4 functions, 294 lines)
 - `_zipBuild`: Packs text files into a ZIP, used for Excel files
 
 ## exports/windows.js
-the export windows and running an export (14 functions, 220 lines)
+the export windows and running an export (14 functions, 226 lines)
 
 - `_pdfConfirmExport`: Reads the Look Book window's ticks and starts the book
 - `_setPdfTheme`: Marks the light or dark choice in the Look Book window

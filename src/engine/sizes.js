@@ -54,7 +54,7 @@ function sizesSameBlend(p,a,b,stood){
 }
 /* THE way to change sizes: change() sets them; then the places, the combined screens, the layers, always in this order */
 function sizesChange(change){
-  const was=sizesPicture(), had={}; screens.forEach(function(s){ had[s.id]=s.w+'x'+s.h; }); change(); sizesPlace(was);
+  const was=sizesPicture(), had={}; screens.forEach(function(s){ had[s.id]=s.w+'x'+s.h; }); change(); _aoiFitAll(); sizesPlace(was);   /* 16mg-aoioff: an AOI never reaches past its destination */
   _szSettle(screens.filter(function(s){ return had[s.id]!==undefined&&had[s.id]!==s.w+'x'+s.h; }).map(function(s){ return s.id; }));
 }
 /* the canvas the show would have with these sizes ([{w,h}] for the destinations in their order; more than there are: they stand at the end, fewer: the strip is laid again):
@@ -172,6 +172,6 @@ function destSizing(sid){
   _szCut=_szMemory();   /* until the end: what is cut on the way comes back */
   return {
     to:function(w,h){ L.forEach(function(x){ x.s.w=x.s.id===sid?w:fit(x.w+w-w0); x.s.h=x.s.id===sid?h:fit(x.h+h-h0); }); sizesPlace(was,true); },
-    end:function(){ _szCut=null; sizesStand(was); if(parseInt(s0.w)!==w0||parseInt(s0.h)!==h0) _szSettle(L.map(function(x){ return x.s.id; })); }
+    end:function(){ _szCut=null; _aoiFitAll(); sizesStand(was);   /* 16mg-aoioff */ if(parseInt(s0.w)!==w0||parseInt(s0.h)!==h0) _szSettle(L.map(function(x){ return x.s.id; })); }
   };
 }

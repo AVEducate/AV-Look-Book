@@ -163,6 +163,12 @@ function openPdfExportModal(){
   set('pdf-opt-presets', o.includePresets);
   set('pdf-opt-summary', o.includeSummary);
   set('pdf-opt-aoi',     o.showAOI);
+  /* 16mg-aoioff: off means off. With AOI Overlays off no AOI prints, whatever the last export ticked: the tick is greyed and a note counts the show's AOIs that are not in effect */
+  { const _aoiOff = _advState.aoi !== 'shown'; let _aoiN = 0;
+    (presets || []).forEach(p => { Object.keys((p && p.aoi) || {}).forEach(k => { if (p.aoi[k] && p.aoi[k].enabled) _aoiN++; }); });
+    const aoiEl = document.getElementById('pdf-opt-aoi'); if (aoiEl) { aoiEl.disabled = _aoiOff; if (_aoiOff) aoiEl.checked = false; if (aoiEl.parentElement) aoiEl.parentElement.style.opacity = _aoiOff ? '.45' : ''; }
+    const note = document.getElementById('pdf-opt-aoi-note');
+    if (note) { note.textContent = (_aoiOff && _aoiN) ? ("AOI Overlays is off in Modifiers: the show's " + _aoiN + (_aoiN === 1 ? " AOI is" : " AOIs are") + " not in effect and will not print.") : ""; note.style.display = (_aoiOff && _aoiN) ? 'block' : 'none'; } }
   set('pdf-opt-crop',    o.showCrop);
   set('pdf-opt-blend',   o.showBlend != null ? o.showBlend : true);
   set('pdf-opt-dead',    o.showDead  != null ? o.showDead  : true);

@@ -174,7 +174,7 @@ Set up P01 first (destinations in the right order, blends, the background every 
 
 Two things follow the first preset in a different way:
 - A destination's **background** (colour, picture, clip or source, 4.7) and **rotation** (4.4) changed on P01 are the show-wide ones: every preset that has none of its own shows them at once, the presets that already exist too. Changed on any other preset they belong to that preset only. (A clip, a source or a BG name P01 had when you pressed **+ Preset** came along with the copy: it is the new preset's own.) A destination's **name** is one for the whole show: changed on any preset, it changes in every preset (4.4).
-- The **Modifiers** switches (AOI Overlays, Blend Zones, Dead Space, Free Position, LED; 4.2) are not part of any preset and are not saved in the show: they switch what you SEE and whether destinations can be dragged, on every preset at once, and each one stays the way you left it on this computer: closing the app, New Show and opening a show keep it.
+- The **Modifiers** switches (AOI Overlays, Blend Zones, Dead Space, Free Position, LED; 4.2) are not part of any preset and are not saved in the show: they switch what you SEE and whether destinations can be dragged, on every preset at once, and each one stays the way you left it on this computer: closing the app, New Show and opening a show keep it. AOI Overlays also switches whether a destination's AOI acts at all (off means off, 4.2).
 
 ### 4.1 The preset tile header
 
@@ -232,7 +232,7 @@ reaches each step sooner. Zooming the Advanced page magnifies the tile and never
 
 Five switches for the whole page (a tick shows what is on) and one action for this tile. A switch is not a setting of one preset: it shows on every preset, it is not saved in the show, and it stays the way you left it on this computer: closing and opening the app again, New Show, opening a show file, an example or a restored draft all keep it (build 16lh-mods; before, every switch started off when the app opened). In the desktop app every open show window follows a switch you flip in another one. Modifiers has nothing to do with the Simple / Advanced switch of the page. <!-- 16lu-modmenu -->The menu hangs under its button and is always as wide as its words, at every UI Size, also where the button is the gear alone (build 16lu-modmenu).
 
-- **AOI Overlays**: shows the Area of Interest tools on a selected destination.
+- **AOI Overlays**: the Area of Interest tools on a picked destination, and whether an AOI acts at all. Off means off (build 16mg): with it off every layer uses the whole destination, on the canvas and in the Look Book, and the AOI's box, markers and lines do not print; the Look Book window greys its AOI tick and says how many AOIs the show has that are not in effect. With it on, a layer's numbers (the chip, the Layer panel, the Look Book's layer lines) are counted inside the AOI, and an AOI never reaches past its destination: a size change trims it, and an older show is trimmed as it opens.
 - **Blend Zones**: lets you drag a destination sideways over its neighbour and shows the orange hatch with the overlap in pixels and percent, and the Blend Group's total size (e.g. 3240 × 1080) on a see-through dark chip at the group's bottom-right corner, drawn above the BG and every layer so it stays readable <!-- 16li-blendui -->(build 16li-blendui). <!-- 16li-fix -->The chip sits at the bottom-right corner of the whole group: in a top / bottom blend that is the bottom destination's corner, and the px number and the % sit at the right end of the zone (build 16li-fix).
 - **Dead Space**: shows the blue arrow and the gap between destinations in pixels and feet.
 - **Free Position**: lets you drag destinations anywhere, both axes, with red snap guides (hold Shift for no snap).
@@ -294,6 +294,8 @@ Nobody is pushed into a destination it was clear of, and the left and the top ed
 3. Hover the button group for **OFF**, **P** (paste), **C** (copy) and **↺** (back to the full destination).
 
 While an AOI is on, the destination's own corner handles are hidden.
+
+An AOI acts only while AOI Overlays is on (build 16mg, Omar: "off means off"): switch it off and every layer uses the whole destination again, on the canvas and in the Look Book, and the AOI prints nothing; the AOI itself stays in the show for the next time. With it on, a layer's numbers are counted inside the AOI, and an AOI never reaches past its destination: a smaller destination trims it, and an older show is trimmed as it opens.
 
 ### 4.3.1 Backdrops (build 16kx)
 
@@ -1059,7 +1061,7 @@ Everything that leaves the building sits in the top bar and stays there whicheve
 
 | Details | Adds |
 |---|---|
-| Show AOI markers + dimensions | The AOI box on the canvas and an "AOI 1280x720" line in the breakdown. |
+| Show AOI markers + dimensions | The AOI box on the canvas and an "AOI 1280x720" line in the breakdown. Greyed while AOI Overlays is off in Modifiers (off means off: no AOI prints then), with a note under it counting the show's AOIs that are not in effect. |
 | Show Crop and layer FX | Under each layer: the mask per side in pixels with the visible size it leaves, then opacity, flip, border, shadow. Long lines wrap, nothing is cut. |
 | Show Blend Zones | The overlaps on the canvas, a line per pair ("192 pixel overlap (10%)": the overlap along the blend, its width side by side, its height top / bottom, and that share of the smaller destination; build 16li-print) and the ultra-wide total of each blend group. A combined screen (4.4) prints as the canvas shows it whatever this tick says: one picture, the master's layers over every destination; in the Destination Breakdown a slave's column reads Blended with the master, the master's slot line its combined size, and Layer Resolutions leave the slave out. |
 | Show Dead Space | The gaps on the canvas and a line per gap in pixels and feet. |

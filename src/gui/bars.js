@@ -534,6 +534,7 @@ function toggleAdvFeature(feature){
   else delete s[feature];
   _advSave(s);
   if(feature === 'aoi')     document.body.classList.toggle('adv-hide-aoi',   !nowShown);
+  if(feature === 'aoi'){ aoiSwitchSet(nowShown); if(typeof scheduleRender === 'function') scheduleRender(); if(document.getElementById('layer-panel')&&typeof closeLayerPanel==='function') closeLayerPanel(); if(typeof fsPresetId!=='undefined'&&fsPresetId&&typeof renderFullscreen==='function') renderFullscreen(); }   /* 16mg-aoioff: off means off: the layers move; an open layer popup closes (it counts its frame when it opens), the Advanced panel is rebuilt */
   if(feature === 'blend')   document.body.classList.toggle('adv-hide-blend', !nowShown);
   if(feature === 'dead')    document.body.classList.toggle('adv-hide-dead',  !nowShown);
   if(feature === 'freePos') document.body.classList.toggle('adv-free-position', nowShown);
@@ -596,8 +597,10 @@ function _ledOn(){ return !!(document.body&&document.body.classList.contains('ad
 function _advCur(){ return _advNow(); }
 /* the four body classes, the menu ticks and the (gone since 16kq) status-bar mark from one stored-form object */
 function _advApply(s){
-  s=s||{}; var c=document.body.classList;
+  s=s||{}; var c=document.body.classList, _aoiWas=(typeof _aoiSwitch!=='undefined')&&!!_aoiSwitch;
   c.toggle('adv-hide-aoi', s.aoi!=='shown');
+  if(typeof aoiSwitchSet==='function') aoiSwitchSet(s.aoi==='shown');   /* 16mg-aoioff: the Engine knows; a change redraws */
+  if(_aoiWas!==(s.aoi==='shown')&&typeof scheduleRender==='function') scheduleRender();
   c.toggle('adv-hide-blend', s.blend!=='shown');
   c.toggle('adv-hide-dead', s.dead!=='shown');
   c.toggle('adv-free-position', s.freePos==='shown');

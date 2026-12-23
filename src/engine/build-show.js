@@ -13,7 +13,7 @@ function showBuild(rows,nPresets,nDsms){
 /* ── an open show changed in Quick Setup: what stays is changed in place, only the difference comes or goes ── */
 function destsKept(rows){
   rows.forEach(function(r,i){
-    const s=screens[i], was=s.name; s.w=r.w; s.h=r.h; if(!r.name) return; s.name=r.name;
+    const s=screens[i], was=s.name; s.w=r.w; s.h=r.h; _aoiFit(s.id);   /* 16mg-aoioff */ if(!r.name) return; s.name=r.name;
     if(!(r.bd&&!_bdIs(s))) _lbRenamedDest(was,r.name);   /* 16kx-r2fix: not one that turns into a backdrop: only ITS rows leave, not an AUX's of the old name */
     if(r.name!==was) _lbxOwnNamesGo('dest',s.id);   /* 16lc-vpaux (C1): renamed here, renamed in every preset */
   });

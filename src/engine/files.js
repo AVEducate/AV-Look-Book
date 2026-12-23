@@ -484,7 +484,7 @@ function _applyProjectText(text){
     // would otherwise write p.positions and instantly mark the load dirty.
     presets.forEach(p=>{ if(typeof initStripPositions==='function') initStripPositions(p.id); });
     _lbfOneName();   /* 16lc-vpfinish (D7, Omar: "Older shows: clean up names on open"): before the baseline, so it is no change and no Undo step */
-    try{ _cbOpen(); }catch(e){}   /* 16lg-blend (R2): every edge blend the show has stays separate screens until switched on; before the baseline */
+    try{ _cbOpen(); }catch(e){} try{ _aoiFitAll(); }catch(e){}   /* 16mg-aoioff: an AOI never reaches past its destination, mended before the baseline */   /* 16lg-blend (R2): every edge blend the show has stays separate screens until switched on; before the baseline */
     srcOrder=_srcOrderOpen(s.srcOrder);   /* 16lo-srcorder: a show of this build keeps its order; an older one starts from the order it shows today; before the baseline, so opening is no change */
     _resApproveSweep(true);   /* 16lq-approval */
     ioNums=_lbnNorm(s.ioNums); _lbnOpen(!!(s.ioNums&&typeof s.ioNums==='object'));   /* 16lc-vpcards-fix (E2, main session 2026-10-07: "opening an older show must NOT renumber anything it already shows"): the numbers kept, a file's colour, before the baseline */
@@ -657,7 +657,7 @@ function restoreAutoSave(){
         sel=null; selLayer=null;
         presets.forEach(function(pr){ if(pr&&pr.id&&typeof initStripPositions==='function') initStripPositions(pr.id); });
         _lbfOneName();   /* 16lc-vpfinish (D7): a draft opens the same way */
-        try{ _cbOpen(); }catch(e){}   /* 16lg-blend (R2): a draft opens the same way */
+        try{ _cbOpen(); }catch(e){} try{ _aoiFitAll(); }catch(e){}   /* 16mg-aoioff: an AOI never reaches past its destination, mended before the baseline */   /* 16lg-blend (R2): a draft opens the same way */
         srcOrder=_srcOrderOpen(s.srcOrder);   /* 16lo-srcorder */
         _resApproveSweep(true);   /* 16lq-approval */
         ioNums=_lbnNorm(s.ioNums); _lbnOpen(!!(s.ioNums&&typeof s.ioNums==='object'));   /* 16lc-vpcards-fix (E2): so do its numbers */
