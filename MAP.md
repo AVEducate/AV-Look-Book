@@ -1207,7 +1207,7 @@ Video Presets, what happens: the Video tab, importing files, playback, fades, le
 - `_lbvPlay`: Plays or pauses a clip in its card's picture
 
 ## architect/video-presets/advanced.js
-Video Presets, what happens: the Advanced page: opening, its canvas, its side panels and properties (32 functions, 232 lines)
+Video Presets, what happens: the Advanced page: opening, its canvas, its side panels and properties (32 functions, 233 lines)
 
 - `_fsApplyLook`: Shows the picked picture's colour settings on the canvas.
 - `_fsAssignLayer`: Puts a source on a layer and picks that layer.
@@ -1242,7 +1242,7 @@ Video Presets, what happens: the Advanced page: opening, its canvas, its side pa
 - `fsZoomBy`: Zooms the Advanced canvas in or out at the pointer
 - `fsZoomReset`: Puts the Advanced canvas back to 100%, centred
 
-## architect/video-presets/aux.js
+## architect/video-presets/aux-boxes.js
 Video Presets, what happens: AUX / DSM boxes and their panel (7 functions, 204 lines)
 
 - `_fsAssignAux`: Sets what an AUX shows in this preset.
@@ -1963,7 +1963,7 @@ Video Presets, what is drawn: the Video tab, importing files, playback, fades, l
 - `_lbvWave`: Draws a clip's sound as bars on its card
 
 ## gui/video-presets/advanced.js
-Video Presets, what is drawn: the Advanced page: opening, its canvas, its side panels and properties (35 functions, 474 lines)
+Video Presets, what is drawn: the Advanced page: opening, its canvas, its side panels and properties (35 functions, 475 lines)
 
 - `_bdFsRow`: Draws a backdrop's row in the Advanced page's right list
 - `_cbFsRow`: Draws a blended destination's greyed row in the Advanced layer list
@@ -2001,7 +2001,7 @@ Video Presets, what is drawn: the Advanced page: opening, its canvas, its side p
 - `renderFsPresetList`: Draws the preset cards on the Advanced page.
 - `renderFullscreen`: Draws the whole Advanced page: canvas, sources, presets, properties
 
-## gui/video-presets/aux.js
+## gui/video-presets/aux-boxes.js
 Video Presets, what is drawn: AUX / DSM boxes and their panel (4 functions, 83 lines)
 
 - `_lbqAuxSizeOk` ≈ _auxSizeOk: AUX Properties: refuses a typed size that is out of range
@@ -2089,7 +2089,7 @@ Video Presets, what is drawn: drawing the canvas, the preset rows and their boxe
 - `vMetrics`: Gives the Simple canvas its size and scale
 
 ## gui/video-presets/destination-panel.js
-Video Presets, what is drawn: Destination Properties, the blend window, resolution picker of a destination, approval pills (28 functions, 387 lines)
+Video Presets, what is drawn: Destination Properties, the blend window, resolution picker of a destination, approval pills (28 functions, 388 lines)
 
 - `_bdImgBtns`: Draws a backdrop's picture buttons: add, replace, remove
 - `_bdImgFromFile`: Reads a picked picture and shrinks it for the show file

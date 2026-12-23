@@ -13,7 +13,7 @@ adding a preset, changing a source (the colour). Not checked one by one yet.
 - **Reads a colour from the page's current look** (`_wireCssVar`, gui/helpers.js): `_wireResolveCyan`, exports/wire-sheet.js, `_wireResolveCyanRgb`, exports/wire-sheet.js
 - **Gives an output's cable its colour and line style by type** (`_wireDestEdgeStyle`, architect/wire/cables.js): `_cmMvEdgeStyle`, architect/wire/cables.js, `_wireAdvCustomDestEdgeStyle`, architect/wire/cables.js
 - **Sets a Quick Setup row's resolution, or all rows' when asked** (`qsApplyRes`, architect/video-presets/quick-setup.js): `qsCustomRes`, gui/video-presets/quick-setup.js, `qsResChange`, gui/video-presets/quick-setup.js
-- **Checks an AUX is no bigger than 3840 x 2160** (`_auxSizeOk`, engine/outputs.js): `_lbqAuxSizeOk`, gui/video-presets/aux.js
+- **Checks an AUX is no bigger than 3840 x 2160** (`_auxSizeOk`, engine/outputs.js): `_lbqAuxSizeOk`, gui/video-presets/aux-boxes.js
 - **Groups the destinations that overlap into blends** (`_bgGroups`, engine/canvas.js): `_rcBlendGroups`, architect/video-presets/canvas.js
 - **Builds an Excel file with one sheet, plus a cover** (`_buildXlsx`, exports/excel.js): `_buildXlsxMulti`, exports/excel.js
 - **Gives a destination or AUX its newly picked cable type's colour** (`_cmCable`, engine/outputs.js): `_cmCableRows`, engine/outputs.js
