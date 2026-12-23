@@ -2043,7 +2043,10 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   Escape in its turn (`_lbEscTop`, after the menu), a press outside, Undo / Redo (`_lbPanelsGone`), another show and the Advanced page
   opening or closing close the window; its own menu, a question and a note do not. The switch flips no picture: the picture is show
   data and shows with the switch off too; the switch arms the click. Help (Video Presets reference, "LED wall"), USER_MANUAL 4.2 and
-  4.2a. Checks: tests/more/led.js LD1 to LD8. The three example shows have no tile map, so their reference files did not change.
+  4.2a. Checks: tests/more/led.js LD1 to LD8, in tests/golden/flows.json since the full run of 2026-12-22 (as --golden writes them). Two
+  older checks list the menu's rows ("Narrow preset header: the Modifiers button keeps its tooltip…", "Modifiers: the preset tile button
+  reads MODIFIERS and hangs the menu…"): they are recorded in tests/more/replaced.json as changed on purpose, with what they say now. The
+  three example shows have no tile map, so their reference files did not change.
 
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
   interpolation filter toggles, upscale-factor notes, per-layer "sharp pixels", any licence mention.

@@ -3631,6 +3631,38 @@
   {
    "name": "Wire 16mb-cablering LX23: the cable key of Wire Advanced, on screen and printed, counts every cable of the page once; a type that is only the line around a destination is listed without a count",
    "ok": true
+  },
+  {
+   "name": "Video Presets 16mf-led LD1 (Omar 2026-12-22: \"add a new Modifier ... called LED\"): a fifth switch LED under View Overlays, remembered on this computer like the four (16lh-mods); it arms the click and draws nothing by itself",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mf-led LD2 (\"once a user turn on the modifier they then click on the screen and a similar window to the projection blends would pop up\"): with LED on a click on a destination picks it and opens the LED window beside its box, named after it, its size filled in, the tile boxes empty; with LED off the click only picks",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mf-led LD3 (the total \"locked out or greyed out to show the number is or isnt\"; \"when it does not match it AOI, when it match its EDID\"): the greyed total, its mark and the preview follow the typing; Apply keeps the map with the destination in one Undo step, Save lit, and the box is the LED picture in every preset: the lit tiles with the AOI edge and shade when they do not add up, the whole box when they do; its line reads the resolution, then the tiles; Undo and Redo",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mf-led LD4 (\"the current resolution in H x S also can be changed here\"): Destination Resolution in the LED window is the size everywhere, in the same Undo step as the map (Destination Properties' range: a size out of range, or a map with a part missing, is refused with a note and nothing is applied); all four tile boxes empty and Apply take the picture off",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mf-led LD5 (\"the destination should be a drop down like the rest of the program\"; \"destination name would change everywhere to match\"): the Destination menu is one of the program's menus, Custom… first, then the show's destinations with the one shown marked; a pick shows that destination, picked on the canvas; Custom… types a name that renames it everywhere in one Undo step; a name another output has is refused with \"Name in use\"; Undo closes the window",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mf-led LD6: Escape in its turn (the menu first, then the window), a press outside and leaving for the Advanced page or back close the LED window; its own menu does not; on the Advanced page the click opens it beside the tile's box",
+   "ok": true
+  },
+  {
+   "name": "Look Book 16mf-led LD7 (\"a mini visual LED that can be added to the AV Look Book\"): the canvas pictures carry the tiles in every preset and the Destinations page prints the tiles after the resolution; a saved show keeps the map and opens with the picture; the three example shows have no map",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mf-led LD8: the click that ends a destination drag, a corner handle and an AOI control open no LED window; the next click does",
+   "ok": true
   }
  ],
  "pageErrors": []
