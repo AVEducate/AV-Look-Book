@@ -174,7 +174,7 @@ Set up P01 first (destinations in the right order, blends, the background every 
 
 Two things follow the first preset in a different way:
 - A destination's **background** (colour, picture, clip or source, 4.7) and **rotation** (4.4) changed on P01 are the show-wide ones: every preset that has none of its own shows them at once, the presets that already exist too. Changed on any other preset they belong to that preset only. (A clip, a source or a BG name P01 had when you pressed **+ Preset** came along with the copy: it is the new preset's own.) A destination's **name** is one for the whole show: changed on any preset, it changes in every preset (4.4).
-- The **Modifiers** switches (AOI Overlays, Blend Zones, Dead Space, Free Position; 4.2) are not part of any preset and are not saved in the show: they switch what you SEE and whether destinations can be dragged, on every preset at once, and each one stays the way you left it on this computer: closing the app, New Show and opening a show keep it.
+- The **Modifiers** switches (AOI Overlays, Blend Zones, Dead Space, Free Position, LED; 4.2) are not part of any preset and are not saved in the show: they switch what you SEE and whether destinations can be dragged, on every preset at once, and each one stays the way you left it on this computer: closing the app, New Show and opening a show keep it.
 
 ### 4.1 The preset tile header
 
@@ -230,13 +230,27 @@ reaches each step sooner. Zooming the Advanced page magnifies the tile and never
 
 ### 4.2 The MODIFIERS ▾ menu
 
-Four switches for the whole page (a tick shows what is on) and one action for this tile. A switch is not a setting of one preset: it shows on every preset, it is not saved in the show, and it stays the way you left it on this computer: closing and opening the app again, New Show, opening a show file, an example or a restored draft all keep it (build 16lh-mods; before, every switch started off when the app opened). In the desktop app every open show window follows a switch you flip in another one. Modifiers has nothing to do with the Simple / Advanced switch of the page. <!-- 16lu-modmenu -->The menu hangs under its button and is always as wide as its words, at every UI Size, also where the button is the gear alone (build 16lu-modmenu).
+Five switches for the whole page (a tick shows what is on) and one action for this tile. A switch is not a setting of one preset: it shows on every preset, it is not saved in the show, and it stays the way you left it on this computer: closing and opening the app again, New Show, opening a show file, an example or a restored draft all keep it (build 16lh-mods; before, every switch started off when the app opened). In the desktop app every open show window follows a switch you flip in another one. Modifiers has nothing to do with the Simple / Advanced switch of the page. <!-- 16lu-modmenu -->The menu hangs under its button and is always as wide as its words, at every UI Size, also where the button is the gear alone (build 16lu-modmenu).
 
 - **AOI Overlays**: shows the Area of Interest tools on a selected destination.
 - **Blend Zones**: lets you drag a destination sideways over its neighbour and shows the orange hatch with the overlap in pixels and percent, and the Blend Group's total size (e.g. 3240 × 1080) on a see-through dark chip at the group's bottom-right corner, drawn above the BG and every layer so it stays readable <!-- 16li-blendui -->(build 16li-blendui). <!-- 16li-fix -->The chip sits at the bottom-right corner of the whole group: in a top / bottom blend that is the bottom destination's corner, and the px number and the % sit at the right end of the zone (build 16li-fix).
 - **Dead Space**: shows the blue arrow and the gap between destinations in pixels and feet.
 - **Free Position**: lets you drag destinations anywhere, both axes, with red snap guides (hold Shift for no snap).
+- **LED**: with it on, a click on a destination opens the LED window beside it (4.2a). The switch arms the click; the LED picture itself stays with the show, switch on or off. <!-- 16mf-led -->
 - **Fit Canvas**: slides this preset so its top-left destination sits at 0,0 and trims the canvas. If nothing needs trimming it tells you so.
+
+### 4.2a The LED window <!-- 16mf-led -->
+
+Switch **LED** on in MODIFIERS ▾ and click a destination: the LED window opens beside it, in the blend window's style. From the top:
+
+- **Destination**: the destination you clicked, as a menu like the program's name menus. **Custom…** (first) puts a name box in its place: type the new name and press Enter, and the destination is renamed everywhere (a name another output has is refused with "Name in use"; Esc puts the old words back). The other rows are the show's destinations: pick one and the window shows that one, picked on the canvas too.
+- **Destination Resolution**: the destination's size, H × V in one row. A change here is the same change as in Destination Properties: the same range (67 to 7680 px), the same "Destinations can't overlap" / "Create Blend Zone?" rules, in every preset.
+- **Pixel H × V**: the pixels of one tile, across and down (192 × 192).
+- **Columns** and **Rows**: how many tiles across and down, each on its own row.
+- **Total Resolution**: greyed, worked out by the program as you type (pixels × columns, pixels × rows). The line under it says what it means: green **✓ 1920 × 1080 · the destination's EDID** when it adds up to the destination; red **AOI · 1920 × 960 lit inside 1920 × 1080 · 120 px short down** when it does not. The preview at the top shows the same: the destination's frame, the lit tiles inside it, and the AOI's red edge and shade when they do not fill it.
+- **Apply** (or Enter in any box): one Undo step. The tile map is saved with the destination, in the show file, for every preset; the destination's box is the LED picture from then on, in Simple, in Advanced, in the preset thumbnails and in the Look Book's canvas pictures, with its line reading the resolution first, then the tiles: `1920x1080 · 10 × 5 tiles at 192 × 216 each`. The Look Book's Destinations page prints the same after the resolution. A tile map needs all four numbers; leave all four empty and Apply to take the picture off.
+
+Esc, the ✕ or a click outside close the window; Undo and leaving for the Advanced page (or back) close it too. A destination that has a tile map shows it with LED off as well; a member of one combined screen shows the combined picture instead.
 
 ### 4.3 Destinations on the canvas
 

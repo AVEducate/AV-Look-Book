@@ -289,7 +289,7 @@ function _exportPDF0(_returnHtml){
         <td>${_esc(s.connectorType || '')}</td>
         <td class="io-name-cell">${_esc(s.name || '')}</td>
         <td>${_esc(_sysDeviceRaw(s)==='Custom'?(s.customType||''):_sysDeviceRaw(s))}</td>
-        <td${_rfTd(s.refresh)}>${(s.w && s.h) ? (s.w + '×' + s.h) : ''}${_esc(_rfLb(s.w && s.h, s.refresh))}</td>
+        <td${_rfTd(s.refresh)}>${(s.w && s.h) ? (s.w + '×' + s.h) : ''}${_esc(_rfLb(s.w && s.h, s.refresh))}${_ledOf(s) ? ' \u00b7 ' + _esc(_ledWords(_ledOf(s))) : ''}</td>
         <td class="io-notes-cell">${_esc(s.notes || '')}</td>
       </tr>`);
     });

@@ -584,3 +584,65 @@ function _lbxRemoveDest(sid){
   const info=_sysGetRowEntity('dest',sid);
   _sysConfirmModal({title:'Delete '+(info.kindLabel||'Row'),bodyHtml:_lbxDelBody('dest',info),confirmLabel:'Delete',destructive:true,onConfirm:function(){ deleteScreen(sid); }});
 }
+
+/* ══ 16mf-led: the LED window's handlers (gui/video-presets/destination-panel.js draws it). Apply = one Undo step: the size through the
+   Engine's _sysSetMeta (the no-overlap guard may put it back, then nothing else is applied, as Destination Properties does), the tile map
+   through destLed. A name typed after Custom… goes through _sysSetMeta too (a used name is refused with the app's "Name in use"). ══ */
+function closeLedPopup(){
+  const p=document.getElementById('led-popup');
+  if(p){ const nb=p.querySelector('#led-name'); if(nb) _ledNameDone(nb,true); p.remove(); }
+  if(typeof _sysActiveMenu!=='undefined'&&_sysActiveMenu&&_sysActiveMenu.trigger&&_sysActiveMenu.trigger.id==='led-dd') _sysCloseMenu();
+  document.removeEventListener('mousedown',_ledOutsideClick);
+}
+function _ledOutsideClick(e){
+  const pop=document.getElementById('led-popup'); if(!pop) return;
+  const t=e.target; if(!t||pop.contains(t)) return;
+  if(t.closest&&(t.closest('.sys-dd')||t.closest('#dlg-overlay')||t.closest('.sys-modal-overlay'))) return;   /* its own menu, a question or a note: the window stays */
+  closeLedPopup();
+}
+function _ledKey(e){ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); _ledApply(); } }
+function _ledSelKey(e){ if(e.key==='Enter'||e.key===' '||(e.key==='ArrowDown'&&e.altKey)){ e.preventDefault(); e.stopPropagation(); e.currentTarget.click(); } }
+/* a row of the Destination menu */
+function _ledPick(trigger,opt){
+  const pop=document.getElementById('led-popup'); if(!pop) return;
+  if(opt&&opt.custom){ _ledNameBox(); return; }
+  const pid=pop.dataset.pid, sid=opt?opt.value:''; if(!sid||!screens.some(function(x){ return x.id===sid; })) return;
+  if(!(sel&&sel.pid===pid&&sel.sid===sid)){ try{ hideMoveSymbol(); }catch(e){} doSelect(pid,sid); }
+  openLedPopup(pid,sid);
+}
+function _ledNameKey(e){
+  e.stopPropagation();   /* the menu trigger under it hears nothing (Space would open the menu) */
+  if(e.key==='Enter'){ e.preventDefault(); _ledNameDone(e.target,true); }
+  else if(e.key==='Escape'){ e.preventDefault(); _ledNameDone(e.target,false); }
+}
+function _ledNameDone(inp,commit){
+  if(!inp||inp._ledDone) return; inp._ledDone=true;
+  const dd=document.getElementById('led-dd'), pop=document.getElementById('led-popup'); if(!dd||!pop) return;
+  const cur=dd.dataset.ledCur||'', v=String(inp.value||'').trim(), sid=pop.dataset.sid;
+  const s=screens.find(function(x){ return x.id===sid; });
+  let name=cur;
+  if(commit&&s&&v&&v!==cur){
+    if(!_kzOutNameRefused(s,v)){ _sysWithUndo(function(){ _sysSetMeta('dest',sid,'name',v); }); scheduleAutoSave(); scheduleRender(); name=s.name||v; }
+  }
+  _ledNameWords(name);
+}
+function _ledSay(msg){ if(typeof showAlert==='function') showAlert({variant:'warning',title:'LED Wall',message:msg}); }
+function _ledApply(){
+  const pop=document.getElementById('led-popup'); if(!pop) return;
+  const pid=pop.dataset.pid, sid=pop.dataset.sid, s=screens.find(function(x){ return x.id===sid; }); if(!s) return;
+  const r=_ledRead(pop), cw=parseInt(s.w,10)||0, ch=parseInt(s.h,10)||0, W=r.dw||cw, H=r.dh||ch, bad=[];
+  if(W<67||W>7680) bad.push('Width can be 67 to 7680 px'); if(H<67||H>_lbMaxH()) bad.push('Height can be 67 to '+_lbMaxH()+' px');   /* Destination Properties' range (16lm-whcheck, 16ln-anysize) */
+  if(bad.length){ _ledSay(bad.join('. ')+'. The size stays '+cw+' \u00d7 '+ch+' px.'); return; }
+  if((r.px||r.py||r.cols||r.rows)&&!r.l){ _ledSay('A tile map needs all four: the tile\u2019s pixels across and down, the columns and the rows. Leave all four empty to take the LED picture off.'); return; }
+  const led=r.l?{px:r.px,py:r.py,cols:r.cols,rows:r.rows}:null;
+  let changed=false, back=false;
+  _sysWithUndo(function(){
+    if(W!==cw||H!==ch){ _sysSetMeta('dest',sid,'resolution',W+'x'+H); if((parseInt(s.w,10)||0)!==W||(parseInt(s.h,10)||0)!==H) back=true; else changed=true; }   /* the no-overlap guard may have put it back */
+    if(!back&&destLed(s,led)) changed=true;
+  });
+  if(changed){ scheduleAutoSave(); scheduleRender(); }
+  openLedPopup(pid,sid);   /* the window shows the destination as it stands now, where it was */
+  if(back) return;
+  const tip=document.getElementById('led-tip'), l=_ledOf(s);
+  if(tip){ tip.classList.add('led-done'); tip.textContent=l?('Applied \u00b7 '+(s.name||'')+' keeps a '+l.cols+' \u00d7 '+l.rows+' tile map'+(_ledFits(s,l)?'':', drawn as an AOI inside it')):('Applied \u00b7 the LED picture is off'); }
+}

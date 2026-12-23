@@ -391,7 +391,7 @@ rules for any name: next free default name, clashes, capitals, length, refusing 
 - `homeSetScreenName` ✎: Renames a destination everywhere, refusing a name already used
 
 ## engine/outputs.js
-destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (111 functions, 711 lines)
+destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D / A / M numbers, add, duplicate, delete, hide, notes, approval, backdrops and their feet / inches (116 functions, 735 lines)
 
 - `_auxSizeOk`: Checks an AUX is no bigger than 3840 x 2160
 - `_auxSizeRefused`: Refuses a size too big for an AUX, with a message
@@ -463,6 +463,10 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `_lbnSortOut`: Puts outputs in number order; switched off now
 - `_lbsOutOffVP` ✎ ≈ _lbDelOutAll: Takes an output off Video Presets; I/O Patch or Wire keeps it
 - `_lbsVpOff`: Lists the outputs taken off Video Presets only
+- `_ledFits`: do the tiles add up to the destination's size? (then they are its EDID; else the lit tiles are an AOI inside it)
+- `_ledOf`: the destination's tile map read whole ({px,py,cols,rows,tw,th}), or null when it has none or a part is missing (16mf-led)
+- `_ledOffWords`: by how much the lit tiles miss the destination: 192 px short down, 64 px over across
+- `_ledWords`: the one line printed after a resolution: 26 × 7 tiles at 192 × 192 each
 - `_mvFirstRec`: MV 1 as every show starts with it
 - `_mvOne` ✎: Every show keeps one multiviewer
 - `_mvPicCycle`: Switches a multiviewer to its next picture, one Undo step
@@ -494,6 +498,7 @@ destinations, AUX / DSM, multiviewers and I/O-only outputs as records: size, D /
 - `_wireSetNodeColor` ✎: Changes the colour of a destination or AUX
 - `addDSM` ✎: Adds an AUX or DSM, turned on in every preset
 - `deleteScreen` ✎: Deletes a destination from the whole show, never the last one
+- `destLed` ✎: writes a destination's tile map (or takes it off), the Save light on; true when something changed
 - `destNotesSet` ✎: The notes of a destination, one Undo step
 - `destToPlace` ✎: A destination's row dragged to another place in the table: the new order, every preset a clean strip
 - `destsSetAll` ✎: Set for all in the Destinations title: cable type, resolution or type for every destination on the patch
@@ -1087,7 +1092,7 @@ I/O Patch, what happens: the Backup window (8 functions, 35 lines)
 - `_ioBkRemove`: Removes a pair from the Backup window's list
 
 ## architect/io-patch/edit.js
-I/O Patch, what happens: picking and typing on cards and rows, Set for all, reset, renaming boxes (29 functions, 328 lines)
+I/O Patch, what happens: picking and typing on cards and rows, Set for all, reset, renaming boxes (29 functions, 329 lines)
 
 - `_bdAskMake`: Asks before the Type menu turns a destination into a backdrop
 - `_ioAdvApplyToAll`: Set for all in Advanced: gives one pick to every row
@@ -1129,7 +1134,7 @@ I/O Patch, what happens: the card grid (5 functions, 131 lines)
 - `_sysRender`: Redraws the I/O Patch page; adds a multiviewer when none exists
 
 ## architect/listens.js
-when the Engine says something happened, this is who reacts: the one link from the Engine to the tools and the screen (6 functions, 79 lines)
+when the Engine says something happened, this is who reacts: the one link from the Engine to the tools and the screen (6 functions, 80 lines)
 
 - `_lbDownload`: Hands a file to the browser as a download
 - `_lbHears`: Who reacts to each sentence of the Engine: the one link from the rules to the tools and the screen
@@ -1269,7 +1274,7 @@ Video Presets, what happens: BG colours, pictures, clips and a SOURCE as BG (16 
 - `triggerScreenImageUpload`: Asks for a picture and makes it the background or logo
 
 ## architect/video-presets/canvas.js
-Video Presets, what happens: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows (18 functions, 313 lines)
+Video Presets, what happens: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows (18 functions, 319 lines)
 
 - `_copiedNameNow`: The name a copied preset's source has in the show today
 - `_copiedNamesNow`: Gives a preset about to be pasted the names of today
@@ -1291,7 +1296,7 @@ Video Presets, what happens: drawing the canvas, the preset rows and their boxes
 - `showMoveSymbol`: Shows the move arrows on a destination
 
 ## architect/video-presets/destination-panel.js
-Video Presets, what happens: Destination Properties, the blend window, resolution picker of a destination, approval pills (24 functions, 543 lines)
+Video Presets, what happens: Destination Properties, the blend window, resolution picker of a destination, approval pills (33 functions, 600 lines)
 
 - `_bdFmtBox`: Rewrites a typed backdrop size the way it was understood
 - `_bdProps`: Opens a backdrop's Destination Properties and saves what is changed
@@ -1300,11 +1305,20 @@ Video Presets, what happens: Destination Properties, the blend window, resolutio
 - `_blendPopupEsc`: Closes the blend window when you press Escape
 - `_bzpCb`: Flips the One combined screen switch in the blend window
 - `_lbxRemoveDest`: Remove button of a destination: opens the delete window
+- `_ledApply`: Apply: one Undo step for the size (the Engine's _sysSetMeta, the no-overlap guard may put it back) and the tile map (destLed), then the window is rebuilt and says what it kept
+- `_ledKey`: Enter in a box of the LED window applies
+- `_ledNameDone`: the name box is left: a new name renames the destination everywhere through the Engine (a used name is refused), then the words come back
+- `_ledNameKey`: keys in the name box: Enter renames, Escape puts the words back; nothing reaches the trigger under it
+- `_ledOutsideClick`: a press outside the LED window closes it; its own menu, a question or a note do not
+- `_ledPick`: a row of the Destination menu: Custom… opens the name box, a destination is picked on the canvas and shown in the window
+- `_ledSay`: the LED window's own warning (a size out of range, a tile map with a part missing)
+- `_ledSelKey`: Enter, Space or Alt + Down on the Destination trigger opens its menu
 - `_refreshBlendPopup`: Reopens the blend window so its numbers are up to date
 - `_spApplyEnd`: Saves the EDID note box and ends the undo step
 - `_spTool`: Copies, pastes or resets a destination's size, position or rotation
 - `breakBlend`: Breaks a blend by pushing the destinations apart, closes the window
 - `closeBlendPopup`: Closes the blend window
+- `closeLedPopup`: closes the LED window (a name still being typed is taken first), its menu and its outside-click listener
 - `closeModal`: Closes the Add Destination window
 - `closeResWarn`: Closes the unusual resolution warning
 - `closeScreenPanel`: Closes Destination Properties
@@ -1324,7 +1338,7 @@ Video Presets, what happens: the Display output window (1 functions, 4 lines)
 - `_dispToggle`: The Display button: opens or closes the output window
 
 ## architect/video-presets/drag.js
-Video Presets, what happens: dragging, resizing and rotating destinations, layers and AOI with the pointer, snap guides (17 functions, 548 lines)
+Video Presets, what happens: dragging, resizing and rotating destinations, layers and AOI with the pointer, snap guides (18 functions, 550 lines)
 
 - `_bdDragBlocked`: Puts a drag back when it would overlap a backdrop
 - `_fsCanvasDragOver`: Highlights where a dragged source would land on the canvas.
@@ -1333,6 +1347,7 @@ Video Presets, what happens: dragging, resizing and rotating destinations, layer
 - `_fsPointerZoom`: Gives the zoom a drag on the Advanced canvas must use
 - `_fsSrcDragStart`: Starts dragging a source card out of the left panel.
 - `_homeTrySnap`: Works out where a dragged destination snaps to its neighbours
+- `_ledAfterDrag`: true for the rest of the input task after a destination drag ended, so the click that follows opens no LED window
 - `presetDragEnd`: Tidies up after a preset row is dragged
 - `presetDragOver`: Shows where a dragged preset row will land
 - `presetDragStart`: Starts dragging a preset row and dims it
@@ -1561,7 +1576,7 @@ Wire, what happens: routers, switchers, converters, network switches, the I/O pa
 - `_wtlUpload`: Lets the user pick a picture and puts it on a tool
 
 ## gui/bars.js
-top bar, bottom bar, switching between the tools, the Modifiers menu, zoom, tooltips, the autosave note (46 functions, 480 lines)
+top bar, bottom bar, switching between the tools, the Modifiers menu, zoom, tooltips, the autosave note (47 functions, 484 lines)
 
 - `_advApply`: Turns the Modifiers on or off to match saved settings.
 - `_advClearToggles`: Turns the Modifiers button's arrow back.
@@ -1584,6 +1599,7 @@ top bar, bottom bar, switching between the tools, the Modifiers menu, zoom, tool
 - `_lbUNPages`: Says which pages are open: Wire, I/O Patch, Advanced
 - `_lbqTabTip`: Shows a page tab's full name when it is cut off
 - `_lbrTabWheel`: The mouse wheel scrolls a long row of page tabs
+- `_ledOn`: is Modifiers › LED on in this window (body class adv-led)?
 - `_mountSegThumbs`: Places the sliding highlight on every switch on screen
 - `_pageCopyBtnHTML`: Draws the copy-page button on a page tab
 - `_pageTabStyle`: Gives page tabs one look in Wire and I/O Patch
@@ -1816,7 +1832,7 @@ I/O Patch, what is drawn: the card grid (10 functions, 85 lines)
 - `_sysGlobalRowHtml`: Draws the Set for all row of the Simple table
 
 ## gui/keys.js
-Escape, shortcut keys, focus, leaving a text box (29 functions, 217 lines)
+Escape, shortcut keys, focus, leaving a text box (29 functions, 218 lines)
 
 - `_fsEscBusy`: Says whether Escape is already taken by a window or box.
 - `_fsEscProbe`: Checks whether Escape belongs to an open window or a box.
@@ -1849,7 +1865,7 @@ Escape, shortcut keys, focus, leaving a text box (29 functions, 217 lines)
 - `_wireOwnsKeys`: Stops Video Presets keys while Wire or I/O Patch is open
 
 ## gui/menus.js
-dropdown menus and pickers more than one tool uses: opening, placing, closing, keyboard in a menu (16 functions, 342 lines)
+dropdown menus and pickers more than one tool uses: opening, placing, closing, keyboard in a menu (16 functions, 344 lines)
 
 - `_auxKindOf`: Says if a resolution menu belongs to an AUX
 - `_lbMenuIco`: Draws a menu row's icon, or its coloured dot
@@ -2016,7 +2032,7 @@ Video Presets, what is drawn: BG colours, pictures, clips and a SOURCE as BG (18
 - `_fuWcRows`: Builds the Made in Wire part of the source list
 
 ## gui/video-presets/canvas.js
-Video Presets, what is drawn: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows (52 functions, 908 lines)
+Video Presets, what is drawn: drawing the canvas, the preset rows and their boxes, fitting the Simple canvas, the move arrows (53 functions, 918 lines)
 
 - `_bdBox`: Draws a backdrop on the canvas
 - `_cbBadge`: Spreads the background's name tag over the combined screen
@@ -2036,6 +2052,7 @@ Video Presets, what is drawn: drawing the canvas, the preset rows and their boxe
 - `_lbnSync`: Shrinks each preset's header until everything in it fits
 - `_lbnWatch`: Fits the preset headers again when the canvas width changes
 - `_lbrInnerPos`: Places a destination's picture so it prints correctly
+- `_ledBoxHTML`: the destination's face as its LED tiles, inline styles only: the whole box when they add up, else the lit part with the AOI's red edge and the rest shaded
 - `_lfxChipParts`: Draws a layer's opacity, flip, border and shadow
 - `_lfxRgba`: Mixes an opacity into a colour for drawing
 - `_lsTopTag`: Writes the top layer's number in front of a destination's resolution
@@ -2072,7 +2089,7 @@ Video Presets, what is drawn: drawing the canvas, the preset rows and their boxe
 - `vMetrics`: Gives the Simple canvas its size and scale
 
 ## gui/video-presets/destination-panel.js
-Video Presets, what is drawn: Destination Properties, the blend window, resolution picker of a destination, approval pills (19 functions, 305 lines)
+Video Presets, what is drawn: Destination Properties, the blend window, resolution picker of a destination, approval pills (28 functions, 387 lines)
 
 - `_bdImgBtns`: Draws a backdrop's picture buttons: add, replace, remove
 - `_bdImgFromFile`: Reads a picked picture and shrinks it for the show file
@@ -2085,7 +2102,15 @@ Video Presets, what is drawn: Destination Properties, the blend window, resoluti
 - `_cbRotTip`: Explains why rotation is off for a blended destination
 - `_cbSwitchHTML`: Draws the One combined screen switch in the blend window
 - `_kzAddNameRefused`: Refuses a used name in the Add Destination window
+- `_ledDestOptions`: the rows of the LED window's Destination menu: Custom… first, then every destination of the show
+- `_ledNameBox`: Custom…: a name box in place of the Destination menu's words
+- `_ledNameWords`: the Destination menu's words back in place of the name box, and the header's name
+- `_ledNum`: one box of the LED window as a whole number above 0, else 0
+- `_ledPopupHTML`: the LED window's markup: header, preview, Destination menu, Destination Resolution, Pixel H × V, Columns, Rows, greyed Total Resolution with its mark, Apply
+- `_ledPreviewSync`: the greyed total, its green / red mark and the preview follow every keystroke in the LED window
+- `_ledRead`: every box of the LED window, and the tile map they make when all four are filled
 - `_positionBlendPopup`: Places the blend window beside its blend zone
+- `_positionLedPopup`: puts the LED window beside the destination's box on screen, flipped left or kept on screen when there is no room
 - `_spAspectSync`: Updates the aspect ratio shown in Destination Properties
 - `_spFlash`: Shows a short answer on a row, like Copied or Pasted
 - `_spInstallExtras`: Adds the tools, aspect and EDID note to Destination Properties
@@ -2093,6 +2118,7 @@ Video Presets, what is drawn: Destination Properties, the blend window, resoluti
 - `_spSizeOk`: Refuses a size outside 67 to 7680 pixels and says so
 - `_spToolsHTML`: Draws a row's copy, paste and reset buttons
 - `openBlendPopup`: Opens the blend window for two overlapping destinations
+- `openLedPopup`: opens the LED window beside a destination's box (or rebuilds it in place), in the blend window's style
 
 ## gui/video-presets/display.js
 Video Presets, what is drawn: the Display output window (13 functions, 126 lines)
@@ -2414,7 +2440,7 @@ the I/O Patch Excel (3 functions, 163 lines)
 - `_sysExportIOExcel`: Builds and downloads the I/O Patch as an Excel file
 
 ## exports/look-book.js
-the Look Book (PDF) (16 functions, 1420 lines)
+the Look Book (PDF) (16 functions, 1444 lines)
 
 - `_bdBreakdownCol`: Draws a backdrop's column in the Look Book's Destination Breakdown
 - `_bgExportInfo`: Describes a destination's BG for the Look Book and Excel

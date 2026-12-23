@@ -76,6 +76,12 @@ function screenClick(e,pid,sid){
   // pressing Delete afterwards couldn't find a destination to remove.)
   if(selLayer){selLayer=null;scheduleRender();_tableSyncLayerSel();}
 
+  if(typeof _ledOn==='function'&&_ledOn()&&!_bdIsId(sid)){   /* 16mf-led: with Modifiers › LED on, the click picks the destination and opens its LED window beside it (not after a drag, not from a handle or an AOI control) */
+    if(e.target.closest('.rh')||e.target.closest('.aoi-box')||e.target.closest('.aoi-actions')) return;
+    if(!(sel&&sel.pid===pid&&sel.sid===sid)){ hideMoveSymbol(); window._lbSelFromCanvas=true; try{ doSelect(pid,sid); } finally { window._lbSelFromCanvas=false; } }
+    if(!_ledDragEnd) openLedPopup(pid,sid,e);
+    return;
+  }
   if(sel&&sel.pid===pid&&sel.sid===sid){
     // Second click on already-selected screen — toggle move symbol
     if(_moveSel&&_moveSel.sid===sid&&_moveSel.pid===pid){

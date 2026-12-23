@@ -306,11 +306,13 @@ function _sysOpenDropdown(trigger){
   else if(field==='bk-primary'||field==='bk-backup') opts=_ioBkOptions(field);   // 16ix: the Backup window's pickers
   else if(field==='fs-speed') opts=_fsSpeedOptions(currentVal);   /* 16kf */
   else if(field==='io-add') opts=_lbAddOptions(trigger.dataset.sysKind);   /* 16lo-addback */
+  else if(field==='led-dest') opts=_ledDestOptions(trigger);   /* 16mf-led: the LED window's Destination menu (Custom… renames everywhere, then the show's destinations) */
   else if(field==='fs-fit') opts=[{value:'fit',label:'Scale to fit',meta:'bars if needed'},{value:'fill',label:'Scale to fill',meta:'crops the overflow'},{value:'stretch',label:'Stretch',meta:'to the layer box'},{value:'native',label:'1:1 native',meta:'overflow cut'}];   // 16ie: Geometry resize mode
   else return;
   const menu=document.createElement('div');
   menu.className='sys-dd';
   if(/^bk-/.test(field)) menu.style.zIndex='1200';   // 16ix: above the Backup window
+  if(field==='led-dest'){ menu.style.zIndex='10000'; menu.classList.add('led-dd'); }   /* 16mf-led: above the LED window (.bzp, z 9999) */
   // 16gq: I/O Patch menus line up with their column (Omar's diagram): name / connector / resolution bodies take
   // exactly the header's width; the type menu stays wider than its compact header so label + meta sit on one line.
   // Wire's cable button shares this opener but its card field is ~90px, so it keeps the free-width behaviour.

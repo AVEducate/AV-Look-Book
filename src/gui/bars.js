@@ -537,6 +537,7 @@ function toggleAdvFeature(feature){
   if(feature === 'blend')   document.body.classList.toggle('adv-hide-blend', !nowShown);
   if(feature === 'dead')    document.body.classList.toggle('adv-hide-dead',  !nowShown);
   if(feature === 'freePos') document.body.classList.toggle('adv-free-position', nowShown);
+  if(feature === 'led')     document.body.classList.toggle('adv-led', nowShown);   /* 16mf-led: with it on, a click on a destination opens its LED window (the tile picture itself is show data and shows either way) */
   // Free Position: when turning OFF, PRESERVE p.positions in memory
   // and just trigger a re-render. Custom positions (whether set here
   // or in Engineer Mode) survive. Toggling back ON shows them again.
@@ -565,7 +566,7 @@ function _advReflectBtn(){
   // Dot signals when ANY advanced feature is actively shown.
   // All features default OFF — dot only lights when user opts in.
   const s = _advCur();   /* 16lh-mods */
-  const anyActive = (s.aoi === 'shown') || (s.blend === 'shown') || (s.dead === 'shown') || (s.freePos === 'shown');
+  const anyActive = (s.aoi === 'shown') || (s.blend === 'shown') || (s.dead === 'shown') || (s.freePos === 'shown') || (s.led === 'shown');   /* 16mf-led */
   const btn = document.getElementById('tb-adv');
   if(btn) btn.classList.toggle('has-active', anyActive);
 }
@@ -586,8 +587,11 @@ function _advNow(){
   if(!c.contains('adv-hide-blend')) s.blend='shown';
   if(!c.contains('adv-hide-dead')) s.dead='shown';
   if(c.contains('adv-free-position')) s.freePos='shown';
+  if(c.contains('adv-led')) s.led='shown';   /* 16mf-led */
   return s;
 }
+/* 16mf-led: is the LED switch on in this window? (read by the destination click; the Engine never asks) */
+function _ledOn(){ return !!(document.body&&document.body.classList.contains('adv-led')); }
 /* the switches as the menu and a flip read them: the window's own on the desktop, the stored value on the phone (as before) */
 function _advCur(){ return _advNow(); }
 /* the four body classes, the menu ticks and the (gone since 16kq) status-bar mark from one stored-form object */
@@ -597,6 +601,7 @@ function _advApply(s){
   c.toggle('adv-hide-blend', s.blend!=='shown');
   c.toggle('adv-hide-dead', s.dead!=='shown');
   c.toggle('adv-free-position', s.freePos==='shown');
+  c.toggle('adv-led', s.led==='shown');   /* 16mf-led */
   _advReflectMenu();
   _advReflectBtn();
 }

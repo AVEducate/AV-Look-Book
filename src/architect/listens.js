@@ -70,7 +70,7 @@ function _lbHears(what,a,b,c,d,e){
 }
 /* the Layer panel stands open on a destination that just became a backdrop: it closes */
 function _lbPanelGoneWith(sid){ var lp=document.getElementById('layer-panel'); if(lp&&lp.dataset&&lp.dataset.sid===sid){ try{ closeLayerPanel(); }catch(e){} } }
-function _lbPanelsGone(){ ['layer-panel','screen-panel','dsm-panel'].forEach(function(id){ var _p=document.getElementById(id); if(_p) _p.remove(); }); closeColorPop(); }
+function _lbPanelsGone(){ ['layer-panel','screen-panel','dsm-panel'].forEach(function(id){ var _p=document.getElementById(id); if(_p) _p.remove(); }); closeColorPop(); closeLedPopup(); }   /* 16mf-led: the LED window would show the destination that is gone */
 function _lbDownload(blob,filename){
   const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=filename; a.style.display='none'; document.body.appendChild(a);
   a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
@@ -81,5 +81,6 @@ function _lbDownload(blob,filename){
 function _lbOtherShow(){
   _fsPauseAll(); _fsWantPlay={}; _fsTlKey=''; _fsStrips={}; _copiedPreset=null; _copiedRenames=[]; _lfxClip={}; _spClip={size:null,pos:null,rot:null}; _fsLookClip={}; _lbEscOrig=null; window._pdfOpts=undefined;
   _wireState.selectedNodes=new Set(); _wireState.selectedEdgeKey=null; _wireState.editingPageId=null; _sysResClipboard=null; pagesToTop();
+  closeLedPopup();   /* 16mf-led */
 }
 function _lbPreviewsStop(){ document.querySelectorAll('video.fs-prev').forEach(function(v){ try{ v.pause(); }catch(e){} }); }

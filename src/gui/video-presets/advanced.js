@@ -90,6 +90,7 @@ function _fsPanelHTML(){
 }
 
 function openFullscreen(pid){
+  if(typeof closeLedPopup==='function') closeLedPopup();   /* 16mf-led: the LED window sat beside a box of the other page */
   if(typeof _wayNoteClear==='function') _wayNoteClear();   /* 16kt-note */
   fsPresetId=pid;
   if(typeof _topbarMeasureHeight==='function') _topbarMeasureHeight();   // 16ht: the overlay hangs under the header like Wire / I/O Patch

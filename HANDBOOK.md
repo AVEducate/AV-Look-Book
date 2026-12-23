@@ -2012,6 +2012,39 @@ numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn`
   the Look Book's I/O pages"): they are recorded in `tests/more/replaced.json` as changed on purpose, with what they say now. The full gate on
   178ae59 passed (2026-12-22 15:50: SMOKE: PASS, 875 of 875 flows checks, the three example shows the same as their reference files).
 
+- **16mf-led** (2026-12-22, build 16mf on the split app; search `16mf-`). Omar, with a reference picture of an LED processor's output
+  panel: "add a new Modifier ... called LED, once a user turn on the modifier they then click on the screen and a similar window to the
+  projection blends would pop up"; the window from top to bottom: the destination's name as "a drop down like the rest of the program
+  has already" (a new name typed there "would change everywhere to match"), "the current resolution in H x S ... call that tab the
+  Destination Resolution", "the Pixl H x V so example user could put in 192x192", "Colum x Rows ... on there own rows", "the total
+  Resolution ... locked out or greyed out to show the number is or isnt", "then an apply button at the bottom". He saw a mock-up first
+  (backups/mockups/led-modifier/, not in the repo) and answered: the mini LED picture IS the destination's picture in Video Presets, in
+  every preset from then on; the box's line reads the resolution first, "so that stay in the same place every time", then "26 x 7 tiles
+  at 192 x 192 each"; a total that does not add up is an AOI, one that does is the EDID; then "look good, lets build it to test".
+  Built: a fifth switch, LED, under View Overlays (`_advCur` key `led`, body class `adv-led`, remembered on this computer like the four,
+  16lh-mods; `_ledOn`). With it on, a click on a destination (Simple or Advanced; not a backdrop, not a corner handle or an AOI control,
+  not the click that ends a drag: `_ledAfterDrag`) picks it and opens the LED window beside its box (`openLedPopup`, the blend window's
+  `.bzp` style under its own class `led`; the window stays in place when it is rebuilt). Its Destination menu is one of the program's
+  menus (`_sysOpenDropdown` field `led-dest`, `_ledDestOptions`: Custom… first, then the show's destinations with the one shown marked;
+  `_ledPick` shows another one and picks it on the canvas); Custom… puts a name box in the trigger (`_ledNameBox`), Enter or leaving the
+  box renames the destination everywhere through `_sysSetMeta('dest', id, 'name')` in one Undo step (a name another output has is
+  refused with the app's "Name in use", `_kzOutNameRefused`; Escape puts the words back). The boxes update the greyed Total Resolution,
+  its mark (green "✓ 1920 × 1080 · the destination's EDID", red "AOI · 1920 × 960 lit inside 1920 × 1080 · 120 px short down") and the
+  preview on every keystroke (`_ledPreviewSync`). Apply, or Enter in a box (`_ledApply`), is one Undo step: the size goes through
+  `_sysSetMeta('dest', id, 'resolution')` (Destination Properties' range, 16lm-whcheck / 16ln-anysize, said in the window's own note;
+  the no-overlap guard may put it back, and then nothing else is applied, as Destination Properties does) and the tile map through the
+  Engine's `destLed` (`s.led = {px, py, cols, rows}`, saved with the show like its size, never per preset; all four or none: a map with
+  a part missing is refused with a note, all four empty takes the picture off). From then on the destination's box IS the LED picture,
+  in every preset, on the Advanced page, in the preset thumbnails and in the Look Book's canvas pictures (`_ledBoxHTML` inside
+  `_rcScreenBox`, inline styles only: the lit tiles as two gradients, cols × rows cells; when they add up, the whole box; when they do
+  not, the lit part with the AOI's red edge and the rest of the box under the AOI's shade; under the BG name, the layers and the labels;
+  not on a member of one combined screen, which is one picture). Its line reads `1920x1080 · 10 × 5 tiles at 192 × 216 each`
+  (`_ledWords`; cut with … in a box too narrow for it), and the Look Book's Destinations page prints the same after the resolution.
+  Escape in its turn (`_lbEscTop`, after the menu), a press outside, Undo / Redo (`_lbPanelsGone`), another show and the Advanced page
+  opening or closing close the window; its own menu, a question and a note do not. The switch flips no picture: the picture is show
+  data and shows with the switch off too; the switch arms the click. Help (Video Presets reference, "LED wall"), USER_MANUAL 4.2 and
+  4.2a. Checks: tests/more/led.js LD1 to LD8. The three example shows have no tile map, so their reference files did not change.
+
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
   interpolation filter toggles, upscale-factor notes, per-layer "sharp pixels", any licence mention.
 

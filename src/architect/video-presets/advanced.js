@@ -57,6 +57,7 @@ function _fsLbcAdd(sec){
 }
 
 function closeFullscreen(){
+  closeLedPopup();   /* 16mf-led */
   hideMoveSymbol();
   document.getElementById('fs-overlay').style.display='none';
   fsPresetId=null;

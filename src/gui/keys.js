@@ -64,6 +64,7 @@ function _lbEscTop(){
     [q('.shared-res-dd'), function(){ closeSharedResPicker(); }],
     [g('wire-router-menu'), null],
     [g('blend-popup'), function(){ closeBlendPopup(); }],
+    [g('led-popup'), function(){ closeLedPopup(); }],   /* 16mf-led */
     [q('#dlg-overlay.show'), function(){ var cb=q('#dlg-overlay #dlg-cancel'); if(cb) cb.click(); else _dlgCancel(); }],
     [q('.sys-modal-overlay'), null],
     [g('qs-modal'), function(){ closeQS(); }],

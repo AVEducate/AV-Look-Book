@@ -919,3 +919,34 @@ function _lbDestDim(v,dim){
   if(isNaN(n)||n<=0) return def;
   return Math.max(67,Math.min(max,n));
 }
+/* ══ 16mf-led (Omar 2026-12-22, the LED modifier: "this should create a mini visual LED that can be added to the AV Look Book"): a destination
+   may carry a tile map, s.led = {px, py, cols, rows} (one tile's pixels across and down, how many tiles across and down), saved with the show
+   like its size, an Undo step like any edit, never per preset. _ledOf reads it whole or not at all (a map with a 0 or a blank is no map);
+   _ledFits says whether the tiles add up to the destination's size (then the tiles ARE its EDID; when they do not, the lit tiles are drawn
+   as an AOI inside it, red edge and shade); _ledWords is the one line every place prints after the resolution ("26 × 7 tiles at 192 × 192
+   each"); _ledOffWords says by how much the tiles miss. destLed writes it (nothing = the map comes off). The Engine only holds the data. ══ */
+function _ledOf(s){
+  var l=s&&s.led; if(!l||typeof l!=='object') return null;
+  var px=parseInt(l.px,10)||0, py=parseInt(l.py,10)||0, c=parseInt(l.cols,10)||0, r=parseInt(l.rows,10)||0;
+  if(!(px>0&&py>0&&c>0&&r>0)) return null;
+  return {px:px,py:py,cols:c,rows:r,tw:px*c,th:py*r};
+}
+function _ledFits(s,l){ l=l||_ledOf(s); if(!l) return true; return l.tw===(parseInt(s.w,10)||0)&&l.th===(parseInt(s.h,10)||0); }
+function _ledWords(l){ return l?(l.cols+' \u00d7 '+l.rows+' tiles at '+l.px+' \u00d7 '+l.py+' each'):''; }
+function _ledOffWords(s,l){
+  l=l||_ledOf(s); if(!l) return '';
+  var w=parseInt(s.w,10)||0, h=parseInt(s.h,10)||0, p=[];
+  if(l.tw!==w) p.push((l.tw<w?(w-l.tw)+' px short':(l.tw-w)+' px over')+' across');
+  if(l.th!==h) p.push((l.th<h?(h-l.th)+' px short':(l.th-h)+' px over')+' down');
+  return p.join(', ');
+}
+/* the write: led = {px,py,cols,rows}, whole numbers above 0, or nothing = the tile map comes off. true = the destination changed */
+function destLed(s,led){
+  if(!s) return false;
+  var l=_ledOf({led:led}), was=_ledOf(s);
+  if(!l&&!was){ if(s.led!==undefined) delete s.led; return false; }
+  if(l&&was&&l.px===was.px&&l.py===was.py&&l.cols===was.cols&&l.rows===was.rows) return false;
+  if(l) s.led={px:l.px,py:l.py,cols:l.cols,rows:l.rows}; else delete s.led;
+  _isDirty=true; lbSay('show whether it is saved');
+  return true;
+}

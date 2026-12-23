@@ -341,6 +341,9 @@ function _homeTrySnap(nx, ny, sw, sh, sid, pid, threshold, shiftHeld, excludeSid
   return {x: Math.round(snappedX), y: Math.round(snappedY), guideX, guideY};
 }
 
+/* 16mf-led: true for the rest of this input task after a destination drag ended, so the click that follows the mouse-up opens no window */
+var _ledDragEnd=false;
+function _ledAfterDrag(){ _ledDragEnd=true; setTimeout(function(){ _ledDragEnd=false; },0); }
 function startHomeScreenDrag(e,pid,sid,sc){
   const _fsZ=_fsPointerZoom(e);   // 16hx
   const freeMode = document.body.classList.contains('adv-free-position');
@@ -449,6 +452,7 @@ function startHomeScreenDrag(e,pid,sid,sc){
     window.removeEventListener('mousemove', mv);
     window.removeEventListener('mouseup', up);
     const _cbW=_cbHold; _cbHold=false;   /* 16lg-blend-fix (D1) */
+    if(didDrag) _ledAfterDrag();   /* 16mf-led: the click that ends a drag opens no LED window */
 
     // 2026-06-04: in Free Position mode, if the drag created any NEW
     // overlapping pair involving the dragged screen (or its group),

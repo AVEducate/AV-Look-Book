@@ -342,3 +342,102 @@ function _spSizeOk(pop,s){
   if(typeof showAlert==='function') showAlert({variant:'warning',title:'Size out of range',message:msg,onConfirm:back,onCancel:back});
   return false;
 }
+
+/* ══ 16mf-led (Omar 2026-12-22): the LED window. With Modifiers › LED on, a click on a destination opens it beside the box, in the blend
+   window's style (.bzp, 16ll-blendpop; its own class .led for the five-column grid). Top: the destination, a menu like the program's name
+   menus (Custom… first: a new name typed here renames the destination everywhere; then the show's destinations: picking another shows that
+   one here). Then Destination Resolution (H × V in one row, the size everywhere, as the blend window's Resolution row), Pixel H × V (one tile,
+   one row), Columns and Rows (each its own row), Total Resolution (greyed, worked out: pixels × columns, pixels × rows) with its mark under it:
+   green "✓ 4992 × 1344 · the destination's EDID" when it adds up, red "AOI · 4992 × 1152 lit inside 4992 × 1344 · 192 px short down" when it
+   does not. The preview above draws the destination's frame and the lit tiles the way the canvas draws them. Apply saves (the architect's
+   _ledApply). This file only draws and reads the boxes; nothing here writes the show. ══ */
+var _LED_PREV_W=276, _LED_PREV_H=96;
+function openLedPopup(pid,sid,ev){
+  if(ev&&ev.stopPropagation) ev.stopPropagation();
+  const was=document.getElementById('led-popup'), keep=(was&&was.dataset.pid===pid)?{left:was.style.left,top:was.style.top}:null;   /* Apply, a pick in the menu: the window stays where it is */
+  closeLedPopup();
+  const s=screens.find(function(x){ return x.id===sid; }), p=presets.find(function(x){ return x.id===pid; }); if(!s||!p||_bdIs(s)) return;
+  const popup=document.createElement('div'); popup.className='bzp led'; popup.id='led-popup'; popup.dataset.pid=pid; popup.dataset.sid=sid;
+  popup.onclick=function(e){ e.stopPropagation(); };
+  popup.innerHTML=_ledPopupHTML(p,s,_ledOf(s));
+  document.body.appendChild(popup);
+  _ledPreviewSync(popup);
+  if(keep&&keep.left){ popup.style.left=keep.left; popup.style.top=keep.top; } else _positionLedPopup(pid,sid,popup);
+  setTimeout(function(){ document.addEventListener('mousedown',_ledOutsideClick); },0);   /* deferred so the click that opened it does not close it */
+}
+function _ledPopupHTML(p,s,l){
+  const nm=_esc(s.name||''), code=_esc(p.code||''), w=parseInt(s.w,10)||0, h=parseInt(s.h,10)||0;
+  const box=function(id,v,lab,min){ return '<input type="number" min="'+(min===0?0:1)+'" id="'+id+'" value="'+(v===''||v===null||v===undefined?'':v)+'" aria-label="'+lab+'" oninput="_ledPreviewSync()" onkeydown="_ledKey(event)">'; };
+  return ''
+    +'<div class="pm-hdr"><div class="pm-strip"></div><h3>LED Wall</h3><span class="pm-meta" id="led-meta" title="'+code+' \u00b7 '+nm+'">'+code+' \u00b7 '+nm+'</span><div class="pm-dot"></div>'
+      +'<button class="pm-close" onclick="closeLedPopup()" title="Close the LED window" aria-label="Close the LED window"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="4" x2="20" y2="20"></line><line x1="20" y1="4" x2="4" y2="20"></line></svg></button></div>'
+    +'<div class="bzp-prev"><div class="led-frame" id="led-frame"><div class="led-grid" id="led-grid"></div></div><div class="led-cap" id="led-cap"></div></div>'
+    +'<div class="bzp-sec"><i></i>Destination <span>\u00b7 name everywhere</span></div>'
+    +'<div class="led-sel" id="led-dd" role="button" tabindex="0" aria-haspopup="menu" aria-label="Destination: pick another, or Custom\u2026 to rename this one everywhere" data-sys-field="led-dest" data-sys-id="'+_esc(s.id)+'" data-sys-value="'+_esc(s.id)+'" onclick="_sysOpenDropdown(this)" onkeydown="_ledSelKey(event)">'
+      +'<span class="led-sel-name" id="led-dd-name">'+nm+'</span><span class="led-sel-chev">\u25be</span></div>'
+    +'<div class="bzp-block"><div class="bzp-sec"><i></i>Resolution <span>\u00b7 all presets</span></div>'
+      +'<div class="bzp-grid"><label class="bzp-lbl" for="led-dw">Destination Resolution</label>'+box('led-dw',w,'Destination width (px)')+'<span class="bzp-x">\u00d7</span>'+box('led-dh',h,'Destination height (px)')+'<span class="bzp-unit">PX</span></div></div>'
+    +'<div class="bzp-block"><div class="bzp-sec"><i></i>LED Tiles <span>\u00b7 what the wall is built of</span></div>'
+      +'<div class="bzp-grid">'
+        +'<label class="bzp-lbl" for="led-px">Pixel H \u00d7 V</label>'+box('led-px',l?l.px:'','Tile pixels across')+'<span class="bzp-x">\u00d7</span>'+box('led-py',l?l.py:'','Tile pixels down')+'<span class="bzp-unit">PX</span>'
+        +'<label class="bzp-lbl" for="led-cols">Columns</label>'+box('led-cols',l?l.cols:'','Columns of tiles',0)+'<span></span><span></span><span class="bzp-unit">TILES</span>'
+        +'<label class="bzp-lbl" for="led-rows">Rows</label>'+box('led-rows',l?l.rows:'','Rows of tiles',0)+'<span></span><span></span><span class="bzp-unit">TILES</span>'
+        +'<label class="bzp-lbl" for="led-tw">Total Resolution</label><input type="number" id="led-tw" disabled aria-label="Total width, worked out"><span class="bzp-x">\u00d7</span><input type="number" id="led-th" disabled aria-label="Total height, worked out"><span class="bzp-unit">PX</span>'
+        +'<div class="led-mark" id="led-mark" aria-live="polite"></div>'
+      +'</div></div>'
+    +'<button type="button" class="pm-btn-primary is-orange led-apply" id="led-apply" onclick="_ledApply()">Apply</button>'
+    +'<div class="bzp-tip" id="led-tip">Apply saves the tile map with the destination: its box is the LED picture in every preset and in the Look Book. Empty Columns and Rows and Apply to take it off.</div>';
+}
+/* the boxes as typed: a whole number above 0, else 0 */
+function _ledNum(pop,id){ const el=pop.querySelector('#'+id); if(!el) return 0; const t=String(el.value||'').trim(); if(t==='') return 0; const v=parseInt(t,10); return (isFinite(v)&&v>0)?v:0; }
+function _ledRead(pop){
+  const dw=_ledNum(pop,'led-dw'), dh=_ledNum(pop,'led-dh'), px=_ledNum(pop,'led-px'), py=_ledNum(pop,'led-py'), cols=_ledNum(pop,'led-cols'), rows=_ledNum(pop,'led-rows');
+  return {dw:dw,dh:dh,px:px,py:py,cols:cols,rows:rows,l:(px&&py&&cols&&rows)?{px:px,py:py,cols:cols,rows:rows,tw:px*cols,th:py*rows}:null};
+}
+/* the greyed total, its mark and the preview follow every keystroke */
+function _ledPreviewSync(pop){
+  pop=pop||document.getElementById('led-popup'); if(!pop||!pop.querySelector) return;
+  const r=_ledRead(pop), l=r.l, dw=r.dw, dh=r.dh, ok=!l||(l.tw===dw&&l.th===dh);
+  const tw=pop.querySelector('#led-tw'), th=pop.querySelector('#led-th'); if(tw) tw.value=l?l.tw:''; if(th) th.value=l?l.th:'';
+  const mark=pop.querySelector('#led-mark');
+  if(mark){ mark.className='led-mark'+(l?(ok?' ok':' off'):''); mark.textContent=!l?'':(ok?('\u2713 '+dw+' \u00d7 '+dh+' \u00b7 the destination\u2019s EDID'):('AOI \u00b7 '+l.tw+' \u00d7 '+l.th+' lit inside '+dw+' \u00d7 '+dh+' \u00b7 '+_ledOffWords({w:dw,h:dh},l))); }
+  const fr=pop.querySelector('#led-frame'), g=pop.querySelector('#led-grid'), cap=pop.querySelector('#led-cap');
+  const sc=Math.min(_LED_PREV_W/Math.max(dw,l?l.tw:0,1), _LED_PREV_H/Math.max(dh,l?l.th:0,1));
+  if(fr){ fr.style.width=Math.max(8,Math.round(dw*sc))+'px'; fr.style.height=Math.max(8,Math.round(dh*sc))+'px'; fr.className='led-frame'+((l&&!ok)?' miss':''); }
+  if(g){ if(l){ g.style.display=''; g.style.width=Math.max(2,Math.round(l.tw*sc))+'px'; g.style.height=Math.max(2,Math.round(l.th*sc))+'px'; g.style.backgroundSize=(100/l.cols)+'% '+(100/l.rows)+'%'; g.className='led-grid'+(ok?'':' miss'); } else g.style.display='none'; }
+  if(cap) cap.textContent=l?(dw+' \u00d7 '+dh+' \u00b7 '+_ledWords(l)):((dw&&dh)?(dw+' \u00d7 '+dh+' \u00b7 no tile map yet'):'');
+}
+/* beside the destination's box (the one on screen: Simple or Advanced), as the blend window sits beside its zone; flipped left, kept on screen */
+function _positionLedPopup(pid,sid,popup){
+  const roots=((typeof fsPresetId!=='undefined'&&fsPresetId)?['#fs-canvas ','#fs-overlay ']:['#canvas-area ']).concat(['']);   /* the page in front first: the Simple canvas keeps its boxes under the Advanced page */
+  const boxes=[].concat.apply([],roots.map(function(r){ return Array.prototype.slice.call(document.querySelectorAll(r+'.screen-box[data-pid="'+pid+'"][data-sid="'+sid+'"]')); }));
+  const box=boxes.find(function(b){ const r=b.getBoundingClientRect(); return r.width>0&&r.height>0&&r.bottom>0&&r.top<window.innerHeight; });
+  if(!box){ popup.style.left='50%'; popup.style.top='50%'; popup.style.transform='translate(-50%,-50%)'; return; }
+  const r=box.getBoundingClientRect();
+  popup.style.left=(r.right+12)+'px'; popup.style.top=r.top+'px';
+  const pr=popup.getBoundingClientRect();
+  if(pr.right>window.innerWidth-12) popup.style.left=(r.left-pr.width-12)+'px';
+  const left=parseInt(popup.style.left,10); if(isNaN(left)||left<12) popup.style.left='12px';
+  if(pr.bottom>window.innerHeight-12) popup.style.top=(window.innerHeight-pr.height-12)+'px';
+  if(parseInt(popup.style.top,10)<12) popup.style.top='12px';
+}
+/* the Destination menu's rows: Custom… first, then every destination of the show (a backdrop has no video, so it is not here) */
+function _ledDestOptions(trigger){
+  const opts=[{value:'__custom__',label:'Custom\u2026',custom:true,meta:'rename it everywhere'}];
+  (Array.isArray(screens)?screens:[]).forEach(function(s){ if(!s||_bdIs(s)) return; const l=_ledOf(s); opts.push({value:s.id,label:s.name||s.id,meta:l?(l.cols+' \u00d7 '+l.rows+' tiles'):((parseInt(s.w,10)||0)+' \u00d7 '+(parseInt(s.h,10)||0))}); });
+  return opts;
+}
+/* Custom…: a name box in place of the menu's words (Enter or leaving the box renames the destination everywhere: the architect's _ledNameDone) */
+function _ledNameBox(){
+  const dd=document.getElementById('led-dd'), nm=document.getElementById('led-dd-name'); if(!dd||!nm) return;
+  const cur=nm.textContent; dd.dataset.ledCur=cur;
+  dd.innerHTML='<input type="text" id="led-name" class="led-sel-input" maxlength="60" value="'+_esc(cur)+'" aria-label="New name for this destination, used everywhere" onclick="event.stopPropagation()" onkeydown="_ledNameKey(event)" onblur="_ledNameDone(this,true)"><span class="led-sel-chev">\u23ce</span>';
+  const inp=document.getElementById('led-name'); try{ inp.focus(); inp.select(); }catch(e){}
+}
+/* the words back in place of the name box, and the header's name */
+function _ledNameWords(name){
+  const dd=document.getElementById('led-dd'), pop=document.getElementById('led-popup'); if(!dd) return;
+  dd.innerHTML='<span class="led-sel-name" id="led-dd-name">'+_esc(name)+'</span><span class="led-sel-chev">\u25be</span>'; delete dd.dataset.ledCur;
+  const meta=document.getElementById('led-meta'), p=pop?presets.find(function(x){ return x.id===pop.dataset.pid; }):null;
+  if(meta){ meta.textContent=_esc(p?(p.code||''):'')+' \u00b7 '+name; meta.title=meta.textContent; }
+}

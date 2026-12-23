@@ -3449,3 +3449,27 @@ body:not(.is-mobile) #io-page-tabs,body:not(.is-mobile) #wire-page-tabs{scrollba
    Welcome window's buttons do: the grey edge (#5d6778), a lighter face, the words as they are. Desktop only. */
 body:not(.is-mobile) #qs-modal .pm-btn-primary:hover,body:not(.is-mobile) #qs-modal .pm-btn-cancel:hover,body:not(.is-mobile) #qs-modal .pm-btn-primary:active,body:not(.is-mobile) #qs-modal .pm-btn-cancel:active{color:var(--text) !important;border-color:#5d6778 !important;filter:none !important}
 body:not(.is-mobile) #qs-modal .pm-btn-primary:hover::before,body:not(.is-mobile) #qs-modal .pm-btn-cancel:hover::before,body:not(.is-mobile) #qs-modal .pm-btn-primary:active::before,body:not(.is-mobile) #qs-modal .pm-btn-cancel:active::before{background:linear-gradient(180deg,#272e3a 0%,#1d232d 100%) !important;filter:none !important}
+/* ══ 16mf-led (2026-12-22): the LED window (.bzp.led: the blend window's class with a wider unit column) and its Destination menu trigger.
+   The canvas picture (.screen-led, .screen-led-mask) is drawn with inline styles, so the Look Book's canvas pictures carry it without a rule
+   here; these rules hold no word of the Look Book's collector list (_pdfExtractCanvasCss: so the preview's short-fall class is `miss`,
+   never `aoi`). Nothing glows (16lz-noglow). ══ */
+.bzp.led .bzp-grid{grid-template-columns:minmax(0,1fr) 64px 12px 64px 34px}
+.bzp.led .bzp-lbl{white-space:normal;line-height:1.2}
+.bzp.led .bzp-prev{flex-direction:column;gap:7px;padding:12px}
+.bzp.led .bzp-grid input[disabled]{opacity:.45;color:var(--text2)}
+.led-sel{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;font-size:12px;font-weight:600;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:4px;background:var(--n-track);color:var(--text);cursor:pointer;box-shadow:inset 2px 2px 4px rgba(0,0,0,.5);font-family:var(--font-mono);margin-bottom:2px}
+.led-sel:hover,.led-sel.menu-open,.led-sel:focus-visible{border-color:#5d6778;outline:none}
+.led-sel-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.led-sel-chev{color:var(--text3);font-size:10px;flex:0 0 auto}
+.led-sel-input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--text);font:inherit;padding:0}
+.sys-dd.led-dd .sys-dd-item.custom .item-meta{text-transform:none;letter-spacing:0;font-weight:500}
+.led-frame{position:relative;background:#0d0e0f;border:1px solid #2b313b;box-sizing:border-box;overflow:hidden}
+.led-frame.miss::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:1;pointer-events:none}
+.led-grid{position:absolute;left:0;top:0;z-index:2;box-sizing:border-box;background-color:#102029;background-image:linear-gradient(to right,#1d2128 1px,transparent 1px),linear-gradient(to bottom,#1d2128 1px,transparent 1px);box-shadow:inset -1px -1px 0 #1d2128}
+.led-grid.miss{outline:2px solid #e03333;outline-offset:-2px}
+.led-cap{font-size:10px;color:var(--text3);font-family:var(--font-mono);letter-spacing:.02em;text-align:center}
+.led-mark{grid-column:1 / -1;font-size:10px;font-weight:800;letter-spacing:.06em;margin:-1px 0 2px;text-transform:uppercase;min-height:12px}
+.led-mark.ok{color:var(--n-green)}
+.led-mark.off{color:#e03333}
+.bzp.led .led-apply{width:100%;margin-top:14px}
+.bzp.led .bzp-tip.led-done{color:var(--n-green);text-align:center}

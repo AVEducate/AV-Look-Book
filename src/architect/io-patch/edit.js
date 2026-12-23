@@ -180,6 +180,7 @@ function _sysIoDestRename(el){
 function _sysHandlePick(trigger,opt){
   const ds=(trigger&&trigger.dataset)||{}; const k=ds.sysKind||'', f=ds.sysField||'';
   if(f==='io-add'){ _lbAddPick(k,opt); return; }   /* 16lo-addback */
+  if(f==='led-dest'){ _ledPick(trigger,opt); return; }   /* 16mf-led: showing another destination is no edit; Custom… opens the name box */
   if(_lbfWcK(k)){ _lbfWcPick(trigger,opt); return; }   /* 16lc-vpfinish (D4): a Wire > Advanced hand-made card's menu: one Undo step */
   if(f==='refresh'&&opt&&opt.custom){ _rfAsk(trigger); return; }   /* 16kz-refresh (R2): Refresh › Custom… types in place; nothing is written yet */
   if(f==='connector'&&opt&&opt.custom){ if(ds.wireOrigin==='1') _wireConnAsk(trigger); else _sysConnAsk(trigger); return; }   /* 16kw-r2: on a Wire card too */   /* 16kw-menus: Connector › Custom… asks in the cell; nothing is written yet */

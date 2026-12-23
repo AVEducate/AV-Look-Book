@@ -614,9 +614,10 @@ function _rcScreenBox(p,s,pos,sc,bgF){
     +'<div class="rh rh-br" onmousedown="startResize(event,\''+sid+'\',\'br\')"></div>';
   const lblSz=Math.max(8,Math.round(ih*0.1));
   const resSz=Math.max(6,Math.round(ih*0.07));
+  const _ledL=_cbR?null:_ledOf(s), ledHtml=_ledL?_ledBoxHTML(s,_ledL,_ledFits(s,_ledL)):'';   /* 16mf-led: the box IS the LED picture (not on a member of one combined screen: that is one picture) */
   const labels=showMode==='show'
     ?'<div class="screen-lbl" style="font-size:'+lblSz+'px">'+_esc(getScreenName(p.id,s.id))+'</div>'
-     +'<div class="screen-res" style="font-size:'+resSz+'px">'+_lsTopTag(p,s)+s.w+'x'+s.h+(mainRot?' '+mainRot+'\u00b0':'')+resWarn+'</div>':'';
+     +'<div class="screen-res" style="font-size:'+resSz+'px'+(_ledL?';max-width:calc(100% - 6px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis':'')+'">'+_lsTopTag(p,s)+s.w+'x'+s.h+(mainRot?' '+mainRot+'\u00b0':'')+(_ledL?' \u00b7 '+_esc(_ledWords(_ledL)):'')+resWarn+'</div>':'';   /* 16mf-led (Omar: the resolution first, "so that stay in the same place every time", then the tiles) */
   // Rotated inner wrapper — sized at raw dims, centered on outer box,
   // rotated so its bounding box equals the effective dims.
   const innerStyle=(_lbBookDraw?_lbrInnerPos(iw,ih,mainRot):('position:absolute;left:50%;top:50%;width:'+iw+'px;height:'+ih+'px;'
@@ -628,7 +629,7 @@ function _rcScreenBox(p,s,pos,sc,bgF){
     +' onmousedown="startHomeScreenDrag(event,\''+pid+'\',\''+sid+'\','+sc+')"'
     +' style="position:absolute;left:'+vx+'px;top:'+vy+'px;width:'+vw+'px;height:'+vh+'px;overflow:visible'+((_cbR&&_cbR.role==='s')?';background:transparent" title="'+_esc(_cbSlaveTip(p,s,_cbR)):'')+'">'   /* 16lg-blend (R4): a slave's box is see-through, the master's picture shows */
     +'<div class="screen-inner" style="'+innerStyle+'">'
-    +((_cbR&&_cbR.role==='m')?_cbSlicesHTML(p,s,_cbR.g,sc):'')+labels+(_cbR?((_cbR.role==='m')?_cbBadge(bgBadge,p,s,_cbR.g,sc):''):bgBadge)+chips+aoiOverlay
+    +((_cbR&&_cbR.role==='m')?_cbSlicesHTML(p,s,_cbR.g,sc):'')+ledHtml+labels+(_cbR?((_cbR.role==='m')?_cbBadge(bgBadge,p,s,_cbR.g,sc):''):bgBadge)+chips+aoiOverlay
     +'</div>'
     +resizeHandles+((_cbR&&_cbR.role==='m')?_cbLayersHTML(p,s,lnums,iw,ih,sc):'')
     +(!aoiData?'<div class="aoi-actions inactive" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">'
@@ -638,6 +639,19 @@ function _rcScreenBox(p,s,pos,sc,bgF){
       +'<button class="aoi-btn main activate" onclick="event.stopPropagation();toggleAOI(\''+pid+'\',\''+sid+'\')" title="Activate AOI" aria-label="Activate AOI">A</button>'
       +'</div>':'')
     +'</div>';
+}
+/* 16mf-led: the destination's face as its LED wall. The lit tiles are cols × rows cells drawn with two gradients (a 120 × 60 wall costs
+   one element): the whole box when they add up to its size; when they do not, the lit part only, with the AOI's red edge, the rest of
+   the box under the AOI's shade (Omar: "when it does not match it AOI, when it match its EDID"). Inline styles only: the Look Book's
+   canvas pictures and the Display copy the markup, not the stylesheet. Under the BG name (z 2), the layers (z 3) and the labels (z 9). */
+function _ledBoxHTML(s,l,ok){
+  const w=parseInt(s.w,10)||1, h=parseInt(s.h,10)||1;
+  const fw=ok?100:Math.min(100,l.tw/w*100), fh=ok?100:Math.min(100,l.th/h*100);
+  const grid='position:absolute;left:0;top:0;width:'+(+fw.toFixed(3))+'%;height:'+(+fh.toFixed(3))+'%;z-index:1;box-sizing:border-box;pointer-events:none;'
+    +'background-color:rgba(16,32,41,.88);background-image:linear-gradient(to right,#1d2128 1px,transparent 1px),linear-gradient(to bottom,#1d2128 1px,transparent 1px);'
+    +'background-size:'+(100/l.cols)+'% '+(100/l.rows)+'%;box-shadow:inset -1px -1px 0 #1d2128'+(ok?'':';outline:2px solid #e03333;outline-offset:-2px');
+  return (ok?'':'<div class="screen-led-mask" style="position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.45);pointer-events:none"></div>')
+    +'<div class="screen-led" data-tiles="'+l.cols+'x'+l.rows+'" style="'+grid+'"></div>';
 }
 /* Warning mark for a dead-space gap over 500 px (from the old renderFsDeadBar). Screen only: _pdfStaticizeAdv drops it. */
 function _gapWarnHtml(gap){

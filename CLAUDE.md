@@ -141,7 +141,7 @@ or a mutation manually poking the DOM).
 - The view calls `actions.X(...)`; each action does `[pushUndo if needed] →
   data setter/mutator → scheduleRender()`. One place to find/change an operation.
   Covers toolbar, preset-row, DSM toolbar, screen-panel show-mode, Modifiers-menu
-  toggles (`toggleAdvFeature`; the menu read "Advanced" on screen until 2026-09-21, code names keep `adv`; the four switches are
+  toggles (`toggleAdvFeature`; the menu read "Advanced" on screen until 2026-09-21, code names keep `adv`; the five switches (LED since 16mf-led) are
   remembered on this computer between launches since 16lh-mods: `loadAdvSettings` / `_advApply`, never in the show file, the phone
   still starts them off), DSM-panel content. (Layer-properties panel buttons are wired via
   `addEventListener` in `wireEvents` — already decoupled; a valid alternative.)
@@ -275,7 +275,7 @@ Details: HANDBOOK section 5
 `16lq-cropreset`, `16lq-webmdur`, `16lq-bgone`, `16lq-ptabs`; `16lr-wirebar`, `16lr-sheetfit`, `16lr-twoout`, `16lr-menuzoom`,
 `16lr-bookprint`, `16lr-cvcheck`, `16lr-noneticked`, `16lr-kbvcal`, `16lr-exportundo`, `16lr-mailtext`; `16ls-vponly`,
 `16ls-delsize`, `16ls-onename`, `16ls-greyfocus`, `16ls-qsgrey`; `16lt-wirefit`, `16lt-wiregrid`,
-`16lt-dragshrink`, `16lt-prores`, `16lt-thumbdrag`; `16lu-nobars`, `16lu-modmenu`, `16lu-cablekey`; `16lv-names`, `16lv-newnames`, `16lv-qshover`; `16lw-cardcol`, `16lw-typedlib`; `16lx-openguard`, `16lx-keysbehind`, `16lx-entercancel`; `16lz-noglow`; `16ma-sealed`; `16mb-onecol`, `16mb-cablering`).
+`16lt-dragshrink`, `16lt-prores`, `16lt-thumbdrag`; `16lu-nobars`, `16lu-modmenu`, `16lu-cablekey`; `16lv-names`, `16lv-newnames`, `16lv-qshover`; `16lw-cardcol`, `16lw-typedlib`; `16lx-openguard`, `16lx-keysbehind`, `16lx-entercancel`; `16lz-noglow`; `16ma-sealed`; `16mb-onecol`, `16mb-cablering`; `16mf-led`).
 
 **One card (16lc-vpcards, 2026-10-06)** — the I/O Patch > Simple card (`_iogCardHTML` + `_iogSrcObj` / `_iogOutObj`) is also the card of
 Wire's left panel (desktop; the phone keeps Wire's own) and of the Video Presets > Advanced left panel (Wire > Simple's sections:
@@ -508,6 +508,13 @@ Never add a time-based "ignore clicks for N ms": a quick user answers the moment
   16lz (2026-12-14, Omar: the last neon goes): 16lz-noglow: **nothing on a button, a card, a word or an outline glows** (no blurred coloured
   shadow); pointed at and focused = the lighter grey #5d6778; a colour is a small flat mark with one meaning (USER_MANUAL 3.5 has the table).
   Any new control follows this. Not touched: heading strips and dots, the page's icon and title, a picked Wire tile. HANDBOOK › 16lz.
+  16mf-led (2026-12-22, Omar's LED modifier; desktop only): a destination may hold a tile map `s.led = {px,py,cols,rows}` (Engine:
+  `_ledOf`, `_ledFits`, `_ledWords`, `destLed`; saved with the show, never per preset). The fifth Modifiers switch LED (`adv-led`,
+  `_ledOn`) makes a click on a destination open the LED window (gui `openLedPopup` in the blend window's `.bzp` style; the architect's
+  `_ledApply`, `_ledPick`, `_ledNameDone`; its Destination menu is `_sysOpenDropdown` field `led-dest`). `_rcScreenBox` draws the tiles
+  through `_ledBoxHTML` (inline styles only, so the Look Book's canvas pictures and the Display carry them; not on a member of one
+  combined screen) and the box's line reads the resolution, then `_ledWords`; the Look Book's Destinations page prints the same.
+  HANDBOOK › 16mf-led.
 - Exports' readable print (16li-print: `_lbpInk`, `_wireLogoWordSvg`, `_wireTbFitText`): a value the Look Book prints in a colour made
   for the white page gets an inline colour from `_lbpInk(opts)` in the Dark book (never a stylesheet rule); words drawn into the Wire
   sheet's boxes are measured with `_wireTextWidth` and fitted (smaller, then "…"), never left to run past a line. HANDBOOK › 16li-print.
