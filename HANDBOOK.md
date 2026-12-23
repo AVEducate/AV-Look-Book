@@ -4,14 +4,19 @@ How this project is worked on, written so a fresh session (or a fresh person) ca
 conversation that produced it. CLAUDE.md holds the rules in short; this is the how. RELEASE.md is the release gate.
 
 ## 1. Where things live
-- `deploy/lookbook_builder.html` — the whole app, one file. Every page change lands here. Bottom-right of the app
-  shows the build stamp (`build 2026-06-16xx`); bump the stamp on every page build (letters advance: 16ke → 16kf → … → 16kz → 16la).
+- `src/` — the program, in files, in three layers (CLAUDE.md, "Where the code lives"; `MAP.md` says what every function does and where it is).
+- `deploy/lookbook_builder.html` — the whole app, one page, MADE by `node tools/build.mjs` from `src/`; never edited by hand. Bottom-right of the app
+  shows the build stamp (`build 2026-06-16xx`); bump the stamp (in `src/gui/page.html`) on every page build (letters advance: 16ke → 16kf → … → 16kz → 16la).
 - `electron/` — the desktop shell. `main.js` (windows, Welcome, content updater, Send show, Report a bug),
   `package.json` (version = the tag; `build` config incl. `.avlb` file association + UTI), `build/` icons.
   Shell or bundled-file changes need a fresh install on Mac (unsigned, no shell self-update); Windows self-updates.
   Page-only changes reach installed copies through the content updater (latest full release).
 - `.github/workflows/release.yml` — every `v*` tag builds Mac (arm64 + x64 DMG) and Windows (EXE), attaches the
-  page + Quick Guide. Tags with a `-` publish as pre-releases (see RELEASE.md).
+  page + Quick Guide. Tags with a `-` publish as pre-releases (see RELEASE.md). Its first job, `parts`, runs
+  `node tools/build.mjs --check` on Linux; when the page is not exactly the files of `src/` joined, or a part newly reaches into another layer,
+  nothing is built. `.github/workflows/parts.yml` runs the same check on every push (a green tick or a red X on GitHub), and
+  `tools/hooks/pre-commit` before every local commit (switched on once with `git config core.hooksPath tools/hooks`; a branch without
+  `src/`, release/0.9, is let through). Owner, 2026-12-14: the program stays in separate files.
 - `tests/` — the gate (`run_smoke.mjs`, `smoke_probe.js` = what the examples produce, `flows_probe.js` = user flows in
   Simple + Advanced, `golden/`). When a feature ships or a bug is fixed, add a check to `flows_probe.js`. `tools/` — `check_js.py`, `cdp.mjs`.
 - `deploy/quick_guide.html` / `.pdf` — the Quick Guide (v7, 2026-10-10: 26 pages, chapters 00 Intro · 01 Video Presets · 02 Modifiers · 03 I/O Patch · 04 Wire · 05 Hand-off; build kit archived in `backups/rounds/qg7/`); `docs/quick_guide.html` mirrors it.
@@ -19,7 +24,8 @@ conversation that produced it. CLAUDE.md holds the rules in short; this is the h
 - `backups/` — local snapshots (not in git). Take one before any risky page edit.
 - Local scratch (build scripts, probes) lives outside the repo and is disposable; anything worth keeping goes in `tools/` or `tests/`.
 
-## 2. Editing the page safely (the rule that prevents corruption)
+## 2. Editing safely (the rule that prevents corruption)
+Edit the file of `src/` that owns the thing, then `node tools/build.mjs`. The joined page is never edited.
 Never use a text-editor replace inside JS template literals. Use a Python script with exact-match replacements and
 count assertions, so the file is written only if every anchor matches exactly once:
 ```python
@@ -32,10 +38,11 @@ rep("...exact current text...", "...new text...", 1, 'what')
 for o,n in steps: s=s.replace(o,n)
 open(P,'w',encoding='utf-8').write(s)
 ```
-Then `python3 tools/check_js.py`. When a line is shared by several builders (the same markup in three functions),
+Then `node tools/build.mjs`. When a line is shared by several builders (the same markup in three functions),
 anchor on the function name and replace the first occurrence after it, never all three.
 
 ## 3. Testing for real
+- `node tools/build.mjs` first: the page is only as new as its last build.
 - Serve the page: `python3 -m http.server 8090 --directory deploy` and open
   `http://localhost:8090/lookbook_builder.html?nocache=<anything>` in Chrome. Drive the real UI, not just the model.
 - Seed a show: `lbOpenExample('general-session')` (also `awards-night`, `town-hall`); if a restore prompt appears,
@@ -63,8 +70,8 @@ anchor on the function name and replace the first occurrence after it, never all
   (parse with `json.loads(text, strict=False)`), then `releases/latest` or `releases/tags/<tag>` for assets.
 
 ## 4. Build discipline (every page build)
-1. Snapshot `backups/lookbook_builder_<date>_before-<stamp>.html`.
-2. Script the edit (section 2). Bump the stamp. Run `tools/check_js.py`.
+1. Snapshot the page: `backups/lookbook_builder_<date>_before-<stamp>.html` (the files are in git).
+2. Script the edit in `src/` (section 2). Bump the stamp. Run `node tools/build.mjs`; it must not need a longer `src/layers.json`.
 3. Drive the feature in the browser, then the neighbours it could affect. Screenshots are the proof.
 4. Run the gate (`node tests/run_smoke.mjs`), add a flows check for the change, regenerate goldens if the change was
    intended. Commit LOCALLY and stop: the owner tests with `Test AV Look Book.command` before anything is pushed
@@ -73,6 +80,11 @@ anchor on the function name and replace the first occurrence after it, never all
 5. Write the build's notes down (memory, or this file if the knowledge is durable).
 
 ## 5. Product rules that are not obvious from the code
+
+The entries are a chronicle: what a build did and why. A function an older entry names may be gone or live elsewhere since the rebuild of
+2026-12-13; `MAP.md` says what exists today and where. The rule an entry states still holds unless a later one replaced it.
+The phone / tablet version was removed on 2026-12-13 (owner). Entries below that mention it are history: their desktop half still holds. Page line
+numbers in old entries mean the single page of that day; `MAP.md` and `grep -rn` in `src/` find the function now.
 - **P01 is the MASTER preset** (owner's rule, an old workflow: do not break it). `addPreset` deep-copies every per-preset
   field from `presets[0]` ("GLOBAL PRESET 00"): layers, colours, BGs, show mode, layer sizes, masks, AOI, POSITIONS (so
   blends and free positions set on P01 are inherited), AUX on / content / colour, opacities. Later presets are then changed
@@ -407,7 +419,7 @@ anchor on the function name and replace the first occurrence after it, never all
   kinds), the Advanced Reset (the note) and `_ioAdvApplyToAll` (Type), in the edit's own undo step; a destination's note
   redraws the Video Presets table. Item -> page 1: `_ioP1Follow(pg)` at the end of `_ioAdvFollowShow` (every I/O Patch draw
   and the I/O Excel export), `_lbNotAChange` + `_ioAdvNetRebase` like the ghost rows: the SHOW'S value wins (an older file
-  prints nothing new in the Look Book or the Video I-O tab; measured: 0 disagreeing rows in ORGILL and the three examples).
+  prints nothing new in the Look Book or the Video I-O tab; measured: 0 disagreeing rows in a real show and the three examples).
   Hand-typed page-1 rows keep the 16kt / 16ji twin rules; pages 2+ are untouched (`_ioP1Map` holds page-1 rows only; a copied
   page's rows are other objects with the same ids). (I) `_bdTypeOpts` also offers Backdrop when the trigger is `adv-dst` and
   `_ioP1Screen(id)` finds a real screen (page 1 open, the row maps to a non-backdrop screen); `_sysHandlePickCore`'s adv branch
@@ -671,7 +683,7 @@ anchor on the function name and replace the first occurrence after it, never all
   numbers of the first IP + a dot, is gone); the box shows the note's address when there is one (`data-prefill`, untouched =
   nothing stored, as before) else the next free one (`data-suggest`; Enter stores it as the source's 16el ip, one undo step).
   Flows checks P1..P3, phone check Q1. A new path that writes connectorType must call `_ipGive` (or `_ipGiveAll`), or it
-  silently skips the address. Known gap, not new: a Simple card's connector pick on a source page 1 made (fromAdv: ORGILL's P1,
+  silently skips the address. Known gap, not new: a Simple card's connector pick on a source page 1 made (fromAdv: a real show's P1,
   LEFT SIDE, RIGHT SIDE) is put back by page 1 on the next Advanced look (page 1 wins, 16ji), its address with it.
 - **16la-colour-mv** (owner, 2026-09-29 ~13:30 - 15:40; search `16la-colour-mv`, prefix `_cm`). (Q) destination / AUX colours
   work like a source's: ONE stored colour (screens[] / dsms[] `wireColor`, `_wireNodeColor`, default orange / yellow) shown by
@@ -826,7 +838,7 @@ anchor on the function name and replace the first occurrence after it, never all
   keyboard buttons (tabindex, role, aria-label, Enter / Space: `_wtlKey`; the focus comes back, `_wtlRefocus`); B7 Help > Wire >
   Tool headers says the lock, the worked-out colour, the wrap, the keyboard, the drag, page 1 and older shows. Also renamed in place:
   16lb's check about Simple drawing the Advanced tile (its name still said 4 in / 12 in). Rejected (questions): the phone's
-  wire-landscape small-text budget (16lb's, approved), page 1 following a logo added later (the fingerprint rule). Known: on ORGILL
+  wire-landscape small-text budget (16lb's, approved), page 1 following a logo added later (the fingerprint rule). Known: on a real show's
   page 1 the Decimator now sits lower (pushed under the taller router), level with the NETGEAR switch 21 px to its left, so the
   automatic path of the cable into its In 1 crosses under NETGEAR (the auto-router finds no path through the 21 px gap).
 - **16ld-fix2** (owner, 2026-09-30 21:45, the v0.8.0 candidate; search `16ld-fix2`). (X2) REPLACED: Omar after the 176 x 99
@@ -836,7 +848,7 @@ anchor on the function name and replace the first occurrence after it, never all
   most, a line needing under 6 px cut with ... (`_wtlLines`). The bar is back to its pre-16ld-tools height, `_WTL_HDR` 56 (router,
   switcher, I/O Patch page tile, Generic Router: rows from 144) and `_WTL_HDR_D` 44 (converter, network switch: rows from 80;
   `_wtlBarStyle(bg, ink, h)`), so every row / point / cable end is where it was on 16la and an older tool grows by nothing:
-  `_wtlSettle` now acts only on a header that GROWS (no `hdr` is written, nothing moves; ORGILL page 1 and AVE_TEST_File are as on
+  `_wtlSettle` now acts only on a header that GROWS (no `hdr` is written, nothing moves; a real show's page 1 and AVE_TEST_File are as on
   the join page: 16ld-fix's Decimator push-down and its NETGEAR cable residual are gone). The name gets the width back (164 px on
   the 300-wide switch, 304 on a converter, 684 on a router) at the bar's own size (18 / 15 px; 16ld-fix's `_wtlNameFit`, 3 lines
   down to 9 px, is gone): one line, or two (`-webkit-line-clamp:2`), longer cut with ...; the whole name is the `.wtl-nm` block's
@@ -853,8 +865,8 @@ anchor on the function name and replace the first occurrence after it, never all
   `_WTL_PH_S`) in its 44 bar (`_WTL_HDR_D`), byte for byte the same markup; `_wtlBarStyle(bg, ink, h, pw)` pads for the box it holds.
   The network switch's name has 109 px beside its pencil (16ld-fix2: 164): NETGEAR M4250-26G4F ends in ... (tooltip whole). An older
   show (v0.8.0 stored `hdr` 56 / 44; older none): `_wtlSettle` grows the tool once at its page's draw (no undo step, no Save light) and
-  now moves ONLY a tile the taller tool would cover (16ld-fix also moved a tile less than 20 clear, 16kf's margin: on ORGILL page 1
-  that pushed the Decimator under NETGEAR's level and its In 2 cable lost its path; now nothing on ORGILL moves). Help > Wire > Tool
+  now moves ONLY a tile the taller tool would cover (16ld-fix also moved a tile less than 20 clear, 16kf's margin: on a real show's page 1
+  that pushed the Decimator under NETGEAR's level and its In 2 cable lost its path; now nothing on that show moves). Help > Wire > Tool
   headers says so. (Y) "add this to tonights run" + "Every switch in the app": every sliding switch (`.lb-seg`, `.lp-mode-toggle`, the
   top bar's tool switch) and Help's Mac / PC switch read white on the chosen side, `--ss-t3` on the others (`--ss-t2` hovered), the
   thumb's inset line neutral (`rgba(255,255,255,.05)`, the black skin's pills); the page tabs (`_pageTabStyle`, both tab bars) white /
@@ -1037,7 +1049,7 @@ anchor on the function name and replace the first occurrence after it, never all
   (`p.screenName` / `p.dsmName`) for that output; called by `_sysSetMeta` dest / aux 'name' when the name changes (every card name box and
   name menu: I/O, Wire, Video Presets), by AUX PROPERTIES' Apply (now `_lbxAuxRename` = `_sysSetMeta('aux')` + the drop; its header reads
   "Name · all presets"), by `homeSetScreenName` (the table's NAME box renames globally from ANY preset row; an emptied box renames
-  nothing) and by Edit Show Info. An older show's own preset names (ORGILL P07 'dsm3') stay until that output is renamed. Destination
+  nothing) and by Edit Show Info. An older show's own preset names (one show's P07 'dsm3') stay until that output is renamed. Destination
   Properties still has no Name box. C2 ALWAYS FILL: `renderDSMVisual` fills the box with `_lbxAuxFill(label, findContent(label))` (the
   content's `img` or its colour; no content = #1a1a1a), so a drop or a table cell fills like AUX PROPERTIES did; the stored `dsmColor` is
   no longer read for the fill; the Look Book's aux chips take the same colour. C3: the band pill's click goes through `_lbxPill` (a
@@ -1096,7 +1108,7 @@ anchor on the function name and replace the first occurrence after it, never all
   `16lc-vpcards-fix2`). Every × in the Layer panel's Other library items list (openLayerPanelWithMode > wireEvents, `.lp-del`) asks
   first on the desktop (`_lbcOn`): it closes the panel, then a file (`_fsMediaItem`) goes to `_fsRemoveMediaAsk` (the Video tab card
   trash's own window; Remove = `_fsRemoveMedia`: layers, BGs, AUX, clip settings, the stored copy, one Undo step, `_fsTrash` gives the
-  file back) and a typed name to `_lpNameRemoveAsk` (the same showConfirm window, destructive, "Remove name": the layers
+  file back; since 16ma-sealed the copy stays and `_fsTrash` is gone) and a typed name to `_lpNameRemoveAsk` (the same showConfirm window, destructive, "Remove name": the layers
   `deleteCustomLabel` empties, any BG / AUX that keeps the name; Remove = `deleteCustomLabel`, unchanged, one Undo step). Cancel /
   Escape change nothing. The phone keeps the old at-once ×. Checks: new VX1 (the file ×: the card trash's window, Cancel, Remove, Undo)
   and VX2 (the typed-name ×); nothing renamed; snapshots unchanged. Known and NOT changed (a question for the owner): a file's
@@ -1127,7 +1139,7 @@ anchor on the function name and replace the first occurrence after it, never all
   released; search `16lc-vpcards-fix4`). The number features are SWITCHED OFF, numbering is the v0.8.2 candidate's (r16lj/fix) again.
   Why (the fix3 verifier, r16lm/fix3/verify): a B made with the I/O Patch on its Advanced view comes in as a page-1 twin
   (`_ioAdvEnsureAutoPairs` + `_ioAdvSyncPage1ToSimple`, `_sysRender` returns before `_sysEnsureAutoPairs`), unpinned, so a session file
-  moved and later the B itself; ORGILL's Advanced page 1 / its Excel sheet were not the previous build's; deleting an older show's auto B
+  moved and later the B itself; a real show's Advanced page 1 / its Excel sheet were not the previous build's; deleting an older show's auto B
   left Wire Simple's (positional) router out of step with the kept S numbers. One switch, `_lbnOff()` (the fix4 block, returns true),
   gates every place the number code decides: `_srcNameOrder` = `_srcNameOrderRaw` (D9 off; `_srcNameOrderRaw` is r16lj/fix's
   `_srcNameOrder` byte for byte); `_lbnPins` {} and `_lbnPin` a no-op (no ioNums read or written: F1 / F3 / G2 pins, `_lbnFreezeAll`);
@@ -1150,7 +1162,7 @@ anchor on the function name and replace the first occurrence after it, never all
   on top of everything ... clicking on the red line can still bring the pop up"; answers 2026-10-08: the slave's own BG / layers hidden
   and kept, its table row greyed, the Look Book the same as the app. One block of helpers (`_cb*`, before `_rcOverlapVis`):
   `_cbGroups(p)` = the EDGE blend groups of a preset (union-find over overlapping boxes, hidden destinations and backdrops left out; a
-  group with a containment pair = a full stack such as ORGILL P04 / P05, or with a rotated member, is NOT one); master = first in
+  group with a containment pair = a full stack such as a real show's P04 / P05, or with a rotated member, is NOT one); master = first in
   `screens` order. Stored per preset: `p.combo[<master id>] = {on, ids[, keep]}` (saved / undone / pasted with the preset; `addPreset`
   inherits it). `_cbNorm()` runs at the top of `render()` / `renderFullscreen()`: a group with no entry (matched by its master, else by a
   shared member, so a reorder or a deleted master keeps it) is NEW = made with this build = `{on:true}`; an entry whose group is gone
@@ -1232,7 +1244,7 @@ anchor on the function name and replace the first occurrence after it, never all
   printed). A blended slave keeps `Blended with <master>` (Excel, Breakdown); its Show Combinations cell is EXACTLY as before
   (`getBgName`, its own BG is hidden). Not changed: `getBgName` (sources, the pre-export check, Send, the smoke layout read the NAME),
   `_bgExportInfo` (name / detail / css), the CSV exporter (no button), Wire / I/O exports, the phone. Known: `_lsBgInfo` puts a
-  picture before a colour, the canvas an own colour before `screen.bg` (Kenny B P02 PJ 2: dark colour shown, "Image" in the table,
+  picture before a colour, the canvas an own colour before `screen.bg` (a blend show's P02 PJ 2: dark colour shown, "Image" in the table,
   the strip and now the exports; asked). Checks: new F3-1, F3-2. Snapshots unchanged (every example BG is named).
 - **16lh-fix** (r16lp fix step, 2026-10-09, on top of the combined page 9fb34568 = v0.8.3 + 16lh-fit + 16lh-mods + 16lh-bgtxt;
   search `16lh-fix`). The attacks on the combined page found: D1 (NEW, from 16lh-fit) on a fitted Simple tile a Free Position drag
@@ -1322,7 +1334,7 @@ anchor on the function name and replace the first occurrence after it, never all
   (`.bgs-wrap`, z 12). D3 the Preset Background window ran off the screen (APPLY out of reach at 1440x900 with the list open, at the
   Electron minimum 1024x700 after every pick); now it takes the room under the toolbar and scrolls, APPLY kept at its bottom
   (`_bgsFit`). D4 Advanced Properties of a file picked with SOURCE still showed the old Source crop (centred Size check, dead sliders):
-  not shown for a SOURCE BG. D5 SOURCE on P01 did not reach later presets carrying only P01's BG name (ORGILL P07 / P08): a later
+  not shown for a SOURCE BG. D5 SOURCE on P01 did not reach later presets carrying only P01's BG name (a real show's P07 / P08): a later
   preset without a fill of its own follows P01's SOURCE BG, as it follows IMAGE / APPLY (`_bgsRec`). Not fixed (pre-existing in v0.8.4
   for a clip dropped in Advanced): VIDEO on P01, later presets show the clip's name but no cover in Simple / the Look Book.
   Omar's additions: A1 "the blend group goes bottom right of the blend destinations, the PX and % stay inside the blend zone and go to
@@ -1405,7 +1417,7 @@ anchor on the function name and replace the first occurrence after it, never all
     its A; the S numbers follow (`_lbnSrcMap` reads the same order). The three "Simple changed since page 1 was built" readers
     (`_ioSimpleFingerprint`, `_wireSimpleFingerprint`, `_bdSrcParts`) run under `_srcBHold` (the order before the move), so no show
     is asked about a rebuild because a B moved up; `_slbFingerprintPart` calls rows that are the default in EITHER order no plan (rows
-    stored by a Wire Simple edit after the move). Seen on ORGILL (S9 PBP B / S10 PBP A became PBP A / PBP B, its page-1 note still
+    stored by a Wire Simple edit after the move). Seen on a real show (S9 PBP B / S10 PBP A became PBP A / PBP B, its page-1 note still
     equal) and on a show saved by 16ll with B above A and both page-1 notes made (no question in I/O or Wire Advanced). Touches
     major 4 (a rename renumbers the sources after it), still open. Check SO1. **Taken back out in 16ln** (Omar 2026-10-17, the
     sources rules: "when the user pick primary and back up the source numbers stay the same"): the five edits read as in build 16ll
@@ -1422,7 +1434,7 @@ anchor on the function name and replace the first occurrence after it, never all
   - **16lm-cvtitle** (minor 13): the Advanced title line reads `#cv-w` x `#cv-h` (the top bar's read-out, `syncCanvasSize`: the
     bounding box of every preset) instead of `totalW()` (the sum of the widths): Test_Blend 3840 -> 3240 x 1080. `_fsCvShown`. TS1.
   - **16lm-tablew** (minor 20): CSS `body:not(.is-mobile) #tbody .home-field input[name="t-s-name"]{min-width:110px}` (and
-    `t-d-notes` 150 px): the Destination Combinations table keeps Name and Notes readable and scrolls sideways (ORGILL at 1280 px:
+    `t-d-notes` 150 px): the Destination Combinations table keeps Name and Notes readable and scrolls sideways (a real show at 1280 px:
     25 / 51 px -> 110 / 150). No word of the CSS trap list. Check TW1.
   - **16lm-whcheck** (minor 22): `_spSizeOk` at the top of Destination Properties' Apply: a Width / Height outside 67-7680 /
     67-4320 (`updateScreenSize`'s limits) says "Size out of range" with the range, puts the size back (and the Aspect line,
@@ -1517,7 +1529,8 @@ anchor on the function name and replace the first occurrence after it, never all
     Patch ticked; a multiviewer's row goes at once; a row typed by hand, or on another page, as before). A file taken off Video Presets
     from any page goes the Video tab's way (`_fsRemoveMedia`: its stored copy waits in `_fsTrash`), and Undo / Redo now give it back
     or take it away at once (`_fsTrashSync` in `_lbRestoreData`; before, only the Video tab's draw did, VPADV A7, so after an Undo
-    on the I/O Patch the file had no picture and no stored copy until the Video tab drew). Checks DW1-DW9.
+    on the I/O Patch the file had no picture and no stored copy until the Video tab drew). Checks DW1-DW9. (Since 16ma-sealed the copy is
+    never taken away: `_fsTrash` and `_fsTrashSync` are gone.)
   - **16lo-addback** ("+ Add source lists it"): + Add source / destination / AUX on the I/O Patch opens the menu chrome when
     something is off the patch (New first, then each with its number; the `io-add` field of `_sysOpenDropdown`); with nothing off
     the patch it adds at once as before. In DW1, DW5, DW7.
@@ -1619,7 +1632,7 @@ anchor on the function name and replace the first occurrence after it, never all
     window, hover tips) place themselves the same old way: not dropdowns, left for the owner to decide. MZ1.
   - **16lr-bookprint** (#28, "28. yes"): Chrome's print layout measured a layer's corner tag (absolute, right 3 px) inside the
     destination picture's translate(-50%,-50%) as if the transform were not there, on a preset page with a page after it; the tag
-    then reached past the paper and Chrome shrank EVERY page (ORGILL 96 %, Town Hall 90 %, General Session 98.6 %). Under
+    then reached past the paper and Chrome shrank EVERY page (a real show 96 %, Town Hall 90 %, General Session 98.6 %). Under
     `_lbBookBoxes` (the book's `_pdfBoxes`) `_rcScreenBox` writes the picture's place as calc(50% - half its size) with
     `isolation:isolate` (the same pixels and stacking) and keeps only a turn (`_lbrInnerPos`); the canvas on screen keeps the
     transform. Containment did not help. Measured with printToPDF of the tab the app opens. BP1.
@@ -1724,7 +1737,7 @@ anchor on the function name and replace the first occurrence after it, never all
     capture `dragover` moves it (`translate`, divided by `_menuZoom` for the UI Size) and sets `scale` .5 over a `_fsDropTarget`
     (a layer chip, a BG, an AUX box, a layer-list row), about the point it was picked up by (transform-origin). `_fsClearDropHot`
     (drop, dragend) removes it. Every card of that panel (files and sources). LT3.
-  - **16lt-prores** (AV505_GCS26_CaptureNowPromo_v1.mov = Apple ProRes 422 LT + PCM, 470 MB: black picture, size —, NO AUDIO,
+  - **16lt-prores** (a show's .mov = Apple ProRes 422 LT + PCM, 470 MB: black picture, size —, NO AUDIO,
     yet its sound played): the engine has no ProRes decoder. `_lbtNoPic` (import and RELINK, after `_fsApplyBoxInfo`): a video
     track whose details loaded with no picture size is `media.noPic` and takes the header's size (`_fsParseIsoBmff` w / h);
     `_lbtCantShow` also tells an older show's item (a codec, no size), and `_fsEnrichMedia` reads that item's size from its header
@@ -1821,8 +1834,8 @@ anchor on the function name and replace the first occurrence after it, never all
     footer buttons keep their hover. NR8.
 
 - **16lw** (2026-10-30, build 16lw on 16lv = v0.9.0; search `16lw-`). A user's bug report by email, 2026-10-22, app v0.8.5 /
-  page 16ll: "All Layers will be grey when I choose a selfmade input", then "Even when i did choose the color, it still was
-  grey". Reproduced on 16ll and 16lv, and on the user's own show (a customer's file: kept OUT of the repo, local notes only).
+  page 16ll: the layers of a source they had made themselves stayed grey, even after they
+  chose a colour. Reproduced on 16ll and 16lv, and on the user's own show (a customer's file: kept OUT of the repo, local notes only).
   Omar's answers (2026-10-30): "Yes, follow the card" and "Yes, like Custom Name". Desktop only (`_lbcOn`): the phone keeps
   its ways.
   - **16lw-cardcol**. A layer's colour is `findContent(name)` (show colour, the six common types, CONTENT + customLibrary, else
@@ -1861,7 +1874,75 @@ anchor on the function name and replace the first occurrence after it, never all
   - **16lx-entercancel**. Enter pressed the main button even with Cancel lit (Tab): the tick-box windows' rule (`_dlgTicksKey`) is every
     window's now. SF1-SF4.
 
-- **16lz** (2026-12-14, build 16lz on 16lx; search `16lz-`). Omar testing 16lx: "if you look at the current version ... most if not all of the neon
+- **16ma-sealed** (2026-12-13, build 16ma on the split, phone-free app; search `16ma-sealed`). Omar, told that clips of one name shared one stored
+  copy: "this should not even be an issue, every show is complete new and seperate from any other show, they should not be sharing anything ...
+  now if the user use the same content then that is different but the system should not be reading new session from old sessions".
+  - **Before**: the bytes lay in IndexedDB `lb-media` / `files` under the clip's bare NAME, one store for every show and window of the computer.
+    A second import of that name replaced the first show's clip, a trash took it from both, a show opened later played whatever lay there.
+  - **Now** `engine/clips.js`: a key per entry (`media.key`, kept by every released version that saves the show), bytes written once. A RELINK of
+    the SAME file stores under the key the entry has: the show does not change, so two computers and every Undo step keep the link. Another file =
+    a new key in the one Undo step it always had; Undo puts the card back as it was (16lm-relink kept the new one linked). An older show's clip gets
+    `<name>|<size>` while it opens; its bytes are looked for under the key, the bare old name, the clip's name today, always with that size. What
+    lies there with another size is offered by RELINK (`_fsRelinkAny`: up to v0.8.7 a relink took any file and left the old size in the show).
+  - **Store first, card last**: the card lands when its bytes are kept and its details are read; its name is chosen then (two files of one name
+    dropped at once landed as one clip). A full disk ends a write with `abort`, which nobody listened to: the drop stopped without a word. Now
+    the rest arrives and one window names what was not kept or could not be read (`_fsImportSay`). An edit made meanwhile keeps its Undo step.
+  - **Another show in the same browser tab**: `_files` is replaced as one object at the END of a successful open (`_lbShowTaken`), so a damaged
+    file touches nothing and a late import cannot reach the new show; `_lbOtherShow` empties what the tab carried over.
+  - With it: BG > VIDEO takes the clip that was picked (it took the first that landed); deleting a clip clears its picture on presets that follow
+    P01 and its SOURCE box; a preset copied before a rename pastes the new name; a file named like a quick pick shows its cover.
+  - **Nothing cleans up the store by itself, on purpose**: the first design did (30 days) and would have deleted the clips of a finished show whose
+    file name was used again. If room ever matters: a window that lists the stored files, where the USER deletes.
+  - **Two reviewers, 2026-12-14** (a key per clip, bytes written once and the size test held in over 600 random sessions; 20 faults around them, all
+    mended the same night, each with a check that failed before): the SAME file = the same number of bytes whatever it is called, else every move
+    between two computers asked for RELINK again (`_fsRelinkAsk`; a .bmp needs its name too, is never taken by its name alone and has a mark of
+    its cover in its key: `_fileBmp`, `_fileMark`); found under today's name only, the bytes are kept under the key too; a store that cannot be
+    opened counts as "not here"; of two RELINK picks the last wins (`_files.pick`); RELINK plays the app's own copy, as an import does
+    (`_fileOwnCopy`); the kept file is offered only when it is of the card's kind, in a window with a third button (`_dlgOpen` opts.other).
+    **A file that lands by itself never gets in the way of the user's work**: the window at the end waits while a question is open (`_fsSay`:
+    use it for every note that comes by itself); Escape in a box and Cancel in "Create Blend Zone?" keep what landed (`_filesStay`); a Redo
+    cannot take it out again; while a file is being copied in, opening, New and closing ask (`_files.busy`, `_lbLeaveAsk`, `_filesSettled`).
+    A copied preset stays as it was copied and gets today's names when it is pasted (`_copiedNameNow`: along the renames, newest first).
+    A new cover also frees the presets that follow P01 from the copy older versions wrote into them (`_fileCoverLoose`).
+  - Checks SE1-SE27. Not in it: Save As onto a file another window has open (shell); two browser tabs share one draft; closing the window in the
+    middle of an import after "leave anyway" leaves that one file in the store (no automatic clean-up, see above); the Undo of words typed while
+    a clip landed takes the clip with it, Redo brings it back.
+  - The older checks hand the app a clip by its bare name: `tests/flows_clips.js`, loaded into the page before them, gives them today's doors.
+  - **SE28, SE29 (2026-12-14, testers with fresh eyes):** what comes a moment later goes through `laterInShow`; another show's pages start at their top (`pagesToTop`: the browser
+    keeps the place of a page that is not shown); a menu's "Used in this show" reads only what is on the screen (a hidden page holds the last show until it is drawn again);
+    the copied resolution is forgotten. a local test tool (not in the repo) lists what does not stand at the top.
+
+- **16mb-onecol, 16mb-cablering** (2026-12-14, build 16mb on the split app; search `16mb-`). Omar 2026-12-13, testing 16lw: "when i added a layer to
+  D5 which was logo and it was red, in I/O Patch the newest layer added to the patch list in simple should have been red but its pink"; "changing
+  it in one tool changes it in the other two"; "layers should be the exception to the system rule about colors"; "let update this and do a color
+  highlight around the tiles for the cables instead of changing the color from the layer".
+  - **Why it was so**: a show keeps a source's colour in up to four places (its card, its library entry, what the show gives a built-in type, a
+    hand-made Wire card) and in every background and AUX box filled with it. Each tool wrote its own. A first try (16ly, never released) patched
+    the writers and leaked in six places; now the Engine has one reader and one writer.
+  - **Reading** (`srcGet(name).colour` on a layer, `srcColour(name)` on a card, tile or cable): nobody coloured it = the colour of its layers; no
+    type and no entry = the colour its name gives it. Nothing is given a colour by looking (pink cards, random colours at the first Wire draw are gone).
+  - **An older show** opens as it was saved, with two colours where it has them; the first change joins that source. Names it drew in the default
+    grey get that grey written down, so they can be coloured like any other (`_srcColourOpen`). **An older version** that opens a new show gives
+    every card a random colour by looking; back here those go again (`customTypes.one`, a key older versions keep).
+  - GFX and FULL GFX were colours of the page's style (`var(--n-cyan)`); they are numbers now: the colour window opened on black, the Look Book
+    printed another cyan. GFX A / GFX B / PBP A / PBP B: no library item of their name is kept once coloured, or released versions ignore the colour.
+  - **The cable type** used to recolour a source (16ej) and an output (16la-colour-mv). Now it is a line around the tile, flat (nothing glows, 3.5).
+  - A typed name had the one grey (16lw-typedlib, the spec of May); with one colour everywhere Wire would be six identical grey tiles and cables,
+    so it starts with a palette colour nobody has yet. Asked of Omar 2026-12-14.
+  - The testers' click scripts of the first try were the acceptance test (34 scripts) and found five more gaps: the fills after a rename into a type
+    (`_srcFills`, at the very END of a rename, when the backgrounds have the new name), a new name given with a colour in the BG colour window
+    (`cpApply`; #1a1a1a, the dark of an empty destination, is no colour), Media Info while the Colour tag moves, a hand-made Wire card named like a
+    type (`_lbfWcSet`).
+  - **The edges** (a second reviewer, 2026-12-14, 15 findings). A name that is no type has its colour in its library item OR in the show's map
+    (`contentColors`), never in both: `_srcColourBorn` writes it at the first use (an AUX, a background), `_srcColourStays(name, col)` when an entry goes
+    while something still has the name, `_srcLibBorn` takes the map's away, `_srcColourOpen` finds both only when an older version made the item by itself.
+    A built-in type has no library item (an older version would not show its colour). In a show from before this rule a rename keeps both of its colours
+    (`_srcColourKeep`'s third value). A colour dragged through a picker is one change: who wore the old colour is asked at its first step (`_srcWore`). A copied
+    preset remembers which fills wore their source's colour (`srcWornIn`, `srcWearNow`). A NEW way to take an entry out or to give a name must call these.
+  - Checks LX1-LX20; a local test tool (not in the repo) looks at every source after each of 512 actions on four shows; the reviewer's random
+    sessions: 6,500 steps, 882 names from older shows, 3,153 names through an older version and back, 0 differences.
+
+- **16lz** (2026-12-14, build 16lz on 16lx; search `16lz-`; carried into the split app the same night = build 16mc: 16ma + 16mb + this look). Omar testing 16lx: "if you look at the current version ... most if not all of the neon
   glowing cyan has been removed ... alot of the one i saw in the test felt like older visual lay out". The builds were the same (his own
   shows, pixel by pixel: only the stamp); he had seen the EMPTY CANVAS card, which normally sits under Quick Show Setup.
   - **16lz-noglow**. THE RULE FOR EVERYTHING NEW: nothing on a button, a card, a word or an outline glows (no blurred coloured shadow), no
@@ -1872,12 +1953,100 @@ anchor on the function name and replace the first occurrence after it, never all
     hover of the bottom bar's buttons, a card's picture, a router's pencil, the fold button, the + of a Wire heading and the layer buttons.
   - Left on purpose: the thin strips and dots of headings ("The section dots and the panel edges ... keep their colours", 16ls), the page's
     own icon and title, and in Wire a picked tile and the point under the mouse, whose soft glow IS the sign. LZ1, LZ2 (a sweep over seven pages).
-  - The rest: LZ2 looks for cyan on seven pages; a sweep over 44 windows, panels, menus and pages for ANY colour found 72 places. Flat too, the
-    colour and the line stay: the red x of every window, the lit keys (Show Labels / Shape Only, the AUX switches, the switches in Help), the
-    colour window and its handles, the Quick Setup number, messages and questions, the panel the cursor is in, everything pointed at or dragged
-    over, the pasted preset's green edge; the red warning mark fades in and out instead.
+  - **The rest (2026-12-14 morning): LZ2 had looked for cyan on seven pages; a sweep over 44 windows, panels, menus and pages for ANY colour found 72 places.** Flat since then, the
+    colour and the line stay: the red x of every window, the lit keys (Show Labels / Shape Only, the AUX switches, the switches in Help), the colour window and its handles, the
+    Quick Setup number, messages and questions, the panel the cursor is in, every "pointed at" and "dragged over", the pasted preset's green edge, the pulse of the red warning mark
+    (it fades now). 100 rules, found by two local scripts (not in the repo). LZ3 opens 20 windows and reads every style rule, so none comes back.
   - A copied-in style: the Look Book carries the canvas's rules, so its three reference files changed by the style text of rules that never
     print (`.screen-box.sel`, `:hover`).
+
+- **16md-blendpct** (2026-12-14, build 16md on the split app; search `16md-`). Omar 2026-12-13: "the blend zone should keep it percentage size of the new
+  overall destinations", confirmed with numbers: two 1920 at 10 % = 192 px, both 2400 = 240, only one wider = stays 192 (the share is the NARROWER
+  one's, `_blendPairInfo`).
+  - **Why it was so**: five cascades, one per way to change a size. `updateScreenSize` and `_sysReflowAfterResize` moved only what stood past the old
+    edge, so a blended neighbour stayed and the blend grew to 672 px; the blend window and the corner drag kept the pixels.
+  - **Now one rule, in a file of its own: `engine/layout.js`, `layoutAgain(m, now, line)`.** Only arithmetic: how one preset stood + the new sizes = the new places; it
+    knows no show, so `tests/layout_rule.mjs` can throw thousands of random layouts at it (run_smoke.mjs does, every time). `engine/sizes.js` takes the pictures and puts
+    the places into the show: `sizesChange(fn)`, `destSize(s,w,h)` = a resolution wherever it is typed, `destSizing` = the corner drag, `destTurned` = a turn by 90 degrees,
+    `sizesPasted` = a preset copied before sizes changed. A NEW way to change a size must go through one of these: never write `s.w` and move others yourself.
+  - **Who goes by whom** (third version; the first added up left edges, the second moved everybody by "its column"; two reviewers broke them with 16 and 21 findings). First left
+    to right, then top to bottom (who stands above whom counts with the new places). Each destination goes by the first that fits: JOINED (it blends with the one before it: the
+    same share of the narrower one; or touches it), IN LINE (same start, middle or end as a neighbour: those in line move as one; two of one size are in line every way, so the
+    nearest of another size tells which), A DISTANCE (the gap to the nearest stays), ALONE (it stays, or goes along with the nearest neighbour's edge; the big ones stay, the small
+    ones follow). Nobody is run into who was clear before; the left and top edge of the whole stay. Wholly in front of BIGGER ones: laid out among their like, then put where they
+    stood on it (in line with it, else at the same share of its width and height, like a layer), never past its edge. Taken off the preset: its place is kept and counts, unless somebody stands on it now (Fit Canvas): then it counts for nobody.
+  - **One single row** keeps its common line as + Destination lays it. Only a LOWER one standing in the middle proves a line (the tallest always stands on it); tops or bottoms
+    lined up by hand, or by a higher one added later, stay lined up ("once stood on the line" counted until a whole stage made twice as large came out as another picture). `ways` = the line counted with or without the ones taken off, and with the heights from before a turn.
+  - **The picture is the one from before the FIRST of several changes** (`_szMemory().pic`, per preset, for the open show), as long as a preset stands as the rule left it (every state it
+    made is known, so Undo is fine too). It makes "there and back" exact to the pixel. The rule does not depend on it: a wall whose first screen was made 4K, saved, opened
+    again and finished the next day still ends right, because the rows are in line.
+  - **After the places always in this order** (`_szSettle`): the combined screens (`_cbNorm`), then the layers (`reclampLayers`: of the ones that changed, of the masters of their
+    combined screens, and of those cut before). What a size in between cuts is noted (`_szMemory().layer`, `.combo`) and comes back with the size: a layer's place, the switch of a
+    combined screen that breaks up for a moment because a width box was emptied.
+  - A wall asks no "Create Blend Zone?" for two of its own screens that only come to touch in between (`sizesSameBlend`, in `_ovlNew`). They count as one
+    blend only when they were one BEFORE the action (`stood`, taken by `_ovlBegin`): a place typed in the same Apply that puts one on another is refused or asked about
+    like any other (BP18; until 887f552 it passed without a word when the Apply also turned the destination by 90 degrees).
+  - One put back on a preset where it touches other ones than the kept picture knows counts as it stands now (`sizesPicture`: a new picture; BP19): else the next new size
+    pulled it onto one it had blended with long before.
+  - Edit Show Info's Total Canvas asks `sizesCanvas(list)`: the same rule without writing anything (BP20). Before, it added the widths up, also over a blend that stays.
+  - The test for all of this: a local test tool, not in the repo (random shows, random actions through the real windows): never a new overlap without a word,
+    never a question without one.
+  - With it: a height no longer re-centres a stack somebody built by hand; a turned destination counts with its sides swapped; `_blendAxisOf` reads above / below for
+    a narrow one wholly under a wide one (it read side by side, 100 %).
+  - Set for all > Resolution (`destsSetAll`) and Edit Show Info > Update Show (`confirmQSEdit`) laid the strip again and threw every blend away; they go
+    through the rule too. A destination that comes in stands at the end (`initStripPositions`, as + Destination). What is still
+    left: deleting or duplicating a destination, and fewer of them in Update Show, still lay the strip again (`repackPositions`).
+  - A corner drag sizes only what blends with the dragged one; one behind it, in front of it or taken off that preset keeps its resolution (an LED behind a small
+    screen grew along, in every version before).
+  - Checks BP1-BP17 (`tests/more/blend.js`), `tests/layout_rule.mjs`; local test tools (not in the repo): 49 cases by every way, 3,400 random rows (without a blend
+    exactly the old result), walls.mjs (changed one by one in any order = the exact wall, and back), any.mjs. LESSON: a home-made random generator `(r * 1103515245 + 12345) &
+    0x7fffffff` runs in a circle of 14,000 numbers in JavaScript (the product does not fit a double): use `Math.imul`. The tests before that looked at a fraction of what they said.
+- **16me-ioprints** (2026-12-22, build 16me on the split app; search `16me-`). Omar, after the Look Book of a show whose nine sources were all made
+  on the I/O Patch printed an empty Sources page: "that rule is correct and i did say that, lets update the rule so Source and Destination always show up
+  on the print out." The Look Book's I/O Reference pages now print every source, destination and AUX the I/O Patch shows, used by a preset or not
+  (`exports/look-book.js`: the Sources filter keeps only `_srcIoOff`; the I/O-only AUX and destinations print after the AUX rows as `I/O AUX n` /
+  `I/O Dest n`, the order of the I/O Excel; the page's counts include them; the empty page's line names the I/O Patch). Only an item taken off the
+  I/O Patch in the delete window (16lo-delwin) stays out. This ends the June rule kept on 2026-10-17 ("Keep the rule": I/O-only items printed in the
+  I/O Excel, not in the Look Book). The I/O Excel, Wire and the I/O Patch are unchanged. The three example shows have no I/O-only item, so their
+  reference files did not change. Three gate checks stated the old rule (I/O Patch 16lc-vpvideo VV6, Wire 16lp-wirecards WC1 and WC2: "not on
+  the Look Book's I/O pages"): they are recorded in `tests/more/replaced.json` as changed on purpose, with what they say now. The full gate on
+  178ae59 passed (2026-12-22 15:50: SMOKE: PASS, 875 of 875 flows checks, the three example shows the same as their reference files).
+
+- **16mf-led** (2026-12-22, build 16mf on the split app; search `16mf-`). Omar, with a reference picture of an LED processor's output
+  panel: "add a new Modifier ... called LED, once a user turn on the modifier they then click on the screen and a similar window to the
+  projection blends would pop up"; the window from top to bottom: the destination's name as "a drop down like the rest of the program
+  has already" (a new name typed there "would change everywhere to match"), "the current resolution in H x S ... call that tab the
+  Destination Resolution", "the Pixl H x V so example user could put in 192x192", "Colum x Rows ... on there own rows", "the total
+  Resolution ... locked out or greyed out to show the number is or isnt", "then an apply button at the bottom". He saw a mock-up first
+  (backups/mockups/led-modifier/, not in the repo) and answered: the mini LED picture IS the destination's picture in Video Presets, in
+  every preset from then on; the box's line reads the resolution first, "so that stay in the same place every time", then "26 x 7 tiles
+  at 192 x 192 each"; a total that does not add up is an AOI, one that does is the EDID; then "look good, lets build it to test".
+  Built: a fifth switch, LED, under View Overlays (`_advCur` key `led`, body class `adv-led`, remembered on this computer like the four,
+  16lh-mods; `_ledOn`). With it on, a click on a destination (Simple or Advanced; not a backdrop, not a corner handle or an AOI control,
+  not the click that ends a drag: `_ledAfterDrag`) picks it and opens the LED window beside its box (`openLedPopup`, the blend window's
+  `.bzp` style under its own class `led`; the window stays in place when it is rebuilt). Its Destination menu is one of the program's
+  menus (`_sysOpenDropdown` field `led-dest`, `_ledDestOptions`: Custom… first, then the show's destinations with the one shown marked;
+  `_ledPick` shows another one and picks it on the canvas); Custom… puts a name box in the trigger (`_ledNameBox`), Enter or leaving the
+  box renames the destination everywhere through `_sysSetMeta('dest', id, 'name')` in one Undo step (a name another output has is
+  refused with the app's "Name in use", `_kzOutNameRefused`; Escape puts the words back). The boxes update the greyed Total Resolution,
+  its mark (green "✓ 1920 × 1080 · the destination's EDID", red "AOI · 1920 × 960 lit inside 1920 × 1080 · 120 px short down") and the
+  preview on every keystroke (`_ledPreviewSync`). Apply, or Enter in a box (`_ledApply`), is one Undo step: the size goes through
+  `_sysSetMeta('dest', id, 'resolution')` (Destination Properties' range, 16lm-whcheck / 16ln-anysize, said in the window's own note;
+  the no-overlap guard may put it back, and then nothing else is applied, as Destination Properties does) and the tile map through the
+  Engine's `destLed` (`s.led = {px, py, cols, rows}`, saved with the show like its size, never per preset; all four or none: a map with
+  a part missing is refused with a note, all four empty takes the picture off). From then on the destination's box IS the LED picture,
+  in every preset, on the Advanced page, in the preset thumbnails and in the Look Book's canvas pictures (`_ledBoxHTML` inside
+  `_rcScreenBox`, inline styles only: the lit tiles as two gradients, cols × rows cells; when they add up, the whole box; when they do
+  not, the lit part with the AOI's red edge and the rest of the box under the AOI's shade; under the BG name, the layers and the labels;
+  not on a member of one combined screen, which is one picture). Its line reads `1920x1080 · 10 × 5 tiles at 192 × 216 each`
+  (`_ledWords`; cut with … in a box too narrow for it), and the Look Book's Destinations page prints the same after the resolution.
+  Escape in its turn (`_lbEscTop`, after the menu), a press outside, Undo / Redo (`_lbPanelsGone`), another show and the Advanced page
+  opening or closing close the window; its own menu, a question and a note do not. The switch flips no picture: the picture is show
+  data and shows with the switch off too; the switch arms the click. Help (Video Presets reference, "LED wall"), USER_MANUAL 4.2 and
+  4.2a. Checks: tests/more/led.js LD1 to LD8, in tests/golden/flows.json since the full run of 2026-12-22 (as --golden writes them). Two
+  older checks list the menu's rows ("Narrow preset header: the Modifiers button keeps its tooltip…", "Modifiers: the preset tile button
+  reads MODIFIERS and hangs the menu…"): they are recorded in tests/more/replaced.json as changed on purpose, with what they say now. The
+  three example shows have no tile map, so their reference files did not change.
 
 - Declined by the owner, do not resurface: mask shapes, anchor points, hardware profiles, canvas/WebGL renderer,
   interpolation filter toggles, upscale-factor notes, per-layer "sharp pixels", any licence mention.

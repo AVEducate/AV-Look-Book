@@ -1,0 +1,29 @@
+# The program lives in src/, in three layers (gui/, engine/, architect/), plus exports/ and start.js. deploy/lookbook_builder.html,
+# the ONE page users get, is made from those files by `node tools/build.mjs` and is never edited by hand.
+# This check runs on every push and pull request (a green tick or a red X on GitHub). It fails when the page is not exactly the
+# files of src/ joined (edited by hand, or a file changed without the build), when a part newly reaches into another layer
+# (src/layers.json may only get shorter), or when the Engine no longer runs on its own. The release workflow (release.yml)
+# runs the same check first and builds no installer when it fails. Owner's rule, 2026-12-14: the parts stay separate.
+name: Parts check
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: The page is exactly the files of src/, and every layer rule holds
+        run: node tools/build.mjs --check

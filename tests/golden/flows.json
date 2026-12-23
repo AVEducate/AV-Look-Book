@@ -477,7 +477,7 @@
    "ok": true
   },
   {
-   "name": "Layer strip: reduced motion swaps the pulse for a steady outline, and the phone build gets today's empty spacer instead of the strip",
+   "name": "Layer strip: reduced motion swaps the pulse for a steady outline",
    "ok": true
   },
   {
@@ -645,7 +645,11 @@
    "ok": true
   },
   {
-   "name": "Layer panel: a phone keeps ONE Remove key in Simple — the mode it opens in — and is told a removal from ALL presets cannot be undone there; the desktop keeps both keys",
+   "name": "Layer panel: Simple and Advanced both keep the two Remove keys (this preset, ALL presets); ALL presets asks first, says Undo brings it back, and Cancel changes nothing",
+   "ok": true
+  },
+  {
+   "name": "Undo closes an open properties window (Layer, Destination and AUX Properties): the window never stays open on something the Undo took away (until the phone code went, it was a phone function that closed it)",
    "ok": true
   },
   {
@@ -1505,7 +1509,7 @@
    "ok": true
   },
   {
-   "name": "dates 16kv: the SHOW card reads DATE CREATED and SHOW TYPE (a typed box with \"Corporate, Touring, Installation…\" greyed inside it) next to SHOW DATES; Wire › Project Info reads Date Created / Show Dates / Show Type with every label in full; the phone Show card reads Date Created and the printed Wire sheet \"Date Created:\"",
+   "name": "dates 16kv: the SHOW card reads DATE CREATED and SHOW TYPE (a typed box with \"Corporate, Touring, Installation…\" greyed inside it) next to SHOW DATES; Wire › Project Info reads Date Created / Show Dates / Show Type with every label in full; the printed Wire sheet reads \"Date Created:\"",
    "ok": true
   },
   {
@@ -1566,10 +1570,6 @@
   },
   {
    "name": "dates 16kv-fix: a window too short for the calendar under the top bar (a phone held sideways) gives it the room there is: it ends above the bottom edge, scrolls inside, and Clear and Today can be scrolled to in full",
-   "ok": true
-  },
-  {
-   "name": "dates 16kv-fix: a narrow desktop window (the phone build without a touch screen) keeps Date Created a typed box: the box, not the calendar button, is under the pointer at its left, and the button sits at its right end",
    "ok": true
   },
   {
@@ -1686,10 +1686,6 @@
   },
   {
    "name": "move arrows: a swap carries everything stored per destination in every preset, the table order follows, Undo and Redo are exact and a save + reload keeps it (pins existing behaviour; 16lc-vpfinish: a preset's own name goes as the show opens again)",
-   "ok": true
-  },
-  {
-   "name": "move arrows: the phone arrows use the same swap (unequal widths never overlap, one undo step)",
    "ok": true
   },
   {
@@ -1853,7 +1849,7 @@
    "ok": true
   },
   {
-   "name": "menus 16kw: the shared resolution picker puts its optional — Clear — SECOND, right under Custom, and marks it when the value is empty; the phone's I/O cards ask for it (mbIoOpenRes: + Custom resolution…, — Clear —, Used in this show; the source card marks its own size; Clear empties a source's resolution, a destination keeps its size as on the desktop); where it is used without one it reads as before, Custom first and no Clear (Quick Setup, 37 rows; 16lc-vpcards: the Wire card opens the menu of the I/O Patch card instead: Custom resolution…, — Clear —, Used in this show); the Destination Combinations table opens no resolution menu (Destination Properties keeps its Width / Height boxes)",
+   "name": "menus 16kw: the shared resolution picker reads Custom first and has no Clear (Quick Setup, 37 rows; 16lc-vpcards: the Wire card opens the menu of the I/O Patch card instead: Custom resolution…, — Clear —, Used in this show); the Destination Combinations table opens no resolution menu (Destination Properties keeps its Width / Height boxes)",
    "ok": true
   },
   {
@@ -1901,7 +1897,7 @@
    "ok": true
   },
   {
-   "name": "I/O 16kw-r2: on an OUTPUT's Resolution menu — Clear — stays second but is greyed out: disabled (not marked, no pick, the menu stays open, no undo step), the tooltip reads exactly \"An output's resolution is its size\", contrast at least 3:1: a destination, an AUX, a DSM, the multiviewer, an I/O-only destination, the D0 row, an Advanced page-1 destination and the page's output Set-for-all rows, and the phone opener of a destination card; a source's Clear (a row, S0, the page's source Set-for-all row) stays live and empties the resolution",
+   "name": "I/O 16kw-r2: on an OUTPUT's Resolution menu — Clear — stays second but is greyed out: disabled (not marked, no pick, the menu stays open, no undo step), the tooltip reads exactly \"An output's resolution is its size\", contrast at least 3:1: a destination, an AUX, a DSM, the multiviewer, an I/O-only destination, the D0 row, an Advanced page-1 destination and the page's output Set-for-all rows; a source's Clear (a row, S0, the page's source Set-for-all row) stays live and empties the resolution",
    "ok": true
   },
   {
@@ -2121,7 +2117,7 @@
    "ok": true
   },
   {
-   "name": "Help 16ky-r3: I/O Patch › Rename, delete, undo says Reset on a Simple card clears only the cable type and a source's resolution (the type and notes stay, cleared on an Advanced page); Advanced pages says a Type or note set on page 1 for a show item is that item's own (the Look Book, both Excel tabs, the phone), one changed elsewhere shows on page 1, a screen's page-1 row offers Backdrop, pages 2+ keep their own; Quick Reference's Backdrop row says the Type menu is on Advanced page 1; page 1's banner says its Type and notes are the item's own",
+   "name": "Help 16ky-r3: I/O Patch › Rename, delete, undo says Reset on a Simple card clears only the cable type and a source's resolution (the type and notes stay, cleared on an Advanced page); Advanced pages says a Type or note set on page 1 for a show item is that item's own (the Look Book, both Excel tabs), one changed elsewhere shows on page 1, a screen's page-1 row offers Backdrop, pages 2+ keep their own; Quick Reference's Backdrop row says the Type menu is on Advanced page 1; page 1's banner says its Type and notes are the item's own",
    "ok": true
   },
   {
@@ -2550,10 +2546,6 @@
   },
   {
    "name": "Help 16lc-midword: Help > Wire > Tool headers still says a long name wraps onto a second line, and on every tool but a converter onto a third, breaking only between words, that a word too long for the line breaks after its hyphens or is drawn smaller, and now that only a word too long even at the smallest size is split mid-word, at the largest size that keeps the other words whole; one longer still ends in ... and shows in full when you point at it",
-   "ok": true
-  },
-  {
-   "name": "Wire 16lc-onlyword-fix (B, the code attacker 2026-10-04: a pasted 40,000-letter router name redrew about a third slower than on the 16lc-midword-fix page): the last resort's size search measures each distinct word and piece once: for the 105-letter word, A-A-A-... and 47 x W (40,000 letters) on a 10 x 10 router _wtlNmSize gives 11 px as before with at most 100 measures (the 16lc-onlyword page: tens of thousands), and the name is fitted at 11 px, three lines, its lines joined the name",
    "ok": true
   },
   {
@@ -3293,10 +3285,6 @@
    "ok": true
   },
   {
-   "name": "Look 16lv-names NR6 (the phone is frozen): with the phone layout on, a card, a tile and a caption keep their old markup (no rows, no added tooltip, a caption of up to 12 capitals as before)",
-   "ok": true
-  },
-  {
    "name": "Wire 16lv-newnames NR7 (Omar 2026-10-30: \"a \"NEW DESTINATION\" doesnt need the new since the number would just increase from the last number\"; \"All three\"): Wire > Advanced's hand-made destination, source and AUX cards, and an I/O-only destination made from a heading's +, are named as + Add names a show item (DESTINATION 04 then 05, SOURCE n, AUX n), never NEW …; + Add destination, + AUX and + Add source then skip those names",
    "ok": true
   },
@@ -3341,11 +3329,339 @@
    "ok": true
   },
   {
+   "name": "I/O Patch 16mb-onecol LX1 (Omar 2026-12-13: \"when i added a layer to D5 which was logo and it was red, in I/O Patch the newest layer added to the patch list in simple should have been red but its pink\"): content put on layers in Video Presets has its Video Presets colour on its I/O Patch card at once, Wire never opened: LOGO red, IMAG yellow (a layer is the exception to the orange / yellow rule), GFX A green, GFX the accent colour; looking lights no Save",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-onecol LX2 (Omar: \"changing it in one tool changes it in the other two\"): the colour bar of LOGO's card changes the layer on the canvas in the same Undo step, the library swatch of CAM 1 in Video Presets changes its card on the I/O Patch and in Wire, and one Undo puts both back",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-cablering LX3 (Omar 2026-12-13: \"do a color highlight around the tiles for the cables instead of changing the color from the layer\"; 2026-09-29: \"the work flow between both should match\"): a cable type picked on a source, a destination and an AUX card leaves the tile its colour and draws a highlight around it in the cable type's colour (12G-SDI yellow, HDMI green), Set for all too; Clear takes the highlight away, the colour stays",
+   "ok": true
+  },
+  {
+   "name": "Wire 16mb-cablering LX4 (Omar: \"a color highlight around the tiles for the cables\"): in the Wire drawing a tile with a cable type is outlined in the cable type's colour and its picture tile keeps the source's colour; a tile without one keeps its own outline; the printed Look Book, on white and on dark, has the same outlines",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-onecol LX5: a rename keeps the colour (LOGO renamed on its card stays red; it turned blue, the colour of an older list), a colour this show gives GFX A counts after the I/O Patch was opened, and a show saved with two colours for CAM 1 opens as it was saved until the first change joins them",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-onecol LX6: a show made since this rule comes back from an older version that only looked at it (it gives every card a random colour): each card has its layers' colour again, nothing reads as changed; a + Add source card, whose colour is its own, keeps it",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-onecol LX7: a name typed on a layer, as a background or on an AUX has a colour of its own from the start, the same on its layer, its card and in Wire, not orange or yellow (the system's) and not the one grey; looking at the I/O Patch and Wire changes none of them",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-onecol LX8: a source taken off Video Presets only keeps its colour on its I/O card; a name taken off the Layer panel's list and typed again has the colour its card still shows",
+   "ok": true
+  },
+  {
+   "name": "Wire 16mb-onecol LX9: a card made by hand in Wire and a layer of its name are one source in colour, whichever is changed",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mb-onecol LX10: backgrounds and AUX boxes filled with a source follow its colour in the same Undo step, also one that wears the factory colour of LOGO (filled on another computer); a colour the user gave the destination stays",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-onecol LX11: the colour bar of a source with a backslash or an inch mark in its name changes that source and makes no second one; a source renamed into a type takes the type's colour; a colour picked for GFX A reaches a released version (no library item hides it)",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mb-onecol LX12: a source renamed into a type takes its backgrounds and AUX boxes with it (PLAYBACK renamed RECORD), renamed into a free name everything keeps its colour, and Undo puts all of it back",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mb-onecol LX13: a new name given in a background's colour window together with a colour is a source of that colour; given without one (the dark of an empty destination) it has a colour of its own and the box stays dark; the name of a source the show has changes nothing of that source",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mb-onecol LX14: on Advanced, Media Info shows the new colour while the Colour tag is being changed",
+   "ok": true
+  },
+  {
+   "name": "Wire 16mb-onecol LX15: a card made by hand in Wire and named like a type (TIMER) is that type: its card, a layer of it and its I/O Patch card have one colour",
+   "ok": true
+  },
+  {
    "name": "Look 16lz-noglow LZ1 (Omar 2026-12-13, testing 16lx: \"a lot of the one I saw in the test felt like older visual lay out\"; \"yes lets fix/update them\"): the card on an empty canvas is the Welcome window's grey (no glow, no cyan, nothing moves), a picked destination keeps its clear cyan line without a glow in Simple and Advanced, its arrows are flat also when pointed at, the dot in a properties title keeps its colour without a glow, the open Help tab reads white on a grey line",
    "ok": true
   },
   {
    "name": "Look 16lz-noglow LZ2 (USER_MANUAL 3.5: \"Nothing on a button, a card, a word or an outline glows\"): on Video Presets, its Layer panel and Advanced page, the I/O Patch, Wire, Quick Show Setup and Help nothing bigger than a heading's thin strip has a blurred cyan edge",
+   "ok": true
+  },
+  {
+   "name": "Look 16lz-noglow LZ3 (the rest of it, 2026-12-14): no window, panel, menu or page has a coloured blurred edge on anything bigger than a thin mark, whatever the colour; and no style rule gives one to anything pointed at, focused, picked or switched on",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE1 (Omar: \"they should not be sharing anything\"): two shows each with a clip called OPENER play their own, also after one of them is deleted in the other show (one copy per name was shared by every show on the computer: the second import replaced the first show's clip, a delete took it from both)",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE2: an older show (its clip has no key) plays the copy kept under the clip's name only when its size is the size the show knows, gets a key while it opens and is not changed by that; another show's file under that name is never taken by itself: RELINK",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE3 (USER_MANUAL 5.4: \"Pick the same file and it relinks at once\"): RELINK with the same file changes nothing in the show (no Undo step, the same file text), so another computer or an Undo keeps the link",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE4: RELINK with another file asks, takes it with its size and a key of its own in one Undo step, and Undo gives the old file back; when this computer keeps another file under an older clip's name RELINK offers that one first, by name and size",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE5 (USER_MANUAL 10: \"A damaged file, or one that is not a show, is refused with a message and your show stays as it was\"): the open show keeps its clips too",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE6: of files dropped together the ones the app cannot read, or has no room to keep, are named in one window and the others arrive (a full disk stopped the rest of the drop without a word); a card without room plays until the show is closed, and nothing of an unreadable file stays behind",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE7: two files of one name dropped at the same time are two clips, each with its own picture (both landed as COMP); a file called PBP A does not take the quick pick's name, which owns its colour on every layer",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE8 (Omar: \"the system should not be reading new session from old sessions\"): another show opened in the same browser tab finds nothing of the last one: its clips, its copied preset, its export choices, its name or AUX label when the file has none; and a clip still being read for the last show does not land in it",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE9: renamed, Undo, Redo, deleted and Undo: the clip plays each time; a preset copied before the rename is pasted with the new name; deleting it clears its picture from a preset that follows P01, its SOURCE box, and keeps the app's copy",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE10: an edit made while files arrive has its own Undo step and takes no clip with it; a card says RELINK only when the store has answered that the file is not here",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE11: the window at the end of a drop waits until the question on the screen is answered; of files dropped together also those that are neither a video nor a picture (a PDF) are named, and the others arrive",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16ma-sealed SE12: a copied preset is pasted with the names its sources have now: the new one after a rename, the old one when the rename was undone, also for a copy made between the two; no source too many",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE13: a file that is still being copied in is not lost without a word: opening an example asks, so does closing the page, Cancel keeps the show and the file lands",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE14: closing the desktop window while a file is being copied in waits for it, and the saved show has it",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE15: RELINK offers the file this app keeps only when it is of the card's kind (a picture is never offered for a film); its window has a Cancel that changes nothing, and Pick a file, also with Enter, opens the file picker",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE16: when the app's store cannot be opened the cards offer RELINK, and the file picked plays",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE17: an older show's clip whose name starts like a new key (f_loop) is found after a rename, a save and opening it again",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE18: after RELINK the app's own copy plays, not the file that was picked (the stick may go), with the same file and with another one",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE19: an older show whose other presets hold a copy of P01's clip cover: after RELINK with another file (as after Cover) they follow P01 again and show the new picture",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16ma-sealed SE20: when everything is paused (another show opens) the sound meters fall to nothing",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE21: RELINK with the same clip under another file name (a download is \"Walk In (1)\", a Mac writes an accent as two signs) asks nothing and changes nothing in the show, so the clip plays on both computers from then on",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE22: a clip found only under the name it has today (a computer with an older version keeps it there) still plays after a rename, a save and opening the show again",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE23: of two files picked one after the other for the same RELINK the last one wins, also when the first is still being read",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE24: files arrive, an edit is undone meanwhile: the next file that lands is work of its own, so no Redo can take it out again",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE25: Escape in a text box, and Cancel in \"Create Blend Zone?\", put the show back but keep the files that landed meanwhile, and they play",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE26: BMP pictures (all of one resolution have the same size): another show's picture of that name is never taken by itself; RELINK offers it, and two older shows each keep their own",
+   "ok": true
+  },
+  {
+   "name": "Clips 16ma-sealed SE27: forty files that cannot be read: the window names eight and says how many more, and its button is on the screen",
+   "ok": true
+  },
+  {
+   "name": "Every show sealed 16ma-sealed SE28: Wire or the I/O Patch switched to Advanced and another show opened at once: the question that comes a moment later is not asked there and nothing is written into that show",
+   "ok": true
+  },
+  {
+   "name": "Every show sealed 16ma-sealed SE29: everything of one show scrolled to its end, another one opened: each of its pages starts at the top; its menu of sizes names only its own under \"Used in this show\"; a copied resolution does not come along",
+   "ok": true
+  },
+  {
+   "name": "Help HW1: the sentences nine older checks looked for, in today's words: the draft, the Pre-Export Check, Reset on an Advanced page, names on two rows, the trash of a file card, the blend options; the old words are gone",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP1 (Omar: \"the blend zone should keep it percentage size of the new overall destinations\"): two 1920 that blend by 192 px: only one made 2400 = stays 192, the other one too = 240, both back = 192 at the old place, in every preset, by Destination Properties, the blend window and the I/O Patch",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP2: the corner of a blend dragged to 2400: both grow, the blend is 240 px, what comes after follows; dragged back in the same drag everything stands as it began; one Undo step",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP3: no blend: the rest moves along and a gap keeps its width, as ever; the middle of three that blend keeps both shares; the arrow keys too",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP4: one screen above the other: a new height keeps the share of the blend and never lets the stack fall flat; side by side and centred stays centred; set to one top by hand stays",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP5: one in front of the other is no blend: it keeps its place on it; one turned by 90 degrees counts with its sides swapped; one taken off a preset blends with nobody there; a blend never shrinks to nothing",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16md-blendpct BP6 (Omar: \"the new overall destinations\"): Set for all > Resolution keeps the blends: two 1920 at 192 px, all 2400 = 240 px in every preset, a gap of 100 stays 100, one Undo step; a backdrop between two screens keeps its size",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP7: Edit Show Info > Update Show: new resolutions keep the blend (both 2400 = 240 px, one = stays 192), only a name moves nothing, one destination more stands at the end and the blend stays, one Undo step",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP8: a wall of 2 x 2 blended by 10 % both ways: one screen 2400 wide keeps 192 px and leaves the lower row alone; all four made 4K one after another, in any order, are the exact wall (384 / 216 px), asked nothing, still one combined screen with its layers where they stood; back to 1080p = the beginning",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP9: rows and stacks: an LED wall above two blended projectors is left alone when one of them gets wider; a floor under three goes by the deepest of them; a screen beside a wall stays flush with it; one screen over two keeps them level; the top of a stack stays at 0",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP10: single arrow presses of 1 px lose no pixel (both from 1920 to 2400 = 240 px); a width emptied or mistyped in the blend window and then typed right leaves the blend as it was; one taken off a preset fits when it comes back",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP11: those in line stay in line and nothing is asked: three over a floor, a big screen with two beside it and a floor, a tower beside a stack, a banner, one over a row, tops and bottoms lined up by hand; a delay screen lower right is not run into",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP12: a destination taken off a preset: the others keep their blend, their gap and stay clear there too, also after Fit Canvas; the eye button still refuses when its place is taken; two that take turns on one place",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP13: two in front of a wall keep their blend (10 %) or stay side by side; double-stacked projectors push the next one; a small one in front goes along up and down; its corner dragged leaves the big one behind it at its resolution",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP14: a wall made 4K one by one ends right also when the show is opened again, a preset is added, another destination is moved by hand or added in between; an uneven wall made even",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP15: layers on one combined screen stay on it after every new size (Edit Show Info, the neighbour smaller, switched off meanwhile); a width emptied or mistyped in the blend window and then typed right: the layer and the switch are as before",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP16: a preset copied before the sizes changed and pasted after: the same blend (10 %) as in the preset it came from; a layer cut in between comes back to the place it has there, not to one of the preset that was overwritten",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP17: a destination turned by 90 degrees with \"Keep my layout\" blends by the same share of its new width, the others keep their line; turned back everything stands as before",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP18: in Destination Properties a size, a turn by 90 degrees and a place that reaches 40 px into the neighbour, applied at once: refused while Blend Zones is off (nothing changed, no Undo step), asked about while it is on",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP19: a destination taken off P02, its neighbours narrower meanwhile, put back where it touches nobody: at the next new size it does not land on one it once blended with; a wall with one taken off and put back in between ends right",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16md-blendpct BP20: the Total Canvas that Edit Show Info promises is the canvas the show has after Update Show: two that blend by 25 % with nothing changed, both made 4K, one destination more, one less, a wall of 2 x 2 made 4K, one turned by 90 degrees, with a backdrop",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-onecol LX16: a show from before one colour per source keeps the colours it was saved with through a rename (CAM 1: red layers, a pink card) also after saving and opening; a name typed on an AUX or as a background in it keeps its colour too (it turned grey at the next opening)",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-onecol LX17: what keeps a name keeps its colour: a name taken off the Layer panel's list that an AUX still shows, a source taken off everything but Wire, a clip deleted whose card stays, a hand-made Wire card renamed or deleted while a layer has its name",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mb-onecol LX18: the backgrounds follow from every side: a preset pasted after its source got another colour, the colour bar of a hand-made Wire card, a LOGO coloured while a colour-blind palette is on; a colour dragged past a wall's own colour does not take that wall along, and naming a wall after a hand-made card changes nothing of the card",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-onecol LX19: through an older version and back: a name typed on an AUX, a source made with the + of a Wire heading, LOGO kept on the I/O Patch only and a hand-made card used as a background come back in their colours although that version gave each card a random one and made library items of its own",
+   "ok": true
+  },
+  {
+   "name": "I/O Patch 16mb-onecol LX20: one name, one source: a source cannot be renamed to the name of an I/O-only source on Advanced, nor to a hand-made Wire card's name on its I/O card (\"Name in use\", nothing lost); a name with an inch mark can be picked in AUX Properties; two names that differ in capitals keep their own colours on Advanced page 1; the Colour tag shows the colour Media Info shows",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mb-onecol LX21: a colour the app gives by itself is one nobody has yet, also for a new clip beside typed names, while the palette lasts; never mint (white words cannot be read on it; the random button may still give it)",
+   "ok": true
+  },
+  {
+   "name": "Wire 16mb-onecol LX22: the name of a destination and of an AUX with a dark colour (navy) can be read on its Wire tile, as that of a source; a bright one keeps its colour",
+   "ok": true
+  },
+  {
+   "name": "Wire 16mb-cablering LX23: the cable key of Wire Advanced, on screen and printed, counts every cable of the page once; a type that is only the line around a destination is listed without a count",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mf-led LD1 (Omar 2026-12-22: \"add a new Modifier ... called LED\"): a fifth switch LED under View Overlays, remembered on this computer like the four (16lh-mods); it arms the click and draws nothing by itself",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mf-led LD2 (\"once a user turn on the modifier they then click on the screen and a similar window to the projection blends would pop up\"): with LED on a click on a destination picks it and opens the LED window beside its box, named after it, its size filled in, the tile boxes empty; with LED off the click only picks",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mf-led LD3 (the total \"locked out or greyed out to show the number is or isnt\"; \"when it does not match it AOI, when it match its EDID\"): the greyed total, its mark and the preview follow the typing; Apply keeps the map with the destination in one Undo step, Save lit, and the box is the LED picture in every preset: the lit tiles with the AOI edge and shade when they do not add up, the whole box when they do; its line reads the resolution, then the tiles; Undo and Redo",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mf-led LD4 (\"the current resolution in H x S also can be changed here\"): Destination Resolution in the LED window is the size everywhere, in the same Undo step as the map (Destination Properties' range: a size out of range, or a map with a part missing, is refused with a note and nothing is applied); all four tile boxes empty and Apply take the picture off",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mf-led LD5 (\"the destination should be a drop down like the rest of the program\"; \"destination name would change everywhere to match\"): the Destination menu is one of the program's menus, Custom… first, then the show's destinations with the one shown marked; a pick shows that destination, picked on the canvas; Custom… types a name that renames it everywhere in one Undo step; a name another output has is refused with \"Name in use\"; Undo closes the window",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mf-led LD6: Escape in its turn (the menu first, then the window), a press outside and leaving for the Advanced page or back close the LED window; its own menu does not; on the Advanced page the click opens it beside the tile's box",
+   "ok": true
+  },
+  {
+   "name": "Look Book 16mf-led LD7 (\"a mini visual LED that can be added to the AV Look Book\"): the canvas pictures carry the tiles in every preset and the Destinations page prints the tiles after the resolution; a saved show keeps the map and opens with the picture; the three example shows have no map",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mf-led LD8: the click that ends a destination drag, a corner handle and an AOI control open no LED window; the next click does",
    "ok": true
   }
  ],

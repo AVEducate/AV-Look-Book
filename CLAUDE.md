@@ -5,20 +5,31 @@ AV Look Book (the window title still ends in "— Look Book Builder" on purpose,
 pre-production, wrapped in an Electron desktop shell for Mac and Windows. Target users: video engineers, show callers
 and producers. Three tools share one show file (`.avlb`, JSON): **Video Presets** (Simple + Advanced), **Wire**
 (Simple + Advanced signal flow) and **I/O Patch** (Simple + Advanced). Exports a user can reach: the Look Book PDF,
-the Excel cue sheet, the I/O Excel, the Wire drawing, and Send. (A CSV exporter exists in the code but has no button.)
+the Excel cue sheet, the I/O Excel, the Wire drawing, and Send. (The old CSV exporter, which never had a button, is gone since 2026-12-14.)
 
 ## File layout
-- `deploy/lookbook_builder.html` — **THE single master file** (about 2 MB). Every page change lands here. Users do NOT
+- `src/` — **the program, in files** (since the rebuild of 2026-12-13). Three layers, in the owner's words: `src/engine/` = "all the rules and
+  program that make it run" (the show and every rule; never touches the screen), `src/architect/<tool>/` = Video Presets, I/O Patch and
+  Wire, "how the engine interacts with the GUI and how each part interacts with each other" (what a click does), `src/gui/` = "the top
+  layer where all its mostly visual" (what is drawn: shared windows and menus, `gui/<tool>/`, `page.html`, `styles.css`); plus
+  `src/exports/` and `src/start.js` (what runs when the app opens, in that order). `src/parts.json` = the order they are joined in.
+  **`MAP.md` = every function, what it does, where it lives.** See "Where the code lives" below.
+- `deploy/lookbook_builder.html` — the ONE page users get, **made from `src/` by `node tools/build.mjs`** (one second; about 3 MB). Never
+  edit it by hand: `node tools/build.mjs --check` and the gate stop when it is not exactly the files joined, and so do a commit
+  (`tools/hooks/pre-commit`, switched on by `git config core.hooksPath tools/hooks`) and GitHub (`.github/workflows/parts.yml` on every push;
+  the release builds no installer when it fails). Owner's rule, 2026-12-14: the parts stay separate; never join them back into one file to
+  work on, never edit the joined page. Users do NOT
   get this file when you save it: it reaches them only through a GitHub release (see "Release channels" below).
-  It contains the mobile build too (gated by `body.is-mobile`).
+  The phone / tablet version is gone (owner, 2026-12-13); notes below that mention it are history. The last release with it: tag v0.9.1 (v0.9.2, builds 16lx + 16lz, was built and tested on 2026-12-13/14 but never released on its own: its two fixes went out inside v0.10.0).
 - `electron/` — the desktop shell (Electron 33): `main.js` (Welcome window, one window per project, recents, content
   updater that pulls the page from the latest FULL release, Send show, Report a bug), `preload.js`,
   `welcome-preload.js`, `welcome.html`, `build/` icons. `package.json` version must equal the tag.
-- `.github/workflows/release.yml` — builds Mac + Windows installers on every `v*` tag; tags with a `-` are pre-releases.
+- `.github/workflows/release.yml` — builds Mac + Windows installers on every `v*` tag; tags with a `-` are pre-releases. Its first job is
+  the parts check (`node tools/build.mjs --check`, as `.github/workflows/parts.yml` runs on every push): no installer when it fails.
 - `tests/` — the regression gate: `run_smoke.mjs`, `smoke_probe.js` (what each example show produces),
-  `flows_probe.js` (drives the app like a user, Simple + Advanced, all three tools), `mobile_probe.js` +
-  `run_mobile_stage.mjs` (the phone build at 390x844 and 844x390 with real touch taps), `golden/`.
-- `tools/` — `check_js.py` (run after every page edit; give it a path to check a scratch copy), `cdp.mjs` (drive the dev shell).
+  `flows_probe.js` (drives the app like a user, Simple + Advanced, all three tools), `more/` (newer checks in files of their own, `help.js` first), `golden/`.
+- `tools/` — `build.mjs` (THE build command: joins `src/` and stops on a missing name, a double function, a newly broken layer rule),
+  `build/` (its checks; `same.mjs` = are two pages the same program), `check_js.py` (run after every page edit; give it a path to check a scratch copy), `cdp.mjs` (drive the dev shell).
 - `deploy/quick_guide.html` / `.pdf` — the Quick Guide. `deploy/landing-*.html`, `site/` — website blocks, the download
   counter and the example packets (`site/packets/`).
 - `backups/` — local snapshots, not in git. Snapshot before every page edit:
@@ -28,10 +39,42 @@ the Excel cue sheet, the I/O Excel, the Wire drawing, and Send. (A CSV exporter 
 - `Test AV Look Book.command` — the owner's double-click launcher for the TEST copy (dev shell from this folder, own
   data folder). He tests every change there before anything is pushed or released (RELEASE.md).
 - `USER_MANUAL.md` — the user manual (what every control does, step by step), written from the 2026-09-21 click-through.
-- `HANDBOOK.md` (how to work), `RELEASE.md` (the release gate), `PHONE.md` (the phone / tablet build: purpose, rules,
-  traps, how it is tested). `app/` and the old Netlify site are retired.
+- `HANDBOOK.md` (how to work), `RELEASE.md` (the release gate). `app/` and the old Netlify site are retired.
 
-To test, serve `deploy/` (`python3 -m http.server 8090 --directory deploy`) and open the page in Chrome. No build step.
+To test: `node tools/build.mjs`, then serve `deploy/` (`python3 -m http.server 8090 --directory deploy`) and open the page in Chrome.
+
+## Where the code lives (rebuild 2026-12-13): three layers, and a guard that holds them
+1. **Find the owner of the thing** in `MAP.md` (every function with one plain line; `node tools/build/mapmd.mjs` keeps it true) or `grep -rn name src/`. A rule of the show = `src/engine/`. What a click does = `src/architect/<tool>/`.
+   What it looks like = `src/gui/`.
+2. **Change that one file**, then `node tools/build.mjs`. It joins the files into the one page and STOPS when: a used name exists nowhere, a
+   function is written twice, an Engine function touches the screen, calls a tool or looks at a tool's variable, something outside the Engine
+   newly changes the show, a sentence of the Engine has no answer, or the Engine no longer runs by itself (`tools/build/alone.mjs`: only the files
+   of `src/engine/`, no page: it opens, changes, undoes, checks and saves a show).
+3. **Only the Engine changes the show** (since 2026-12-14: 0 functions outside `src/engine/` do; 93 on the day of the split). A tool reads the mouse,
+   the box or the file and asks: `destHide(pid, sid)`, `wireViewSet('zoom', z)`, `blendPxSet(...)`; the Engine function writes, and makes the Undo step
+   when the change is one action. Need a new change? Look in `MAP.md` for the one that exists, else add it to the Engine file that owns the thing:
+   `sizes.js` (sizes, blends: every size change goes through `sizesChange` / `destSize`, 16md-blendpct), `layout.js` (THE rule where everything stands after a new size: only
+   arithmetic, tested by itself in `tests/layout_rule.mjs`), `build-show.js` (Quick Setup), `presets.js`, `layers.js`, `outputs.js` (destinations, AUX, multiviewers),
+   `patch-pages.js` (I/O Patch pages), `wire-data.js`, `clips.js` (files), `names.js` (renames), `source-door.js` (sources).
+   The build reads the source text and cannot see a write behind a callback or in a listener: the test run watches every write while the checks run
+   (`tests/who_writes.mjs`) and fails when one comes from outside `src/engine/`. `node tests/run_smoke.mjs --more` does that with the newer checks alone:
+   two to three minutes, run it after every change; the whole run (about 75 minutes) before a commit that is meant to stay.
+   `src/layers.json` lists what still breaks a rule (today only functions that reach past the sources' door, rule 4). It may only get SHORTER
+   (`node tools/build.mjs --tidy` takes mended names off). Never add a name to it to get a build through.
+4. **A source has one door: `src/engine/source-door.js`.** Only it looks in the lists a source is kept in (`sources`, `customLibrary`, `contentColors`,
+   `wireAdvanced.customSources`). Never write `sources.find(...)` again: ask `_srcIo(name)`, `_srcLib(name)`, `_srcWc(name)`. The build counts the
+   functions that still reach past it (`reachesSourceLists`). To READ a source ask `srcGet(name)`: a copy with its colours, picture, cable type,
+   resolution, notes, address. To write: `_srcBorn` / `_srcLibBorn` / `_srcWcBorn` (a new entry), `_srcPut` (a field), `_srcGone` / `_srcLibGone`.
+5. **The Engine never calls a tool or the GUI by name. It says what happened: `lbSay('a layer is gone')`** (or asks: `lbSay('is a question open?')`),
+   and `src/architect/listens.js` answers, one line per sentence: redraw this, close that window, show an alert. A new reaction is a line there.
+   The sentence is written out in the call; what it hands over must be used by its answer (the build checks both).
+6. **The show holds its own name, date, venue and canvas size:** `showInfo('name')`, `setShowInfo('w', 5760)`. The boxes of the toolbar only show
+   them; only `gui/bars.js` and `start.js` know those boxes. Data the Engine uses is declared in `src/engine/`.
+7. One copy of every rule. `COPIES.md` lists the rules that are still written more than once; mend one family per build. Before writing a new
+   function look for the one that exists.
+8. A build either MOVES code or CHANGES what the app does, never both. A move is proven by `node tools/build/same.mjs <before> <after>`.
+9. The order in `src/start.js` matters (which key listener is asked first, what is set up before what): add to it only what must run at the start.
+The older names for the layers further down: DATA = engine, CONTROLLER (`actions.*`) = architect, VIEW = gui.
 
 ## Top priority: avoid regressions
 The recurring pain point is "fix one thing, break another." Treat this as a
@@ -56,11 +99,11 @@ the verification bar is higher — those are the load-bearing systems.
 NEVER use Edit/str_replace inside template literal strings inside JS functions.
 It silently appends instead of replacing and corrupts the file to 600KB+.
 
-Safe pattern for editing functions:
+Safe pattern for editing functions (in the file of `src/` that holds them, never in the joined page):
 1. Read the full function
 2. Write a Python script to `/tmp/fix_<thing>.py` that does the replacement
 3. Run `python3 /tmp/fix_<thing>.py`
-4. Verify (node --check, brace count, dup-function check)
+4. `node tools/build.mjs` (syntax, names, doubles, layers)
 
 Use the Edit tool only for small, unambiguous, non-template-literal changes.
 When in doubt, use Python.
@@ -78,7 +121,7 @@ or a mutation manually poking the DOM).
   (`sel`, `selLayer`, `selDSM`, `fsPresetId`, `_dsmLabel`, `_isDirty`).
 - ALL writes go through a setter — never assign state from the view/controller
   directly. Setters: `setL`, `setScreenName`, `setLayerName`, `setLayerSize`,
-  `setCrop`, `setAOI`, `setRotation`, `setDSMName/Type/Content/Color`,
+  `setCrop`, `setAOI`, `setRotation`, `setDSMContent/Color` (names and types of outputs: `names.js`, `outputs.js`),
   `setScreenColor`, `setScreenApproved`, and `setPosition` (the single write
   point for `p.positions[sid]`; accepts `(p,sid,x,y)` or `(p,sid,{x,y})`).
 - Getters resolve per-preset override → global: `getScreenName`, `getDSMName`,
@@ -98,7 +141,7 @@ or a mutation manually poking the DOM).
 - The view calls `actions.X(...)`; each action does `[pushUndo if needed] →
   data setter/mutator → scheduleRender()`. One place to find/change an operation.
   Covers toolbar, preset-row, DSM toolbar, screen-panel show-mode, Modifiers-menu
-  toggles (`toggleAdvFeature`; the menu read "Advanced" on screen until 2026-09-21, code names keep `adv`; the four switches are
+  toggles (`toggleAdvFeature`; the menu read "Advanced" on screen until 2026-09-21, code names keep `adv`; the five switches (LED since 16mf-led) are
   remembered on this computer between launches since 16lh-mods: `loadAdvSettings` / `_advApply`, never in the show file, the phone
   still starts them off), DSM-panel content. (Layer-properties panel buttons are wired via
   `addEventListener` in `wireEvents` — already decoupled; a valid alternative.)
@@ -219,19 +262,9 @@ two lines, then cut with ... and whole in its tooltip. 16lc-picsize (2026-10-02,
 tool but a converter has a tile's picture again (110 x 62) in an 88 bar (`_WTL_HDR`; rows 176 / 124: `_WTL_RT_TOP`, `_wtlDvTop(d)`), a
 converter keeps 55 x 31 in 44 (`_wtlSmall`); `_wtlSettle` grows an older tool once and moves only a tile it would cover (16lc-fix: Simple's
 router too, `_slbSettle`; a test build's hdr counts as v0.8.0 drew it, `_wtlWas`; no undo step from the opening click, `_wtlNetRebase`); every switch,
-the page tabs and FIT read white / `--ss-t3` grey, no cyan; EXPORT takes Reset Layout's recipe (`lb-rl-btn`). 16lc-names (Omar "verbiage
-on 2 lines"): a tool's name in an 88 bar uses up to three lines, between words / after a hyphen, smaller down to 11 px rather than
-broken mid-word, ... only past that (`_wtlNmFit`, `_wtlNameRoom`; on paper fitted again, `_wtlNmPaper`); a converter's is unchanged.
-16lc-midword (Omar "Break mid-word as a last resort"): only a name with a word (or a hyphen part of one) wider than the line even at
-11 px is drawn at the bar's own size, a piece wider than a whole line split mid-word (`_wtlNmMid`); a name only too long keeps the
-11 px cut, words whole. 16lc-midword-fix: that test and those lines measure as drawn (`_wtlNmX`: capitals, the canvas's own
-letterSpacing), a no-break / full-width space ending a line is not drawn (`_wtlNmLineHTML`), the fit stops at two full lines.
-16lc-onlyword (Omar "Split only the word that can't fit"): that last resort is drawn at the bar's own size only when every other
-piece fits a line there, else at the largest size (down to 11 px) at which every piece that fits a line at 11 px fits whole
-(`_wtlNmSize`), so only a piece too wide even at 11 px is split. 16lc-onlyword-fix: that size also keeps every such piece inside
-its line at Help > Accessibility 90 % / 115 % (`_wtlNmZoomOK`, a hidden span with that zoom; not on paper, `_wtlNmPap`).
-16lc-onlyword-fix2: and every line holding such a piece (`_wtlNmZoomLines`), each inside the block as drawn at that size (the tile's
-1 px borders snap to whole device pixels: a 1 px-bordered replica in the same hidden box, not the room).
+the page tabs and FIT read white / `--ss-t3` grey, no cyan; EXPORT takes Reset Layout's recipe (`lb-rl-btn`). 16lc-names to
+16lc-onlyword-fix2 fitted a tool's name to its bar (smaller down to 11 px, a word split mid-word only as the last resort); the one name rule of
+16lv (`_lbuRows`) took their place and their functions are gone since 2026-12-14 (HANDBOOK tells the story).
 Details: HANDBOOK section 5
 (`16ky-r3`, `16kz-answers`, `16kz-refresh`, `16kz-fix`, `16la-wire-mv`, `16la-ip`, `16la-colour-mv`, `16la-fix`, `16lb-simple`,
 `16lc-fixes`, `16ld-port`, `16ld-tools`, `16ld-fix`, `16ld-fix2`, `16lc-picsize`, `16lc-fix`, `16lc-names`, `16lc-midword`,
@@ -242,7 +275,7 @@ Details: HANDBOOK section 5
 `16lq-cropreset`, `16lq-webmdur`, `16lq-bgone`, `16lq-ptabs`; `16lr-wirebar`, `16lr-sheetfit`, `16lr-twoout`, `16lr-menuzoom`,
 `16lr-bookprint`, `16lr-cvcheck`, `16lr-noneticked`, `16lr-kbvcal`, `16lr-exportundo`, `16lr-mailtext`; `16ls-vponly`,
 `16ls-delsize`, `16ls-onename`, `16ls-greyfocus`, `16ls-qsgrey`; `16lt-wirefit`, `16lt-wiregrid`,
-`16lt-dragshrink`, `16lt-prores`, `16lt-thumbdrag`; `16lu-nobars`, `16lu-modmenu`, `16lu-cablekey`; `16lv-names`, `16lv-newnames`, `16lv-qshover`; `16lw-cardcol`, `16lw-typedlib`; `16lx-openguard`, `16lx-keysbehind`, `16lx-entercancel`; `16lz-noglow`).
+`16lt-dragshrink`, `16lt-prores`, `16lt-thumbdrag`; `16lu-nobars`, `16lu-modmenu`, `16lu-cablekey`; `16lv-names`, `16lv-newnames`, `16lv-qshover`; `16lw-cardcol`, `16lw-typedlib`; `16lx-openguard`, `16lx-keysbehind`, `16lx-entercancel`; `16lz-noglow`; `16ma-sealed`; `16mb-onecol`, `16mb-cablering`; `16mf-led`).
 
 **One card (16lc-vpcards, 2026-10-06)** — the I/O Patch > Simple card (`_iogCardHTML` + `_iogSrcObj` / `_iogOutObj`) is also the card of
 Wire's left panel (desktop; the phone keeps Wire's own) and of the Video Presets > Advanced left panel (Wire > Simple's sections:
@@ -256,9 +289,31 @@ on in every preset from every add. Details: HANDBOOK section 5 (`16lc-vpcards`).
 **Files are sources (16lc-vpvideo, 2026-10-06)** — the Video tab's cards are Option C on the same frame (`_fsMediaCardHTML`, class `vc`;
 a click on the picture plays it, on Video Presets > Advanced only). A video / picture file is a source on every page: its cover is the
 picture of its I/O / Wire card and Wire tile (`_lbvCover`, via `_iogCardHTML` and `_wireSrcThumb`), Wire's panel lists it
-(`_lbvWireNames`), and a drop on the Wire drawing makes it a show source. Every rename of a file must go through `_lbvMoveFile` (the
-stored copy is keyed by name). Simple's content lists also show the I/O Patch's own sources (`_lbvIoItems`). Details: HANDBOOK section 5
+(`_lbvWireNames`), and a drop on the Wire drawing makes it a show source. A file's bytes lie under a KEY of its
+own since 16ma-sealed (next paragraph). Simple's content lists also show the I/O Patch's own sources (`_lbvIoItems`). Details: HANDBOOK section 5
 (`16lc-vpvideo`).
+
+**Every show is sealed (16ma-sealed, 2026-12-13)** — Omar: "every show is complete new and seperate from any other show, they should not be
+sharing anything". `src/engine/clips.js` owns the files: `customLibrary[].media.key` (a new file `f_…`; an older show's `<name>|<size>`, given
+in `_filesKeysOpen` before the clean baseline) is the only way to the bytes. RULES: bytes are written once (`_mdbAdd`), never over, never
+deleted for another show (`_mdbDel` only for an import that never landed); nothing is ever stored or looked up by a bare name, except an older
+show's copy, and then only with the size the show knows (`_fileFetch`); a card says RELINK only when the store has answered (`_fsMediaGone`);
+an import or a relink ends on the key it began with and checks `F===_files` (another show may be open by then). Something that happens a moment
+later goes through `laterInShow(fn, ms)`, never a bare `setTimeout`, when it reads or writes the show. Anything a window remembers
+ABOUT A SHOW must be emptied where a show is taken: `_lbShowTaken` (Engine) / `_lbOtherShow` (listens.js), called at the END of every door
+(a file, an example, a restored draft, New), never before. Nothing about a show may go into localStorage. A file lands by itself, seconds after
+the drop: a note about it goes through `_fsSay` (waits for an open question), a put-back of the show through `_filesStay`, work on a file through
+`_fileBusy` (the doors ask while it runs, `_lbLeaveAsk`). HANDBOOK › 16ma-sealed.
+
+**One source, one colour (16mb-onecol, 2026-12-14)** — Omar: "changing it in one tool changes it in the other two"; "do a color highlight around
+the tiles for the cables instead of changing the color from the layer". `srcColour(name)` is the ONE colour of a source, `srcColourSet(name, c)` the
+only place that changes it (both in `src/engine/source-door.js`; it writes the card, the library entry, the show's colour of a built-in type, a
+hand-made Wire card and every BG / AUX fill that wore it; the caller makes the Undo step). Never write a source's `wireColor`, a library `c` or
+`contentColors` anywhere else, and never give a colour while drawing. A new entry takes `_srcFirstColour(name)`; a name that is no type has
+`_srcNameColour(name)`; orange and yellow stay out of that list only (16hh), a layer may be any colour. What the
+app gives by itself comes from `_LAYER_COLOR_PALETTE` (no mint: white words cannot be read on it) and is one nobody has yet (`_srcColoursUsed`). A cable type colours nothing: it is a flat
+line around the tile (`_cableRing` on a card, `_cableEdge` on a Wire tile and its prints), sources and outputs alike. `customTypes.one` marks a
+show made under this rule; an older show opens as saved (`_srcColourOpen`). HANDBOOK › 16mb-onecol.
 
 **Names and AUX boxes (16lc-vpaux, 2026-10-06)** — a destination or AUX / DSM renamed from any place is renamed in every preset: every
 global rename must also call `_lbxOwnNamesGo(kind,id)` (an older show's `p.screenName` / `p.dsmName` stay until then; never write a new
@@ -306,7 +361,7 @@ untouched to `_dlgKey` and the Escape rules. An auto-repeating Enter is dropped 
 answered it unseen). A text box inside a dialog is never touched. Only keys whose default would act on the page behind are
 default-prevented; browser / system keys keep working. `_dlgClickGuard` drops the 2nd / 3rd click of the multi-click that OPENED the dialog
 (`_dlgOpenGesture`: raised by `_dlgOpen`, lowered by the next `detail===1` click; `detail 0` = keyboard or `btn.click()` is never looked at).
-Never add a time-based "ignore clicks for N ms": the phone gate taps the dialog's button the moment it appears (16 phone checks broke).
+Never add a time-based "ignore clicks for N ms": a quick user answers the moment the window appears.
 
 **VIEW layer — `render*` assemblers + `_rc/_rf/_fs/_lp` helpers + HTML templates**
 - `renderCanvas()` → `_rcChip`/`_rcAoiOverlay`/`_rcScreenBox`/`_rcOverlapVis`/`_rcDeadVis`
@@ -370,14 +425,15 @@ Never add a time-based "ignore clicks for N ms": the phone gate taps the dialog'
   the patch's cards, page 1, the I/O Excel, the Look Book's I/O pages and the I/O check leave it out, the number stays), off Wire
   takes its tiles off every drawing (`_lbDelWire`); + Add on the I/O Patch lists what is off it (`_lbAddAsk`, the `io-add` menu);
   a multiviewer's trash deletes it at once (`_lbMvDelete`; the only one is followed by a new MV 1, as every show keeps one);
-  Undo / Redo give a deleted file its file back at once (`_fsTrashSync` in `_lbRestoreData`). HANDBOOK › 16lo.
+  Undo / Redo give a deleted file its file back at once (since 16ma-sealed the app keeps its copy of a deleted file: `engine/clips.js`). HANDBOOK › 16lo.
   16lp (2026-10-18, the sources rules part 2; desktop only): backups many-to-many (`backupOf` = one primary id or a list:
   `_ioBkPrims` / `_ioBkSetPrims`, `_ioBkPrimariesOf` / `_ioBkBackupsOf`; pairing adds, never replaces or moves a row); a new name
   over a copied page-1 row renames its item (`_lbP1Rename`); + Add multiviewer asks on a name clash (`_lbMvClash` / `_lbClashAsk`);
   hand-made Wire card names unique in any capitals (`_lbwWcClash`); the + of a Wire Advanced heading asks Wire only / Wire and the
   I/O Patch (`_lbhcPlus` / `_lbhcWin`, the rule `wireCards` in the a11y settings); an I/O-only AUX is an `ioDests` row with
   `aux:true` (`_lbhcIoOuts(aux)`); I/O-only destinations / AUX are IO cards and tiles in Wire Advanced; their trash asks
-  (`_lbhcDelAsk`). The Look Book still prints no I/O-only item. HANDBOOK › 16lp.
+  (`_lbhcDelAsk`). The Look Book printed no I/O-only item until 16me-ioprints (2026-12-22): since then every source, destination and
+  AUX the I/O Patch shows prints. HANDBOOK › 16lp, 16me-ioprints.
   16lq (2026-10-18, Round 2 part 1, the fixes; desktop only): an engineer's approval remembers its size (`approvedRes`,
   `_resApproved`, `_resApproveSweep` in render and at open); an AUX stops at 3840 x 2160 (`_auxSizeOk` / `_auxSizeRefused`, the
   AUX resolution menus grey a copy of each bigger size); Tab skips empty layer slots; a click anywhere on a table row picks it
@@ -437,21 +493,28 @@ Never add a time-based "ignore clicks for N ms": the phone gate taps the dialog'
   (`_lbvWithHand` / `_lbvHandHas` in `_r4fNewDest`, `_kzAuxName`, `_lbfNewSource`): Wire finds a source by its NAME. 16lv-qshover:
   Quick Show Setup's Start blank / Build My Show highlight grey on hover (edge #5d6778, the Welcome face), never the black skin's
   cyan words (`#qs-modal .pm-btn-*:hover`, end of the main style block). HANDBOOK › 16lv.
-  16lw (2026-10-30, a user's report "All Layers will be grey when I choose a selfmade input"; Omar's answers; desktop only):
+  16lw (2026-10-30, a user's report: the layers of a self-made source stayed grey; Omar's answers; desktop only):
   16lw-cardcol: `findContent` asks `_lbwCardCol(label)` just before its grey answer: an I/O-only source (made with + Add source,
   never a library item) or a Wire hand-made source card of that name gives its card's `wireColor`, READ on every draw (never
   written; `_wireGetSourceColor` writes), so a layer follows CABLE COLOR, the random button and a picture; library items, built-in
   types, show colours and Custom Names are found first and keep their own colour. The canvas redraws when Video Presets shows
   again (`closeSystem` / `closeWireMode` landing on it: `scheduleRender`) and after a card colour change on the Advanced panel
   (`_lbcAfterWire`, only when `_lbwCardSig()` changed, so a redraw that ends there again stops). 16lw-typedlib: `homeSetL` (the
-  table's layer cell) makes a typed name that is nobody's a grey library item as Custom Name does (`_lbwTypedLib`, `_LP_CUSTOM_GREY`,
-  in the typing's undo step), so the Layer panel offers its ✎ colour. HANDBOOK › 16lw.
+  table's layer cell) makes a typed name that is nobody's a library item as Custom Name does (`_lbwTypedLib`, grey then; since 16mb-onecol in
+  a palette colour of its own, `_srcFirstColour`; in the typing's undo step), so the Layer panel offers its ✎ colour. HANDBOOK › 16lw.
   16lx (2026-12-13, safety): 16lx-openguard: a file is the window's file (`_desktopPath`, `_fileHandle`) ONLY after `_applyProjectText`
   returned true; a refused one was overwritten with an empty show. 16lx-keysbehind: the Video Presets keys stop while Wire or the I/O
   Patch is up (`_lbToolOver`). 16lx-entercancel: Enter with Cancel lit cancels. HANDBOOK › 16lx.
   16lz (2026-12-14, Omar: the last neon goes): 16lz-noglow: **nothing on a button, a card, a word or an outline glows** (no blurred coloured
   shadow); pointed at and focused = the lighter grey #5d6778; a colour is a small flat mark with one meaning (USER_MANUAL 3.5 has the table).
   Any new control follows this. Not touched: heading strips and dots, the page's icon and title, a picked Wire tile. HANDBOOK › 16lz.
+  16mf-led (2026-12-22, Omar's LED modifier; desktop only): a destination may hold a tile map `s.led = {px,py,cols,rows}` (Engine:
+  `_ledOf`, `_ledFits`, `_ledWords`, `destLed`; saved with the show, never per preset). The fifth Modifiers switch LED (`adv-led`,
+  `_ledOn`) makes a click on a destination open the LED window (gui `openLedPopup` in the blend window's `.bzp` style; the architect's
+  `_ledApply`, `_ledPick`, `_ledNameDone`; its Destination menu is `_sysOpenDropdown` field `led-dest`). `_rcScreenBox` draws the tiles
+  through `_ledBoxHTML` (inline styles only, so the Look Book's canvas pictures and the Display carry them; not on a member of one
+  combined screen) and the box's line reads the resolution, then `_ledWords`; the Look Book's Destinations page prints the same.
+  HANDBOOK › 16mf-led.
 - Exports' readable print (16li-print: `_lbpInk`, `_wireLogoWordSvg`, `_wireTbFitText`): a value the Look Book prints in a colour made
   for the white page gets an inline colour from `_lbpInk(opts)` in the Dark book (never a stylesheet rule); words drawn into the Wire
   sheet's boxes are measured with `_wireTextWidth` and fitted (smaller, then "…"), never left to run past a line. HANDBOOK › 16li-print.
@@ -462,12 +525,10 @@ Never add a time-based "ignore clicks for N ms": the phone gate taps the dialog'
   (`_rcDeadVis(pos,sc,pid,_print)`: the left / right PX / FT read-out stacks when the gap is narrower than one line; feet
   default to 16 PPI, 1 foot = 192 px, a stored PPI is kept. See HANDBOOK section 5.)
 - `renderFullscreen()` (Advanced) → the SAME tile as Simple: `_rcPresetRow` (so `_rcScreenBox`/`_rcChip`/`_rcOverlapVis`/
-  `_rcDeadVis`), then `_fsMountVideos` + `renderFsPanel`. The old `_rf*` helpers are dead code since build 16hx.
+  `_rcDeadVis`), then `_fsMountVideos` + `renderFsPanel`. (The old `_rf*` helpers are gone since 2026-12-14.)
 - `renderFsPanel()` → `_fsCrumb` + `_fsSourceBlockHTML` + `_fsInfoSectionsHTML` + `_lpAdvancedSection` (the same accordion
   the Simple layer panel uses) + `_fsLookSectionsHTML` + `_fsMediaSectionHTML` + `_fsTransitionSectionHTML`. The old
-  `_fsCPR`/`_fsLayerCard`/`_fsScreenCard`/`_fsBlendRow` cards are dead code since build 16hu (verified 2026-09-20;
-  removal list and cascade in `private/study-2026-09-20/unused_full.json`). `initMobileShell` / `initMobileMainView`
-  are self-running blocks that LOOK unreferenced: deleting them deletes the phone build.
+  `_fsCPR`/`_fsLayerCard`/`_fsScreenCard`/`_fsBlendRow` cards are gone since 2026-12-14, with every other function nobody called.
 - Each helper ≤8KB, single job. Edit a helper = safe; touching the slim assembler
   = high-risk. Markup carries classes + `data-*` and is wired by actions/
   delegation — never reaching into data/logic. Focus styling is CSS
@@ -539,9 +600,8 @@ Users must never receive a build that has not passed the gate. Two lines:
 - **Development = `main`**, tags WITH a `-` (`v0.10.0-beta.1`). The workflow publishes those as pre-releases;
   both updaters ignore pre-releases, so users stay on the last full release. Bump `electron/package.json` to
   the matching `0.10.0-beta.N` before tagging.
-- **Before any full release** run `node tests/run_smoke.mjs --no-mobile` (must print `SMOKE: PASS`; the phone build is FROZEN since
-  2026-09-30 by the owner: no phone features, no phone checks), `python3 tools/check_js.py`, and
-  open the three example shows by hand. `tests/golden/` is the behaviour of v0.9.1: a difference is a
+- **Before any full release** run `node tools/build.mjs --check` and `node tests/run_smoke.mjs` (must print `SMOKE: PASS`), `python3 tools/check_js.py`, and
+  open the three example shows by hand. `tests/golden/` is the behaviour of the last build that passed the gate (on `main` the redesign, 16mf; on `release/0.9` v0.9.1): a difference is a
   regression unless the change was intended, in which case regenerate with `--golden` in the same commit and say so.
 - Full checklist: `RELEASE.md`. The smoke probe (`tests/smoke_probe.js`) is where new core behaviour gets a check
   added when it ships.

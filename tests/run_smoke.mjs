@@ -4,7 +4,9 @@
 //   node tests/run_smoke.mjs              compare deploy/lookbook_builder.html against tests/golden/  (exit 1 on any diff)
 //   node tests/run_smoke.mjs --golden     rebuild tests/golden/ from the current file (only from a version you trust)
 //   node tests/run_smoke.mjs --flows-only skip the three snapshots, run only the user-flow checks (faster while working)
-//   node tests/run_smoke.mjs --no-mobile  skip the phone stage (tests/run_mobile_stage.mjs: the phone build under phone emulation)
+//   node tests/run_smoke.mjs --examples   only the three snapshots (half a minute); with --golden it renews only their reference files
+//   node tests/run_smoke.mjs --more       only the checks in tests/more/ (one to two minutes), with every write into the show watched
+// Before it starts, the page must be exactly what the files in src/ join into and the layer rules must hold (node tools/build.mjs --check).
 //
 // Two probes run inside the real app in headless Chrome:
 //   tests/smoke_probe.js  snapshots what each example show PRODUCES (model, layouts, exports, wire labels)
@@ -12,10 +14,12 @@
 // Page errors (exceptions, console.error) raised anywhere during the run are collected and compared too.
 // A flow check that already fails at the trusted version sits in the golden as a KNOWN ISSUE and is listed every run.
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
+import { WATCH, outside } from './who_writes.mjs';
+import { layoutRule } from './layout_rule.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEPLOY = process.env.LB_DEPLOY || join(ROOT, 'deploy');   // LB_DEPLOY / LB_HTTP / LB_CDP / LB_OUT let a second copy of the gate test another page folder (bisecting a merge) without touching the goldens
@@ -24,13 +28,21 @@ const OUT = process.env.LB_OUT || join(ROOT, 'tests', 'out');
 const SHOWS = ['general-session', 'awards-night', 'town-hall'];
 const PORT = parseInt(process.env.LB_HTTP, 10) || 8097, CDP = parseInt(process.env.LB_CDP, 10) || 9343;
 const golden = process.argv.includes('--golden');
-const flowsOnly = process.argv.includes('--flows-only');
-const noMobile = process.argv.includes('--no-mobile');
+const flowsOnly = process.argv.includes('--flows-only'), moreOnly = process.argv.includes('--more');
+if (!process.env.LB_DEPLOY) { const b = spawnSync(process.execPath, [join(ROOT, 'tools', 'build.mjs'), '--check'], { encoding: 'utf8' }); console.log((b.stdout || '').trim()); if (b.status !== 0) { console.log((b.stderr || '').trim() + '\nSMOKE: FAIL (the page and its files)'); process.exit(1); } }
 const CHROME = process.env.LB_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const probeSrc = readFileSync(join(ROOT, 'tests', 'smoke_probe.js'), 'utf8');
 const flowsSrc = readFileSync(join(ROOT, 'tests', 'flows_probe.js'), 'utf8');
+const clipsSrc = readFileSync(join(ROOT, 'tests', 'flows_clips.js'), 'utf8');   // how the older checks hand the app a clip, on today's doors (16ma-sealed)
+const doorsSrc = readFileSync(join(ROOT, 'tests', 'flows_doors.js'), 'utf8');   // four functions the app no longer has and older checks still call
+// checks in files of their own (tests/more/, help.js first), run after the flows in a fresh page; they count like every other check
+const MORE = join(ROOT, 'tests', 'more'), moreSrc = '(async () => {' + ['help.js', ...readdirSync(MORE).filter(f => f.endsWith('.js') && f !== 'help.js').sort()].map(f => readFileSync(join(MORE, f), 'utf8')).join('\n') + '\n await restore(); return out; })()';
+// older checks whose rule was changed on purpose: {"a piece of the old name": {"now": "the check that states the rule today, and why", "says": "what the old
+// one reports since, word for word"}}. Such a check counts only as long as it says exactly that: anything else it tests still breaks the run. The run names
+// each of them, and says so when one passes after all (then it comes off the list). Each piece must fit exactly one check.
+const REPLACED = Object.entries(JSON.parse(readFileSync(join(MORE, 'replaced.json'), 'utf8'))), replacedBy = n => REPLACED.find(([k]) => n.includes(k));
 
 const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', DEPLOY], { stdio: 'ignore' });
 const profile = join(tmpdir(), 'lb-smoke-profile-' + process.pid);
@@ -119,6 +131,7 @@ function diffText(a, b) {
 }
 
 let failed = false, known = 0;
+if (!process.env.LB_DEPLOY && !golden && !process.argv.includes('--examples')) { const q = layoutRule(ROOT); if (Object.keys(q.broke).length) { failed = true; console.log('✗ the rule for new sizes (tests/layout_rule.mjs): ' + JSON.stringify(q.broke)); for (const k in q.broke) console.log('    ' + k + ': ' + q.first[k]); } else console.log('✓ the rule for new sizes: ' + q.layouts + ' random layouts, every property holds'); }
 try {
   const t = await target();
   const { ws, send } = await connect(t.webSocketDebuggerUrl);
@@ -128,7 +141,7 @@ try {
   try { await send('Emulation.setFocusEmulationEnabled', { enabled: true }); } catch (e) {}
   mkdirSync(OUT, { recursive: true }); if (golden) mkdirSync(GOLDEN, { recursive: true });
 
-  if (!flowsOnly) for (const show of SHOWS) {
+  if (!flowsOnly && !moreOnly) for (const show of SHOWS) {
     where = 'snapshot ' + show;
     await loadApp(send);
     const snap = await evalJs(send, '(' + probeSrc + ')(' + JSON.stringify(show) + ')');
@@ -155,6 +168,22 @@ try {
       hd.sample.forEach(l => console.log('    lookbook ' + l));
     }
   }
+  if (process.argv.includes('--examples')) { cleanup(); console.log(golden ? 'the reference files of the three examples are renewed' : failed ? 'EXAMPLES: DIFFERENT' : 'EXAMPLES: THE SAME'); process.exit(failed && !golden ? 1 : 0); }
+
+  // the checks of tests/more/ in a fresh page, with every write into the show noted with the file it comes from
+  const moreStage = async () => {
+    where = 'more'; await loadApp(send); try { await send('Page.bringToFront'); await send('Emulation.setFocusEmulationEnabled', { enabled: true }); } catch (e) {}
+    await evalJs(send, WATCH); const checks = (await evalJs(send, moreSrc)).map(c => c.ok ? { name: c.name, ok: true } : { name: c.name, ok: false, detail: c.d });
+    const w = outside(readFileSync(join(DEPLOY, 'lookbook_builder.html'), 'utf8'), await evalJs(send, 'window.__who'));
+    if (w.outside.length || !w.writes) { failed = true; console.log('✗ the show is written from outside src/engine/ (rule 3 of CLAUDE.md)' + (w.writes ? ':' : ': nothing was watched')); w.outside.forEach(x => console.log('    ' + x)); }
+    else console.log('✓ who writes the show: ' + w.writes + ' writes watched, all from src/engine/');
+    return checks;
+  };
+  if (moreOnly) {
+    const C = await moreStage(), bad = C.filter(c => !c.ok); if (bad.length || pageErrors.length) failed = true;
+    console.log((bad.length ? '✗' : '✓') + ' tests/more/: ' + (C.length - bad.length) + ' of ' + C.length + ' checks pass'); bad.forEach(c => console.log('    BROKE: ' + c.name + ' — ' + c.detail)); pageErrors.forEach(e => console.log('    page error [' + e.where + ']: ' + e.text));
+    cleanup(); console.log(failed ? 'MORE: FAIL' : 'MORE: PASS'); process.exit(failed ? 1 : 0);
+  }
 
   // user flows, Simple and Advanced, on the General Session example
   where = 'flows';
@@ -179,6 +208,7 @@ try {
     if (done !== lastDone) { lastDone = done; lastNow = now; lastMove = Date.now(); return; }
     if (Date.now() - lastMove > STALL_MIN * 60000) { stalled = { why: 'STALLED — no check finished in ' + STALL_MIN + ' minutes', done, now, vis }; clearInterval(guard); }
   }, 60000);
+  await evalJs(send, clipsSrc); await evalJs(send, doorsSrc);
   const flows = await Promise.race([
     evalJs(send, '(' + flowsSrc + ')()'),
     new Promise(res => { const t = setInterval(() => {
@@ -191,6 +221,13 @@ try {
     console.log('✗ flows: ' + stalled.why + '. ' + stalled.done + ' checks done; last check: ' + stalled.now + (stalled.vis ? ' (' + stalled.vis + ')' : ''));
     console.log('SMOKE: FAIL'); process.exit(1);
   }
+  flows.checks.push(...await moreStage());
+  const old = flows.checks.filter(c => replacedBy(c.name)); flows.checks = flows.checks.filter(c => !replacedBy(c.name));
+  for (const [k, r] of REPLACED) { const hit = old.filter(c => c.name.includes(k)), c = hit[0];
+    if (hit.length !== 1) { failed = true; console.log('✗ replaced.json: "' + k + '" fits ' + hit.length + ' checks, it must fit one'); }
+    else if (c.ok) console.log('    rule changed on purpose, but the old check PASSES (take it off tests/more/replaced.json): ' + k);
+    else if (c.detail !== r.says && !new RegExp('^' + r.says.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{a colour\\\}/g, '#[0-9a-f]{6}') + '$').test(c.detail)) {   /* {a colour}: one the app picks at random */ failed = true; console.log('    BROKE (its rule changed on purpose, but it says something new): ' + c.name + '\n        recorded: ' + r.says + '\n        now:      ' + c.detail); }
+    else console.log('    rule changed on purpose, the rest as recorded: ' + k + ' -> ' + r.now); }
   const result = { checks: flows.checks, pageErrors };
   writeFileSync(join(OUT, 'flows.json'), JSON.stringify(result, null, 1));
   const bad = flows.checks.filter(c => !c.ok);
@@ -203,7 +240,7 @@ try {
     const gf = join(GOLDEN, 'flows.json');
     if (!existsSync(gf)) { failed = true; console.log('✗ flows: no golden yet (run with --golden from a trusted version)'); }
     else {
-      const G = JSON.parse(readFileSync(gf, 'utf8')); const gmap = new Map(G.checks.map(c => [c.name, c]));
+      const G = JSON.parse(readFileSync(gf, 'utf8')); G.checks = G.checks.filter(c => !replacedBy(c.name)); const gmap = new Map(G.checks.map(c => [c.name, c]));
       const fresh = [], fixed = [], gone = G.checks.filter(c => !flows.checks.some(x => x.name === c.name)).map(c => c.name), added = [];
       for (const c of flows.checks) {
         const g = gmap.get(c.name);
@@ -229,13 +266,5 @@ try {
 } catch (e) {
   failed = true; console.log('✗ smoke run failed: ' + e.message);
 } finally { cleanup(); }
-// the phone build: its own page load under phone emulation, real touch taps, its own golden (tests/golden/mobile.json)
-if (!noMobile) {
-  /* spawnSync freezes this process (no timers run) until the phone stage ends, so the phone stage gets its own limit:
-     LB_MOBILE_MAX_MIN (default 20; a healthy phone run is ~70 s). On a timeout m.error is set and the stage fails. */
-  const m = spawnSync(process.execPath, [join(ROOT, 'tests', 'run_mobile_stage.mjs'), '--quiet'].concat(golden ? ['--golden'] : []), { stdio: 'inherit', timeout: +(process.env.LB_MOBILE_MAX_MIN || 20) * 60000, killSignal: 'SIGTERM' });   /* SIGTERM: the phone stage then closes its own Chrome and server */
-  if (m.error) console.log('✗ mobile: the phone stage did not finish within ' + (+(process.env.LB_MOBILE_MAX_MIN || 20)) + ' minutes (' + m.error.message + ')');
-  if (m.status !== 0) failed = true;
-}
 console.log(golden ? 'goldens in tests/golden/' : (failed ? 'SMOKE: FAIL' : 'SMOKE: PASS'));
 process.exit(failed && !golden ? 1 : 0);

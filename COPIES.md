@@ -1,0 +1,81 @@
+# Rules written more than once (read by the sorters, 2026-12-13)
+
+One family at a time: one copy in the Engine, the others gone. Already known to have drifted apart and to cause faults: renaming a source,
+adding a preset, changing a source (the colour). Not checked one by one yet.
+
+- **Copies, pastes or resets a destination's size, position or rotation** (`_spTool`, architect/video-presets/destination-panel.js): `fsCopyProp`, engine/layers.js, `fsPasteProp`, engine/layers.js, `fsResetProp`, engine/layers.js
+- **Closes the Remove Destination window** (`_sysCloseRemoveDestModal`, architect/io-patch/edit.js): `_sysCloseRemoveAUXModal`, architect/io-patch/edit.js, `_sysCloseRemoveMVModal`, architect/io-patch/edit.js, `_sysCloseRemoveSourceModal`, architect/io-patch/edit.js
+- **Opens the window to pick a destination or AUX to remove** (`_sysOpenRemoveDestModal`, gui/io-patch/edit.js): `_sysOpenRemoveAUXModal`, gui/io-patch/edit.js, `_sysOpenRemoveMVModal`, gui/io-patch/edit.js, `_sysOpenRemoveSourceModal`, gui/io-patch/edit.js
+- **Escape closes the Remove Destination window** (`_sysRmDestEscClose`, architect/io-patch/edit.js): `_sysRemoveEscClose`, architect/io-patch/edit.js, `_sysRmAUXEscClose`, architect/io-patch/edit.js, `_sysRmMVEscClose`, architect/io-patch/edit.js
+- **Adds a new router to the Wire Advanced page** (`_wireAdvAddRouter`, engine/wire-data.js): `_wireAdvAddPatchTile`, engine/wire-data.js, `_wireAdvAddRouterAsym`, engine/wire-data.js, `_wireAdvAddSwitcher`, engine/wire-data.js
+- **Starts dragging a source card onto the drawing** (`_wireAdvDragStart`, architect/wire/cards.js): `_cmMvDragStart`, architect/wire/cards.js, `_wireAdvDestDragStart`, architect/wire/cards.js, `_wireAdvDsmDragStart`, architect/wire/cards.js
+- **Works out a destination's footprint after its rotation** (`getEffectiveDims`, engine/canvas.js): `_effDimsAt`, engine/canvas.js, `effH`, engine/canvas.js, `effW`, engine/canvas.js
+- **Reads a colour from the page's current look** (`_wireCssVar`, gui/helpers.js): `_wireResolveCyan`, exports/wire-sheet.js, `_wireResolveCyanRgb`, exports/wire-sheet.js
+- **Gives an output's cable its colour and line style by type** (`_wireDestEdgeStyle`, architect/wire/cables.js): `_cmMvEdgeStyle`, architect/wire/cables.js, `_wireAdvCustomDestEdgeStyle`, architect/wire/cables.js
+- **Sets a Quick Setup row's resolution, or all rows' when asked** (`qsApplyRes`, architect/video-presets/quick-setup.js): `qsCustomRes`, gui/video-presets/quick-setup.js, `qsResChange`, gui/video-presets/quick-setup.js
+- **Checks an AUX is no bigger than 3840 x 2160** (`_auxSizeOk`, engine/outputs.js): `_lbqAuxSizeOk`, gui/video-presets/aux.js
+- **Groups the destinations that overlap into blends** (`_bgGroups`, engine/canvas.js): `_rcBlendGroups`, architect/video-presets/canvas.js
+- **Builds an Excel file with one sheet, plus a cover** (`_buildXlsx`, exports/excel.js): `_buildXlsxMulti`, exports/excel.js
+- **Gives a destination or AUX its newly picked cable type's colour** (`_cmCable`, engine/outputs.js): `_cmCableRows`, engine/outputs.js
+- **Enter confirms and Escape cancels in the open window.** (`_dlgKey`, gui/windows.js): `_dlgTicksKey`, gui/windows.js
+- **Checks whether Escape belongs to an open window or a box.** (`_fsEscProbe`, gui/keys.js): `_wayWindowUp`, gui/windows.js
+- **Jumps the picked clip to its last 30, 20 or 10 seconds.** (`_fsGoToLast`, architect/video-presets/advanced-media.js): `_fsPresetGoToLast`, architect/video-presets/advanced-media.js
+- **Adds one file to the library and reads its details.** (`_fsImportOne`, architect/video-presets/advanced-media.js): `_fsRelinkTake`, architect/video-presets/advanced-media.js
+- **Copies, pastes or resets one section's settings.** (`_fsSecAction`, architect/video-presets/advanced.js): `_fsResetColor`, architect/video-presets/advanced.js
+- **Drags the In or Out handle on the timeline.** (`_fsTlTrimStart`, architect/video-presets/advanced-media.js): `_fsSetOut`, architect/video-presets/advanced-media.js
+- **Writes an I/O-only output's size as text, like 1920x1080** (`_ioAdvTwinRes`, engine/outputs.js): `_resWH`, engine/outputs.js
+- **Matches each page 1 row to its item in the show** (`_ioP1Map`, engine/patch-pages.js): `_lbDelAdvRow`, architect/io-patch/edit.js
+- **Handles a click on the I/O Patch's + Add cards** (`_iogAdd`, gui/io-patch/simple.js): `_fsLbcAdd`, architect/video-presets/advanced.js
+- **Gives the I/O Patch cards the same look as Wire's cards** (`_iogCloneWireCss`, gui/cards.js): `_lbcCloneCss`, gui/cards.js
+- **Tells whether a connector needs an IP address** (`_ipIsIpConn`, engine/connectors.js): `_wireIsIpCable`, engine/connectors.js
+- **Lists every name in use and what has it** (`_kzOutTaken`, engine/names.js): `_bdTaken`, engine/names.js
+- **Removes a destination or AUX from the whole show** (`_lbDelOutAll`, engine/outputs.js): `_lbsOutOffVP`, engine/outputs.js
+- **Says which tool is open: Wire, I/O Patch or Video Presets** (`_lbDelPage`, gui/bars.js): `_wayPageUp`, gui/bars.js
+- **Says if something is a box you type or choose in** (`_lbEscIsField`, gui/keys.js): `_dlgIsTextBox`, gui/windows.js
+- **Finds the nearest block on one side in the same row** (`_lbMvNeighbour`, engine/canvas.js): `_findNearestScreen`, engine/canvas.js
+- **Escape closes the top window, or drops the picked layer** (`_lbShellEscape`, gui/keys.js): `_lbExportEsc`, gui/keys.js
+- **The Save shortcut, also while typing in a box** (`_lbShellSaveKey`, gui/keys.js): `_lbSaveKeyInField`, gui/keys.js
+- **Gives a new source its name, like SOURCE 12** (`_lbfNewSource`, engine/names.js): `_lbfNewSourceName`, engine/names.js
+- **Measures how wide a row of text is drawn** (`_lbuW`, gui/names-on-cards.js): `_nfW`, gui/names-on-cards.js
+- **Gives a hand-made card or I/O-only item the next free name** (`_lbvNewName`, engine/names.js): `_r4fNewDest`, engine/names.js
+- **Plays or pauses a clip in its card's picture** (`_lbvPlay`, architect/video-presets/advanced-media.js): `_fsPreviewToggle`, architect/video-presets/advanced-media.js
+- **Switches the layer's aspect lock and reshapes the layer to match** (`_lfxAspectLock`, architect/video-presets/layer-panel.js): `_lfxToggleLock`, gui/video-presets/layer-panel.js
+- **Moves or resizes the layer as you slide or type** (`_lfxGeoLive`, architect/video-presets/layer-panel.js): `_lfxGeoChange`, architect/video-presets/layer-panel.js
+- **Asks before removing a custom name and lists where it is used** (`_lpNameRemoveAsk`, architect/video-presets/layer-panel.js): `_fsMediaUses`, engine/media.js
+- **Renames a source everywhere in the show** (`_sysApplyGlobalRename`, engine/names.js): `_fsRenameContent`, engine/names.js
+- **Sorts a connector name into its family, such as SDI** (`_sysClassifyConnector`, engine/connectors.js): `_lbConnIconKey`, engine/connectors.js
+- **Turns a connector button into a box to type in** (`_sysConnAsk`, gui/io-patch/edit.js): `_wireConnAsk`, gui/wire/cards.js
+- **Draws the Set for all row of the Simple table** (`_sysGlobalRowHtml`, gui/io-patch/simple.js): `_ioAdvGlobalRowHtml`, gui/io-patch/advanced.js
+- **Refuses a used source name and puts the old one back** (`_sysRenameBlocked`, gui/io-patch/edit.js): `_lbwSrcClash`, engine/names.js
+- **The trash on a card or row: asks if needed, then deletes** (`_sysRowDelete`, gui/cards.js): `_sysRemoveSourceScoped`, engine/sources.js
+- **Changes values on a source's record, making it if needed** (`_sysSetSourceMeta`, engine/sources.js): `_wireSetSourceField`, engine/sources.js
+- **Adds a hand-made destination card to Wire Advanced** (`_wireAdvAddCustomDest`, engine/wire-data.js): `_wireAdvAddCustomDsm`, engine/wire-data.js
+- **Draws a destination tile for the Wire drawings** (`_wireAdvDestTileHTML`, gui/wire/advanced.js): `_wireAdvDsmTileHTML`, gui/wire/advanced.js
+- **Adds a port to a converter or network switch** (`_wireAdvDeviceAddPort`, engine/wire-data.js): `_wireAdvRouterAddPort`, engine/wire-data.js
+- **Removes a converter or switch port that has no cable** (`_wireAdvDeviceRemovePort`, engine/wire-data.js): `_wireAdvRouterRemovePort`, engine/wire-data.js
+- **Takes a removed hand-made card's tiles and cables off every page** (`_wireAdvDropCustomTiles`, engine/wire-data.js): `_cmMvDropTiles`, engine/wire-data.js
+- **Removes cables whose tile is gone from the open page** (`_wireAdvDropDeadWires`, engine/wire-data.js): `_wireAdvSweepPageWires`, engine/wire-data.js
+- **Finds the destination, hand-made ones too, behind a Wire tile** (`_wireAdvGetDestTemplate`, engine/wire-data.js): `_wireAdvGetDsmTemplate`, engine/wire-data.js
+- **Stores the source name typed on a router input row** (`_wireAdvRouterInputName`, engine/wire-data.js): `_wireAdvRouterOutputName`, engine/wire-data.js
+- **Draws a new cable by dragging from a tile's dot** (`_wireAdvStartWireDraw`, architect/wire/cables.js): `_wireAdvResolveDrop`, gui/wire/cables.js
+- **Makes one finished sheet for each Wire page** (`_wireExportSheetList`, exports/wire-sheet.js): `_lbWireSheetTitle`, exports/look-book.js
+- **Reads how far a cable's middle was moved left or right** (`_wireGetEdgeOffset`, engine/wire-data.js): `_wireGetEdgeYOffset`, engine/wire-data.js
+- **Draws the IP box for a picked source** (`_wireIpSectionHTML`, gui/wire/details.js): `_fxIpCustomSelHTML`, gui/wire/details.js
+- **Fits a cable type's name inside its printed colour block** (`_wireKeyFitLabel`, exports/wire-sheet.js): `_wireTbFitText`, exports/wire-sheet.js
+- **Gives a source another random colour from the palette** (`_wireRandomizeSourceColor`, engine/sources.js): `_wireRandomizeNodeColor`, engine/outputs.js
+- **Forgets one remembered custom router size** (`_wireRemoveSavedRouter`, gui/wire/tools.js): `_wireRemoveSavedSwitcher`, gui/wire/tools.js
+- **Remembers a custom router size on this computer, eight at most** (`_wireSaveCustomRouter`, architect/wire/tools.js): `_wireSaveCustomSwitcher`, architect/wire/tools.js
+- **Lists the custom router sizes remembered on this computer** (`_wireSavedRouters`, gui/wire/tools.js): `_wireSavedSwitchers`, gui/wire/tools.js
+- **Writes a destination's size as text, like 1920x1080** (`_wireScreenRes`, engine/outputs.js): `_wireDsmRes`, engine/outputs.js
+- **Saves how far a cable's middle was moved left or right** (`_wireSetEdgeOffset`, engine/wire-data.js): `_wireSetEdgeYOffset`, engine/wire-data.js
+- **Stacks the sheets under each other in one picture** (`_wireStackSheets`, exports/wire-sheet.js): `_wireCombinePagesIntoSingleSvg`, exports/wire-sheet.js
+- **Puts the open Wire page away and loads the other one** (`_wireSwitchPageNow`, engine/wire-data.js): `_lbWirePageOpen`, engine/wire-data.js
+- **Folds or unfolds one section of Wire's left panel** (`_wireTogglePane`, architect/wire/page.js): `_cmMvPaneToggle`, architect/wire/page.js
+- **Picks white or black text, whichever reads best on a colour** (`_wtlInk`, engine/helpers.js): `_lbuInk`, engine/helpers.js
+- **Moves down the tiles a taller tool bar would cover** (`_wtlSettle0`, engine/wire-data.js): `_slbSettle`, engine/wire-data.js
+- **Packs text files into a ZIP, used for Excel files** (`_zipBuild`, exports/thumbnails.js): `_buildBinaryZip`, exports/thumbnails.js
+- **Adds a preset that starts as a copy of the first** (`addPreset`, engine/presets.js): `_qsClonePreset`, engine/presets.js
+- **Old Advanced canvas: a typed overlap moves the next destinations** (`fsSetBlendOverlap`, architect/video-presets/advanced.js): `fsSetBlendW`, architect/video-presets/advanced.js
+- **Opens the Layer panel, on its Simple side unless told otherwise** (`openLayerPanel`, architect/video-presets/layer-panel.js): `openLayerPanelSimple`, architect/video-presets/layer-panel.js
+- **Opens the Look Book window with its choices filled in** (`openPdfExportModal`, exports/windows.js): `_pdfOptsForSend`, exports/send.js
+- **Puts one layer back to its default size and place** (`resetLayerPosition`, engine/layers.js): `resetAllLayerPositions`, engine/layers.js

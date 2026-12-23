@@ -1,0 +1,110 @@
+</script>
+
+<!-- Diagnostic Panel -->
+<!-- Pre-export validation, centered modal with click-outside backdrop.
+     Uses the canonical .pm chrome (p-green variant) so the dialog
+     matches Quick Setup / Help / Add Destination / Export modals
+     visually instead of carrying its own ad-hoc styling. -->
+<div id="validation-backdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(3px);z-index:799" onclick="document.getElementById('validation-panel').style.display='none';this.style.display='none'"></div>
+<div id="validation-panel" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:540px;max-width:92vw;max-height:80vh;z-index:800"></div>
+
+<!-- Neon dialog (replaces native alert/confirm), populated by showAlert/showConfirm -->
+<div id="dlg-overlay" role="dialog" aria-modal="true" aria-label="Dialog" onclick="if(event.target===this)_dlgCancel()"><div id="dlg-box" class="dlg-box"></div></div>
+
+<!-- ── PDF Export Options Modal (Phase B) ────────────────────────────── -->
+<div id="pdf-export-modal" role="dialog" aria-modal="true" aria-label="Look Book PDF export options" style="display:none;position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.78);backdrop-filter:blur(4px);align-items:center;justify-content:center" onclick="if(event.target===this)closePdfExportModal()">
+  <div class="pm p-cyan" style="padding:18px;width:480px;max-width:94vw;max-height:90vh;overflow-y:auto">
+    <div class="pm-hdr">
+      <div class="pm-strip"></div>
+      <h3>Export Look Book PDF</h3>
+      <div class="pm-dot"></div>
+      <button class="pm-close" onclick="closePdfExportModal()" title="Close" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="4" x2="20" y2="20"/><line x1="20" y1="4" x2="4" y2="20"/></svg></button>
+    </div>
+    <div style="margin-bottom:18px">
+      <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--n-cyan);margin-bottom:8px">Pages to include</div>
+      <div id="pdf-export-pages" style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text)">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-cover" checked> Cover page</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-toc" checked> Table of Contents</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-sources" checked> Sources I/O reference</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-dests" checked> Destinations I/O reference</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-presets" checked> Per-preset pages</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-summary" checked> Summary page</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-wire" checked onchange="document.getElementById('pdf-opt-wire-style-row').style.opacity = this.checked ? '1' : '.4'; document.getElementById('pdf-opt-wire-style-row').style.pointerEvents = this.checked ? 'auto' : 'none';"> Wire Diagram (signal flow)</label>
+        <!-- 16kf (Omar): no Wire style choice here. Cables are always orthogonal. The row keeps its id because the
+             Wire Diagram checkbox dims it; it now holds the Simple / Advanced view only. -->
+        <div id="pdf-opt-wire-style-row" style="margin-left:26px;display:flex;align-items:center;gap:10px;font-size:11px;color:var(--text2);letter-spacing:.04em">
+          <span style="color:var(--text3);font-weight:600">Wire view:</span>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="pdf-opt-wire-view" id="pdf-opt-wire-view-simple" value="simple" checked> Simple</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="pdf-opt-wire-view" id="pdf-opt-wire-view-advanced" value="advanced"> Advanced</label>
+        </div>
+      </div>
+    </div>
+    <div style="margin-bottom:18px">
+      <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--n-amber);margin-bottom:8px">Details</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text)">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-aoi"> Show AOI markers + dimensions</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-crop"> Show Crop and layer FX (opacity, flip, border) in breakdown table</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-blend"> Show Blend Zones (destination overlaps)</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pdf-opt-dead"> Show Dead Space (gaps between destinations)</label>
+        <div style="font-size:10px;color:var(--text3);margin-top:4px;font-style:italic;line-height:1.5">Defaults follow your Modifiers menu, switch a modifier ON in Modifiers ▾ to include it here automatically.</div>
+      </div>
+    </div>
+    <div style="margin-bottom:22px">
+      <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--n-purple);margin-bottom:6px">Version</div>
+      <input type="text" id="pdf-opt-version" placeholder="e.g. v1.0 or v2.3-draft" maxlength="24" style="width:100%;font-size:12px;padding:7px 14px;border:1px solid rgba(255,255,255,.06);border-radius:4px;background:var(--n-track);color:#fff;outline:none;box-sizing:border-box;box-shadow:inset 2px 2px 4px rgba(0,0,0,.5);transition:all .15s">
+      <div style="font-size:10px;color:var(--text3);margin-top:4px;font-style:italic">Stamped on the cover, contents and preset pages so old printouts are obvious.</div>
+    </div>
+    <div style="margin-bottom:22px">
+      <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--n-cyan);margin-bottom:8px">Theme</div>
+      <span class="lb-seg" data-seg="pdf-theme" style="width:fit-content">
+        <button type="button" data-pdf-theme="light" onclick="_setPdfTheme('light')" class="pdf-theme-btn lb-seg-btn on">
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          Light · For Print
+        </button>
+        <button type="button" data-pdf-theme="dark" onclick="_setPdfTheme('dark')" class="pdf-theme-btn lb-seg-btn">
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          Dark · For Screen
+        </button>
+      </span>
+      <div style="font-size:10px;color:var(--text3);margin-top:6px;font-style:italic">Light prints + emails cleanly. Dark matches the app for on-screen review.</div>
+    </div>
+    <div style="display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--n-line)">
+      <button onclick="closePdfExportModal()" class="pm-btn-cancel" style="flex:1">Cancel</button>
+      <button onclick="_pdfConfirmExport()" class="pm-btn-primary">Export PDF</button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Advanced Dropdown, wired 2026-06-02 with AOI master visibility. -->
+<div id="adv-menu" role="menu" aria-label="Modifiers menu">
+  <div class="menu-section-label">View Overlays</div>
+  <div class="adv-item" role="menuitemcheckbox" data-adv="aoi" title="Areas of Interest" onclick="actions.toggleAdvFeature('aoi')">
+    <span class="chk">✓</span>
+    <span class="lbl">AOI Overlays</span>
+  </div>
+  <div class="adv-item" role="menuitemcheckbox" data-adv="blend" title="Destination overlaps" onclick="actions.toggleAdvFeature('blend')">
+    <span class="chk">✓</span>
+    <span class="lbl">Blend Zones</span>
+  </div>
+  <div class="adv-item" role="menuitemcheckbox" data-adv="dead" title="Gaps between destinations" onclick="actions.toggleAdvFeature('dead')">
+    <span class="chk">✓</span>
+    <span class="lbl">Dead Space</span>
+  </div>
+  <div class="adv-item" role="menuitemcheckbox" data-adv="freePos" title="Drag destinations anywhere" onclick="actions.toggleAdvFeature('freePos')">
+    <span class="chk">✓</span>
+    <span class="lbl">Free Position</span>
+  </div>
+  <div class="adv-item" role="menuitemcheckbox" data-adv="led" title="LED walls: with this on, a click on a destination opens its LED window (tiles, columns, rows)" onclick="actions.toggleAdvFeature('led')">
+    <span class="chk">✓</span>
+    <span class="lbl">LED</span>
+  </div>
+  <div class="menu-section-label">Layout</div>
+  <div class="adv-item" role="menuitem" data-adv-act="fit" title="Slide the layout so the top-left destination sits at 0,0 and trim the canvas to the destinations" onclick="actions.fitCanvas()">
+    <span class="chk" style="visibility:hidden"></span>
+    <span class="lbl">Fit Canvas</span>
+  </div>
+</div>
+</body>
+</html>

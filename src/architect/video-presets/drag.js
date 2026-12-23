@@ -1,0 +1,597 @@
+/* ═══ architect/video-presets/drag.js ═══ Video Presets, what happens: dragging, resizing and rotating destinations, layers and AOI with the pointer, snap guides ═══ */
+/* Destination drag: the mousedown event that armed a drag inside the Advanced tile (the viewport's own mousedown skips
+   its pan for that one event), and the lost-mouse-up safety from the old fsStartScreenDrag (blur, right-click, button
+   released outside the window). */
+let _fsDestDragEvt=null;
+/* ── the Video Presets > Advanced left panel: Wire > Simple's sections ── */
+var _fsDragNow=false;   /* a source card is being dragged: the panel keeps the DOM it started from */
+
+// 5. renderFullscreen — slim assembler
+// 16hx (Omar): "preset should be a clone of each other in both sections" — the Advanced centre draws the SAME preset
+// tile Simple draws (header with code / name / notes / Advanced menu / actions, the canvas, the AUX band, the DSM strip),
+// one preset at a time, sized to the viewport at 100% and zoomed by #fs-world. Advanced adds the playback tools around it.
+var _fsTileSc=1;
+
+// ── Preset drag-to-reorder ────────────────────────────────────────────────────
+let _dragPid=null;
+function _bdDragBlocked(p,orig,group,sid,startPos,origGroupPos){
+  if(!_bdAny()) return false;
+  var now=_overlapPairsForPreset(p), bad=[];
+  now.forEach(function(k){ if(orig.has(k)) return; var ab=k.split('|'); if(_bdIsId(ab[0])||_bdIsId(ab[1])) bad.push(ab); });
+  if(!bad.length) return false;
+  if(group){ group.forEach(function(id){ var o=origGroupPos[id]; if(o&&p.positions[id]) setPosition(p,id,o.x,o.y); }); }
+  else if(p.positions[sid]) setPosition(p,sid,startPos.x,startPos.y);
+  scheduleRender();
+  var nameOf=function(id){ var s=screens.find(function(x){ return x.id===id; }); return s?(s.name||id):id; };
+  _bdNoBlendAlert(bad.map(function(ab){ return nameOf(ab[0])+' ↔ '+nameOf(ab[1]); }));
+  return true;
+}
+
+// ---- Picker ----
+
+function startResize(e,sid,corner){
+  const _fsZ=_fsPointerZoom(e), _inTile=_fsInTile(e);   // 16hx: the Advanced tile is zoomed by #fs-world
+  e.preventDefault();e.stopPropagation();
+  const s=screens.find(x=>x.id===sid);if(!s)return;
+  // Block screen resize when AOI is active — AOI handles take over
+  if(sel&&getAOI(sel.pid,sid)) return;
+  const sx=e.clientX,sy=e.clientY;
+  const sw=parseInt(s.w),sh=parseInt(s.h);
+  const MIN_PX=67, MAX_PX=7680; const _vpU=_vpSnap(); const _ovlT=_ovlBegin(_vpU);   /* no-overlap guard */
+  const boxes=document.querySelectorAll(`.screen-box[data-sid="${sid}"]`);
+  // Freeze the canvas zoom for the whole drag (see _vmLock note on vMetrics).
+  _vmLock=null; _vmLock=vMetrics();
+
+  const D=destSizing(sid);   /* the Engine: how everything stands now */
+  function mv(ev){
+    const sc=_inTile?_fsTileSc:vMetrics().sc;
+    const dx=Math.round((ev.clientX-sx)/(sc*_fsZ));
+    const dy=Math.round((ev.clientY-sy)/(sc*_fsZ));
+    let nw=sw, nh=sh;
+    if(corner==='br'||corner==='tr') nw=sw+dx;
+    if(corner==='bl'||corner==='tl') nw=sw-dx;
+    if(corner==='br'||corner==='bl') nh=sh+dy;
+    if(corner==='tr'||corner==='tl') nh=sh-dy;
+    const fw=Math.max(MIN_PX, Math.min(MAX_PX, nw));
+    const fh=Math.max(MIN_PX, Math.min(MAX_PX, nh));
+    D.to(fw,fh);
+    render();   // every box, blend zone, gap and label follows the mouse
+  }
+
+  function up(){
+    window.removeEventListener('mousemove',mv);
+    window.removeEventListener('mouseup',up);
+    _vmLock=null; // unfreeze zoom — the final scheduleRender() below refits the canvas
+    D.end();
+    _vpPush(_vpU);
+    _ovlEnd(_ovlT);
+    scheduleRender();
+  }
+  window.addEventListener('mousemove',mv);
+  window.addEventListener('mouseup',up);
+}
+
+// ---- Presets ----
+
+function startLayerResize(e,pid,sid,n,corner,vw,vh){
+  e.preventDefault();e.stopPropagation();
+  const _fsZ=_fsPointerZoom(e);   // 16hx
+  const lsz=getLayerSize(pid,sid,n);
+  const startWf=lsz?lsz.wf:0.5;
+  const startHf=lsz?lsz.hf:0.5;
+  const startXf=lsz&&lsz.xf!==undefined?lsz.xf:(1-startWf)/2;
+  const startYf=lsz&&lsz.yf!==undefined?lsz.yf:(1-startHf)/2;
+  const sx=e.clientX,sy=e.clientY;
+  const boxes=document.querySelectorAll(`.layer-chip[data-pid="${pid}"][data-sid="${sid}"][data-lid="${n}"]`);
+  const _rzScr=(typeof screens!=='undefined')?screens.find(x=>x.id===sid):null; const _vpU=_vpSnap();
+  function mv(ev){
+    const dx=(ev.clientX-sx)/_fsZ/vw,dy=(ev.clientY-sy)/_fsZ/vh;
+    let nwf=startWf,nhf=startHf,nxf=startXf,nyf=startYf;
+    if(corner==='br'||corner==='tr'){nwf=startWf+dx;}
+    if(corner==='bl'||corner==='tl'){nwf=startWf-dx;nxf=startXf+dx;}
+    if(corner==='br'||corner==='bl'){nhf=startHf+dy;}
+    if(corner==='tr'||corner==='tl'){nhf=startHf-dy;nyf=startYf+dy;}
+    const _cbM=_cbMaxF(pid,sid);   /* 16lg-blend (R5) */
+    nwf=Math.max(0.1,Math.min(_cbM.w,nwf));
+    nhf=Math.max(0.1,Math.min(_cbM.h,nhf));
+    if(_lfxLock&&_rzScr){   // 16js: the lock keeps the picture's shape on a corner drag too (dominant axis wins)
+      const cd=_lfxCropDims(pid,sid,n); const _sw=parseInt(_rzScr.w)||1, _sh=parseInt(_rzScr.h)||1; const ar=cd?(cd.ch/cd.cw):((startHf*_sh)/Math.max(1,startWf*_sw));
+      if(Math.abs(dx*vw)>=Math.abs(dy*vh)) nhf=nwf*_sw*ar/_sh; else nwf=nhf*_sh/ar/_sw;
+      if(nwf>_cbM.w){ nwf=_cbM.w; nhf=nwf*_sw*ar/_sh; } if(nhf>_cbM.h){ nhf=_cbM.h; nwf=nhf*_sh/ar/_sw; }   /* 16lg-blend (R5) */
+      if(corner==='tl'||corner==='tr') nyf=startYf+startHf-nhf;
+      if(corner==='tl'||corner==='bl') nxf=startXf+startWf-nwf;
+    }
+    const _rb=_layerPosBounds(pid,sid,n,nwf,nhf);
+    nxf=Math.max(_rb.minX,Math.min(_rb.maxX,nxf));
+    nyf=Math.max(_rb.minY,Math.min(_rb.maxY,nyf));
+    const nw=Math.round(vw*nwf),nh=Math.round(vh*nhf);
+    const nx=Math.round(vw*nxf),ny=Math.round(vh*nyf);
+    const _rvs=_rzScr?_layerVisibleSize(pid,sid,n,parseInt(_rzScr.w),parseInt(_rzScr.h),nwf,nhf):null;
+    const resTxt=_rvs?(_rvs.w+'x'+_rvs.h):null;
+    boxes.forEach(b=>{b.style.width=nw+'px';b.style.height=nh+'px';b.style.left=nx+'px';b.style.top=ny+'px';if(resTxt){const rEl=b.querySelector('.chip-res');if(rEl)rEl.textContent=resTxt;}});
+    setLayerSize(pid,sid,n,nwf,nhf,nxf,nyf);
+    _fsRefitChips(pid,sid,n); _lfxMirror(pid,sid,n);   // 16js: the picture follows the box, the panel follows the drag
+  }
+  function up(){
+    window.removeEventListener('mousemove',mv);
+    window.removeEventListener('mouseup',up);
+    _vpPush(_vpU);
+    // Don't call scheduleRender() — chip is already updated live, handles stay intact.
+    // Swallow the click the browser fires right after the drag so the layer
+    // Properties panel doesn't open when you were only resizing.
+    const _swallow=function(ev){ev.stopPropagation();ev.preventDefault();};
+    window.addEventListener('click',_swallow,true);
+    setTimeout(function(){window.removeEventListener('click',_swallow,true);},0);
+  }
+  window.addEventListener('mousemove',mv);
+  window.addEventListener('mouseup',up);
+}
+
+function startLayerDrag(e,pid,sid,n,vw,vh){
+  if(e.target.classList.contains('lrh')) return;
+  e.stopPropagation();
+  const _fsZ=_fsPointerZoom(e);   // 16hx
+  const lsz=getLayerSize(pid,sid,n);
+  const wf=lsz?lsz.wf:0.5;
+  const hf=lsz?lsz.hf:0.5;
+  const startXf=lsz&&lsz.xf!==undefined?lsz.xf:(1-wf)/2;
+  const startYf=lsz&&lsz.yf!==undefined?lsz.yf:(1-hf)/2;
+  const bnd=_layerPosBounds(pid,sid,n,wf,hf); // crop-aware travel limits
+  const sx=e.clientX,sy=e.clientY;
+  const chips=document.querySelectorAll(`.layer-chip[data-pid="${pid}"][data-sid="${sid}"][data-lid="${n}"]`);
+  let didDrag=false, _vpU=null; const _vpWasSel=!!(selLayer&&selLayer.pid===pid&&selLayer.sid===sid&&selLayer.n===n);   /* a drag of the chip that is already selected must not act as its second click */
+
+  // Snap targets in fraction space: screen edges + center + other layer positions
+  function layerSnapTargets(){
+    const targets=[];
+    const lw=wf,lh=hf;
+    // Screen edges and centers (in fraction space)
+    // Edges/centres of the VISIBLE (post-crop) area — bnd already folds
+    // the cropped strips in, so a cropped PIP snaps flush to the edge.
+    targets.push({xf:bnd.minX, yf:null,  axis:'x',label:'left edge'});
+    targets.push({xf:bnd.maxX, yf:null,  axis:'x',label:'right edge'});
+    targets.push({xf:(bnd.minX+bnd.maxX)/2,yf:null, axis:'x',label:'center H'});
+    targets.push({xf:null,   yf:bnd.minY, axis:'y',label:'top edge'});
+    targets.push({xf:null,   yf:bnd.maxY, axis:'y',label:'bottom edge'});
+    targets.push({xf:null,   yf:(bnd.minY+bnd.maxY)/2,axis:'y',label:'center V'});
+    // Other layers on same screen — all visible, not just L1-L4
+    getLayerNums(pid).forEach(ln=>{
+      if(ln===n)return;
+      const osz=getLayerSize(pid,sid,ln);if(!osz)return;
+      const oxf=osz.xf!==undefined?osz.xf:(1-osz.wf)/2;
+      const oyf=osz.yf!==undefined?osz.yf:(1-osz.hf)/2;
+      targets.push({xf:oxf,yf:null,axis:'x'});
+      targets.push({xf:null,yf:oyf,axis:'y'});
+    });
+    return targets;
+  }
+
+  function tryLayerSnap(nxf,nyf){
+    if(e.shiftKey) return{xf:nxf,yf:nyf};
+    const SNAP=0.015; // fraction threshold (~15px on a 1080 screen)
+    const targets=layerSnapTargets();
+    let rx=nxf,ry=nyf;
+    for(const t of targets){
+      if(t.axis==='x'&&t.xf!==null&&Math.abs(nxf-t.xf)<SNAP) rx=t.xf;
+      if(t.axis==='y'&&t.yf!==null&&Math.abs(nyf-t.yf)<SNAP) ry=t.yf;
+    }
+    return{xf:rx,yf:ry};
+  }
+
+  function mv(ev){
+    const dx=(ev.clientX-sx)/_fsZ/vw,dy=(ev.clientY-sy)/_fsZ/vh;
+    if(!didDrag&&Math.abs(ev.clientX-sx)<3&&Math.abs(ev.clientY-sy)<3) return;
+    if(!didDrag) _vpU=_vpSnap();
+    didDrag=true;
+    // Map screen-frame drag delta into the destination's pre-rotation local
+    // frame. xf/yf are stored in local space; the wrapper's rotate() applies
+    // afterward at render. At 0° local and screen axes match. At 90°/180°/
+    // 270° we orthogonally remap. Non-orthogonal angles (e.g. 45°) get no
+    // remap by design — drag stays in local frame there.
+    const rot=getRotation(pid,sid);
+    const norm=((Math.round(rot)%360)+360)%360;
+    let ldx=dx, ldy=dy;
+    if(norm===90){       ldx= dy*(vh/vw); ldy=-dx*(vw/vh); }
+    else if(norm===180){ ldx=-dx;          ldy=-dy; }
+    else if(norm===270){ ldx=-dy*(vh/vw); ldy= dx*(vw/vh); }
+    const rawXf=Math.max(bnd.minX,Math.min(bnd.maxX,startXf+ldx));
+    const rawYf=Math.max(bnd.minY,Math.min(bnd.maxY,startYf+ldy));
+    const{xf:nxf,yf:nyf}=tryLayerSnap(rawXf,rawYf);
+    chips.forEach(b=>{b.style.left=Math.round(vw*nxf)+'px';b.style.top=Math.round(vh*nyf)+'px';});
+    setLayerSize(pid,sid,n,wf,hf,nxf,nyf);
+    _lfxMirror(pid,sid,n);   // 16js
+  }
+  function up(){
+    window.removeEventListener('mousemove',mv);
+    window.removeEventListener('mouseup',up);
+    if(didDrag){_vpPush(_vpU);if(_vpWasSel)_vpSwallowClick();scheduleRender();}
+  }
+  window.addEventListener('mousemove',mv);
+  window.addEventListener('mouseup',up);
+}
+
+// Fullscreen layer chip click — select only (no picker), same chip again = open panel
+
+
+
+// ---- Resize ----
+
+function startAOIResize(e,pid,sid,corner,sc){
+  const _fsZ=_fsPointerZoom(e);   // 16hx
+  e.preventDefault();e.stopPropagation();
+  const s=screens.find(x=>x.id===sid);if(!s)return;
+  const p=presets.find(x=>x.id===pid);if(!p)return;
+  const aoi=p.aoi&&p.aoi[sid];if(!aoi||!aoi.enabled)return;
+  const sx=e.clientX,sy=e.clientY;
+  const sw=parseInt(s.w),sh=parseInt(s.h);
+  const startX=aoi.x,startY=aoi.y,startW=aoi.w,startH=aoi.h; const _vpU=_vpSnap();
+
+  function mv(ev){
+    if(presets.indexOf(p)<0||p.aoi[sid]!==aoi) return;   /* Undo while it is held: the box it took hold of is no longer in the show */
+    const dx=Math.round((ev.clientX-sx)/(sc*_fsZ));
+    const dy=Math.round((ev.clientY-sy)/(sc*_fsZ));
+    let nx=startX,ny=startY,nw=startW,nh=startH;
+    if(corner==='br'){nw=startW+dx;nh=startH+dy;}
+    else if(corner==='bl'){nx=startX+dx;nw=startW-dx;nh=startH+dy;}
+    else if(corner==='tr'){nw=startW+dx;ny=startY+dy;nh=startH-dy;}
+    else if(corner==='tl'){nx=startX+dx;nw=startW-dx;ny=startY+dy;nh=startH-dy;}
+    // Clamp to screen bounds
+    nw=Math.max(10,Math.min(sw-Math.max(0,nx),nw));
+    nh=Math.max(10,Math.min(sh-Math.max(0,ny),nh));
+    nx=Math.max(0,Math.min(sw-nw,nx));
+    ny=Math.max(0,Math.min(sh-nh,ny));
+    setAOI(pid,sid,{x:Math.round(nx),y:Math.round(ny),w:Math.round(nw),h:Math.round(nh)});
+    render();
+    scheduleRender();
+  }
+  function up(){
+    _vpPush(_vpU);
+    window.removeEventListener('mousemove',mv);
+    window.removeEventListener('mouseup',up);
+  }
+  window.addEventListener('mousemove',mv);
+  window.addEventListener('mouseup',up);
+}
+
+// 2026-06-02: drag-to-move the AOI box. Keeps W/H constant, shifts
+// X/Y based on mouse delta. Clamped to destination bounds so the
+// AOI box can't slide off-screen.
+function startAOIMove(e,pid,sid,sc){
+  const _fsZ=_fsPointerZoom(e);   // 16hx
+  e.preventDefault();e.stopPropagation();
+  const s=screens.find(x=>x.id===sid);if(!s)return;
+  const p=presets.find(x=>x.id===pid);if(!p)return;
+  const aoi=p.aoi&&p.aoi[sid];if(!aoi||!aoi.enabled)return;
+  const sx=e.clientX,sy=e.clientY;
+  const sw=parseInt(s.w),sh=parseInt(s.h);
+  const startX=aoi.x,startY=aoi.y; const _vpU=_vpSnap();
+  const w=aoi.w,h=aoi.h;
+
+  function mv(ev){
+    if(presets.indexOf(p)<0||p.aoi[sid]!==aoi) return;   /* Undo while it is held: the box it took hold of is no longer in the show */
+    const dx=Math.round((ev.clientX-sx)/(sc*_fsZ));
+    const dy=Math.round((ev.clientY-sy)/(sc*_fsZ));
+    let nx=startX+dx, ny=startY+dy;
+    // Clamp: box can't go past destination edges (W/H stay constant)
+    nx=Math.max(0,Math.min(sw-w,nx));
+    ny=Math.max(0,Math.min(sh-h,ny));
+    setAOI(pid,sid,{x:Math.round(nx),y:Math.round(ny)});
+    render();
+    scheduleRender();
+  }
+  function up(){
+    _vpPush(_vpU);
+    window.removeEventListener('mousemove',mv);
+    window.removeEventListener('mouseup',up);
+  }
+  window.addEventListener('mousemove',mv);
+  window.addEventListener('mouseup',up);
+}
+
+// 2026-06-02: Snap-guide helpers for Video Presets canvas drag. Mirrors
+// engineer mode's trySnap logic. Snap threshold is 8 real-pixels
+// (corresponds to ~8*sc visual pixels at Video Presets canvas zoom).
+function _homeTrySnap(nx, ny, sw, sh, sid, pid, threshold, shiftHeld, excludeSids){
+  if(shiftHeld) return {x: Math.round(nx), y: Math.round(ny), guideX: null, guideY: null};
+  const p = presets.find(x => x.id === pid);
+  if(!p) return {x: Math.round(nx), y: Math.round(ny), guideX: null, guideY: null};
+  let snappedX = nx, snappedY = ny, guideX = null, guideY = null;
+  let bestX = threshold + 1, bestY = threshold + 1;
+  // 2026-06-04: skip snap to screens passed in excludeSids (used by
+  // group-drag so the dragged screen doesn't snap to its own blend
+  // partners).
+  const _skip = excludeSids ? new Set(excludeSids) : null;
+
+  screens.forEach(os => {
+    if(os.id === sid) return;
+    if(_skip && _skip.has(os.id)) return;
+    const op = (p.positions && p.positions[os.id]) || {x:0, y:0};
+    const oDims = (typeof getEffectiveDims === 'function') ? getEffectiveDims(os, pid) : {w: parseInt(os.w), h: parseInt(os.h)};
+    const ow = oDims.w, oh = oDims.h;
+
+    // X axis: other screen's left edge, right edge, center
+    const oxTargets = [op.x, op.x + ow, op.x + ow/2];
+    // My X edges: left, right, center
+    const mxEdges = [
+      {v: nx,         snap: v => v},
+      {v: nx + sw,    snap: v => v - sw},
+      {v: nx + sw/2,  snap: v => v - sw/2}
+    ];
+    for(const t of oxTargets){
+      for(const m of mxEdges){
+        const d = Math.abs(m.v - t);
+        if(d < bestX){ bestX = d; snappedX = m.snap(t); guideX = t; }
+      }
+    }
+
+    // Y axis
+    const oyTargets = [op.y, op.y + oh, op.y + oh/2];
+    const myEdges = [
+      {v: ny,         snap: v => v},
+      {v: ny + sh,    snap: v => v - sh},
+      {v: ny + sh/2,  snap: v => v - sh/2}
+    ];
+    for(const t of oyTargets){
+      for(const m of myEdges){
+        const d = Math.abs(m.v - t);
+        if(d < bestY){ bestY = d; snappedY = m.snap(t); guideY = t; }
+      }
+    }
+  });
+  return {x: Math.round(snappedX), y: Math.round(snappedY), guideX, guideY};
+}
+
+/* 16mf-led: true for the rest of this input task after a destination drag ended, so the click that follows the mouse-up opens no window */
+var _ledDragEnd=false;
+function _ledAfterDrag(){ _ledDragEnd=true; setTimeout(function(){ _ledDragEnd=false; },0); }
+function startHomeScreenDrag(e,pid,sid,sc){
+  const _fsZ=_fsPointerZoom(e);   // 16hx
+  const freeMode = document.body.classList.contains('adv-free-position');
+  const blendMode = !document.body.classList.contains('adv-hide-blend');
+  // Free Position = both X and Y. Blend mode (no Free Position) = X only.
+  if(!freeMode && !blendMode) return;
+  if(!freeMode && _bdIsId(sid)) return;   /* 16kx-backdrop: the blend drag is not for a backdrop */
+  if(e.button!==0) return;
+  if(e.target.classList && e.target.classList.contains('rh')) return;
+  if(e.target.closest && (e.target.closest('.layer-chip') || e.target.closest('.lrh') ||
+     e.target.closest('.aoi-box') || e.target.closest('.aoi-actions') ||
+     e.target.closest('button') || e.target.closest('input'))) return;
+  const p=presets.find(x=>x.id===pid);if(!p)return;
+  if(!p.positions) initStripPositions(pid);
+  const startPos={...(p.positions[sid]||{x:0,y:0})};
+  const sx=e.clientX,sy=e.clientY;
+  let didDrag=false;
+
+  /* Advanced page: Space + drag stays the pan; otherwise this press is a destination drag, not a pan. Then the lost-mouse-up safety. */
+  if(_fsInTile(e)&&_fsSpaceDown) return;
+  _homeDragSafetyOn(up);
+  if(_fsInTile(e)) _fsDestDragEvt=e;
+  // Snap config — drag-relative threshold in real pixels
+  const _SNAP_PX = 8;
+  // Dragged destination's dims (for edge calculations)
+  const _draggedScreen = screens.find(x => x.id === sid);
+  const _draggedDims = _draggedScreen ? ((typeof getEffectiveDims === 'function') ? getEffectiveDims(_draggedScreen, pid) : {w: parseInt(_draggedScreen.w), h: parseInt(_draggedScreen.h)}) : {w: 1920, h: 1080};
+
+  // 2026-06-04: detect blend group containing sid for group-as-unit
+  // drag. Capture original positions so we can translate all members
+  // by the same (effDx, effDy) on each mousemove.
+  let _dragGroup = null;
+  const _origGroupPos = {};
+  if(typeof _bgGroups === 'function'){
+    const _grps = _bgGroups(p.positions, pid);
+    for(const g of _grps){
+      if(g.length > 1 && g.includes(sid)){ _dragGroup = g.slice(); break; }
+    }
+  }
+  if(_dragGroup){
+    _dragGroup.forEach(id => {
+      const pos0 = p.positions[id];
+      if(pos0) _origGroupPos[id] = { x: pos0.x, y: pos0.y };
+    });
+  }
+  const _snapExcludes = _dragGroup ? _dragGroup.filter(id => id !== sid) : null;
+  // 2026-06-04: snapshot current overlap pairs so we can detect NEW
+  // ones at drag end (used to show the blend-zone confirm popup).
+  const _origPairs = (typeof _overlapPairsForPreset === 'function') ? _overlapPairsForPreset(p) : new Set();
+
+  function mv(ev){
+    const dx = Math.round((ev.clientX - sx) / (sc*_fsZ));
+    const dyFull = Math.round((ev.clientY - sy) / (sc*_fsZ));
+    const dy = freeMode ? dyFull : 0;  // blend-only mode: horizontal lock
+    if(!didDrag && (Math.abs(dx) > 1 || Math.abs(dyFull) > 1)){
+      pushUndo();
+      didDrag = true;
+      _cbHold=true;   /* 16lg-blend-fix (D1): the combined screens are worked out on the drop */
+    }
+    if(didDrag){
+      // Compute pre-snap target
+      let nx = startPos.x + dx, ny = startPos.y + dy;
+      // Try snap (skipped if shift held). In blend-only mode, only X snap.
+      // Group siblings are excluded from snap targets so the dragged
+      // screen doesn't jitter onto its blend partner.
+      const snap = _homeTrySnap(nx, ny, _draggedDims.w, _draggedDims.h, sid, pid, _SNAP_PX, ev.shiftKey, _snapExcludes);
+      nx = snap.x;
+      if(freeMode) ny = snap.y;
+      // 2026-09-08 (16ea): keep the drag inside the preset window (Omar:
+      // D4 dragged above the canvas, over the header). Single screen: floor
+      // at the origin. Group: clamp the SHARED delta so the leftmost/topmost
+      // member stops at 0 and the blend pair stays rigid.
+      nx = Math.max(0, nx);
+      if(freeMode) ny = Math.max(0, ny);
+      if(_dragGroup){
+        // Apply the effective delta from drag start to every group
+        // member, so the blend group translates as a rigid unit.
+        let effDx = nx - startPos.x;
+        let effDy = ny - startPos.y;
+        let _gMinX = Infinity, _gMinY = Infinity;
+        _dragGroup.forEach(id => { const o = _origGroupPos[id]; if(o){ if(o.x < _gMinX) _gMinX = o.x; if(o.y < _gMinY) _gMinY = o.y; } });
+        if(isFinite(_gMinX) && _gMinX + effDx < 0) effDx = -_gMinX;
+        if(isFinite(_gMinY) && _gMinY + effDy < 0) effDy = -_gMinY;
+        _dragGroup.forEach(id => {
+          const o = _origGroupPos[id];
+          if(!o) return;
+          setPosition(p,id,o.x + effDx,o.y + effDy);
+        });
+      } else {
+        setPosition(p,sid,nx,ny);
+      }
+
+      // 2026-06-15: blend-aware gap-collapse REMOVED. It used to slide every
+      // downstream destination left to close gaps when a blend formed, which
+      // pulled a third (non-overlapping) destination into contact and let the
+      // next drag/adjust absorb it into a 3-way blend. Blends now affect only
+      // the destinations you actually overlap; the rigid group-drag above
+      // keeps an existing blend pair locked together as a unit.
+      render();
+      _showHomeSnapGuides(snap.guideX, freeMode ? snap.guideY : null, sc, pid);
+    }
+  }
+  function up(){
+    _clearHomeSnapGuides();
+    _homeDragSafetyOff();
+    window.removeEventListener('mousemove', mv);
+    window.removeEventListener('mouseup', up);
+    const _cbW=_cbHold; _cbHold=false;   /* 16lg-blend-fix (D1) */
+    if(didDrag) _ledAfterDrag();   /* 16mf-led: the click that ends a drag opens no LED window */
+
+    // 2026-06-04: in Free Position mode, if the drag created any NEW
+    // overlapping pair involving the dragged screen (or its group),
+    // ask the user before accepting the blend zone.
+    if(freeMode && didDrag){
+      const _endPairs = _overlapPairsForPreset(p);
+      const _draggedSet = _dragGroup ? new Set(_dragGroup) : new Set([sid]);
+      const _newPairs = [];
+      _endPairs.forEach(key => {
+        if(_origPairs.has(key)) return;
+        const parts = key.split('|');
+        if(_draggedSet.has(parts[0]) || _draggedSet.has(parts[1])){
+          _newPairs.push({ a: parts[0], b: parts[1] });
+        }
+      });
+      if(_bdDragBlocked(p,_origPairs,_dragGroup,sid,startPos,_origGroupPos)) return;   /* 16kx-backdrop */
+      if(_newPairs.length === 0) _fitCanvasAfterDrop(p);
+      if(_newPairs.length > 0){
+        const _nameOf = id => {
+          const s = screens.find(x => x.id === id);
+          return s ? (s.name || id) : id;
+        };
+        const pairStrs = _newPairs.map(pp => _nameOf(pp.a) + ' ↔ ' + _nameOf(pp.b));
+        const msg = (_newPairs.length === 1 ? 'This will create a new blend zone: ' : 'This will create new blend zones: ')
+                    + pairStrs.join(', ') + '. Add to blend?';
+        if(_cbW) _cbHold='dlg';   /* 16lg-blend-fix (D1): Add to blend or Cancel decides; let go once the window is closed */
+        showConfirm({
+          title: 'Create Blend Zone?',
+          message: msg,
+          confirmLabel: 'Add to blend',
+          cancelLabel: 'Cancel',
+          onConfirm: function(){ _fitCanvasAfterDrop(p); scheduleRender(); },
+          onCancel: function(){
+            if(_dragGroup){
+              _dragGroup.forEach(id => {
+                const o = _origGroupPos[id];
+                if(o && p.positions[id]) setPosition(p,id,o.x,o.y);
+              });
+            } else if(p.positions[sid]){
+              setPosition(p,sid,startPos.x,startPos.y);
+            }
+            scheduleRender();
+          }
+        });
+      }
+    }
+    if(_cbW&&_cbHold!=='dlg') render();   /* 16lg-blend-fix (D1) */
+  }
+  window.addEventListener('mousemove',mv);
+  window.addEventListener('mouseup',up);
+}
+function _fsPointerZoom(e){ return _fsInTile(e)?(fsZoom||1):1; }
+
+// [MISSING: getSnapTargets]
+
+// [MISSING: trySnap]
+
+function presetDragStart(e,pid){
+  _dragPid=pid;
+  e.dataTransfer.effectAllowed='move';
+  e.stopPropagation();
+  // Dim the dragged row
+  setTimeout(()=>{
+    const row=document.querySelector(`.preset-row[data-pid="${pid}"]`);
+    if(row) row.style.opacity='.4';
+  },0);
+}
+function presetDragOver(e){
+  e.preventDefault();
+  e.dataTransfer.dropEffect='move';
+  const row=e.target.closest('.preset-row');
+  if(!row)return;
+  _clearDropIndicators();
+  // Determine if cursor is in top or bottom half of the row
+  const rect=row.getBoundingClientRect();
+  const mid=rect.top+rect.height/2;
+  if(e.clientY<mid) row.classList.add('drag-over-top');
+  else row.classList.add('drag-over-bottom');
+}
+function presetDragEnd(){
+  _dragPid=null;
+  _clearDropIndicators();
+  document.querySelectorAll('.preset-row').forEach(r=>r.style.opacity='');
+}
+function presetDrop(e,targetPid){
+  e.preventDefault();e.stopPropagation();
+  _clearDropIndicators();
+  document.querySelectorAll('.preset-row').forEach(r=>r.style.opacity='');
+  if(!_dragPid||_dragPid===targetPid){_dragPid=null;return;}
+  pushUndo();
+  const fromIdx=presets.findIndex(p=>p.id===_dragPid);
+  let toIdx=presets.findIndex(p=>p.id===targetPid);
+  if(fromIdx<0||toIdx<0){_dragPid=null;return;}
+  // Adjust for top/bottom half drop position
+  const row=e.target.closest('.preset-row');
+  if(row){
+    const rect=row.getBoundingClientRect();
+    toIdx=_vpDropIndex(fromIdx,toIdx,e.clientY>=rect.top+rect.height/2);
+    if(toIdx===fromIdx){ _undoStack.pop(); _syncUndoButtons(); _dragPid=null; return; }   /* dropped where it already sits: no undo step */
+  }
+  presetMove(fromIdx,toIdx);
+  _dragPid=null;
+  scheduleRender();
+}
+/* ══ end VPADV-CLICKTHROUGH-1 ══ */
+function _fsSrcDragStart(ev){
+  const card=ev.currentTarget; const name=(card&&card.dataset)?card.dataset.src:'';
+  if(!name||!ev.dataTransfer) return;
+  _lbkDragBlur(card);   /* 16lc-vpcards-fix (F6): the keys act on the tile again after the drop */
+  ev.dataTransfer.setData('text/plain','fs-src:'+name);
+  ev.dataTransfer.effectAllowed='copy';
+  _lbtGhostStart(ev,card);   /* 16lt-dragshrink: before the card is marked as dragged (the copy is the card as it looks) */
+  card.classList.add('dragging');
+  _fsDragNow=true;   /* 16lc-vpcards: the panel keeps this DOM until the drag ends */
+}
+function _fsClearDropHot(){
+  _lbtGhostEnd();   /* 16lt-dragshrink */
+  document.querySelectorAll('.fs-drop-hot').forEach(e=>e.classList.remove('fs-drop-hot'));
+  document.querySelectorAll('.fs-src.dragging, #fs-source-list .dragging').forEach(e=>e.classList.remove('dragging'));   /* 16lc-vpcards: a card too */
+  _fsDragNow=false;
+}
+function _fsCanvasDragOver(ev){
+  const dt=ev.dataTransfer; if(!dt) return;
+  const types=dt.types?Array.prototype.slice.call(dt.types):[];
+  if(types.indexOf('text/plain')<0) return;
+  const tgt=_fsDropTarget(ev);
+  document.querySelectorAll('.fs-drop-hot').forEach(e=>{ if(!tgt||e!==tgt.el) e.classList.remove('fs-drop-hot'); });
+  if(!tgt) return;
+  ev.preventDefault(); dt.dropEffect='copy';
+  tgt.el.classList.add('fs-drop-hot');
+}
+function _fsCanvasDrop(ev){
+  const raw=ev.dataTransfer?ev.dataTransfer.getData('text/plain'):'';
+  if(!raw||raw.indexOf('fs-src:')!==0) return;
+  const tgt=_fsDropTarget(ev); _fsClearDropHot();
+  if(!tgt) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const name=raw.slice(7);
+  if(tgt.kind==='layer') _fsAssignLayer(tgt.pid,tgt.sid,tgt.n,name);
+  else if(tgt.kind==='aux') _fsAssignAux(tgt.pid,tgt.dsmId,name);
+  else _fsAssignBg(tgt.pid,tgt.sid,name);
+}
