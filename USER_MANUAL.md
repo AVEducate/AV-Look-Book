@@ -1061,7 +1061,7 @@ Everything that leaves the building sits in the top bar and stays there whicheve
 
 | Details | Adds |
 |---|---|
-| Show AOI markers + dimensions | The AOI box on the canvas and an "AOI 1280x720" line in the breakdown. Greyed while AOI Overlays is off in Modifiers (off means off: no AOI prints then), with a note under it counting the show's AOIs that are not in effect. |
+| Show AOI markers + dimensions | The AOI box on the canvas and an "AOI 1280x720" line in the breakdown, which ends in "X 423 Y 145" once the AOI sits off the destination's top-left corner (build 16mh). Greyed while AOI Overlays is off in Modifiers (off means off: no AOI prints then), with a note under it counting the show's AOIs that are not in effect. |
 | Show Crop and layer FX | Under each layer: the mask per side in pixels with the visible size it leaves, then opacity, flip, border, shadow. Long lines wrap, nothing is cut. |
 | Show Blend Zones | The overlaps on the canvas, a line per pair ("192 pixel overlap (10%)": the overlap along the blend, its width side by side, its height top / bottom, and that share of the smaller destination; build 16li-print) and the ultra-wide total of each blend group. A combined screen (4.4) prints as the canvas shows it whatever this tick says: one picture, the master's layers over every destination; in the Destination Breakdown a slave's column reads Blended with the master, the master's slot line its combined size, and Layer Resolutions leave the slave out. |
 | Show Dead Space | The gaps on the canvas and a line per gap in pixels and feet. |

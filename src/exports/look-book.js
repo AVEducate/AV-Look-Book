@@ -126,6 +126,9 @@ function _bgExportInfo(pid,sid){
    gives those values plain white in the dark book, the Contents heading the dark book's heading colour (#d6dde6, as every other page
    title); an inline colour, no stylesheet rule. The labels keep their colours (NOTES cyan, BG / L1 grey, the destination orange). The
    light book is exactly as before: every value there is dark on white. ══ */
+/* 16mh-aoixy (Omar 2026-12-29, "the look book should include the X and Y when it does move"): the words after an AOI's size in
+   every Look Book line: " · X 423 Y 145" once the AOI sits off its destination's top-left corner, nothing at 0,0. */
+function _aoiXY(aoi){ const x=parseInt(aoi&&aoi.x,10)||0, y=parseInt(aoi&&aoi.y,10)||0; return (x||y)?(' \u00b7 X '+x+' Y '+y):''; }
 function _lbpInk(o, col){ return (o && o.theme === 'dark') ? ' style="color:' + (col || '#fff') + '"' : ''; }
 
 // 2026-06-15: pull the canvas CSS straight from the running app's stylesheet
@@ -461,7 +464,7 @@ function _exportPDF0(_returnHtml){
         if(opts.showCrop){ const _fxA=_lfxSummary(p.id,s.id,n); if(_fxA) lines.push('<div class="crop-line">\u25d0 '+_esc(_fxA)+'</div>'); }
       });
       if(aoi && opts.showAOI){
-        lines.push(`<div class="aoi-line">▢ AOI ${aoi.w}×${aoi.h} @ (${aoi.x}, ${aoi.y})</div>`);
+        lines.push(`<div class="aoi-line">▢ AOI ${aoi.w}×${aoi.h}${_aoiXY(aoi)}</div>`);
       }
       return `<tr><td class="scr-cell"><div class="scr-name">${_esc(s.name)}</div></td><td>${lines.join('')}</td></tr>`;
     }).join('');
@@ -499,7 +502,7 @@ function _exportPDF0(_returnHtml){
         }
         if(opts.showCrop){ const _fxB=_lfxSummary(p.id,s.id,n); if(_fxB) rows += '<div class="bd-crop"'+_lbpInk(opts,_LBP_RED)+'>\u25d0 '+_esc(_fxB)+'</div>'; }
       });
-      if(aoi && opts.showAOI) rows += `<div class="bd-aoi"${_lbpInk(opts,_LBP_AMBER)}>\u25a2 AOI ${aoi.w}\u00d7${aoi.h}</div>`;
+      if(aoi && opts.showAOI) rows += `<div class="bd-aoi"${_lbpInk(opts,_LBP_AMBER)}>\u25a2 AOI ${aoi.w}\u00d7${aoi.h}${_aoiXY(aoi)}</div>`;
       const dLabel = 'Destination ' + String(_bdNo(s)).padStart(2,'0');   /* 16kx-r3 (K) */
       return `<div class="bd-col">
         <div class="bd-dest">${_esc(s.name)}</div>
@@ -777,7 +780,7 @@ function _exportPDF0(_returnHtml){
       const aoi = getAOI(p.id, s.id);
       const lines = [`<span class="bg">BG: ${_esc(bg||'\u2014')}</span>`];   // 16jz
       if(lnums.length) lines.push(`<span class="lay">${lnums.map(n => 'L'+n+': '+_esc(getL(p.id,s.id,n))).join(' / ')}</span>`);
-      if(aoi) lines.push(`<span class="aoi">AOI ${aoi.w}×${aoi.h} @ ${aoi.x},${aoi.y}</span>`);
+      if(aoi) lines.push(`<span class="aoi">AOI ${aoi.w}×${aoi.h}${_aoiXY(aoi)}</span>`);
       return `<td class="cell">${lines.join('<br>')}</td>`;
     }).join('');
     return `<tr><td class="code">${_esc(p.code)}</td><td class="name">${_esc(p.name)}</td><td class="notes">${_esc(p.notes || '')}</td>${cellHtml}</tr>`;

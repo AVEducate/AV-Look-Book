@@ -62,3 +62,15 @@
     await _aoReset();
     return is(got, { on: [false, 'shown', 0, true, true, true], panel: ['Fill (' + Math.round(s.w / 2) + '\u00d7' + Math.round(s.h / 2) + ')'], off: [true, undefined, 0, null] }, '[on (the open layer popup closes), the popup opened again counts the AOI, off]');
   });
+
+  // ── 16mh-aoixy (2026-12-29): Omar, testing 16mg in the test copy: "the look book should include the X and Y when it does move"
+  await check('Video Presets 16mh-aoixy AO7 (Omar 2026-12-29, "the look book should include the X and Y when it does move"): every AOI line of the Look Book ends in X and Y once the AOI sits off its destination\'s top-left corner, and reads the size alone at 0,0', async () => {
+    const { p, s, hw, hh } = await _aoSetup(); const got = {}; _aoOn(true); await wait(250);
+    const h0 = await _aoBook(true);
+    got.corner = [(h0.match(new RegExp('class="bd-aoi"[^>]*>\u25a2 AOI ' + hw + '\u00d7' + hh + '</div>', 'g')) || []).length >= 1, /class="bd-aoi"[^<]*\u00b7 X /.test(h0), /AOI \d+\u00d7\d+ (@|\u00b7 X )/.test(h0)];
+    const ax = Math.round(hw / 3), ay = Math.round(hh / 4); setAOI(p.id, s.id, { x: ax, y: ay }); scheduleRender(); await wait(250);
+    const h1 = await _aoBook(true);
+    got.moved = [(h1.match(new RegExp('class="bd-aoi"[^>]*>\u25a2 AOI ' + hw + '\u00d7' + hh + ' \u00b7 X ' + ax + ' Y ' + ay + '</div>', 'g')) || []).length >= 1, /AOI \d+\u00d7\d+ @/.test(h1), JSON.stringify(getAOI(p.id, s.id))];
+    await _aoReset();
+    return is(got, { corner: [true, false, false], moved: [true, false, '{"enabled":true,"x":' + ax + ',"y":' + ay + ',"w":' + hw + ',"h":' + hh + '}'] }, '[at the corner: the breakdown line, no X on it, no @ or X anywhere; moved: the line with X and Y, no @ anywhere, the AOI as stored]');
+  });

@@ -1364,7 +1364,7 @@ Video Presets, what happens: dragging, resizing and rotating destinations, layer
 - `startResize`: Resizes a destination as you drag its corner
 
 ## architect/video-presets/layer-panel.js
-Video Presets, what happens: the Layer panel, the layer strip and the see-through view (36 functions, 580 lines)
+Video Presets, what happens: the Layer panel, the layer strip and the see-through view (36 functions, 581 lines)
 
 - `_lbvBg`: Shows a file's cover instead of a colour dot in lists
 - `_lfxApply`: Redraws the canvas after a Layer panel change
@@ -2444,8 +2444,9 @@ the I/O Patch Excel (3 functions, 163 lines)
 - `_sysExportIOExcel`: Builds and downloads the I/O Patch as an Excel file
 
 ## exports/look-book.js
-the Look Book (PDF) (16 functions, 1444 lines)
+the Look Book (PDF) (17 functions, 1445 lines)
 
+- `_aoiXY`: the words after an AOI's size in a Look Book line: ' · X 423 Y 145' once the AOI sits off its destination's top-left corner, nothing at 0,0 (16mh-aoixy)
 - `_bdBreakdownCol`: Draws a backdrop's column in the Look Book's Destination Breakdown
 - `_bgExportInfo`: Describes a destination's BG for the Look Book and Excel
 - `_cbBreakdownCol`: Builds a blended destination's column in the Look Book

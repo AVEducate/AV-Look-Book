@@ -275,7 +275,7 @@ Details: HANDBOOK section 5
 `16lq-cropreset`, `16lq-webmdur`, `16lq-bgone`, `16lq-ptabs`; `16lr-wirebar`, `16lr-sheetfit`, `16lr-twoout`, `16lr-menuzoom`,
 `16lr-bookprint`, `16lr-cvcheck`, `16lr-noneticked`, `16lr-kbvcal`, `16lr-exportundo`, `16lr-mailtext`; `16ls-vponly`,
 `16ls-delsize`, `16ls-onename`, `16ls-greyfocus`, `16ls-qsgrey`; `16lt-wirefit`, `16lt-wiregrid`,
-`16lt-dragshrink`, `16lt-prores`, `16lt-thumbdrag`; `16lu-nobars`, `16lu-modmenu`, `16lu-cablekey`; `16lv-names`, `16lv-newnames`, `16lv-qshover`; `16lw-cardcol`, `16lw-typedlib`; `16lx-openguard`, `16lx-keysbehind`, `16lx-entercancel`; `16lz-noglow`; `16ma-sealed`; `16mb-onecol`, `16mb-cablering`; `16mf-led`; `16mg-aoioff`).
+`16lt-dragshrink`, `16lt-prores`, `16lt-thumbdrag`; `16lu-nobars`, `16lu-modmenu`, `16lu-cablekey`; `16lv-names`, `16lv-newnames`, `16lv-qshover`; `16lw-cardcol`, `16lw-typedlib`; `16lx-openguard`, `16lx-keysbehind`, `16lx-entercancel`; `16lz-noglow`; `16ma-sealed`; `16mb-onecol`, `16mb-cablering`; `16mf-led`; `16mg-aoioff`; `16mh-aoixy`).
 
 **One card (16lc-vpcards, 2026-10-06)** — the I/O Patch > Simple card (`_iogCardHTML` + `_iogSrcObj` / `_iogOutObj`) is also the card of
 Wire's left panel (desktop; the phone keeps Wire's own) and of the Video Presets > Advanced left panel (Wire > Simple's sections:
@@ -524,6 +524,9 @@ Never add a time-based "ignore clicks for N ms": a quick user answers the moment
   reaches past its destination: `_aoiFit` / `_aoiFitAll` run inside `sizesChange`, at the end of a corner drag (`destSizing().end`), after Quick Setup
   (build-show.js) and once at every open door next to `_cbOpen` (before the baseline, so an older show heals silently). A flip of the switch redraws
   and rebuilds an open layer panel; it is still no edit and no Undo step. HANDBOOK › 16mg-aoioff.
+  16mh-aoixy (2026-12-29, Omar: "the look book should include the X and Y when it does move"): every AOI line of the Look Book (the breakdown's
+  `bd-aoi`, the preset table's `aoi-line`, the overview's `.aoi`) is "AOI w×h" + `_aoiXY(aoi)` (src/exports/look-book.js): " · X 423 Y 145" once
+  the AOI sits off its destination's top-left corner, nothing at 0,0 (the old "@ (x, y)" / "@ x,y" are gone). HANDBOOK › 16mh-aoixy.
 - Exports' readable print (16li-print: `_lbpInk`, `_wireLogoWordSvg`, `_wireTbFitText`): a value the Look Book prints in a colour made
   for the white page gets an inline colour from `_lbpInk(opts)` in the Dark book (never a stylesheet rule); words drawn into the Wire
   sheet's boxes are measured with `_wireTextWidth` and fitted (smaller, then "…"), never left to run past a line. HANDBOOK › 16li-print.
