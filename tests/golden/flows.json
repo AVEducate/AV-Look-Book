@@ -3663,6 +3663,34 @@
   {
    "name": "Video Presets 16mf-led LD8: the click that ends a destination drag, a corner handle and an AOI control open no LED window; the next click does",
    "ok": true
+  },
+  {
+   "name": "Video Presets 16mg-aoioff AO1 (Omar 2026-12-22, \"if the modifier is off it should disable any effects\": off means off): with AOI Overlays off an AOI shapes nothing: the layer fills the whole destination, its numbers read the destination, the destination keeps its own corner handles, no AOI box or shade is drawn, and the Look Book prints no AOI even with its tick on",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mg-aoioff AO2: with AOI Overlays on the AOI acts and shows: the layer fills the AOI (half the destination), the chip and the Layer panel count in the AOI and Fill reads its size, the AOI box takes the place of the destination corner handles, and the Look Book prints the AOI marker and the layer line in AOI pixels",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mg-aoioff AO3: an AOI never reaches past its destination: a smaller destination size trims it inside the same Undo step, and Undo brings the size and the AOI back together",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mg-aoioff AO4: an older show whose AOI reaches past its destination (1271 x 2142 on a smaller screen, as in the show that found this) opens with the AOI trimmed to the screen, clean, with no Undo step",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mg-aoioff AO5: the Look Book window says it: with AOI Overlays off the AOI tick is greyed and unticked whatever the last export ticked, and a note counts the AOIs not in effect; with the switch on the tick is back and the note gone",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mg-aoioff AO6: flipping AOI Overlays is still a view switch: the layer moves at once, an open layer popup closes and counts the new frame when opened again, no Undo step is made, and the switch is remembered on this computer",
+   "ok": true
+  },
+  {
+   "name": "Video Presets 16mh-aoixy AO7 (Omar 2026-12-29, \"the look book should include the X and Y when it does move\"): every AOI line of the Look Book ends in X and Y once the AOI sits off its destination's top-left corner, and reads the size alone at 0,0",
+   "ok": true
   }
  ],
  "pageErrors": []

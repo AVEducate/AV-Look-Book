@@ -138,5 +138,21 @@
  "Modifiers: the preset tile button reads MODIFIERS and hangs the menu": {
   "now": "16mf-led: the menu reads AOI Overlays, Blend Zones, Dead Space, Free Position, LED, Fit Canvas; the rest of the check holds",
   "says": "tile / Educator [label, disabled, menu opened by it, old button still there, inside the window] / menu / items / page switch: expected {\"tileOk\":[\"Modifiers\",true,true,true],\"eduOk\":[\"Educator\",true,false,false,true],\"hung\":true,\"items\":[\"AOI Overlays\",\"Blend Zones\",\"Dead Space\",\"Free Position\",\"Fit Canvas\"],\"pageSwitch\":[\"Advanced\"]}, got {\"tileOk\":[\"Modifiers\",true,true,true],\"eduOk\":[\"Educator\",true,false,false,true],\"hung\":true,\"items\":[\"AOI Overlays\",\"Blend Zones\",\"Dead Space\",\"Free Position\",\"LED\",\"Fit Canvas\"],\"pageSwitch\":[\"Advanced\"]}"
+ },
+ "Simple: an Area of Interest can be switched on and off for a destination": {
+  "now": "16mg-aoioff (Omar 2026-12-22, 'off means off'): with AOI Overlays off no AOI acts, so toggleAOI alone no longer makes getAOI answer; AO1, AO2 and AO6 in tests/more/aoi.js cover the switch",
+  "says": "AOI: expected [true,false], got [false,false]"
+ },
+ "Simple: a destination corner drag, an AOI drag, an AOI corner drag, a typed AOI field and a layer corner drag are each one undo step": {
+  "now": "16mg-aoioff: with AOI Overlays off the AOI box is not drawn, so its drag has nothing to take hold of; AO3 (a size change trims the AOI inside one Undo step) and AO6 cover the rest",
+  "says": "threw: Cannot read properties of null (reading 'getBoundingClientRect')"
+ },
+ "Look Book 16li-print U3-2": {
+  "now": "16mg-aoioff: with AOI Overlays off the Look Book window's AOI tick is greyed and no AOI line prints, so the dark and light AOI colours come back empty; the notes, the NOTES label, the crop / FX lines and the Contents heading print as recorded; AO5 covers the greyed tick, the colours of 16li-print hold",
+  "says": "the Dark book [body, notes text colours, NOTES label, crop / FX lines, AOI line, Contents heading, texts under 3 : 1 only on the dark page] / the Light book: expected {\"dark\":{\"theme\":\"theme-dark\",\"notes\":[\"rgb(255, 255, 255)\"],\"label\":[\"rgb(34, 196, 212)\"],\"crop\":[\"rgb(255, 107, 122)\"],\"aoi\":[\"rgb(255, 179, 71)\"],\"toc\":[\"rgb(214, 221, 230)\"],\"darkOnlyUnder3\":[]},\"light\":{\"theme\":\"theme-light\",\"notes\":[\"rgb(10, 19, 34)\"],\"label\":[\"rgb(34, 196, 212)\"],\"crop\":[\"rgb(160, 64, 80)\"],\"aoi\":[\"rgb(160, 96, 16)\"],\"toc\":[\"rgb(10, 19, 34)\"]}}, got {\"dark\":{\"theme\":\"theme-dark\",\"notes\":[\"rgb(255, 255, 255)\"],\"label\":[\"rgb(34, 196, 212)\"],\"crop\":[\"rgb(255, 107, 122)\"],\"aoi\":[],\"toc\":[\"rgb(214, 221, 230)\"],\"darkOnlyUnder3\":[]},\"light\":{\"theme\":\"theme-light\",\"notes\":[\"rgb(10, 19, 34)\"],\"label\":[\"rgb(34, 196, 212)\"],\"crop\":[\"rgb(160, 64, 80)\"],\"aoi\":[],\"toc\":[\"rgb(10, 19, 34)\"]}}"
+ },
+ "Look Book 16li-fix A2": {
+  "now": "16mg-aoioff: the same: no AOI line prints with the switch off; the crop / FX colours and the NOTES text print as recorded",
+  "says": "the Dark book [crop / FX and AOI lines printed, crop / FX colour, AOI colour, NOTES text, every one of those lines at least 4.5 : 1] / the Light book [crop / FX colour, AOI colour]: expected {\"dark\":[[true,true],[\"rgb(255, 107, 122)\"],[\"rgb(255, 179, 71)\"],[\"rgb(255, 255, 255)\"],true],\"light\":[[\"rgb(160, 64, 80)\"],[\"rgb(160, 96, 16)\"]]}, got {\"dark\":[[true,false],[\"rgb(255, 107, 122)\"],[],[\"rgb(255, 255, 255)\"],true],\"light\":[[\"rgb(160, 64, 80)\"],[]]}"
  }
 }
